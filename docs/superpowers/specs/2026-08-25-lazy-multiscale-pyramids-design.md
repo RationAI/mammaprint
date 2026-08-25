@@ -80,6 +80,22 @@ Add a `PyramidScaleDataset` alongside the current single-scale datasets. Its
 configuration contains the selected level cards, anchor level, level order,
 tile extent, split, label mapping, and label mode.
 
+The implementation revives and tightens the repository's existing commented
+multiscale vocabulary in `ml/typing.py` rather than introducing a second set of
+competing concepts. The old loose `Region = dict[int, Tensor]` and
+`MultiScaleBag = list[Region]` sketches are adapted to the fixed, tensorized
+pyramid representation `(R, K, D)`, with explicit aliases or typed metadata for
+anchor coordinates, per-level token slices, and pyramid samples. Single-scale
+`Bag` and `MILSample` remain unchanged so existing experiments retain their
+current static and runtime contracts.
+
+Shared source resolution, label loading, slide intersection, collation, identity
+encoding, and slide-level gated attention are reused from the current modules.
+New classes are introduced only where the input shape or responsibility is
+genuinely different. Public constructors and return types must be fully annotated;
+unconstrained `Any`, unchecked casts, and shape-obscuring container types are
+avoided unless required at an existing third-party boundary.
+
 At initialization the dataset:
 
 1. downloads the existing split-specific embedding artifacts using the current
@@ -154,6 +170,12 @@ encoder accepts the extra leading dimensions unchanged, and the new aggregator
 reduces `(R, 21, D)` to the same slide-vector interface used by existing heads and
 losses. Existing single-scale experiments remain unchanged.
 
+Where the current `Aggregator[Bag]`, `MammaprintModule`, or collation annotations
+are unnecessarily single-scale, their generics are tightened so both flat and
+pyramid bags are accepted without weakening types globally. The change should
+make invalid dataset/aggregator pairings visible to static checking wherever the
+existing Hydra runtime boundary permits it.
+
 ## Testing
 
 Unit tests use small synthetic Parquets and patched artifact downloads. They
@@ -171,6 +193,10 @@ cover:
   per-pyramid attention normalization;
 - an end-to-end synthetic training forward pass through identity encoder,
   pyramid aggregator, and existing head.
+
+Static verification runs mypy over the touched data, typing, aggregator, and
+module files in addition to the repository's Ruff checks. Tests also assert that
+single-scale samples still pass through the unchanged path.
 
 Existing single-scale dataset and aggregator tests remain valid and their public
 configuration paths do not change.
