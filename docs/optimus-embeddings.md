@@ -51,7 +51,22 @@ The same renderer accepts `--gpu H100`. Use a distinct name such as `mammaprint-
 
 Before replacement, inspect the original pods and errors. Stop only the approved originals, verify they have stopped, then submit the reviewed H100 manifests after the required approval. Different GPU/device provenance prevents resuming an A40 run on H100 under the current exact settings check; use a separate output run and retain the original failure evidence. If migration fails, the preserved A40 manifest can be submitted under a new name after approval. This is a restart, not a transfer of work between devices.
 
-The first A40 attempts on 2026-11-28 reached model loading but H0 and H1 returned Hugging Face `GatedRepoError` / HTTP 403: the configured account was not authorized. Zero tiles were embedded in the checked failed runs. Resolve model access before resubmitting; changing GPU hardware cannot fix this. The local example launcher contains only a token placeholder, while deployed jobs obtain `HF_TOKEN` from the `huggingface-secret` reference. Do not print or extract that secret to diagnose access.
+The first A40 attempts on 2026-11-28 reached model loading but H0 and H1 returned Hugging Face `GatedRepoError` / HTTP 403: the configured account was not authorized. Zero tiles were embedded in the checked failed runs. Resolve model access before resubmitting; changing GPU hardware cannot fix this. The local example launcher contains only a token placeholder, while deployed jobs obtain `HF_TOKEN` from the `huggingface-secret` reference. Do not print credential values; reading a cluster credential for diagnosis requires explicit authorization.
+
+### Verify model-specific access
+
+Run `scripts/preprocessing/check_hf_model_access.py` before another expensive embedding attempt. It uses local Hugging Face authentication by default. When the user explicitly authorizes using a named cluster credential, supply the exact context, namespace and secret name; the script keeps the credential in memory, authenticates only to Hugging Face and prints no credential values. It returns zero only when authentication and every requested model-access check succeeds. No cluster jobs or Hugging Face settings are changed.
+
+```bash
+uv run --no-sync python -m scripts.preprocessing.check_hf_model_access \
+  --context kubas-cluster --namespace rationai-jobs-ns \
+  --secret-name huggingface-secret \
+  --models paige-ai/Virchow2 bioptimus/H-optimus-0 bioptimus/H-optimus-1
+```
+
+On 2026-11-29, following explicit user authorization to find and use the existing credential, this check authenticated successfully as `Jurge`. Virchow2 access succeeded; H-optimus-0 and H-optimus-1 both returned 403. The successful historical L1 tissue job and the failed H0 retries all referenced `huggingface-secret` key `token`. Searches of registered worktrees, additional local embedding/run files and relevant Git history found no literal alternative token. A valid credential for the earlier embedder therefore did not establish Optimus authorization. Grant the identified account access to the intended model and ensure its token has appropriate repository permissions, then rerun the check. Do not print tokens or store them in scripts, manifests or logs.
+
+Four mocked checker tests passed, covering explicit cluster targeting, model-specific denial and suppression of credential values in both success and failure reports. Ruff, skill validation and independent review passed. The real checker reproduced the result above with a `read`-role token; its nonzero exit was the expected result for denied Optimus access. No model weights were downloaded and no new GPU jobs were submitted during this investigation.
 
 ## Whole existing tiled artifact
 
