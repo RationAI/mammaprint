@@ -1,4 +1,4 @@
-"""Render one A40 L1 dataset job. Submission requires explicit project approval."""
+"""Render one A40 or H100 L1 dataset job; submission requires explicit approval."""
 
 from __future__ import annotations
 
@@ -72,6 +72,7 @@ def _script(
     batch_size: int = 1024,
     workers: int = 8,
     image: str = IMAGE,
+    gpu_type: str = "A40",
 ) -> str:
     if encoder != "virchow2":
         worker = "reembed_l1_dataset"
@@ -151,8 +152,10 @@ def _script(
             "uv sync --frozen",
             "nvidia-smi --query-gpu=name,memory.total --format=csv",
             "uv run --frozen python -c "
-            '\'import torch; assert torch.cuda.is_available(), "PyTorch CUDA is unavailable"; '
-            'assert "A40" in torch.cuda.get_device_name(0), "Expected an A40"\'',
+            + shlex.quote(
+                'import torch; assert torch.cuda.is_available(), "PyTorch CUDA is unavailable"; '
+                f'assert {gpu_type!r} in torch.cuda.get_device_name(0), "Expected {gpu_type}"'
+            ),
             shlex.join(command),
         ]
     )
@@ -176,7 +179,8 @@ def job(args: argparse.Namespace) -> dict[str, Any]:
         raise ValueError("--selection-digest must be a SHA-256 digest")
     if args.batch_size < 1 or args.workers < 0:
         raise ValueError("Use a positive batch size and nonnegative worker count")
-    gpu = resolve_gpu("A40")
+    gpu_type = getattr(args, "gpu", "A40")
+    gpu = resolve_gpu(gpu_type)
     mounts, volumes = resolve_storage(
         storages=[storage.secure.DATA, storage.secure.PROJECTS]
     )
@@ -247,6 +251,7 @@ def job(args: argparse.Namespace) -> dict[str, Any]:
                                     batch_size=args.batch_size,
                                     workers=args.workers,
                                     image=args.image,
+                                    gpu_type=gpu_type,
                                 ),
                             ],
                             "securityContext": {
@@ -269,6 +274,7 @@ def main() -> None:
     parser.add_argument("--context", default=CLUSTER)
     parser.add_argument("--namespace", default=JOB_NAMESPACE)
     parser.add_argument("--job-name")
+    parser.add_argument("--gpu", choices=("A40", "H100"), default="A40")
     parser.add_argument(
         "--source-commit", required=True, help="Local committed code to package"
     )
@@ -315,6 +321,8 @@ def main() -> None:
             if args.tissue_preparation_run_id is not None
             else "mammaprint-l1-embed-a40"
         )
+        if args.gpu != "A40":
+            args.job_name = args.job_name.removesuffix("-a40") + "-h100"
     args.source_commit = subprocess.check_output(
         [
             "git",

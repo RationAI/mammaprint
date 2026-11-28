@@ -104,3 +104,25 @@ def test_historical_renderer_still_uses_virchow2_worker():
     assert "preprocessing.create_l1_dataset" in script
     assert "--batch-size 1024" in script
     assert "preprocessing.reembed_l1_dataset" not in script
+
+
+@pytest.mark.parametrize("dataset", ["cancer_mask_5", "tissue_only"])
+def test_h100_selector_and_startup_check_match_requested_gpu(dataset):
+    args = arguments("h_optimus_1", dataset)
+    args.gpu = "H100"
+    args.job_name = f"mammaprint-l1-h1-{dataset}-h100"
+    with patch.object(
+        renderer.subprocess,
+        "check_output",
+        return_value=b"diff --git a/preprocessing/reembed_l1_dataset.py b/preprocessing/reembed_l1_dataset.py\n",
+    ):
+        manifest = renderer.job(args)
+    pod = manifest["spec"]["template"]["spec"]
+    assert pod["nodeSelector"] == {"nvidia.com/gpu.product": "NVIDIA-H100-NVL"}
+    (container,) = pod["containers"]
+    script = container["command"][2]
+    assert "Expected H100" in script
+    assert "Expected A40" not in script
+    assert container["resources"]["limits"]["nvidia.com/gpu"] == 1
+    assert "--batch-size 64" in script
+    subprocess.run(["bash", "-n"], input=script, text=True, check=True)
