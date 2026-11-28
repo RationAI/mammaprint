@@ -26,6 +26,7 @@ REVISION = "3158645804b69e3f3bc4439d4116edddf0840a72"
 COMMON_FILES = (
     "preprocessing/embedding_selection.py",
     "preprocessing/embeddings.py",
+    "preprocessing/tile_encoders.py",
     "preprocessing/resolution_embeddings.py",
     "preprocessing/embedding_artifacts.py",
 )

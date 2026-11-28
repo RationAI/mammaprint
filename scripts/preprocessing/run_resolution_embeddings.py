@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 import pyarrow.parquet as pq
 
+from preprocessing.tile_encoders import ENCODERS
+
 
 PROFILES = ((1024, 8), (512, 8), (1536, 8), (1024, 4), (1024, 12))
 
@@ -25,6 +27,8 @@ def _benchmark(args: argparse.Namespace) -> int:
             sys.executable,
             "-m",
             "preprocessing.resolution_embeddings",
+            "--encoder",
+            args.encoder,
             "--manifest",
             str(args.manifest),
             "--output",
@@ -67,6 +71,13 @@ def _compare(reference: Path, candidate: Path) -> dict[str, int | list[float]]:
         "runtime_id",
         "pilot_slides",
     )
+    for key, default in (
+        ("encoder", "virchow2"),
+        ("model_id", "paige-ai/Virchow2"),
+        ("feature_dim", 2560),
+    ):
+        if configs[0].get(key, default) != configs[1].get(key, default):
+            raise ValueError("Pilot runs must pin the same tiles, encoder, and runtime")
     if any(configs[0][key] != configs[1][key] for key in keys):
         raise ValueError("Pilot runs must pin the same tiles, encoder, and runtime")
     if (configs[0]["precision"], configs[1]["precision"]) != ("fp32", "bf16"):
@@ -113,6 +124,7 @@ def main() -> int:
     for option in ("series", "encoder-revision", "runtime-id"):
         pilot.add_argument(f"--{option}", required=True)
     pilot.add_argument("--slides", nargs="+", required=True)
+    pilot.add_argument("--encoder", choices=tuple(ENCODERS), default="virchow2")
     pilot.add_argument("--precision", choices=("fp32", "bf16"), default="fp32")
     pilot.add_argument("--batch-size", type=int)
     pilot.add_argument("--workers", type=int, default=8)

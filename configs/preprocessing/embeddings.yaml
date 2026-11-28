@@ -1,6 +1,7 @@
 # @package _global_
 
 output_dir: ${project_path}/embeddings/${dataset.name}
+tile_encoder_name: virchow2
 
 dataloader:
   batch_size: 2048  # 2048 for H100, 1024 for A40, 512 for mig-2g.20gb
@@ -20,6 +21,7 @@ metadata:
     * logs artifacts to MLflow
   hyperparameters:
     tile_encoder: ${tile_encoder._target_}
+    encoder_name: ${tile_encoder_name}
     dataset_name: ${dataset.name}
     batch_size: ${dataloader.batch_size}
     num_workers: ${dataloader.num_workers}

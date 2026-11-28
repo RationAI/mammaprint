@@ -1,0 +1,8 @@
+# @package _global_
+
+tile_encoder_name: h_optimus_1
+output_dir: ${project_path}/embeddings/${dataset.name}/${tile_encoder_name}/${tile_encoder.revision}
+tile_encoder:
+  _target_: preprocessing.tile_encoders.HOptimus
+  version: 1
+  revision: ???  # Supply a pinned Hugging Face commit SHA.

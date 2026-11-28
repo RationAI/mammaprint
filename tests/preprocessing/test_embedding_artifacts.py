@@ -3,6 +3,7 @@ from argparse import Namespace
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from mlflow import MlflowClient
 
 from preprocessing.create_l1_dataset import _selection
@@ -21,7 +22,12 @@ def test_uploaded_slides_resume_from_mlflow_without_local_embeddings(tmp_path: P
         "tile_count": 2,
         "selection_digest": "selection-sha",
     }
-    config = {"manifest_digest": "manifest-sha", "precision": "fp32"}
+    config = {
+        "manifest_digest": "manifest-sha",
+        "precision": "fp32",
+        "model_id": "bioptimus/H-optimus-0",
+        "feature_dim": 1536,
+    }
     stage = tmp_path / "initial"
     store = EmbeddingArtifacts(client, run_id, stage)
     store.prepare(config)
@@ -43,6 +49,8 @@ def test_uploaded_slides_resume_from_mlflow_without_local_embeddings(tmp_path: P
     resumed = EmbeddingArtifacts(client, run_id, restart)
     resumed.prepare(config)
     assert resumed.complete(slide)
+    with pytest.raises(ValueError, match="settings differ"):
+        resumed.prepare(config | {"model_id": "bioptimus/H-optimus-1"})
     assert not resumed.complete(slide | {"selection_digest": "different-selection"})
     report = restart / "l1_inventory.json"
     assert resumed.report(report, [slide])

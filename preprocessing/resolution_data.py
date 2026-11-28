@@ -122,6 +122,11 @@ def _inspect(args: argparse.Namespace) -> RegistrationInputs:
     l2 = load_selection_manifest(args.l2_manifest)
     production = args.l1_output / "production"
     provenance = _load(production / "run.json")
+    if provenance.get("encoder", "virchow2") != "virchow2":
+        raise ValueError(
+            "The L1/L2 comparison requires Virchow2 at both levels; "
+            "publish Optimus splits with preprocessing.split_dataset instead"
+        )
     mapping_digest = file_digest(args.data_mapping)
     if (l1["level"], l2["level"]) != (1, 2):
         raise ValueError("Expected L1 then L2 selection manifests")

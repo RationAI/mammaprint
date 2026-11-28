@@ -1,4 +1,4 @@
-"""Resumable Virchow2 worker for a frozen resolution-comparison manifest."""
+"""Resumable tile embedding worker for a frozen L1 selection manifest."""
 
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from numpy.typing import NDArray
 from torch.utils.data import DataLoader, Dataset
 
 from preprocessing.embedding_artifacts import EmbeddingArtifacts
+from preprocessing.tile_encoders import ENCODERS, create_encoder, encoder_spec
 
 
 if TYPE_CHECKING:
@@ -198,7 +199,9 @@ def _paths(output: Path, slide: dict[str, Any]) -> tuple[Path, Path]:
     )
 
 
-def is_complete(output: Path, slide: dict[str, Any]) -> bool:
+def is_complete(
+    output: Path, slide: dict[str, Any], feature_dim: int = FEATURES
+) -> bool:
     parquet, record = _paths(output, slide)
     if not (parquet.is_file() and record.is_file()):
         return False
@@ -209,7 +212,7 @@ def is_complete(output: Path, slide: dict[str, Any]) -> bool:
             completion["selection_digest"] == slide["selection_digest"]
             and metadata.num_rows == slide["tile_count"] == completion["tiles"]
             and pq.read_schema(parquet).field("embedding").type
-            == pa.list_(pa.float32(), FEATURES)
+            == pa.list_(pa.float32(), feature_dim)
             and completion["sha256"] == file_digest(parquet)
         )
     except (OSError, ValueError, KeyError, TypeError):
@@ -222,19 +225,20 @@ def _publish_slide(
     slide: dict[str, Any],
     features: np.ndarray,
     artifacts: EmbeddingArtifacts | None = None,
+    feature_dim: int = FEATURES,
 ) -> tuple[int, float]:
     from preprocessing.embedding_selection import selection_digest
 
     start = time.perf_counter()
     if (
-        features.shape != (slide["tile_count"], FEATURES)
+        features.shape != (slide["tile_count"], feature_dim)
         or not np.isfinite(features).all()
     ):
-        raise ValueError(f"Invalid Virchow2 feature array for {slide['slide_id']}")
+        raise ValueError(f"Invalid feature array for {slide['slide_id']}")
     table = _selection(selection, slide)
     if selection_digest(table) != slide["selection_digest"]:
         raise ValueError(f"Selection digest changed for {slide['slide_id']}")
-    vectors = pa.FixedSizeListArray.from_arrays(pa.array(features.ravel()), FEATURES)
+    vectors = pa.FixedSizeListArray.from_arrays(pa.array(features.ravel()), feature_dim)
     parquet, record = _paths(output, slide)
     parquet.parent.mkdir(parents=True, exist_ok=True)
     temporary = parquet.with_name(f".{parquet.name}.{uuid4().hex}")
@@ -279,11 +283,23 @@ def _read_stage(
 
 
 def _environment(args: argparse.Namespace, device: torch.device) -> dict[str, Any]:
+    spec = encoder_spec(getattr(args, "encoder", "virchow2"))
     return {
+        # Historical Virchow2 runs use this exact metadata layout for local and
+        # MLflow resume. Optimus identities must be explicit to distinguish H0/H1.
+        **(
+            {
+                "encoder": spec.name,
+                "model_id": spec.model_id,
+                "feature_dim": spec.feature_dim,
+            }
+            if spec.name != "virchow2"
+            else {}
+        ),
         "encoder_revision": args.encoder_revision,
         "runtime_id": args.runtime_id,
         "precision": args.precision,
-        "normalization": "imagenet-rgb-fp32-v1",
+        "normalization": spec.normalization,
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
         "cudnn": torch.backends.cudnn.version(),
@@ -305,6 +321,8 @@ def _infer(
     artifacts: EmbeddingArtifacts | None = None,
     view: TileView | None = None,
 ) -> None:
+    spec = encoder_spec(getattr(args, "encoder", "virchow2"))
+    feature_dim = spec.feature_dim
     dataset = ResolutionTiles(selection, slides, staged)
     multiprocessing = (
         {
@@ -325,8 +343,8 @@ def _infer(
         collate_fn=_collate,
         **multiprocessing,
     )
-    mean = torch.tensor([0.485, 0.456, 0.406], device=device) * 255
-    scale = (torch.tensor([0.229, 0.224, 0.225], device=device) * 255).reciprocal()
+    mean = torch.tensor(spec.mean, device=device) * 255
+    scale = (torch.tensor(spec.std, device=device) * 255).reciprocal()
     view_parameters = (
         [view.parameters(slide["slide_id"], device) for slide in slides]
         if view is not None and view.kind != "clean"
@@ -350,7 +368,7 @@ def _infer(
         iterator = iter(loader)
         # Input order is fixed, so at most one partially assembled slide spans batches.
         group = -1
-        features = np.empty((0, FEATURES), dtype=np.float32)
+        features = np.empty((0, feature_dim), dtype=np.float32)
         error = None
         while True:
             start = time.perf_counter()
@@ -384,6 +402,10 @@ def _infer(
                             view_parameters,
                         )
                     encoded = model(_normalize(images, mean, scale))
+                    if encoded.shape != (images.shape[0], feature_dim):
+                        raise ValueError(
+                            f"Unexpected encoder feature shape {tuple(encoded.shape)}"
+                        )
                 if events:
                     inference_end.record()
                     vectors_host = torch.empty(
@@ -409,7 +431,7 @@ def _infer(
                     group = index
                     error = None
                     features = np.empty(
-                        (slides[group]["tile_count"], FEATURES), dtype=np.float32
+                        (slides[group]["tile_count"], feature_dim), dtype=np.float32
                     )
                 if problem is None:
                     features[offset] = vectors[position]
@@ -431,6 +453,7 @@ def _infer(
                                 slide,
                                 features,
                                 artifacts,
+                                feature_dim,
                             )
                         )
         while write_queue:
@@ -438,6 +461,9 @@ def _infer(
 
 
 def _run(args: argparse.Namespace, *, view: TileView | None = None) -> int:
+    spec = encoder_spec(getattr(args, "encoder", "virchow2"))
+    if view is not None and spec.name != "virchow2":
+        raise ValueError("The historical L2 augmentation workflow requires Virchow2")
     selection = args.manifest.resolve().parent
     if view is None:
         manifest = _manifest(args.manifest)
@@ -477,6 +503,17 @@ def _run(args: argparse.Namespace, *, view: TileView | None = None) -> int:
             raise ValueError(f"Shard {args.shard} has no manifest entries")
         output = args.output / "production"
         job = f"shard-{args.shard}"
+    if spec.name != "virchow2":
+        if manifest.get("reuse_source"):
+            raise ValueError(
+                "Optimus requires a full selection, not missing-only Virchow2 tiles"
+            )
+        if any(
+            (slide["tile_extent_x"], slide["tile_extent_y"]) != (224, 224)
+            for slide in items
+            if slide["tile_count"]
+        ):
+            raise ValueError("HOptimus requires 224 x 224 source tiles")
     if args.dry_run:
         print(
             json.dumps(
@@ -491,6 +528,11 @@ def _run(args: argparse.Namespace, *, view: TileView | None = None) -> int:
                     "prefetch": args.prefetch,
                     "loader_timeout": args.loader_timeout,
                     "precision": args.precision,
+                    "encoder": spec.name,
+                    "model_id": spec.model_id,
+                    "encoder_revision": args.encoder_revision,
+                    "feature_dim": spec.feature_dim,
+                    "normalization": spec.normalization,
                     **({"tile_view": view.provenance()} if view else {}),
                 },
                 indent=2,
@@ -551,7 +593,9 @@ def _run(args: argparse.Namespace, *, view: TileView | None = None) -> int:
             for slide in items
             if slide["tile_count"]
             and not (
-                artifacts.complete(slide) if artifacts else is_complete(output, slide)
+                artifacts.complete(slide)
+                if artifacts
+                else is_complete(output, slide, spec.feature_dim)
             )
         ]
         summary = {
@@ -581,10 +625,12 @@ def _run(args: argparse.Namespace, *, view: TileView | None = None) -> int:
         }
         try:
             if pending:
-                from preprocessing.embeddings import Virchow2
-
                 encoder_start = time.perf_counter()
-                model = Virchow2(revision=args.encoder_revision).eval().to(device)
+                model = (
+                    create_encoder(spec.name, revision=args.encoder_revision)
+                    .eval()
+                    .to(device)
+                )
                 if device.type == "cuda":
                     torch.cuda.synchronize(device)
                     torch.cuda.reset_peak_memory_stats(device)
@@ -651,8 +697,9 @@ def _parser() -> argparse.ArgumentParser:
     mode.add_argument("--pilot")
     mode.add_argument("--shard", type=int)
     parser.add_argument("--pilot-slides", nargs="+")
+    parser.add_argument("--encoder", choices=tuple(ENCODERS), default="virchow2")
     parser.add_argument(
-        "--encoder-revision", required=True, help="Virchow2 HF commit SHA"
+        "--encoder-revision", required=True, help="Selected encoder's HF commit SHA"
     )
     parser.add_argument(
         "--runtime-id", required=True, help="Pinned image and software identifier"

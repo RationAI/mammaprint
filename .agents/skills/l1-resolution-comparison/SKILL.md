@@ -1,11 +1,15 @@
 ---
 name: l1-resolution-comparison
-description: Run the MammaPrint Virchow2 L1 A40 embedding pilot, resumable shards, MLflow registration, and validation-only L1/L2 MIL regression training.
+description: Run MammaPrint L1 embedding pilots and resumable shards with Virchow2 or H-optimus-0/1, or the Virchow2 MLflow registration and validation-only L1/L2 MIL comparison.
 ---
 
 # L1 resolution comparison
 
 Run from the MammaPrint repo on the pinned Linux runtime with `uv sync --frozen`, CUDA for embedding/training, the native OpenSlide library, secure DATA/PROJECTS mounts, an authenticated Hugging Face model cache or injected `HF_TOKEN`, and the approved MLflow endpoint. Use cluster-managed credentials. Check the context and namespace of the allocation against the approved target before running workload commands. The following commands run inside an existing allocation and do not submit Kubernetes jobs. Obtain explicit approval before creating any pilot, shard, publishing, training, or test job on a cluster.
+
+## Re-embed with H-optimus-0 or H-optimus-1
+
+For Optimus, follow [the re-embedding procedure](../../../docs/optimus-embeddings.md). It covers the original Hydra entry point over the existing tiled artifact, the frozen L1 worker and `scripts/preprocessing/run_resolution_embeddings.py` pilot helper, model-specific authentication, pinned revisions, dry runs, output validation, split publication and recovery. Both models produce 1,536-dimensional vectors and use their own normalization. Reuse full L1 tiles near 0.5 microns/pixel and separate output roots; missing-only Virchow2 selections cannot be reused for Optimus. The A40 launcher, historical L2 augmentation and L1/L2 comparison below remain Virchow2-specific. Preparing or rendering Optimus commands does not authorize cluster submission.
 
 ## Submit one A40 embedding job with MLflow storage
 
