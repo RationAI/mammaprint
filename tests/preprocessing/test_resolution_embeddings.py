@@ -249,3 +249,25 @@ def test_optimus_rejects_incompatible_selections(tmp_path, change, message):
     write_json(args.manifest, manifest)
     with pytest.raises(ValueError, match=message):
         _run(args)
+
+
+def test_optimus_accepts_full_tissue_with_reuse_provenance(tmp_path):
+    args = _worker_fixture(tmp_path, "h_optimus_0")
+    args.dry_run = True
+    manifest = json.loads(args.manifest.read_text())
+    del manifest["digest"]
+    manifest.update(selection_kind="full_tissue", reuse_source={"run_id": "virchow2"})
+    manifest["slides"][0]["full_tile_count"] = 1
+    manifest["digest"] = hashlib.sha256(
+        json.dumps(manifest, sort_keys=True).encode()
+    ).hexdigest()
+    write_json(args.manifest, manifest)
+    assert _run(args) == 0
+    del manifest["digest"]
+    manifest["slides"][0]["full_tile_count"] = 2
+    manifest["digest"] = hashlib.sha256(
+        json.dumps(manifest, sort_keys=True).encode()
+    ).hexdigest()
+    write_json(args.manifest, manifest)
+    with pytest.raises(ValueError, match="full selection"):
+        _run(args)

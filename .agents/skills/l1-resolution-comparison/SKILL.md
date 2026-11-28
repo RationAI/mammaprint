@@ -9,7 +9,7 @@ Run from the MammaPrint repo on the pinned Linux runtime with `uv sync --frozen`
 
 ## Re-embed with H-optimus-0 or H-optimus-1
 
-For Optimus, follow [the re-embedding procedure](../../../docs/optimus-embeddings.md). It covers the original Hydra entry point over the existing tiled artifact, the frozen L1 worker and `scripts/preprocessing/run_resolution_embeddings.py` pilot helper, model-specific authentication, pinned revisions, dry runs, output validation, split publication and recovery. Both models produce 1,536-dimensional vectors and use their own normalization. Reuse full L1 tiles near 0.5 microns/pixel and separate output roots; missing-only Virchow2 selections cannot be reused for Optimus. The A40 launcher, historical L2 augmentation and L1/L2 comparison below remain Virchow2-specific. Preparing or rendering Optimus commands does not authorize cluster submission.
+For Optimus, follow [the re-embedding procedure](../../../docs/optimus-embeddings.md). It covers the original Hydra entry point, frozen L1 worker, `scripts/preprocessing/run_resolution_embeddings.py` pilot helper, and `scripts/preprocessing/run_l1_dataset_a40.py` launcher with `preprocessing.reembed_l1_dataset`. Both models produce 1,536-dimensional vectors and use their own normalization. Reuse full L1 tiles near 0.5 microns/pixel; a full-tissue manifest may retain historical reuse provenance, but missing-only selections cannot be reused for Optimus. The launcher accepts explicit model and source-selection revisions for Optimus and retains its historical Virchow2 mode. The historical L2 augmentation and L1/L2 comparison below remain Virchow2-specific. Preparing or rendering Optimus commands does not authorize cluster submission.
 
 ## Submit one A40 embedding job with MLflow storage
 

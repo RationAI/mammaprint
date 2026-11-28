@@ -6,6 +6,7 @@ import argparse
 import base64
 import gzip
 import json
+import re
 import shlex
 import subprocess
 from pathlib import Path
@@ -63,8 +64,28 @@ def _script(
     run_id: str | None,
     *,
     tissue_preparation_run_id: str | None = None,
+    encoder: str = "virchow2",
+    encoder_revision: str = REVISION,
+    dataset: str | None = None,
+    selection_run_id: str | None = None,
+    selection_digest: str | None = None,
+    batch_size: int = 1024,
+    workers: int = 8,
+    image: str = IMAGE,
 ) -> str:
-    if tissue_preparation_run_id is not None:
+    if encoder != "virchow2":
+        worker = "reembed_l1_dataset"
+        worker_args = [
+            "--encoder",
+            encoder,
+            "--dataset",
+            dataset,
+            "--selection-run-id",
+            selection_run_id,
+            "--selection-digest",
+            selection_digest,
+        ]
+    elif tissue_preparation_run_id is not None:
         worker = "embed_l1_tissue_missing"
         worker_args = ["--preparation-run-id", tissue_preparation_run_id]
     else:
@@ -107,18 +128,19 @@ def _script(
         "--work-dir",
         "/scratch/dataset",
         "--encoder-revision",
-        REVISION,
+        encoder_revision,
         "--runtime-id",
-        f"{IMAGE}@git:{commit}",
+        f"{image}@git:{commit}",
         "--batch-size",
-        "1024",
+        str(batch_size),
         "--workers",
-        "8",
+        str(workers),
     ]
     if run_id:
         command.extend(("--run-id", run_id))
     return "\n".join(
         [
+            "set +x",
             "set -euo pipefail",
             'git config --global --replace-all url."https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/".insteadOf "ssh://git@gitlab.ics.muni.cz/"',
             'git config --global --add url."https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/".insteadOf "https://gitlab.ics.muni.cz/"',
@@ -137,6 +159,23 @@ def _script(
 
 
 def job(args: argparse.Namespace) -> dict[str, Any]:
+    if args.encoder != "virchow2":
+        if args.tissue_preparation_run_id or not all(
+            (args.dataset, args.selection_run_id, args.selection_digest)
+        ):
+            raise ValueError(
+                "Optimus requires --dataset, --selection-run-id and --selection-digest, without a missing-only preparation run"
+            )
+    elif any((args.dataset, args.selection_run_id, args.selection_digest)):
+        raise ValueError("Frozen Optimus source options require an Optimus encoder")
+    if not re.fullmatch(r"[a-fA-F0-9]{40}", args.encoder_revision):
+        raise ValueError("--encoder-revision must be a pinned model commit SHA")
+    if args.selection_digest and not re.fullmatch(
+        r"[a-fA-F0-9]{64}", args.selection_digest
+    ):
+        raise ValueError("--selection-digest must be a SHA-256 digest")
+    if args.batch_size < 1 or args.workers < 0:
+        raise ValueError("Use a positive batch size and nonnegative worker count")
     gpu = resolve_gpu("A40")
     mounts, volumes = resolve_storage(
         storages=[storage.secure.DATA, storage.secure.PROJECTS]
@@ -156,7 +195,12 @@ def job(args: argparse.Namespace) -> dict[str, Any]:
             {"name": "scratch", "emptyDir": {"sizeLimit": "32Gi"}},
         ]
     )
-    resources = {"cpu": "24", "memory": "64Gi", **gpu.limits}
+    resources = {
+        "cpu": "24",
+        "memory": "64Gi",
+        "ephemeral-storage": "40Gi",
+        **gpu.limits,
+    }
     return {
         "apiVersion": "batch/v1",
         "kind": "Job",
@@ -186,7 +230,7 @@ def job(args: argparse.Namespace) -> dict[str, Any]:
                     "containers": [
                         {
                             "name": args.job_name,
-                            "image": IMAGE,
+                            "image": args.image,
                             "imagePullPolicy": "Always",
                             "command": [
                                 "/bin/bash",
@@ -195,6 +239,14 @@ def job(args: argparse.Namespace) -> dict[str, Any]:
                                     args.source_commit,
                                     args.run_id,
                                     tissue_preparation_run_id=args.tissue_preparation_run_id,
+                                    encoder=args.encoder,
+                                    encoder_revision=args.encoder_revision,
+                                    dataset=args.dataset,
+                                    selection_run_id=args.selection_run_id,
+                                    selection_digest=args.selection_digest,
+                                    batch_size=args.batch_size,
+                                    workers=args.workers,
+                                    image=args.image,
                                 ),
                             ],
                             "securityContext": {
@@ -222,6 +274,28 @@ def main() -> None:
     )
     parser.add_argument("--run-id", help="Resume a stopped job from its MLflow run ID")
     parser.add_argument(
+        "--encoder",
+        choices=("virchow2", "h_optimus_0", "h_optimus_1"),
+        default="virchow2",
+    )
+    parser.add_argument(
+        "--encoder-revision",
+        help="Required for Optimus; defaults to the historical revision for Virchow2",
+    )
+    parser.add_argument("--dataset", choices=("cancer_mask_5", "tissue_only"))
+    parser.add_argument(
+        "--selection-run-id",
+        help="Finished MLflow run containing the full selection archive",
+    )
+    parser.add_argument("--selection-digest", help="Pinned full selection SHA-256")
+    parser.add_argument(
+        "--batch-size", type=int, help="Defaults to 64 for Optimus, 1024 for Virchow2"
+    )
+    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument(
+        "--image", default=IMAGE, help="Prefer a pinned registry digest"
+    )
+    parser.add_argument(
         "--tissue-preparation-run-id",
         help="Embed the missing features from this completed L1 tissue preparation",
     )
@@ -229,6 +303,12 @@ def main() -> None:
         "--submit", action="store_true", help="Create this job after explicit approval"
     )
     args = parser.parse_args()
+    if args.encoder_revision is None:
+        if args.encoder != "virchow2":
+            parser.error("Optimus requires an explicit --encoder-revision")
+        args.encoder_revision = REVISION
+    if args.batch_size is None:
+        args.batch_size = 1024 if args.encoder == "virchow2" else 64
     if args.job_name is None:
         args.job_name = (
             "mammaprint-l1-embed-tissue"

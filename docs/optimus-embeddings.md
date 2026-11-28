@@ -8,7 +8,42 @@ Run on the pinned project checkout with `uv sync --frozen`, CUDA for embedding, 
 
 Set `OPTIMUS_SHA` to the 40-character Hugging Face commit of the selected model, not a Git revision from this repository. Use the same model and SHA throughout a dataset. Both models expect 224 x 224 RGB tiles near 0.5 microns/pixel. The configured L1 scale is 0.485 microns/pixel; inspect realized slide geometry before a run. L2 at 0.97 microns/pixel is a different scale experiment, not equivalent input. No resizing or new tile sampling is silently applied.
 
-The commands below are workload commands for an existing authorized environment. For a cluster, verify the actual context and namespace against the approved target and obtain explicit approval for each job submission. These instructions do not authorize submission. Keep the existing Virchow2-only A40 launcher and missing-only tissue-reuse workflow on Virchow2.
+For a cluster, verify the actual context and namespace against the approved target and obtain explicit approval for each exact job submission. These instructions do not authorize submission. The A40 launcher supports the frozen Optimus route below as well as its historical Virchow2 mode. Keep the missing-only tissue-reuse workflow on Virchow2.
+
+## Four A40 jobs over the existing frozen samples
+
+Use `scripts/preprocessing/run_l1_dataset_a40.py` to render one job for each encoder/dataset pair. The new `preprocessing.reembed_l1_dataset` worker downloads and validates the completed source run's full frozen archive, preserves all coordinates and mask scores, and creates a separate MLflow output run. Its `--dry-run` mode reads and validates the source without creating an MLflow run; the renderer defaults to printing JSON without contacting the cluster.
+
+The source manifests were checked read-only against MLflow on 2026-11-28:
+
+| Dataset | Frozen source run | Selection digest | Tiles / nonempty slides |
+| --- | --- | --- | ---: |
+| `cancer_mask_5` | `6d2c5bc4b2de4f2b9ef5987a163f2518` | `aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d` | 5,929,095 / 2,040 |
+| `tissue_only` | `cfbae6145c974e289b4c9f9793e41a99` | `8063de9f4958357eb9e05ebd31449595dcf699962b932759be440d09a2e9c72d` | 6,047,856 / 2,042 |
+
+Both source runs are FINISHED in experiment 3. Their full selections use cap 3,000, seed 42, one shard and zero missing mask scores. The realized physical scales range from about 0.468 to 0.486 microns/pixel. The source paths include both `/mnt/data/MOU/breast/mammaprint` and `/mnt/projects/quality_control/resampled_mammaprint`; the launcher mounts DATA and PROJECTS read-only.
+
+The model revisions resolved from Hugging Face are H0 `c0891d98f28e4c6554bae192a6ddd71751e0c03b` and H1 `73eae5560d9850d978f7289a1585a91a90dd7cf1`. Access is gated per model and has not been verified with the cluster credential. The manifest references `huggingface-secret` without extracting it locally. If model loading fails with an access error, the job reports failure in its new output run; do not change the source run or retry until access is resolved.
+
+For example, render H0 cancer with the completed local source commit. Substitute the second dataset's source identity and/or the H1 model identity for the remaining three jobs:
+
+```bash
+uv run --no-sync python -m scripts.preprocessing.run_l1_dataset_a40 \
+  --source-commit "$OPTIMUS_CODE_SHA" \
+  --context kubas-cluster --namespace rationai-jobs-ns \
+  --job-name mammaprint-l1-h0-cancer-a40 \
+  --encoder h_optimus_0 \
+  --encoder-revision c0891d98f28e4c6554bae192a6ddd71751e0c03b \
+  --dataset cancer_mask_5 \
+  --selection-run-id 6d2c5bc4b2de4f2b9ef5987a163f2518 \
+  --selection-digest aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d \
+  --image cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef \
+  --batch-size 64 --workers 8 > mammaprint-l1-h0-cancer-a40.json
+```
+
+Each job requests one full A40, 24 CPUs, 64 GiB RAM, 40 GiB ephemeral storage, 12 GiB shared memory and 32 GiB scratch. Batch 64 and FP32 are conservative starting settings, not measured Optimus throughput. Four jobs mean up to four A40s, 96 CPUs and 256 GiB RAM concurrently; total work is 23,953,902 tiles. Feature vectors alone occupy about 137.1 GiB across the four outputs before Parquet overhead and compression. GPU hours remain unmeasured. The jobs perform embedding only, including the existing test coordinates; they do not fit models or score test labels.
+
+Inspect the exact JSON, pinned code/model/selection identities, mounts, resource requests and secret references. After approval of those exact four manifests, submit each with `kubectl --context kubas-cluster --namespace rationai-jobs-ns create -f <manifest.json>`. Use `job logs <job-name>` to observe startup and record each new MLflow run ID. Expect the existing `selection/`, `embeddings/`, `complete/`, and `metadata/l1_inventory.json` layout. To resume, confirm the previous pod stopped, render a new job name with the same inputs, runtime, image and model SHA plus `--run-id <output-run>`, and obtain approval for the replacement submission. The worker uses fresh pod-local scratch and reuses only matching uploaded receipts. Source selections and original Virchow2 outputs are read-only and provide rollback; retain the output runs and failure inventories until reviewed.
 
 ## Whole existing tiled artifact
 
@@ -82,3 +117,5 @@ uv run --no-sync --with pytest --with openslide-bin python -c \
 ```
 
 Preloading the repository package avoids its existing name collision with `tests/preprocessing`. These checks used mocked encoders and WSI reads; no model weights, actual GPU inference, remote jobs or cluster submissions were run. Real-model parity, performance and hardware sizing remain to be measured in a separately authorized pilot.
+
+The four-job launcher and frozen-source worker subsequently passed 71 preprocessing/renderer tests, Ruff checks, Bash syntax checks, CLI checks and independent code review. Read-only `preprocessing.reembed_l1_dataset --dry-run` calls downloaded both real selection archives and validated every tile-table digest, reproducing the counts above without creating MLflow runs or cluster jobs. These source checks do not verify current WSI bytes, model-weight access or GPU inference.

@@ -504,7 +504,12 @@ def _run(args: argparse.Namespace, *, view: TileView | None = None) -> int:
         output = args.output / "production"
         job = f"shard-{args.shard}"
     if spec.name != "virchow2":
-        if manifest.get("reuse_source"):
+        if manifest.get("reuse_source") and (
+            manifest.get("selection_kind") != "full_tissue"
+            or any(
+                slide.get("full_tile_count") != slide["tile_count"] for slide in items
+            )
+        ):
             raise ValueError(
                 "Optimus requires a full selection, not missing-only Virchow2 tiles"
             )
