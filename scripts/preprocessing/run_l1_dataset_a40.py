@@ -33,7 +33,7 @@ COMMON_FILES = (
 )
 
 
-def _environment() -> list[dict[str, Any]]:
+def _environment(hf_secret_name: str = "huggingface-secret") -> list[dict[str, Any]]:
     def secret(name: str, secret_name: str, key: str) -> dict[str, Any]:
         return {
             "name": name,
@@ -53,7 +53,7 @@ def _environment() -> list[dict[str, Any]]:
         {"name": "HF_HOME", "value": "/scratch/huggingface"},
         {"name": "UV_CACHE_DIR", "value": "/scratch/uv-cache"},
         {"name": "GIT_CONFIG_GLOBAL", "value": "/scratch/gitconfig"},
-        secret("HF_TOKEN", "huggingface-secret", "token"),
+        secret("HF_TOKEN", hf_secret_name, "token"),
         secret("VCS_USER", "gitlab-deploy-token", "username"),
         secret("VCS_PASSWORD", "gitlab-deploy-token", "password"),
     ]
@@ -260,7 +260,10 @@ def job(args: argparse.Namespace) -> dict[str, Any]:
                             },
                             "resources": {"requests": resources, "limits": resources},
                             "volumeMounts": volume_mounts,
-                            "env": _environment(),
+                            "env": _environment(
+                                getattr(args, "hf_secret_name", None)
+                                or "huggingface-secret"
+                            ),
                         }
                     ],
                 }
@@ -275,6 +278,16 @@ def main() -> None:
     parser.add_argument("--namespace", default=JOB_NAMESPACE)
     parser.add_argument("--job-name")
     parser.add_argument("--gpu", choices=("A40", "H100"), default="A40")
+    auth = parser.add_mutually_exclusive_group()
+    auth.add_argument(
+        "--hf-token-env",
+        metavar="ENV_VAR",
+        help="Use this exported local token; --submit creates a dedicated per-job Secret after checking model access",
+    )
+    auth.add_argument(
+        "--hf-secret-name",
+        help="Use an existing cluster Secret instead (default: huggingface-secret)",
+    )
     parser.add_argument(
         "--source-commit", required=True, help="Local committed code to package"
     )
@@ -323,6 +336,10 @@ def main() -> None:
         )
         if args.gpu != "A40":
             args.job_name = args.job_name.removesuffix("-a40") + "-h100"
+    if args.hf_token_env:
+        args.hf_secret_name = f"{args.job_name}-hf"
+    elif args.hf_secret_name is None:
+        args.hf_secret_name = "huggingface-secret"
     args.source_commit = subprocess.check_output(
         [
             "git",
@@ -334,8 +351,17 @@ def main() -> None:
         cwd=ROOT,
         text=True,
     ).strip()
-    manifest = json.dumps(job(args), indent=2)
+    payload = job(args)
+    manifest = json.dumps(payload, indent=2)
     if args.submit:
+        if args.hf_token_env:
+            from scripts.preprocessing.hf_job_auth import submit_with_local_token
+
+            try:
+                submit_with_local_token(args, payload)
+            except (ValueError, RuntimeError) as exc:
+                parser.exit(1, f"{exc}\n")
+            return
         subprocess.run(
             [
                 "kubectl",

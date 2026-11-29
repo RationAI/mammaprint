@@ -1,4 +1,6 @@
+import json
 import subprocess
+import sys
 from argparse import Namespace
 from unittest.mock import patch
 
@@ -126,3 +128,75 @@ def test_h100_selector_and_startup_check_match_requested_gpu(dataset):
     assert container["resources"]["limits"]["nvidia.com/gpu"] == 1
     assert "--batch-size 64" in script
     subprocess.run(["bash", "-n"], input=script, text=True, check=True)
+
+
+def test_local_token_manifest_contains_only_dedicated_secret_reference():
+    args = arguments()
+    args.hf_secret_name = args.job_name + "-hf"
+    with patch.object(
+        renderer.subprocess,
+        "check_output",
+        return_value=b"diff --git a/preprocessing/reembed_l1_dataset.py b/preprocessing/reembed_l1_dataset.py\n",
+    ):
+        manifest = renderer.job(args)
+    (container,) = manifest["spec"]["template"]["spec"]["containers"]
+    (hf_env,) = [item for item in container["env"] if item["name"] == "HF_TOKEN"]
+    assert hf_env == {
+        "name": "HF_TOKEN",
+        "valueFrom": {"secretKeyRef": {"name": args.hf_secret_name, "key": "token"}},
+    }
+
+
+@pytest.mark.parametrize("submit", [False, True])
+def test_cli_local_token_mode_never_uses_legacy_submission(submit, capsys):
+    argv = [
+        "run_l1_dataset_a40",
+        "--source-commit",
+        "a" * 40,
+        "--job-name",
+        "local-token-test",
+        "--encoder",
+        "h_optimus_0",
+        "--encoder-revision",
+        "b" * 40,
+        "--dataset",
+        "tissue_only",
+        "--selection-run-id",
+        "c" * 32,
+        "--selection-digest",
+        "d" * 64,
+        "--hf-token-env",
+        "HF_TOKEN",
+    ]
+    if submit:
+        argv.append("--submit")
+    patch_bytes = b"diff --git a/preprocessing/reembed_l1_dataset.py b/preprocessing/reembed_l1_dataset.py\n"
+    with (
+        patch.object(sys, "argv", argv),
+        patch.object(
+            renderer.subprocess,
+            "check_output",
+            side_effect=["a" * 40 + "\n", patch_bytes],
+        ),
+        patch.object(renderer.subprocess, "run") as legacy_submit,
+        patch(
+            "scripts.preprocessing.hf_job_auth.submit_with_local_token"
+        ) as local_submit,
+    ):
+        renderer.main()
+    legacy_submit.assert_not_called()
+    if submit:
+        local_submit.assert_called_once()
+        args, manifest = local_submit.call_args.args
+        assert args.hf_token_env == "HF_TOKEN"
+        assert args.hf_secret_name == "local-token-test-hf"
+    else:
+        local_submit.assert_not_called()
+        manifest = json.loads(capsys.readouterr().out)
+    env = manifest["spec"]["template"]["spec"]["containers"][0]["env"]
+    assert (
+        next(item for item in env if item["name"] == "HF_TOKEN")["valueFrom"][
+            "secretKeyRef"
+        ]["name"]
+        == "local-token-test-hf"
+    )

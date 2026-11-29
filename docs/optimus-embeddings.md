@@ -25,6 +25,52 @@ Both source runs are FINISHED in experiment 3. Their full selections use cap 3,0
 
 The model revisions resolved from Hugging Face are H0 `c0891d98f28e4c6554bae192a6ddd71751e0c03b` and H1 `73eae5560d9850d978f7289a1585a91a90dd7cf1`. Access is gated per model and has not been verified with the cluster credential. The manifest references `huggingface-secret` without extracting it locally. If model loading fails with an access error, the job reports failure in its new output run; do not change the source run or retry until access is resolved.
 
+For an exported token on the submitting machine, use the local-token mode below instead of the default cluster credential. The later access checks recorded below found that the default cluster credential was valid for Virchow2 but denied Optimus.
+
+### Use the token exported in the submitting terminal
+
+Pass `--hf-token-env HF_TOKEN` to the launcher. It reads that exact variable from the local terminal process and checks the selected model's access before creating any cluster resource. If the variable is missing or access is denied, submission stops; it never falls back to a cached login or the old cluster Secret. A terminal variable exported after an agent process started is not necessarily visible inside that existing agent process, so run this command in the terminal where the token is exported.
+
+On `--submit`, the helper `scripts/preprocessing/hf_job_auth.py` creates an immutable Secret named `<job-name>-hf` in the explicitly selected namespace, then creates the Job with an `HF_TOKEN` reference to that Secret. The token is sent through the Kubernetes API in memory, not placed in command arguments, printed Job JSON, Git or local files. It does not modify the shared `huggingface-secret`. The helper links the new Secret to the Job so it is garbage-collected when the Job is deleted. Your Kubernetes account must be allowed to create Jobs and Secrets and patch Secret metadata in the chosen namespace.
+
+Run these commands from the repository on the submitting machine, with `HF_TOKEN` already exported. This submits H0 cancer and tissue jobs on A40 with the same frozen samples, model revision, image, FP32 and batch settings:
+
+```bash
+bash <<'SH'
+set -euo pipefail
+: "${HF_TOKEN:?Export HF_TOKEN in this terminal first}"
+OPTIMUS_CODE=$(git rev-parse HEAD)
+OPTIMUS_STAMP=$(date +%Y%m%d-%H%M%S)
+while read -r label dataset source digest; do
+  uv run --no-sync python -m scripts.preprocessing.run_l1_dataset_a40 \
+    --source-commit "$OPTIMUS_CODE" \
+    --context kubas-cluster --namespace rationai-jobs-ns \
+    --job-name "mammaprint-h0-${label}-a40-${OPTIMUS_STAMP}" \
+    --gpu A40 --encoder h_optimus_0 \
+    --encoder-revision c0891d98f28e4c6554bae192a6ddd71751e0c03b \
+    --dataset "$dataset" --selection-run-id "$source" --selection-digest "$digest" \
+    --image cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef \
+    --batch-size 64 --workers 8 --hf-token-env HF_TOKEN --submit
+done <<'DATASETS'
+cancer cancer_mask_5 6d2c5bc4b2de4f2b9ef5987a163f2518 aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
+tissue tissue_only cfbae6145c974e289b4c9f9793e41a99 8063de9f4958357eb9e05ebd31449595dcf699962b932759be440d09a2e9c72d
+DATASETS
+SH
+```
+
+For local access verification alone, omit all cluster options:
+
+```bash
+uv run --no-sync python -m scripts.preprocessing.check_hf_model_access \
+  --models bioptimus/H-optimus-0
+```
+
+To inspect Job JSON, omit `--submit`; the local-token renderer prints only the dedicated Secret reference and creates nothing. Execute the launcher with `--submit` afterward rather than submitting that JSON directly, because the credential Secret must also be created. Reuse the same job name between inspection and submission. Existing cluster-secret mode remains available with `--hf-secret-name NAME` and is mutually exclusive with `--hf-token-env`.
+
+If Secret creation fails, no Job is created and API error bodies are suppressed. If Job creation is unconfirmed after a network/API error, the helper keeps the Secret because the Job may already exist: inspect the exact job name before retrying or removing its credential. If setting the cleanup owner reference fails, the Job remains submitted and the helper prints only the Secret name; delete that Secret manually after the Job has stopped. Never delete a credential used by a running Job.
+
+Local-token submission was verified with 23 mocked authentication/renderer/API tests, Ruff checks, Bash syntax checks and independent review. Tests cover exact environment selection, no fallback, no cluster writes on denied access, dedicated Secret routing, ownership metadata and suppression of plaintext/base64 credentials in API errors and DEBUG response logs. The real exported token was not tested because this agent process had no `HF_TOKEN`; no real Secrets or Jobs were created during these checks.
+
 For example, render H0 cancer with the completed local source commit. Substitute the second dataset's source identity and/or the H1 model identity for the remaining three jobs:
 
 ```bash
