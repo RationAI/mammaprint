@@ -1,0 +1,20 @@
+# @package dataset.levels.2
+# Verified 2026-12-02: 1,428 slides, 11,436,024 tiles, coordinates, schema and SHA-256.
+# Clean splits reuse archived L2 embeddings. Encoder parity remains to be
+# confirmed before interpreting augmentation comparisons.
+defaults:
+- /data/levels/l2@_here_
+- _self_
+name: l2_cancer_mask_5_rotation
+uris:
+  train: mlflow-artifacts:/3/b88229631c214c8e8d1161ce5f2ef23b/artifacts/l2_cancer_mask_5_embed_train
+  val: mlflow-artifacts:/3/d47d498ad0524ad2b14a140779a66e4f/artifacts/l2_cancer_mask_5_embed_val
+  train_augmented: /mnt/projects/mammaprint/l2-augmentation-v1/outputs/rotation/production/embeddings
+  test: mlflow-artifacts:/3/b1e75bf1510a4dc581d1c60ae4a061c5/artifacts/l2_cancer_mask_5_embed_test
+augmentation:
+  kind: rotation
+  recipe: he-od-residual-0.90-1.10-cardinal-v1
+  seed: 42
+  split: train
+  encoder_revision: 3158645804b69e3f3bc4439d4116edddf0840a72
+  manifest_digest: 8bc61bbd05280e19cddf4fbf375996bfdbad235ae34583aaad5f6ee148671d8a
