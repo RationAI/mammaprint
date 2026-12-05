@@ -1,0 +1,13 @@
+# @package dataset.levels.2
+# Tissue-only Virchow2 embeddings restricted to tiles with blur, folding, and residual clean area each > 0.90.
+# Uses the existing slide splits and keeps the original embedding vectors.
+defaults:
+  - /data/levels/l2@_here_
+  - _self_
+
+name: l2_tissue_only_qc_uniform90_embed
+uris:
+  all: "mlflow-artifacts:/3/9faebf69099641ecaf93d9f77144b2bf/artifacts/embeddings"
+  train: "mlflow-artifacts:/3/9faebf69099641ecaf93d9f77144b2bf/artifacts/embeddings_train"
+  val: "mlflow-artifacts:/3/9faebf69099641ecaf93d9f77144b2bf/artifacts/embeddings_val"
+  test: "mlflow-artifacts:/3/9faebf69099641ecaf93d9f77144b2bf/artifacts/embeddings_test"
