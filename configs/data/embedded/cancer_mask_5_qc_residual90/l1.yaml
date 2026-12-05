@@ -1,0 +1,14 @@
+# @package dataset.levels.1
+# CM5 Virchow2 embeddings restricted to tiles with residual clean area > 0.90.
+# Uses the existing slide splits and keeps the original embedding vectors.
+defaults:
+  - /data/levels/l1@_here_
+  - _self_
+
+name: l1_qc_only_residual09_embed
+stride: 224
+uris:
+  all: "mlflow-artifacts:/3/00d04333a34c4fcca0d66f1ecce52316/artifacts/cancer_mask_5_qc_residual90/embeddings"
+  train: "mlflow-artifacts:/3/00d04333a34c4fcca0d66f1ecce52316/artifacts/cancer_mask_5_qc_residual90/embeddings_train"
+  val: "mlflow-artifacts:/3/00d04333a34c4fcca0d66f1ecce52316/artifacts/cancer_mask_5_qc_residual90/embeddings_val"
+  test: "mlflow-artifacts:/3/00d04333a34c4fcca0d66f1ecce52316/artifacts/cancer_mask_5_qc_residual90/embeddings_test"

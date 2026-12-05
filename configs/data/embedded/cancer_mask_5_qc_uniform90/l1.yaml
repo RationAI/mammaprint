@@ -1,0 +1,14 @@
+# @package dataset.levels.1
+# CM5 Virchow2 embeddings restricted to tiles with blur, folding, and residual clean area each > 0.90.
+# Uses the existing slide splits and keeps the original embedding vectors.
+defaults:
+  - /data/levels/l1@_here_
+  - _self_
+
+name: l1_qc_only_blur09_folding09_residual09_embed
+stride: 224
+uris:
+  all: "mlflow-artifacts:/3/1e93965a3425430ab3824e38a675eb71/artifacts/cancer_mask_5_qc_uniform90/embeddings"
+  train: "mlflow-artifacts:/3/1e93965a3425430ab3824e38a675eb71/artifacts/cancer_mask_5_qc_uniform90/embeddings_train"
+  val: "mlflow-artifacts:/3/1e93965a3425430ab3824e38a675eb71/artifacts/cancer_mask_5_qc_uniform90/embeddings_val"
+  test: "mlflow-artifacts:/3/1e93965a3425430ab3824e38a675eb71/artifacts/cancer_mask_5_qc_uniform90/embeddings_test"

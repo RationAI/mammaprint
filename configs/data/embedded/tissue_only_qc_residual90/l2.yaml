@@ -1,0 +1,13 @@
+# @package dataset.levels.2
+# Tissue-only Virchow2 embeddings restricted to tiles with residual clean area > 0.90.
+# Uses the existing slide splits and keeps the original embedding vectors.
+defaults:
+  - /data/levels/l2@_here_
+  - _self_
+
+name: l2_tissue_only_qc_residual90_embed
+uris:
+  all: "mlflow-artifacts:/3/8a79b450d8244f888ae86b67af6c4d2c/artifacts/embeddings"
+  train: "mlflow-artifacts:/3/8a79b450d8244f888ae86b67af6c4d2c/artifacts/embeddings_train"
+  val: "mlflow-artifacts:/3/8a79b450d8244f888ae86b67af6c4d2c/artifacts/embeddings_val"
+  test: "mlflow-artifacts:/3/8a79b450d8244f888ae86b67af6c4d2c/artifacts/embeddings_test"
