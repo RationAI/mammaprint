@@ -1,7 +1,6 @@
 # @package dataset.levels.1
 # H-optimus-0 embeddings of the frozen L1 cancer > 0.5 sample (1536 features).
 # Encoder revision: c0891d98f28e4c6554bae192a6ddd71751e0c03b
-# Train, validation, and test artifacts are pending publication.
 defaults:
   - /data/levels/l1@_here_
   - _self_
@@ -10,3 +9,6 @@ name: l1_cancer_mask_5_h_optimus_0_embed
 stride: 224
 uris:
   all: "mlflow-artifacts:/3/c06450fa344141d5ad2799f4f60cade3/artifacts/embeddings"
+  train: "mlflow-artifacts:/3/c693c70835424cf08f45222a275441e7/artifacts/l1_cancer_mask_5_h_optimus_0_embed_train"
+  val: "mlflow-artifacts:/3/c693c70835424cf08f45222a275441e7/artifacts/l1_cancer_mask_5_h_optimus_0_embed_val"
+  test: "mlflow-artifacts:/3/c693c70835424cf08f45222a275441e7/artifacts/l1_cancer_mask_5_h_optimus_0_embed_test"
