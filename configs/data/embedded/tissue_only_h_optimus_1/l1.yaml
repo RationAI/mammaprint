@@ -1,7 +1,6 @@
 # @package dataset.levels.1
 # H-optimus-1 embeddings of the frozen L1 tissue/QC sample (1536 features).
 # Encoder revision: 73eae5560d9850d978f7289a1585a91a90dd7cf1
-# Train, validation, and test artifacts are pending publication.
 defaults:
   - /data/levels/l1@_here_
   - _self_
@@ -10,3 +9,6 @@ name: l1_tissue_only_h_optimus_1_embed
 stride: 224
 uris:
   all: "mlflow-artifacts:/3/ba16f34b1480416598582bb905ef2385/artifacts/embeddings"
+  train: "mlflow-artifacts:/3/76d6501d3f954efabae3778075273ea5/artifacts/l1_tissue_only_h_optimus_1_embed_train"
+  val: "mlflow-artifacts:/3/76d6501d3f954efabae3778075273ea5/artifacts/l1_tissue_only_h_optimus_1_embed_val"
+  test: "mlflow-artifacts:/3/76d6501d3f954efabae3778075273ea5/artifacts/l1_tissue_only_h_optimus_1_embed_test"
