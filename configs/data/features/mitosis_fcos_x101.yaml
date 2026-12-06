@@ -1,0 +1,56 @@
+# @package dataset.features.mitosis
+# Slide-level mitotic density from the MIDOG++ FCOS-x101 detector, run at L0
+# (~0.24 µm/px) on 1024-px fields inside CM5 cancer (heatmap p > 0.5).
+# TRAIN SPLIT ONLY (1,428 slides). Validation and test were not run.
+# Datasheet: outputs/2026-12-06-mitosis-fcos/DATASET_CARD.md
+# Pre-registration: outputs/2026-12-06-mitosis-fcos/preregistration.md
+name: mitosis_fcos_x101_cm5_l0
+level: 0
+splits: [train]
+detector:
+  checkpoint_sha256: 11d573409b6a761edc03946b1f7b88443d00df0db1c2e07989a27a0bda66c33e
+  positive_threshold: 0.548   # frozen; candidates >= 0.2 are stored
+  score_floor: 0.2
+source:
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518   # CM5 frozen L1 selection
+  heatmap_run_id: 70b1c915966d43e3b5be46668075bd93
+  worker_sha256: d6cf2ca01ae4   # prefix; full value in each run's tags
+  source_commit: e7b1827ce5c8b2e52173baacdd161ba0c72ad6ba
+# Local merged per-slide table (all 32 shards); sha256 0e40f2ff674d50b7c3cb57e54c67bcc91178a580aee6a25fb9f6798dd277f358
+summary_path: outputs/2026-12-06-mitosis-fcos/full-summary.parquet
+primary_feature: density_per_mm2
+# Per-shard MLflow runs (experiment 3, tag workflow=mitosis-fcos-detection).
+# Each holds summary.parquet, run.json and slides/<slide_id>/{fields,detections}.parquet
+shard_runs:
+  "0": "f5504ee8d2444e0995f2e682ff2f4ff9"
+  "1": "f2a69f32bd014c3b9f6d05ed91612625"
+  "2": "dd1c5197eaee41178f2068ce5275bf34"
+  "3": "0a4821008260431ab5d7da66f0321866"
+  "4": "ab04a592d4ce4b449540795e9c7c60e8"
+  "5": "498e8ab030354df983d937ba1073ee03"
+  "6": "96a23e42ca394dde907ebe1544f432d7"
+  "7": "b9ab5955096b496a93e64d2a773e0b3c"
+  "8": "53bb63b7fdc1459b9688ff2d19be00a9"
+  "9": "c224c369ef99458bb4bb12fef4b6b92b"
+  "10": "79aa4d126a4f4ed9ad60d005aa98fece"
+  "11": "03648f975d35419fa6f29482f8ede5eb"
+  "12": "f6ca8bb0726348ad95a1db0aa8ba0c9f"
+  "13": "e621db8399f6427dbc5434f74abf8cef"
+  "14": "53a9441f4555464fb29278f3bde882c5"
+  "15": "a5e9666991124796a46b121e4435cab1"
+  "16": "0c62217c997041339e258d36a507f0dd"
+  "17": "6140cfed0aeb480e8f0b52bad6eb68cc"
+  "18": "bf6b859aebe64c909a7ec7a1fbc97c1c"
+  "19": "85c9d36fa072452081444b67101aa390"
+  "20": "ab7865626f984135aa5c73584b08e252"
+  "21": "99b0944cbd874fb2a1e2555280ed6b74"
+  "22": "f477381fb30642ffb115f0ada7c9e1f7"
+  "23": "e4c645b4b6b64a9f8cd01f64027c6834"
+  "24": "36b4792ef2c94923a8e25d73e717f403"
+  "25": "96a8d2e582064609ae380b6ffbfaecb1"
+  "26": "04b44df4c0504147bc3e623688dd2991"
+  "27": "13b8bb47a1534e8a993746e06a5bfca3"
+  "28": "42c6f7ccf35f453b94a990ef4d43d609"
+  "29": "2be1713a05424954aeca0f30ebfb2ee7"
+  "30": "9ae26d377a794330b2f7cbcf753d7556"
+  "31": "cc65d74fcd524fe4bb98020a2a5c0b2d"
