@@ -9,6 +9,7 @@ from contextlib import redirect_stdout
 from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -421,7 +422,10 @@ class TestTileRemovalReport(unittest.TestCase):
             methods=("leave_one_out",),
         )
         url = _publish_new(fake, args, _RATIONAI, self.provenance)
-        self.assertIn("view=report.html", url)
+        self.assertEqual(
+            parse_qs(urlsplit(url).query)["view"],
+            [f"/secure_mlflow/{_EXPERIMENT}/{_RUN_ID}/artifacts/{_ARTIFACT}"],
+        )
         self.assertEqual(fake.tags["report.artifact"], _ARTIFACT)
         self.assertEqual(fake.artifacts[_ARTIFACT], _RATIONAI)
         _publish_new(fake, args, _RATIONAI, self.provenance)

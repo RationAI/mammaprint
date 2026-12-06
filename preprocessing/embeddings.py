@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, cast
@@ -38,6 +39,12 @@ def _pin_output(dest: Path, identity: dict[str, Any]) -> None:
             write_json(settings, identity)
 
 
+def in_shard(slide_name: str, index: int, count: int) -> bool:
+    """Assign a slide to one of ``count`` shards by a stable hash of its stem."""
+    digest = hashlib.sha256(slide_name.encode()).digest()
+    return int.from_bytes(digest[:8], "big") % count == index
+
+
 def save_embeddings(
     slide_tiles_embeddings: torch.Tensor,
     slide_tiles_x: torch.Tensor,
@@ -74,6 +81,11 @@ def embed_dataset(config: DictConfig, logger: MLFlowLogger) -> None:
     from ml.data.datasets import SlideDataset
 
     dest = Path(config.output_dir)
+    shard = config.get("shard") or {}
+    shard_count = int(shard.get("count", 1))
+    shard_index = int(shard.get("index", 0))
+    if shard_count < 1 or not 0 <= shard_index < shard_count:
+        raise ValueError("Require 0 <= shard.index < shard.count")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     tile_encoder: Virchow2 | HOptimus = hydra.utils.instantiate(config.tile_encoder)
     tile_encoder = tile_encoder.to(device)
@@ -93,7 +105,13 @@ def embed_dataset(config: DictConfig, logger: MLFlowLogger) -> None:
         uris=[config.dataset.path],
         transforms=A.Compose([A.Normalize(mean=spec.mean, std=spec.std)]),
     )
+    if shard_count > 1:
+        # Shards share one output directory; each embeds a disjoint slide subset.
+        dataset.slides = dataset.slides.filter(
+            lambda slide: in_shard(Path(slide["path"]).stem, shard_index, shard_count)
+        )
     failures = []
+    embedded = []
 
     # Process each slide's tiles separately so embeddings can be saved per-slide
     for tile_dataset in tqdm(dataset.generate_datasets(), desc="Slides"):
@@ -102,6 +120,7 @@ def embed_dataset(config: DictConfig, logger: MLFlowLogger) -> None:
 
         if embeddings_path.exists():
             print(f"Embeddings for slide {slide_name} already exist, skipping...")
+            embedded.append(slide_name)
             continue
 
         try:
@@ -142,13 +161,30 @@ def embed_dataset(config: DictConfig, logger: MLFlowLogger) -> None:
                 slide_tiles_y,
                 embeddings_path,
             )
+            embedded.append(slide_name)
 
         except Exception as e:
             failures.append(slide_name)
             print(f"Error processing slide {slide_name}: {e}")
 
     logger.log_artifacts(str(dest / "metadata"), artifact_path="metadata")
-    logger.log_artifacts(str(dest), artifact_path="embeddings")
+    if shard_count == 1:
+        logger.log_artifacts(str(dest), artifact_path="embeddings")
+    else:
+        # Uploading the shared directory from every shard would duplicate and race;
+        # record this shard's slides and publish the directory once all shards finish.
+        receipt = dest / "shards" / f"shard-{shard_index}-of-{shard_count}.json"
+        write_json(
+            receipt,
+            {
+                "shard_index": shard_index,
+                "shard_count": shard_count,
+                "output_dir": str(dest),
+                "embedded": sorted(embedded),
+                "failures": sorted(failures),
+            },
+        )
+        logger.log_artifact(str(receipt), artifact_path="shards")
     if failures:
         raise RuntimeError(f"Failed to embed {len(failures)} slide(s): {failures}")
 

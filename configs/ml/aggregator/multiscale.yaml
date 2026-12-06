@@ -1,0 +1,13 @@
+# Encode + fuse aligned multi-level tiles per region, then pool regions.
+# Owns the multi-scale path: it holds the real `encoder` (applied per level), so the
+# module-level encoder is set to identity in a multiscale experiment (no double-encode).
+_target_: ml.models.aggregators.MultiScaleMIL
+feature_dim: ${feature_dim}
+fusion: mean  # "concat"/"attention" are extension points
+encoder:
+  _target_: ml.models.encoders.IdentityEncoder  # identity for embeddings; swap for a backbone on raw tiles
+  out_dim: ${feature_dim}
+region_pool:
+  _target_: ml.models.aggregators.AttentionMIL
+  feature_dim: ${feature_dim}
+  attention_dim: 512

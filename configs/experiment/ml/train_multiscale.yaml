@@ -1,0 +1,44 @@
+# @package _global_
+# Multi-scale MIL classification over levels 3/4/5 embeddings: the coarsest level (L5)
+# anchors regions; finer L4/L3 tiles are aligned into each by footprint containment,
+# fused per region, then pooled. Requires the multilevel code enabled.
+defaults:
+  - /ml: module
+  # Multiscale: the module encoder is IDENTITY; the real per-tile encoder lives on
+  # the aggregator (ml.aggregator.encoder) so tiles are encoded once, per region.
+  - /ml/encoder@ml.encoder: identity
+  - /ml/aggregator@ml.aggregator: multiscale
+  - /ml/head@ml.head: linear
+  - /ml/output_activation@ml.output_activation: identity
+  - /ml/loss@ml.loss: bce
+  - /ml/optimizer@ml.optimizer: adam
+  - /ml/lr_scheduler@ml.lr_scheduler: reduce_lr_on_plateau
+  - /ml/metrics:
+      - binary_accuracy
+      - binary_auroc
+      - binary_f1
+      - binary_precision
+      - binary_recall
+      - binary_specificity
+      - binary_cohen_kappa
+  - /trainer: default
+  - /data/sources: pyramid_l345
+  - _self_
+
+label_mode: type
+feature_dim: 2560  # Virchow2 embedding size (shared across levels)
+
+metadata:
+  experiment_name: MammaPrint
+  run_name: Multi-scale MIL — luminal classification (L3/L4/L5 Virchow2 embeddings)
+  description: |
+    Multi-scale multiple-instance learning over levels 3/4/5: the coarsest level (L5)
+    anchors regions; finer L4/L3 tiles are gathered by level-0 footprint containment,
+    fused per region, then pooled.
+  hyperparameters:
+    aggregator: ${ml.aggregator._target_}
+    fusion: ${ml.aggregator.fusion}
+    loss: ${ml.loss._target_}
+    lr: ${ml.optimizer.lr}
+    batch_size: ${datamodule.batch_size}
+    max_epochs: ${trainer.max_epochs}

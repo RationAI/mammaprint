@@ -76,6 +76,8 @@ class SingleScaleDataset(Dataset[MILSample]):
         view_seed: Seed for the independent training view sampler.
     """
 
+    embedding_columns: tuple[str, ...] = ("embedding",)
+
     def __init__(
         self,
         split: str,
@@ -243,8 +245,9 @@ class SingleScaleDataset(Dataset[MILSample]):
         directory = (
             self._choose_embedding_directory() if rng is None else self.embeddings_dir
         )
+        slide_id = row["name"]
         frame = pd.read_parquet(
-            directory / f"{row['name']}.parquet", columns=["embedding"]
+            directory / f"{slide_id}.parquet", columns=list(self.embedding_columns)
         )
         if self.train_tile_cap is not None and len(frame) > self.train_tile_cap:
             if rng is None:
@@ -261,10 +264,13 @@ class SingleScaleDataset(Dataset[MILSample]):
                 rng = self._tile_rng
             indices = rng.choice(len(frame), size=self.train_tile_cap, replace=False)
             frame = frame.iloc[indices]
-        bag = torch.from_numpy(np.stack(frame["embedding"].to_numpy())).float()
+        bag = self._make_bag(frame, slide_id)
         label = get_label(row, self.label_mode)
-        metadata: SlideMetadata = {"slide_id": row["name"]}
+        metadata: SlideMetadata = {"slide_id": slide_id}
         return bag, label, metadata
+
+    def _make_bag(self, frame: pd.DataFrame, slide_id: str) -> torch.Tensor:
+        return torch.from_numpy(np.stack(frame["embedding"].tolist(), dtype=np.float32))
 
 
 __all__ = ["SingleScaleDataset"]

@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
-import json
 import math
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, uuid5
 
 import numpy as np
 import tifffile
+
+from ml.explainability.xopat_links import build_xopat_viewer_url, viewer_data
 
 
 if TYPE_CHECKING:
@@ -268,7 +269,6 @@ class ViewerTarget:
         _relative_path(self.artifact_root)
 
     def link(self, wsi: str, layer_path: str) -> str:
-        # Standalone fragment format used by the historical explanation viewer.
         # The opaque overlay path and generic layer label are shared by both views.
         background = PurePosixPath(wsi)
         if background.is_absolute():
@@ -285,12 +285,16 @@ class ViewerTarget:
         )
         settings = {
             "params": {},
-            "data": [_relative_path(str(background)), artifact.as_posix()],
-            "background": [{"dataReference": 0, "lossless": False}],
+            "data": [
+                viewer_data(_relative_path(str(background))),
+                viewer_data(artifact.as_posix(), lossless=True),
+            ],
+            "background": [
+                {"dataReference": 0, "name": "Slide", "visualizationIndex": 0}
+            ],
             "visualizations": [
                 {
                     "name": "Region review",
-                    "lossless": True,
                     "shaders": {
                         "region": {
                             "name": "Region",
@@ -299,7 +303,6 @@ class ViewerTarget:
                             "fixed": False,
                             "visible": True,
                             "params": {
-                                "use_channel0": "r",
                                 "color": "#f2c14e",
                                 "opacity": 0.5,
                             },
@@ -308,12 +311,7 @@ class ViewerTarget:
                 }
             ],
         }
-        payload = quote(json.dumps(settings, separators=(",", ":")), safe="")
-        return (
-            urljoin(self.xopat_url.rstrip("/") + "/", "xopat/redirect.php")
-            + "#"
-            + payload
-        )
+        return build_xopat_viewer_url(self.xopat_url, settings)
 
 
 def _relative_path(value: str) -> str:

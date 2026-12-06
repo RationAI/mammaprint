@@ -1,0 +1,28 @@
+# @package _global_
+# MULTILEVEL data shape: DataModule over PyramidSlideDataset (aligned region bags).
+# A meaningful data/sources/* preset pulls this in plus TWO OR MORE
+# data/embedded/* cards.
+# Requires the multilevel code enabled (PyramidSlideDataset export uncommented).
+# Dataset spec written once (&dataset on `train`); val/test override only `split`.
+dataset:
+  levels: ???            # filled by the selected data/tiled/* cards
+  data_mapping: ${project_path}/data_mapping.csv
+
+datamodule:
+  _target_: ml.data.DataModule
+  batch_size: 1
+  num_workers: 0
+  pin_memory: false
+  persistent_workers: false
+  train: &dataset
+    _target_: ml.data.PyramidSlideDataset
+    split: train
+    levels: ${dataset.levels}
+    data_mapping: ${dataset.data_mapping}
+    label_mode: ${label_mode}
+  val:
+    <<: *dataset
+    split: val
+  test:
+    <<: *dataset
+    split: test

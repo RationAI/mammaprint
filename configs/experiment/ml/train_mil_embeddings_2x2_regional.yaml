@@ -1,0 +1,26 @@
+# @package _global_
+defaults:
+  - /experiment/ml/train_mil_embeddings_2x2_baseline
+  - override /ml/encoder@ml.encoder: regional_projector
+  - _self_
+
+region_mode: neighbors  # For the matched control, set region_mode=shuffled.
+region_representation: projected
+region_presence_flags: true
+
+datamodule:
+  train: &regions
+    _target_: ml.data.datasets.regional_scale.RegionalScaleDataset
+    region_mode: ${region_mode}
+    shuffle_seed: ${seed}
+    include_presence_flags: ${region_presence_flags}
+  val: *regions
+  test: *regions
+
+metadata:
+  run_name: 2x2 comparison, ${region_representation} ${region_mode}, seed ${seed}
+  description: Validation-only MammaPrint index regression on 2x2 ${region_representation} ${region_mode} groups.
+  hyperparameters:
+    region_mode: ${region_mode}
+    region_shuffle_seed: ${seed}
+    region_representation: ${region_representation}

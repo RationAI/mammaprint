@@ -1,0 +1,5 @@
+_target_: ml.models.encoders.TileProjector
+in_dim: 10244  # Four 2560-D Virchow2 vectors and four presence flags.
+hidden_dim: 256
+out_dim: ${feature_dim}
+dropout: 0.20

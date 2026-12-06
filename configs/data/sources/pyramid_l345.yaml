@@ -1,0 +1,8 @@
+# @package _global_
+# Multi-scale selector: three level cards -> dataset.levels has three entries.
+# Add/remove cards here to change the pyramid; nothing else needs editing.
+defaults:
+  - /data/_template_multiscale
+  - /data/embedded/tissue_only/l3
+  - /data/embedded/tissue_only/l4
+  - /data/embedded/tissue_only/l5

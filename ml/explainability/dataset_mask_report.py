@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote, unquote, urlsplit
 
 from ml.explainability.tile_removal_report import sha256
+from ml.explainability.xopat_links import v3_heatmap, viewer_data
 
 
 if TYPE_CHECKING:
@@ -317,6 +318,7 @@ class _GalleryLinks(HTMLParser):
         ):
             raise ValueError("Expected an absolute xOpat base URL.")
         self.redirect_path = self.viewer.path.rstrip("/") + "/xopat/redirect.php"
+        self.v3_path = self.viewer.path.rstrip("/") + "/v3/"
         self.run_prefix = run_prefix
         self.slides = {_wsi_path(path): slide_id for slide_id, path in paths.items()}
         self.assets = assets
@@ -334,11 +336,15 @@ class _GalleryLinks(HTMLParser):
             return
         href = urls[0]
         url = urlsplit(href)
-        if (url.scheme, url.netloc, url.path) != (
-            self.viewer.scheme,
-            self.viewer.netloc,
-            self.redirect_path,
-        ) or not url.fragment:
+        if (
+            (url.scheme, url.netloc)
+            != (
+                self.viewer.scheme,
+                self.viewer.netloc,
+            )
+            or url.path not in {self.redirect_path, self.v3_path}
+            or not url.fragment
+        ):
             return
         try:
             session = json.loads(unquote(url.fragment))
@@ -348,9 +354,14 @@ class _GalleryLinks(HTMLParser):
             data := session.get("data"), list
         ):
             return
+        v3 = url.path == self.v3_path
+        data_paths = [
+            item.get("dataID") if v3 and isinstance(item, dict) else item
+            for item in data
+        ]
         roots = {
             match.group()
-            for path in data
+            for path in data_paths
             if isinstance(path, str) and (match := self.run_prefix.match(path))
         }
         if not roots:
@@ -362,8 +373,9 @@ class _GalleryLinks(HTMLParser):
             reference = backgrounds[0]["dataReference"]
             if type(reference) is not int or not 0 <= reference < len(data):
                 raise ValueError("Invalid WSI data reference.")
-            slide = self.slides[data[reference]]
-            shaders = session["visualizations"][0]["shaders"]
+            slide = self.slides[data_paths[reference]]
+            index = backgrounds[0]["visualizationIndex"] if v3 else 0
+            shaders = session["visualizations"][index]["shaders"]
             if not isinstance(shaders, dict) or not any(
                 key.startswith("layer_shader_") for key in shaders
             ):
@@ -389,9 +401,12 @@ class _GalleryLinks(HTMLParser):
             if kind not in desired:
                 continue
             path = desired[kind]
-            if path not in data:
-                data.append(path)
-            shader = _shader(kind, data.index(path))
+            if path not in data_paths:
+                data_paths.append(path)
+                data.append(viewer_data(path, lossless=True) if v3 else path)
+            shader = _shader(kind, data_paths.index(path))
+            if v3:
+                shader = v3_heatmap(shader)
             key = _SHADER_PREFIX + kind
             if key in shaders:
                 if shaders[key] != shader:

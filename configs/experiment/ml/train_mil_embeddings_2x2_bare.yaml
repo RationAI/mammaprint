@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - /experiment/ml/train_mil_embeddings_2x2_regional
+  - override /ml/encoder@ml.encoder: identity
+  - _self_
+
+feature_dim: 10240  # Four ordered 2560-D embeddings, with zero padding for empty slots.
+region_representation: bare
+region_presence_flags: false

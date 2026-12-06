@@ -1,0 +1,20 @@
+# @package _global_
+defaults:
+  - /experiment/ml/train_mil_embeddings_regression
+  - override /data/embedded: cancer_mask_5/l3
+  - _self_
+
+# L3 uses mean pooling. For the existing L2 recipe select cancer_mask_5/l2
+# and ml/aggregator=attention together.
+test_after_fit: false
+
+ml:
+  metrics:
+    spearman:
+      _target_: ml.metrics.regression.IndexSpearman
+    sign_auroc:
+      _target_: ml.metrics.regression.IndexSignAUROC
+
+metadata:
+  run_name: 2x2 comparison, single-tile baseline, seed ${seed}
+  description: Validation-only MammaPrint index regression with full single-tile bags.

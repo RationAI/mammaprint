@@ -1,5 +1,5 @@
 from collections.abc import Mapping
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from torch import Tensor
 
@@ -33,6 +33,7 @@ class LevelSpec(TypedDict):
 
     mpp: float
     tile_extent: int
+    stride: NotRequired[int]
     uris: Mapping[str, str]
 
 

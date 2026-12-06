@@ -13,7 +13,6 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
-from urllib.parse import urlencode, urljoin
 
 from ml.explainability.dataset_mask_report import (
     DEFAULT_XOPAT,
@@ -25,6 +24,10 @@ from ml.explainability.dataset_mask_report import (
     report_xopat_uri,
 )
 from ml.explainability.tile_removal_report import sha256
+from ml.explainability.xopat_links import (
+    build_xopat_artifact_url,
+    rewrite_xopat_report_links,
+)
 from scripts.ml.backfill_dataset_mask_reports import (
     add_mask_options,
     mask_preparation_options,
@@ -122,11 +125,7 @@ def _publish_new(
         )
     )
     folder = mount / args.experiment_id / args.run_id / "artifacts" / artifact_folder
-    url = (
-        urljoin(xopat + "/", "index.php")
-        + "?"
-        + urlencode({"p": folder.as_posix(), "view": "report.html"})
-    )
+    url = build_xopat_artifact_url(xopat, (folder / "report.html").as_posix())
     with tempfile.TemporaryDirectory() as work:
         directory = Path(work)
         manifest_path = _artifact(args.artifact_path) / "manifest.json"
@@ -538,6 +537,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         report, mask_details, layer_manifest = _dataset_masks(
             args, client, provenance, report, slides, staged_assets, viewer_folder
         )
+        report, xopat_links = rewrite_xopat_report_links(
+            report,
+            report_xopat_uri(
+                provenance,
+                args.xopat_ui_uri or (layer_manifest or {}).get("xopat_ui_uri"),
+            ),
+            artifact_folder=viewer_folder,
+        )
         if output is not None:
             output.parent.mkdir(parents=True, exist_ok=True)
             if layer_manifest is not None and args.output_dir and viewer_folder:
@@ -561,6 +568,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print_result = {
             **details,
             "dataset_masks": mask_details,
+            "xopat_links": xopat_links,
             "output_sha256": sha256(report),
         }
         if output is not None:

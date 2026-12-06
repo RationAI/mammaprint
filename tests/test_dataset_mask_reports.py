@@ -25,6 +25,7 @@ from ml.explainability.dataset_mask_report import (
     patch_report_layers,
 )
 from ml.explainability.tile_removal_report import sha256
+from ml.explainability.xopat_links import build_xopat_viewer_url, viewer_data
 from scripts.ml.backfill_dataset_mask_reports import main as backfill
 
 
@@ -181,6 +182,32 @@ class DatasetMaskReportsTests(unittest.TestCase):
         self.assertEqual(summary["patched_links"], 2)
         self.assertEqual(summary["missing_masks"], {"folding": 1})
         self.assertIn(b"Previous report additions", updated)
+        self.assertEqual(self.patch(updated)[0], updated)
+
+    def test_existing_v3_report_still_accepts_dataset_mask_layers(self):
+        session = {
+            **SESSION,
+            "data": [viewer_data(WSI), viewer_data(SESSION["data"][1], lossless=True)],
+            "background": [
+                {"dataReference": 0, "name": "mock", "visualizationIndex": 0}
+            ],
+        }
+        source = self.original.replace(
+            viewer_link(SESSION).encode(),
+            build_xopat_viewer_url(HOST, session).encode(),
+        )
+        updated, summary = self.patch(source)
+        url = re.search(
+            rb"""href=["'](https://viewer\.example\.test/v3/#[^"']+)""", updated
+        )[1]
+        config = json.loads(unquote(urlsplit(url.decode()).fragment))
+        self.assertEqual(config["data"][-1], viewer_data(MASK, lossless=True))
+        shader = config["visualizations"][0]["shaders"][
+            "mammaprint_dataset_mask_cancer"
+        ]
+        self.assertEqual(shader["params"]["threshold"], 0)
+        self.assertFalse(shader["visible"])
+        self.assertEqual(summary["patched_links"], 2)
         self.assertEqual(self.patch(updated)[0], updated)
 
     def test_wrong_report_or_missing_gallery_stops_backfill(self):

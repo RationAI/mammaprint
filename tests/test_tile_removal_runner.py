@@ -410,8 +410,14 @@ class GeometryTest(unittest.TestCase):
         )
         url = target.link("/mnt/data/a.svs", f"overlays/{name}.ome.tif")
         fragment = json.loads(unquote(urlsplit(url).fragment))
-        self.assertEqual(fragment["data"][0], "data/a.svs")
-        self.assertTrue(fragment["data"][1].startswith("secure_mlflow/3/" + "a" * 32))
+        self.assertEqual(urlsplit(url).path, "/v3/")
+        self.assertEqual(
+            fragment["data"][0], {"dataID": "data/a.svs", "protocol": "wsi_service"}
+        )
+        self.assertTrue(
+            fragment["data"][1]["dataID"].startswith("secure_mlflow/3/" + "a" * 32)
+        )
+        self.assertEqual(fragment["data"][1]["options"], {"format": "png"})
         self.assertEqual(
             fragment["visualizations"][0]["shaders"]["region"]["name"], "Region"
         )

@@ -137,6 +137,8 @@ class MlflowReport:
         experiment_id: str,
         run_id: str,
         artifact: str,
+        *,
+        require_report_tag: bool = True,
     ):
         tracking_uri = validate_tracking_uri(tracking_uri)
         if not re.fullmatch(r"[0-9a-f]{32}", run_id) or not re.fullmatch(
@@ -151,7 +153,7 @@ class MlflowReport:
             or str(run.info.experiment_id) != experiment_id
             or run.info.status != "FINISHED"
             or run.info.lifecycle_stage != "active"
-            or run.data.tags.get("report.artifact") != artifact
+            or (require_report_tag and run.data.tags.get("report.artifact") != artifact)
         ):
             raise ValueError(
                 "The active finished MLflow run does not publish that report artifact."
@@ -245,6 +247,7 @@ def _recover_verified_receipt(
                     "source_run_id",
                     "checkpoint_sha256",
                 )
+                if field in expected
             )
         ):
             raise ValueError("An existing backfill receipt does not match the report.")
