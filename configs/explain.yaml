@@ -21,6 +21,23 @@ explain:
     absolute_tolerance: 1.0e-5
     relative_tolerance: 1.0e-5
 
+  # Selective-prediction labels on |raw prediction - class_threshold| for
+  # regression reports. Thresholds are frozen before the cohort is explained.
+  confidence:
+    enabled: false
+    class_threshold: 0.0
+    primary: 0.155
+    tiers:
+      - {label: "Very confident (95% tier)", threshold: 0.245}
+      - {label: "Confident (90% tier)", threshold: 0.155}
+      - {label: "Moderate (85% tier)", threshold: 0.094}
+
+  # Optional independent prediction reference (CSV: slide_id, predicted_index).
+  # The run fails if explained predictions differ by more than the tolerance.
+  parity:
+    reference_predictions: null
+    tolerance: 1.0e-5
+
   ig:
     enabled: false
     # Numerical integration points for mean/attention. Max + linear/MLP uses an
@@ -29,6 +46,10 @@ explain:
     baseline_split: train
     # Bound baseline input memory independently of the number of tiles per slide.
     baseline_batch_size: 1024
+    # Optional precomputed training tile mean (.npz with float `mean` (D,) and
+    # integer `tile_count`), replacing the streamed baseline split. Requires sha256.
+    baseline_path: null
+    baseline_sha256: null
     completeness_tolerance: 0.05
 
   leave_one_out:

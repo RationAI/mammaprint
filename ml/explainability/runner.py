@@ -36,6 +36,13 @@ from ml.explainability.data import (
     streaming_mean_embedding,
     target_names,
 )
+from ml.explainability.confidence import (
+    CONFIDENCE_COLUMNS,
+    add_confidence_columns,
+    check_parity,
+    confidence_settings,
+    load_precomputed_baseline,
+)
 from ml.explainability.exact_mean import (
     attach_previews,
     decompose_mean,
@@ -184,17 +191,29 @@ def run_cohort(
     split = str(explain_config.split)
     dataset = instantiate_embedding_dataset(config, split)
     baseline_split = str(explain_config.ig.baseline_split)
-    baseline_dataset = (
-        dataset
-        if split == baseline_split
-        else instantiate_embedding_dataset(config, baseline_split)
-    )
-    baseline_cpu, baseline_tile_count, baseline_failures = streaming_mean_embedding(
-        baseline_dataset,
-        expected_feature_dim=int(config.feature_dim),
-        batch_size=int(explain_config.ig.get("baseline_batch_size", 1024)),
-    )
+    baseline_path = explain_config.ig.get("baseline_path")
+    baseline_sha256 = None
+    if baseline_path:
+        # A training tile mean computed elsewhere from the same split and artifacts.
+        baseline_cpu, baseline_tile_count, baseline_sha256 = load_precomputed_baseline(
+            baseline_path,
+            explain_config.ig.get("baseline_sha256"),
+            int(config.feature_dim),
+        )
+        baseline_failures: list[str] = []
+    else:
+        baseline_dataset = (
+            dataset
+            if split == baseline_split
+            else instantiate_embedding_dataset(config, baseline_split)
+        )
+        baseline_cpu, baseline_tile_count, baseline_failures = streaming_mean_embedding(
+            baseline_dataset,
+            expected_feature_dim=int(config.feature_dim),
+            batch_size=int(explain_config.ig.get("baseline_batch_size", 1024)),
+        )
     baseline = baseline_cpu.to(torch_device)
+    confidence = confidence_settings(config)
 
     level, level_spec = selected_level_spec(config)
     if dataset.level != level:
@@ -311,7 +330,11 @@ def run_cohort(
             output_dir / "mean_evidence.json",
             {
                 "schema_version": "1.0",
-                "reference_kind": "training_split_tile_mean",
+                "reference_kind": (
+                    "precomputed_training_tile_mean"
+                    if baseline_path
+                    else "training_split_tile_mean"
+                ),
                 "reference_tile_count": baseline_tile_count,
                 "reference_skipped_slides": list(baseline_failures),
                 "region_size": int(explain_config.exact_mean.region_tiles)
@@ -329,7 +352,21 @@ def run_cohort(
     slides_path = output_dir / "slides.parquet"
     slides_frame.to_parquet(slides_path, index=False)
     slide_keys_path = output_dir / "slide_keys.csv"
-    slide_keys_frame = _build_slide_key_table(state.slide_rows)
+    slide_keys_frame = add_confidence_columns(
+        _build_slide_key_table(state.slide_rows),
+        confidence,
+        column="prediction_mammaprint_index",
+    )
+    parity = None
+    reference = OmegaConf.select(explain_config, "parity.reference_predictions")
+    if reference:
+        parity = check_parity(
+            slide_keys_frame,
+            reference,
+            float(explain_config.parity.tolerance),
+            restricted=bool(requested),
+            settings=confidence,
+        )
     slide_keys_frame.to_csv(
         slide_keys_path,
         index=False,
@@ -381,7 +418,7 @@ def run_cohort(
         "slide_key_file": {
             "path": slide_keys_path.name,
             "key": "record_num",
-            "columns": list(SLIDE_KEY_COLUMNS),
+            "columns": list(slide_keys_frame.columns),
             "task_values": ["class", "index", "both"],
             "contains_ground_truth_and_predictions": True,
         },
@@ -416,7 +453,11 @@ def run_cohort(
             "tile_count": baseline_tile_count,
             "batch_size": int(explain_config.ig.get("baseline_batch_size", 1024)),
             "skipped_slides": list(baseline_failures),
+            "precomputed_path": str(baseline_path) if baseline_path else None,
+            "precomputed_sha256": baseline_sha256,
         },
+        "confidence": confidence,
+        "parity": parity,
         "mean_evidence": {
             "path": "mean_evidence.json" if evidence_slides else None,
             "enabled": bool(
@@ -1228,10 +1269,13 @@ def _build_pathologist_review_table(slide_keys: pd.DataFrame) -> pd.DataFrame:
             "Slide-key table is missing columns required for pathologist review: "
             f"{sorted(missing)}."
         )
-    review = slide_keys.loc[:, SLIDE_KEY_COLUMNS].copy()
+    extras = [name for name in CONFIDENCE_COLUMNS if name in slide_keys.columns]
+    review = slide_keys.loc[:, [*SLIDE_KEY_COLUMNS, *extras]].copy()
     for column in PATHOLOGIST_REVIEW_COLUMNS[len(SLIDE_KEY_COLUMNS) :]:
         review[column] = ""
-    return review.loc[:, PATHOLOGIST_REVIEW_COLUMNS]
+    return review.loc[
+        :, [*SLIDE_KEY_COLUMNS, *extras, *PATHOLOGIST_REVIEW_COLUMNS[len(SLIDE_KEY_COLUMNS) :]]
+    ]
 
 
 def _cohort_metrics(

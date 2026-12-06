@@ -40,6 +40,7 @@ from ml.explainability.checkpoint import (
     stable_config_hash,
     validate_replayed_source_config,
 )
+from ml.explainability.confidence import confidence_settings
 from ml.explainability.reporting import write_rationai_report
 from ml.explainability.runner import run_cohort, validate_module
 from ml.explainability.viewer import build_xopat_report_url
@@ -499,6 +500,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     xopat_ui_uri=args.xopat_ui_uri,
                     mlflow_ui_uri=args.mlflow_ui_uri,
                     artifact_mount=str(config.explain.output.artifact_mount),
+                    confidence=confidence_settings(config),
                     mask_artifact_paths={
                         f"{artifact_root}/{path.relative_to(output_dir).as_posix()}"
                         for path in (output_dir / "masks").rglob("*.tif")

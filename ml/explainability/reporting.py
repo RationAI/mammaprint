@@ -11,6 +11,7 @@ from report.masks import AbstractMasksRetriever, Masks
 from report.reporter import ReportAssembler
 from report.save import LocalReportStorer
 
+from ml.explainability.confidence import confidence_tier
 from ml.explainability.evidence_report import evidence_document, render_evidence
 from ml.explainability.viewer import explanation_layers, mlflow_mount_path
 
@@ -98,6 +99,7 @@ def write_rationai_report(
     mask_artifact_paths: Collection[str],
     included_methods: Collection[str] = DEFAULT_REPORT_METHODS,
     evidence_path: Path | None = None,
+    confidence: dict[str, Any] | None = None,
 ) -> Path:
     """Render with the upstream assembler; read metadata only, never mask pixels.
 
@@ -141,6 +143,13 @@ def write_rationai_report(
             if pd.notna(truth)
             else row.get("class")
         )
+        prediction = row.get("prediction_raw/mammaprint_index")
+        if confidence is not None and prediction is not None and pd.notna(prediction):
+            _, tier, confident = confidence_tier(float(prediction), confidence)
+            label = (
+                f"{label} · predicted {float(prediction):+.4f} · "
+                f"{tier}{'' if confident else ' (send to assay)'}"
+            )
         backgrounds.append(
             {
                 "item_name": row["slide_id"],
