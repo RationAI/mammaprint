@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src file:; form-action 'none'; base-uri 'none'">
+<title>Native H&amp;E review</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; color: #24292c; background: #f5f4f2; font: 15px/1.45 system-ui, sans-serif }
+main { max-width: 1540px; margin: auto; padding: 18px 24px }
+h1 { margin: 0 0 10px; font-size: 1.65rem; line-height: 1.2 }
+h2 { font-size: 1.05rem; margin: 0 0 8px }
+p { margin: 6px 0 }
+button, select, input, textarea { font: inherit; color: inherit; background: #fff; border: 1px solid #838b8d; border-radius: 5px; padding: 5px 8px }
+button { cursor: pointer }
+button:hover { background: #e8eee9 }
+:focus-visible { outline: 2px solid #006c66; outline-offset: 2px }
+button[aria-pressed="true"], button.primary { color: #fff; background: #285d56; border-color: #285d56 }
+button:disabled, button:disabled:hover { background: #eee; color: #666; cursor: default }
+label { display: grid; gap: 3px }
+textarea { resize: vertical; width: 100%; min-height: 48px }
+.line { display: flex; flex-wrap: wrap; gap: 8px; align-items: end }
+.line > label { min-width: 105px }
+.muted { color: #485559; font-size: .88rem }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 14px; align-items: start; margin-top: 12px }
+.panel, .image-card { padding: 12px; background: #fff; border: 1px solid #c5cbca; border-radius: 8px; min-width: 0 }
+.image-scroll { overflow: auto; max-height: 78vh; background: #eee8e8; border: 1px solid #c5cbca }
+.plate { width: min(100%, 1344px); margin: 0; position: relative; aspect-ratio: 1 / 1 }
+.native .plate { width: 1344px }
+.plate img, .plate canvas { width: 100%; height: 100%; position: absolute; inset: 0 }
+.plate canvas { touch-action: none; cursor: crosshair }
+.scale { margin-top: 7px; height: 3px; background: #222 }
+.panel section + section { border-top: 1px solid #dedfdd; margin-top: 14px; padding-top: 12px }
+.panel label { margin-bottom: 5px }
+#entries { max-height: 28vh; overflow-y: auto }
+.entry { border: 1px solid #d5dad9; padding: 6px; border-radius: 5px; margin-top: 6px }
+.entry button { font-size: .8rem; margin-left: auto }
+.entry input { width: 100% }
+#notice { min-height: 1.5em }
+#notice.error { color: #a2232d; font-weight: 600 }
+@media (max-width: 820px) { main { padding: 12px } .stage { grid-template-columns: minmax(0, 1fr) } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Native H&amp;E review</h1>
+  <div class="line">
+    <label>Field <select id="field"></select></label>
+    <button id="previous" type="button">Previous</button>
+    <button id="next" type="button">Next</button>
+    <button id="zoom" type="button" aria-pressed="false">Show native size</button>
+    <strong id="progress"></strong>
+  </div>
+  <div class="stage">
+    <div class="image-card">
+      <div id="imageScroll" class="image-scroll">
+        <figure id="plate" class="plate"><img id="image" alt="Native H&amp;E review field"><canvas id="overlay" aria-label="Point and rectangle marking area"></canvas></figure>
+      </div>
+      <div id="scale" class="scale"></div><span class="muted">100 µm</span>
+      <p class="muted" id="location">Coordinates use native pixel edges. The first pixel center is (0.5, 0.5).</p>
+    </div>
+    <aside class="panel">
+      <section>
+        <h2>Mark this field</h2>
+        <div class="line" id="tools">
+          <button type="button" data-tool="definite_mitosis" aria-pressed="false">Definite mitosis</button>
+          <button type="button" data-tool="possible_mitosis" aria-pressed="false">Possible mitosis</button>
+          <button type="button" data-tool="mimic" aria-pressed="false">Mimic</button>
+          <button type="button" data-tool="region" aria-pressed="false">Ungradable rectangle</button>
+        </div>
+        <p class="muted" id="instruction">Choose a tool, then mark the image.</p>
+        <div id="entries"></div>
+      </section>
+      <section>
+        <h2>Field assessment</h2>
+        <label>Review status <select id="status"><option value="">Choose status</option><option value="complete">Complete</option><option value="partial">Partial</option><option value="ungradable">Ungradable</option></select></label>
+        <label>Viable-appearing tissue (%) <input id="viability" type="number" min="0" max="100" step="any" placeholder="Optional"></label>
+        <label>Quality notes <textarea id="qc" placeholder="Optional"></textarea></label>
+      </section>
+      <section>
+        <h2>Save review</h2>
+        <label>Reader code <input id="reader" autocomplete="off" type="text" placeholder="Your assigned code"></label>
+        <div class="line"><button id="saveDraft" type="button">Save draft</button><button id="loadDraft" type="button">Restore draft</button><input id="draftFile" type="file" accept=".json,application/json" hidden></div>
+        <p class="muted">Save a draft before closing the viewer. Complete every field to export the return files.</p>
+        <div class="line" id="exports">
+          <button type="button" data-export="marks.csv">Points CSV</button>
+          <button type="button" data-export="review_status.csv">Status CSV</button>
+          <button type="button" data-export="ungradable_regions.csv">Regions CSV</button>
+          <button type="button" data-export="reader-return.json">Reader code receipt</button>
+        </div>
+        <p id="notice" role="status" aria-live="polite"></p>
+      </section>
+    </aside>
+  </div>
+</main>
+<script type="application/json" id="packet">__PACKET_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const packet = JSON.parse($("packet").textContent);
+const categories = {definite_mitosis: "Definite mitosis", possible_mitosis: "Possible mitosis", mimic: "Mimic"};
+const colors = {definite_mitosis: "#267265", possible_mitosis: "#a84f09", mimic: "#73447b"};
+const statuses = ["complete", "partial", "ungradable"];
+const columns = {
+  "marks.csv": ["field_id", "x_native_px", "y_native_px", "category", "mimic_type", "notes"],
+  "review_status.csv": ["field_id", "review_status", "viable_appearing_tissue_pct", "qc_notes"],
+  "ungradable_regions.csv": ["field_id", "region_kind", "polygon_xy_json", "reason"],
+};
+let state = Object.fromEntries(packet.fields.map(f => [f.id, {status: "", viability: "", qc: "", marks: [], regions: []}]));
+let field = packet.fields[0];
+let tool = "";
+let drag = null;
+let dirty = false;
+const savedExports = new Set();
+const overlay = $("overlay");
+const ctx = overlay.getContext("2d");
+const current = () => state[field.id];
+
+function node(tag, props = {}, text = "") {
+  const el = document.createElement(tag);
+  Object.assign(el, props);
+  el.textContent = text;
+  return el;
+}
+function tell(message, error = false) {
+  $("notice").textContent = message;
+  $("notice").classList.toggle("error", error);
+}
+function progress() {
+  const count = Object.values(state).filter(row => statuses.includes(row.status)).length;
+  $("progress").textContent = `${count} of ${packet.fields.length} fields assessed`;
+}
+function changed() {
+  dirty = true;
+  savedExports.clear();
+  progress();
+  tell("");
+}
+function bindInput(label, props, read, write) {
+  const wrap = node("label", {}, label);
+  const input = node("input", props);
+  input.value = read();
+  input.oninput = () => { write(input.value); changed(); };
+  wrap.append(input);
+  return wrap;
+}
+function listEntry(label, remove, values) {
+  const item = node("div", {className: "entry"});
+  const head = node("div", {className: "line"});
+  head.append(node("strong", {}, label));
+  head.append(node("button", {type: "button", onclick: remove}, "Remove"));
+  item.append(head, ...values);
+  return item;
+}
+function showEntries() {
+  const row = current();
+  const list = $("entries");
+  list.replaceChildren();
+  const addEntries = (label, items, render) => {
+    if (!items.length) return;
+    const section = node("details", {open: true});
+    section.append(node("summary", {}, `${label} (${items.length})`), ...items.map(render));
+    list.append(section);
+  };
+  const remove = (items, ii) => () => { items.splice(ii, 1); changed(); showEntries(); draw(); };
+  addEntries("Points", row.marks, (mark, ii) => listEntry(`${categories[mark.category]} · ${mark.x.toFixed(2)}, ${mark.y.toFixed(2)}`, remove(row.marks, ii), [
+    ...(mark.category === "mimic" ? [bindInput("Mimic type", {type: "text"}, () => mark.mimic, v => {mark.mimic = v;})] : []),
+    bindInput("Point notes", {type: "text"}, () => mark.notes, v => {mark.notes = v;}),
+  ]));
+  addEntries("Ungradable rectangles", row.regions, (region, ii) => listEntry(`Rectangle ${ii + 1}`, remove(row.regions, ii), [
+    bindInput("Reason", {type: "text"}, () => region.reason, v => {region.reason = v;}),
+  ]));
+}
+function rectangle(a, b) {
+  return [Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y)];
+}
+function draw() {
+  ctx.clearRect(0, 0, field.width, field.height);
+  const ratio = field.width / overlay.getBoundingClientRect().width || 1;
+  const strokeRectangle = (box, active) => {
+    const [x0, y0, x1, y1] = box;
+    ctx.fillStyle = "#5c68754d";
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.setLineDash(active ? [6 * ratio, 5 * ratio] : []);
+    ctx.strokeStyle = "#384555";
+    ctx.lineWidth = 2 * ratio;
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.setLineDash([]);
+  };
+  current().regions.forEach(r => strokeRectangle(r.box, false));
+  if (drag) strokeRectangle(rectangle(drag.start, drag.end), true);
+  current().marks.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 6 * ratio, 0, 2 * Math.PI);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 4 * ratio; ctx.stroke();
+    ctx.strokeStyle = colors[p.category]; ctx.lineWidth = 2 * ratio; ctx.stroke();
+  });
+}
+function setScale() {
+  $("scale").style.width = `${100 / field.mppX * $("plate").clientWidth / field.width}px`;
+}
+function selectField(id) {
+  field = packet.fields.find(f => f.id === id);
+  drag = null;
+  tell("");
+  $("field").value = id;
+  $("image").src = field.image;
+  overlay.width = field.width;
+  overlay.height = field.height;
+  const row = current();
+  $("status").value = row.status;
+  $("viability").value = row.viability;
+  $("qc").value = row.qc;
+  $("location").textContent = "Coordinates use native pixel edges. The first pixel center is (0.5, 0.5).";
+  const index = packet.fields.indexOf(field);
+  $("previous").disabled = index === 0;
+  $("next").disabled = index === packet.fields.length - 1;
+  showEntries();
+  setScale();
+  draw();
+}
+function locate(event, clamp = false) {
+  const rect = overlay.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * field.width / rect.width;
+  const y = (event.clientY - rect.top) * field.height / rect.height;
+  if (clamp) return {x: Math.max(0, Math.min(field.width, x)), y: Math.max(0, Math.min(field.height, y))};
+  return x >= 0 && x < field.width && y >= 0 && y < field.height ? {x, y} : null;
+}
+function pointerDown(event) {
+  if (!tool || event.button !== 0 || !$("image").complete || $("image").naturalWidth !== field.width || $("image").naturalHeight !== field.height) return;
+  const point = locate(event);
+  if (!point) return;
+  if (tool === "region") { drag = {pointer: event.pointerId, start: point, end: point}; return; }
+  if (current().marks.some(p => p.x === point.x && p.y === point.y)) {
+    tell("This center is already marked.", true); return;
+  }
+  current().marks.push({...point, category: tool, mimic: "", notes: ""});
+  changed(); showEntries(); draw();
+}
+function pointerMove(event) {
+  const point = locate(event);
+  if (point) $("location").textContent = `${field.id} · native x ${point.x.toFixed(2)}, y ${point.y.toFixed(2)}`;
+  if (drag && drag.pointer === event.pointerId) { drag.end = locate(event, true); draw(); }
+}
+function pointerUp(event) {
+  if (!drag || drag.pointer !== event.pointerId) return;
+  const box = rectangle(drag.start, locate(event, true));
+  drag = null;
+  if (box[0] < box[2] && box[1] < box[3]) {
+    current().regions.push({box, reason: ""});
+    changed(); showEntries();
+  }
+  draw();
+}
+function cancelDrag() { drag = null; draw(); }
+function coveredArea(regions) {
+  const xs = [...new Set(regions.flatMap(r => [r.box[0], r.box[2]]))].sort((a, b) => a - b);
+  let area = 0;
+  for (let ii = 1; ii < xs.length; ii += 1) {
+    const ys = regions.filter(r => r.box[0] <= xs[ii-1] && r.box[2] >= xs[ii]).sort((a,b) => a.box[1] - b.box[1]);
+    let high = 0, span = 0;
+    for (const {box} of ys) {
+      span += Math.max(0, box[3] - Math.max(box[1], high));
+      high = Math.max(high, box[3]);
+    }
+    area += span * (xs[ii] - xs[ii-1]);
+  }
+  return area;
+}
+function nativePoint(p, f) {
+  return Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x < f.width && p.y >= 0 && p.y < f.height;
+}
+function nativeBox(b, f) {
+  return Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) && 0 <= b[0] && b[0] < b[2] && b[2] <= f.width && 0 <= b[1] && b[1] < b[3] && b[3] <= f.height;
+}
+function check(f, row, final) {
+  if (!row || !Array.isArray(row.marks) || !Array.isArray(row.regions) || typeof row.qc !== "string" || typeof row.viability !== "string") return "Review data are incomplete.";
+  if (!(statuses.includes(row.status) || (!final && row.status === ""))) return "Choose a review status.";
+  if (row.viability !== "" && (Number.isNaN(Number(row.viability)) || Number(row.viability) < 0 || Number(row.viability) > 100)) return "Enter a viable tissue percentage from 0 to 100.";
+  const centers = new Set();
+  for (const p of row.marks) {
+    if (!p || !nativePoint(p, f) || !Object.hasOwn(categories, p.category) || typeof p.mimic !== "string" || typeof p.notes !== "string") return "A marked point is invalid.";
+    const center = JSON.stringify([p.x, p.y]);
+    if (centers.has(center)) return "A point is marked twice.";
+    centers.add(center);
+  }
+  if (row.regions.some(r => !r || !nativeBox(r.box, f) || typeof r.reason !== "string" || (final && !r.reason.trim()))) return "Give each ungradable rectangle a reason.";
+  if (final && row.status === "partial" && !row.regions.length) return "Mark the ungradable portion of a partially reviewed field.";
+  if (final && row.status !== "ungradable" && coveredArea(row.regions) >= f.width * f.height) return "The exclusions cover the full field. Set its status to ungradable.";
+  return "";
+}
+function csvCell(value) {
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+function csvText(header, rows) {
+  return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+function polygon(box) {
+  const [x0, y0, x1, y1] = box;
+  return JSON.stringify([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
+}
+function csvData(name) {
+  const rows = [];
+  for (const f of packet.fields) {
+    const row = state[f.id];
+    if (name === "marks.csv") rows.push(...row.marks.map(p => [f.id, p.x, p.y, p.category, p.mimic, p.notes]));
+    if (name === "review_status.csv") rows.push([f.id, row.status, row.viability, row.qc]);
+    if (name === "ungradable_regions.csv") rows.push(...row.regions.map(r => [f.id, "polygon", polygon(r.box), r.reason]));
+  }
+  return csvText(columns[name], rows);
+}
+function download(name, contents, type) {
+  const object = URL.createObjectURL(new Blob([contents], {type}));
+  const anchor = node("a", {href: object, download: name});
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(object), 1000);
+}
+function exportFile(name) {
+  const reader = $("reader").value.trim();
+  if (!reader) { tell("Enter your reader code.", true); $("reader").focus(); return; }
+  for (const f of packet.fields) {
+    const error = check(f, state[f.id], true);
+    if (error) { selectField(f.id); tell(`${f.id}: ${error}`, true); return; }
+  }
+  if (name === "reader-return.json") {
+    const info = {schema_version: 1, packet_id: packet.id, reader_code: reader, review_complete: true, fields_assessed: packet.fields.length};
+    download(name, JSON.stringify(info, null, 2) + "\n", "application/json");
+  } else download(name, csvData(name), "text/csv;charset=utf-8");
+  savedExports.add(name);
+  if (savedExports.size === 4) dirty = false;
+  tell(`Exported ${name}.`);
+}
+function saveDraft() {
+  const draft = {schema_version: 1, packet_id: packet.id, packet_fingerprint: packet.fingerprint, reader_code: $("reader").value, field_id: field.id, fields: state};
+  download("review-draft.json", JSON.stringify(draft, null, 2) + "\n", "application/json");
+  dirty = false;
+  tell("Draft exported. Restore it in this same packet to continue.");
+}
+async function restoreDraft() {
+  const input = $("draftFile");
+  try {
+    if (!input.files[0]) return;
+    const draft = JSON.parse(await input.files[0].text());
+    if (draft.schema_version !== 1 || draft.packet_id !== packet.id || draft.packet_fingerprint !== packet.fingerprint || typeof draft.reader_code !== "string" || !draft.fields || Object.keys(draft.fields).length !== packet.fields.length) throw Error("This draft belongs to a different packet or schema.");
+    for (const f of packet.fields) {
+      const error = check(f, draft.fields[f.id], false);
+      if (error) throw Error(`${f.id}: ${error}`);
+    }
+    state = draft.fields;
+    $("reader").value = draft.reader_code;
+    dirty = false; savedExports.clear();
+    selectField(packet.fields.some(f => f.id === draft.field_id) ? draft.field_id : packet.fields[0].id);
+    progress(); tell("Draft restored.");
+  } catch (error) { tell(error.message, true); }
+  finally { input.value = ""; }
+}
+
+for (const f of packet.fields) $("field").append(node("option", {value: f.id}, f.id));
+$("field").onchange = () => selectField($("field").value);
+$("previous").onclick = () => selectField(packet.fields[packet.fields.indexOf(field)-1].id);
+$("next").onclick = () => selectField(packet.fields[packet.fields.indexOf(field)+1].id);
+$("zoom").onclick = () => {
+  const native = $("imageScroll").classList.toggle("native");
+  $("zoom").setAttribute("aria-pressed", String(native));
+  $("zoom").textContent = native ? "Fit to window" : "Show native size";
+  setScale(); draw();
+};
+$("tools").querySelectorAll("button").forEach(button => button.onclick = () => {
+  tool = button.dataset.tool;
+  $("tools").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  $("instruction").textContent = tool === "region" ? "Drag around an ungradable area, then enter its reason." : "Click the center of the candidate figure.";
+});
+$("image").onerror = () => tell(`The native image for ${field.id} could not be opened. Keep index.html beside its images folder.`, true);
+overlay.addEventListener("pointerdown", pointerDown);
+window.addEventListener("pointermove", pointerMove);
+window.addEventListener("pointerup", pointerUp);
+window.addEventListener("pointercancel", cancelDrag);
+window.addEventListener("keydown", event => { if (event.key === "Escape") cancelDrag(); });
+window.addEventListener("resize", () => { setScale(); draw(); });
+window.addEventListener("beforeunload", event => { if (dirty) event.preventDefault(); });
+for (const key of ["status", "viability", "qc"]) $(key).oninput = () => { current()[key] = $(key).value; changed(); };
+$("reader").oninput = changed;
+$("exports").querySelectorAll("button").forEach(b => b.onclick = () => exportFile(b.dataset.export));
+$("saveDraft").onclick = saveDraft;
+$("loadDraft").onclick = () => $("draftFile").click();
+$("draftFile").onchange = restoreDraft;
+selectField(field.id);
+progress();
+</script>
+</body>
+</html>

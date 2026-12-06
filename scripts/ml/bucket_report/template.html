@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prediction bucket review</title>
+  <style>/* REPORT_CSS */</style>
+</head>
+<body>
+<main>
+  <header><h1 id="report-title">Prediction bucket review</h1><p id="subtitle"></p></header>
+  <p id="cohort-summary" class="stats"></p>
+  <p id="quality-summary" class="muted"></p>
+  <section id="selected-section" hidden aria-labelledby="selected-title">
+    <h2 id="selected-title">Selected cases</h2>
+    <p>These slides were manually selected by the report author. The grouped views below let the reviewer find further cases independently. Notes are review prompts, not verified histological findings.</p>
+    <ol id="selected-list"></ol>
+  </section>
+  <section id="confidence-section" hidden aria-labelledby="confidence-title">
+    <h2 id="confidence-title">Confidence: which slides the model would answer</h2>
+    <p id="confidence-basis" class="muted"></p>
+    <div class="table-scroll"><table id="confidence-table" class="slide-table confidence-table"></table></div>
+    <p class="muted">Agreement = share of slides whose predicted class matches the recorded class (accuracy), with a slide-level bootstrap 95% interval. Precision, recall and F1 are given per class. Strong errors: wrong class with recorded |index| ≥ 0.30.</p>
+  </section>
+  <div class="controls">
+    <label>View<select id="grouping">
+      <option value="index">Recorded × predicted · buckets</option>
+      <option value="error">Absolute error × class agreement · buckets</option>
+      <option value="index-dots">Recorded × predicted · dots</option>
+      <option value="error-dots">Absolute error × class agreement · dots</option>
+    </select></label>
+    <label id="width-control">Bucket width<select id="bucket-width"></select></label>
+    <label id="subset-control" hidden>Slides<select id="subset">
+      <option value="all">All slides</option>
+      <option value="confident">Confident only</option>
+      <option value="unconfident">Unconfident only</option>
+    </select></label>
+    <label id="measure-control">Cell values<select id="measure">
+      <option value="count">Number of slides</option>
+      <option value="mae">Mean absolute error</option>
+    </select></label>
+  </div>
+  <section aria-labelledby="chart-title">
+    <h2 id="chart-title"></h2>
+    <p id="axis-description" class="muted"></p>
+    <p id="index-key" class="muted"></p>
+    <div id="chart" class="chart-scroll"></div>
+    <p id="scale-label" class="muted"></p>
+    <p id="chart-help" class="muted">Click or keyboard-activate a cell to open and highlight its slide list. Empty cells have no MAE.</p>
+  </section>
+  <details id="case-panel" hidden>
+    <summary id="case-title">Slide details</summary>
+    <div id="case-content"></div>
+  </details>
+  <section id="bucket-section" aria-labelledby="bucket-heading">
+    <h2 id="bucket-heading">Slides by bucket</h2>
+    <p id="group-count" class="muted" aria-live="polite"></p>
+    <div id="bucket-list"></div>
+  </section>
+  <details id="exclusions-section" hidden><summary>Excluded slides and reasons</summary><ul id="exclusions-list"></ul></details>
+  <footer><p id="source"></p><p class="muted">This report uses saved predictions; it runs no inference. Charts and tables work offline. External slide links require internet and the recipient's access. Link availability in the source data does not establish live access or histological validity.</p></footer>
+</main>
+<div id="tooltip" role="tooltip" hidden></div>
+<script type="application/json" id="bucket-data">__BUCKET_DATA__</script>
+<script>/* REVIEW_JS */</script>
+<script>/* REPORT_JS */</script>
+</body>
+</html>

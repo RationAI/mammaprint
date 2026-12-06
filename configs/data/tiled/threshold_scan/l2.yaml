@@ -1,0 +1,11 @@
+# @package dataset.levels.2
+# Reusable level-2 tissue/QC-filtered tile population with unthresholded
+# epithelium and cancer overlap scores. This is an intermediate diagnostic
+# dataset for deriving mask-filtered embeddings, not a training dataset.
+defaults:
+  - /data/levels/l2@_here_
+  - _self_
+
+name: mou_2_224_all_masks_threshold_scan
+raw_uris:
+  all: "mlflow-artifacts:/3/b1bbbdccf7d44de7814fe7a0dae95507/artifacts/mou_2_224_all_masks_threshold_scan"

@@ -1,0 +1,23 @@
+# Luminal A vs Luminal B from saved BCE probabilities and binary labels.
+task: classification
+title: "MammaPrint classification: Luminal A probability and class buckets"
+value_label: Luminal A probability
+units: probability units
+columns:
+  slide_id: slide_id
+  record: record_num
+  recorded: label/luminal_a_logit
+  predicted: prediction_probability/luminal_a_logit
+  status: status
+  viewer_url: viewer_url
+  viewer_status: viewer_status
+  overlay_status: overlay_status
+positive_class: Luminal A
+negative_class: Luminal B
+class_threshold: 0.5
+# Input probabilities are validated in [0, 1]. The outer bounds include 0 and 1.
+index_edges: [-.inf, 0.1, 0.3, 0.5, 0.7, 0.9, .inf]
+index_labels: ["[0, 0.1)", "[0.1, 0.3)", "[0.3, 0.5)", "[0.5, 0.7)", "[0.7, 0.9)", "[0.9, 1]"]
+error_edges: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, .inf]
+manifest_mae_key: null
+manifest_mae_tolerance: 0.000001

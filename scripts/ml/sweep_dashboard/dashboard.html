@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MammaPrint · Sweep explorer</title>
+  <style>/* DASHBOARD_CSS */</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">M</span> MammaPrint <span class="subbrand">/ research</span></div>
+    <div class="snapshot" id="snapshot-date"></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">EXPERIMENT EXPLORER</p><h1>Compare what matters.</h1><p class="lede">Fix the settings you want to compare. Average across the rest.</p></div>
+      <div class="top-actions"><button id="download-data">Download all runs · CSV</button><button id="share-view">Save this view · HTML</button></div>
+    </section>
+    <div class="scope"><span class="status-dot" aria-hidden="true"></span><strong id="scope-count"></strong><span>Seeds 0–2 · Virchow2 embeddings</span><span class="scope-exclusion">Excluded: level 2 &amp; 3 transformers</span></div>
+
+    <section class="workspace" aria-label="Comparison settings">
+      <div class="section-heading"><h2>Your comparison</h2><button class="text-button" id="reset">Reset</button></div>
+      <div class="toolbar">
+        <label>Metric<select id="metric"><option value="f1">Test F1</option><option value="precision">Test precision</option><option value="recall">Test recall</option><option value="specificity">Test specificity</option><option value="accuracy">Test accuracy · BCE / joint</option><option value="auroc">Test AUROC · BCE / joint</option><option value="mse">Test MSE · regression / joint</option><option value="mae">Test MAE · regression</option></select></label>
+        <label>Comparison basis<select id="basis"><option value="matched">Matching settings · recommended</option><option value="available">All available settings</option></select></label>
+        <fieldset class="seeds"><legend>Seeds to average</legend><label><input type="checkbox" value="0" checked>0</label><label><input type="checkbox" value="1" checked>1</label><label><input type="checkbox" value="2" checked>2</label></fieldset>
+      </div>
+      <div class="presets"><span>Start with</span><button data-preset="levels">Levels 2 vs 3</button><button data-preset="aggregation">Aggregations</button><button data-preset="heads">Linear vs MLP</button><button data-preset="masks">All six masks</button><button data-preset="objectives">Training objectives</button></div>
+      <div id="groups" class="groups"></div>
+      <button id="add-group" class="add-button">+ Add comparison group</button>
+    </section>
+
+    <section aria-labelledby="results-heading" class="results">
+      <div class="section-heading"><div><p class="eyebrow">RESULTS</p><h2 id="results-heading">The comparison, at a glance</h2></div><button id="download-comparison">Export comparison · CSV</button></div>
+      <div id="coverage" class="coverage" aria-live="polite"></div>
+      <div id="selection-warning" class="notice" hidden></div>
+      <div id="result-cards" class="result-cards"></div>
+      <div class="chart-section"><div class="section-heading"><h3>Performance across configurations</h3><span class="chart-key">Dot = configuration seed mean · diamond = group mean · line = configuration SD</span></div><div id="performance-chart" class="chart"></div><p class="fine-print">SD shows variation across settings, not a confidence interval. Mask and level variants can exclude different slides; matching settings does not guarantee identical test cohorts.</p></div>
+      <div class="chart-section"><div class="section-heading"><h3>Interactions between hyperparameters</h3><div class="heatmap-controls"><label>Rows<select id="heatmap-rows" aria-label="Heatmap row parameter"></select></label><label>Columns<select id="heatmap-columns" aria-label="Heatmap column parameter"></select></label></div></div><div id="interaction-chart" class="chart heatmap"></div><p id="heatmap-coverage" class="fine-print"></p></div>
+      <div class="pair-section"><h3>Differences between groups</h3><div id="pair-summary"></div></div>
+    </section>
+
+    <section class="detail-section"><details id="data-details"><summary>Explore the underlying configurations <span id="detail-count"></span></summary><div class="table-controls"><input id="table-search" type="search" placeholder="Search settings or run IDs" aria-label="Search underlying configurations"><label>Sort<select id="table-sort"><option value="best">Best score first</option><option value="worst">Worst score first</option><option value="settings">Settings</option></select></label><button id="download-selected">Export selected runs · CSV</button></div><div class="table-scroll"><table><thead><tr><th>Group</th><th>Level</th><th>Head</th><th>Aggregation</th><th>Mask</th><th>Objective</th><th>Mean</th><th>Seed SD</th><th>Runs</th></tr></thead><tbody id="configuration-table"></tbody></table></div><div class="pagination"><button id="prev-page">Previous</button><span id="page-label"></span><button id="next-page">Next</button></div></details></section>
+
+    <section class="methods"><details><summary>How the comparison works</summary><div class="method-grid"><div><h3>Equal weighting</h3><p>We average the selected seeds within each configuration. In matching mode we then average configurations within each shared setting, followed by an equal average across those settings. In all available mode, each configuration has equal weight.</p><h3>What is matched?</h3><p>Parameters with the same selections in every group are the dimensions we match and average across. Parameters with different selections define your contrast. Only shared combinations of the matched dimensions enter the comparison.</p></div><div><h3>Scores and coverage</h3><p>F1, precision, recall and specificity use luminal A as the positive class. Regression predictions are thresholded at index zero. Accuracy and AUROC are only logged for BCE and joint; MSE for regression and joint; MAE for regression. A configuration needs a finite metric for every selected seed. A true zero remains a result.</p><h3>Reading the evidence</h3><p>Seed SD describes seed variability; configuration SD describes variability across settings. Paired differences and win/tie/loss counts refer to matched settings, not independent patients. No significance claim is made. Exploring many choices against this test cohort can overfit it.</p></div></div><p id="provenance" class="fine-print"></p></details></section>
+    <footer><span>MammaPrint / sweep explorer</span><span>A portable, offline snapshot. Source runs open in MLflow.</span><span id="feedback" role="status" aria-live="polite"></span></footer>
+  </main>
+  <script id="sweep-data" type="application/json">__SWEEP_DATA__</script>
+  <script id="initial-view" type="application/json">null</script>
+  <script>/* CHARTS_JS */</script>
+  <script>/* DASHBOARD_JS */</script>
+</body>
+</html>

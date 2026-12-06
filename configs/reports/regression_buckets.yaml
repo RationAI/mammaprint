@@ -1,0 +1,26 @@
+# Standalone analysis of saved scalar regression results; no inference is run.
+task: regression
+title: "MammaPrint regression: class and error buckets"
+value_label: MammaPrint index
+units: index units
+columns:
+  slide_id: slide_id
+  record: record_num
+  recorded: mammaprint_index
+  predicted: prediction_raw/mammaprint_index
+  status: status
+  viewer_url: viewer_url
+  viewer_status: viewer_status
+  overlay_status: overlay_status
+positive_class: Positive
+negative_class: Negative
+class_threshold: 0
+# Intervals include the lower endpoint, excluding the upper endpoint.
+# The threshold must be an edge so a cell cannot span both classes.
+index_edges: [-.inf, -0.3, -0.1, 0, 0.1, 0.3, .inf]
+index_labels: [N3, N2, N1, P1, P2, P3]
+# Fixed across reports, with an unbounded last interval for larger errors.
+error_edges: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, .inf]
+# Optional exact comparison to a saved manifest metric. Disabled if null.
+manifest_mae_key: regression_mae
+manifest_mae_tolerance: 0.000001

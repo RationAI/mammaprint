@@ -1,0 +1,33 @@
+# Bucket report for the L2 CM5 ridge with a selective-prediction (confidence) rule.
+# Saved predictions only; no inference is run by the report builder.
+task: regression
+title: "MammaPrint L2 CM5 ridge: class, error and confidence buckets"
+value_label: MammaPrint index
+units: index units
+columns:
+  slide_id: slide_id
+  record: record_num
+  recorded: mammaprint_index
+  predicted: prediction_raw/mammaprint_index
+  status: status
+  viewer_url: viewer_url
+  viewer_status: viewer_status
+  overlay_status: overlay_status
+positive_class: Low risk
+negative_class: High risk
+class_threshold: 0
+# Intervals include the lower endpoint, excluding the upper endpoint.
+index_edges: [-.inf, -0.3, -0.1, 0, 0.1, 0.3, .inf]
+index_labels: [N3, N2, N1, P1, P2, P3]
+error_edges: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, .inf]
+manifest_mae_key: null
+manifest_mae_tolerance: 0.000001
+# Thresholds on |predicted index| frozen from 1,428 grouped out-of-fold training
+# predictions (E46): the margin at which out-of-fold agreement reached each target.
+confidence:
+  basis: "Thresholds on |predicted index| were frozen from 1,428 grouped out-of-fold training predictions of the same model class (ridge α=100 on L2 CM5 slide means) before this cohort was scored."
+  primary: 0.155
+  tiers:
+    - {label: "Very confident (95% tier)", threshold: 0.245, target: 0.95}
+    - {label: "Confident (90% tier)", threshold: 0.155, target: 0.90}
+    - {label: "Moderate (85% tier)", threshold: 0.094, target: 0.85}

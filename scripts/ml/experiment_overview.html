@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MammaPrint experiment overview</title>
+  <style>
+    :root {
+      font: 16px/1.55 system-ui, sans-serif;
+      color: #172f30;
+      background: #f3f5f2;
+      --surface: #fff;
+      --muted: #4a6260;
+      --line: #d7e0da;
+      --accent: #136157;
+      --wash: #eef4f0;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 3rem, 67rem); margin: 0 auto; padding: 3.5rem 0 4rem; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.055em; line-height: 1.08; }
+    h2 { font-size: 1.03rem; letter-spacing: -.015em; }
+    h3 { font-size: .94rem; }
+    a { color: var(--accent); text-underline-offset: .15em; }
+    :focus-visible { outline: 3px solid #197c71; outline-offset: 3px; }
+    p, dd, a, .experiment-name { overflow-wrap: anywhere; }
+    .project { color: var(--accent); font-size: .86rem; font-weight: 720; margin-bottom: .35rem; }
+    .intro { color: var(--muted); margin-top: .75rem; }
+
+    .filters, .ranking {
+      padding: .9rem 1rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--surface);
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr);
+      gap: .75rem;
+      margin: .75rem 0 .75rem;
+    }
+    .filters label, .ranking-controls label { display: grid; gap: .28rem; font-size: .82rem; font-weight: 650; }
+    .filters input, .filters select, .ranking-controls select {
+      min-width: 0;
+      width: 100%;
+      min-height: 2.45rem;
+      padding: .45rem .6rem;
+      border: 1px solid #b1c2ba;
+      border-radius: .35rem;
+      font: inherit;
+      font-size: .89rem;
+      font-weight: 450;
+      color: inherit;
+      background: var(--surface);
+    }
+    .ranking { margin: 1.65rem 0 .75rem; padding: 0; }
+    .ranking > summary { padding: .75rem 1rem; font-weight: 720; }
+    .ranking > summary::before { content: "+"; color: var(--accent); display: inline-block; width: 1.1rem; }
+    .ranking[open] > summary::before { content: "−"; }
+    .ranking-content { padding: .7rem 1rem 1rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+    .ranking-controls { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .ranking-controls label { flex: 0 1 13rem; }
+    .rank-note { color: var(--muted); font-size: .86rem; }
+    .table-scroll { overflow-x: auto; margin-top: .25rem; }
+    .rank-table-scroll { max-height: min(26rem, 55vh); overflow: auto; }
+    .score-table { border-collapse: collapse; width: 100%; font-size: .87rem; }
+    .score-table th, .score-table td { padding: .45rem .55rem; text-align: left; vertical-align: top; }
+    .score-table thead th { background: var(--wash); color: var(--muted); border-bottom: 1px solid var(--line); font-size: .8rem; }
+    .rank-table thead th { position: sticky; inset-block-start: 0; z-index: 1; }
+    .score-table tbody tr + tr td, .score-table tbody tr + tr th { border-top: 1px solid var(--line); }
+    .score-table tbody th { font-weight: 620; }
+    .score-number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .score-source { min-width: 4.5rem; }
+    .score-context { display: block; color: var(--muted); font-size: .81rem; }
+    .rank-table { min-width: 27rem; }
+    .result-count { margin: 0 .08rem .6rem; color: var(--muted); font-size: .85rem; }
+    .experiment-list { display: grid; gap: .65rem; list-style: none; padding: 0; margin: 0; }
+    .experiment { background: var(--surface); border: 1px solid var(--line); border-radius: .65rem; }
+    .experiment[open] { border-color: #9eb9ae; }
+    .experiment { scroll-margin-block-start: 1rem; }
+    .experiment:target { border-color: var(--accent); }
+    summary { cursor: pointer; list-style: none; border-radius: .65rem; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { background: #f9fbf9; }
+    .summary-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto 1rem;
+      gap: .8rem 1.1rem;
+      padding: .9rem 1rem;
+      align-items: start;
+    }
+    .summary-meta, .labels { display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: center; }
+    .summary-meta { color: var(--muted); font-size: .81rem; }
+    .identifier { color: var(--accent); font-weight: 720; font-variant-numeric: tabular-nums; }
+    .experiment-name { display: block; font-size: 1.08rem; font-weight: 720; line-height: 1.35; }
+    .teaser { display: block; margin-top: .3rem; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+    .teaser strong { font-weight: 650; }
+    .labels { padding-top: .07rem; justify-content: flex-end; color: var(--muted); font-size: .82rem; }
+    .status { font-weight: 620; }
+    .status::before { content: ""; display: inline-block; width: .44rem; height: .44rem; border-radius: 50%; background: #677f79; margin-right: .38rem; vertical-align: .09em; }
+    .status.completed::before { background: #238166; }
+    .status.blocked::before, .status.awaiting_approval::before { background: #967023; }
+    .chevron { width: .53rem; height: .53rem; margin: .4rem .1rem 0 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+    [open] > summary .chevron { transform: translateY(.18rem) rotate(225deg); }
+
+    .experiment-body { border-top: 1px solid var(--line); padding: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .experiment-results { display: grid; gap: .65rem; padding: .85rem; border: 1px solid #afc8bd; border-top: 3px solid #428375; border-radius: .45rem; background: var(--wash); }
+    .experiment-results > h2 { font-size: 1.2rem; }
+    .result-arms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: .6rem; }
+    .result-arm, .result-comparison { min-width: 0; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--surface); }
+    .result-arm h3 { overflow-wrap: anywhere; }
+    .result-cohort { margin-top: .45rem; border-top: 1px solid var(--line); padding-top: .45rem; }
+    .result-cohort header { display: flex; justify-content: space-between; gap: .35rem .85rem; flex-wrap: wrap; }
+    .result-cohort h4 { margin: 0; font-size: .82rem; color: var(--muted); }
+    .result-cohort header a { font-size: .82rem; }
+    .result-metrics { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: .35rem; }
+    .result-metrics dd { font-size: 1.7rem; font-weight: 740; letter-spacing: -.04em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .result-paired { margin-top: .5rem; padding: .42rem .55rem; border-radius: .25rem; background: var(--wash); font-size: .87rem; }
+    .result-paired dl { display: flex; flex-wrap: wrap; gap: .2rem .95rem; }
+    .result-paired dd { font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .result-baseline { margin-top: .24rem; color: var(--muted); }
+    .result-evidence { display: grid; gap: .4rem; font-size: .92rem; }
+    .result-comparison > p { margin-top: .3rem; }
+    .description { max-width: 80ch; }
+    .data-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .6rem 1.1rem;
+      background: var(--wash);
+      border-radius: .35rem;
+      padding: .65rem .8rem;
+    }
+    dt, .field-label { color: var(--muted); font-size: .81rem; font-weight: 650; }
+    .data-summary dd, .comparison { font-size: .92rem; }
+    .comparison-list { display: grid; gap: .65rem; margin-top: .45rem; }
+    .comparison { border: 1px solid var(--line); border-radius: .35rem; padding: .75rem; }
+    .comparison-header { display: flex; flex-wrap: wrap; gap: .35rem 1rem; justify-content: space-between; align-items: start; }
+    .comparison-header p { flex: 1 1 16rem; }
+    .field-label { display: block; margin-bottom: .12rem; }
+    .verdict { padding: .08rem .45rem; border-radius: .25rem; background: var(--wash); color: #315a52; font-size: .79rem; font-weight: 670; }
+    .verdict.improved { color: #195b43; background: #e4f2e9; }
+    .verdict.worse { color: #7d3e2e; background: #f8ebe5; }
+    .verdict.mixed, .verdict.no_clear_gain { color: #694f25; background: #f8f1df; }
+    .change { display: grid; grid-template-columns: minmax(7rem, .45fr) repeat(2, minmax(0, 1fr)); gap: .3rem .85rem; border-top: 1px solid var(--line); padding-top: .45rem; margin-top: .55rem; }
+    .change-factor { margin-top: .22rem; }
+    .comparison-note { margin-top: .65rem; }
+    .decision { border-left: 3px solid #92b7a9; padding-left: .7rem; }
+    .artifact-links { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .25rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
+    .tracking { border: 1px solid var(--line); border-radius: .35rem; padding: .55rem .75rem; }
+    .tracking .artifact-links { gap: .35rem .85rem; }
+    .link-kind { color: var(--muted); font-size: .79rem; font-weight: 650; margin-right: .4rem; }
+    .baseline-source { display: block; font-size: .82rem; margin-top: .15rem; }
+    .incoming-list, .incoming-changes { list-style: none; padding: 0; margin: .35rem 0 0; }
+    .incoming-list > li { padding: .55rem 0; border-top: 1px solid var(--line); }
+    .incoming-source { font-weight: 650; }
+    .incoming-changes { display: grid; gap: .25rem; }
+    .incoming-changes li { display: flex; gap: .15rem .5rem; flex-wrap: wrap; align-items: baseline; font-size: .88rem; }
+    .incoming-context { flex: 1 1 15rem; }
+    .incoming-result { color: var(--muted); font-size: .82rem; }
+    .incoming-count { color: var(--muted); font-size: .82rem; margin-left: .45rem; }
+    .references { margin: .25rem 0 .65rem; }
+    .references > summary { color: var(--accent); width: fit-content; padding: .35rem .5rem; font-weight: 650; }
+    .references > summary::before { content: "+"; display: inline-block; width: 1rem; }
+    .references[open] > summary::before { content: "−"; }
+    .references > ul { margin-top: .5rem; }
+    .no-results { padding: .75rem 0; color: var(--muted); }
+
+    .view-switch { display: flex; gap: .3rem; width: fit-content; padding: .2rem; margin-top: 1.15rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); }
+    .view-switch a { padding: .25rem .75rem; border-radius: .35rem; color: var(--muted); font-weight: 680; text-decoration: none; }
+    .view-switch a[aria-current] { color: #fff; background: var(--accent); }
+    #list-view > .ranking { margin-top: .75rem; }
+    #graph-view { margin-top: .9rem; }
+    .graph-heading { margin-bottom: .6rem; }
+    .graph-heading h2 { font-size: 1.2rem; }
+    .graph-note { color: var(--muted); font-size: .83rem; }
+    .graph-legend { margin-top: .3rem; }
+    .graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 27%); gap: .75rem; align-items: start; }
+    .graph-map, .graph-inspector { min-width: 0; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); }
+    .graph-toolbar { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .55rem; padding: .6rem; }
+    .graph-search { min-width: 0; flex: 1 1 14rem; }
+    .graph-search label { display: grid; gap: .2rem; font-size: .83rem; font-weight: 650; }
+    .graph-search input, .graph-controls button, .graph-inspector button, .graph-matches button {
+      padding: .35rem .6rem; border: 1px solid #aac0b6; border-radius: .35rem; color: inherit; background: var(--surface); font: inherit;
+    }
+    .graph-search input { min-width: 0; width: 100%; font-size: .89rem; }
+    .graph-controls { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .graph-controls button { cursor: pointer; min-width: 2.45rem; min-height: 2.4rem; font-size: .87rem; font-weight: 670; }
+    .graph-controls button:hover, .graph-inspector button:hover, .graph-matches button:hover { background: var(--wash); }
+    .graph-viewport { height: clamp(22rem, 61vh, 39rem); overflow: hidden; background: #f7faf7; cursor: grab; touch-action: none; }
+    .graph-viewport.is-dragging { cursor: grabbing; }
+    .graph-viewport svg { display: block; width: 100%; height: 100%; user-select: none; }
+    .graph-map-footer { display: flex; justify-content: space-between; align-items: center; gap: .35rem; padding: .45rem .6rem; }
+    .graph-map-footer button { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 670; text-decoration: underline; cursor: pointer; }
+    .graph-matches { padding: 0 .6rem .5rem; }
+    .graph-match-list { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; padding: 0; margin: .25rem 0 0; }
+    .graph-match-list button { cursor: pointer; max-width: 100%; font-size: .8rem; text-align: left; overflow-wrap: anywhere; }
+    .graph-inspector { padding: .75rem; max-height: min(45rem, 80vh); overflow: auto; display: grid; gap: .65rem; }
+    .graph-inspector h3 { font-size: .99rem; overflow-wrap: anywhere; }
+    .graph-inspector h4 { margin: 0 0 .25rem; font-size: .83rem; }
+    .graph-open { width: fit-content; font-weight: 700; font-size: .87rem; }
+    .graph-connections { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+    .graph-connections li { border-top: 1px solid var(--line); padding-top: .35rem; }
+    .graph-connections button { cursor: pointer; text-align: left; width: 100%; font-size: .81rem; overflow-wrap: anywhere; }
+    .graph-evidence { margin-top: .25rem; }
+    .graph-evidence > summary { width: fit-content; color: var(--accent); font-size: .8rem; font-weight: 620; }
+    .graph-evidence > summary::before { content: "+ "; }
+    .graph-evidence[open] > summary::before { content: "− "; }
+    .graph-evidence .comparison { margin-top: .35rem; padding: .45rem; font-size: .77rem; }
+    .graph-evidence .change { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+    .graph-evidence .change-factor { grid-column: 1 / -1; margin: 0; }
+    .graph-component { fill: #f0f5f0; stroke: #c9d8ce; stroke-width: 1.4; }
+    .graph-component.isolated { fill: #f6f7f3; stroke-dasharray: 6 4; }
+    .graph-component-label { fill: #456560; font-size: 18px; font-weight: 700; pointer-events: none; }
+    .graph-node { cursor: pointer; }
+    .graph-node rect { fill: #fff; stroke: #95b0a5; stroke-width: 1.4; }
+    .graph-node.reference rect { fill: #fcf1d9; stroke: #ad8545; }
+    .graph-node.isolated rect { stroke-dasharray: 4 2; }
+    .graph-node text { fill: #172f30; font-size: 13px; font-weight: 690; pointer-events: none; }
+    .graph-node.is-active rect { fill: #cdece0; stroke: #136157; stroke-width: 3; }
+    .graph-node.is-related:not(.is-active) rect { stroke: #428375; stroke-width: 2.2; }
+    .graph-edge path.graph-line { fill: none; stroke: #77968c; stroke-width: 1.3; }
+    .graph-edge path.graph-edge-hit { fill: none; stroke: transparent; stroke-width: 10; pointer-events: stroke; cursor: pointer; }
+    .graph-edge.is-related path.graph-line { stroke: #427769; stroke-width: 2.4; }
+    .graph-edge.is-active path.graph-line { stroke: #12584f; stroke-width: 3.2; }
+    .graph-stage.has-selection .graph-edge:not(.is-related) { opacity: .21; }
+    .graph-stage.has-selection .graph-node:not(.is-related) { opacity: .62; }
+    .graph-viewport.zoomed-out .graph-node text { visibility: hidden; }
+    .graph-viewport.zoomed-out .graph-edge-hit { pointer-events: none; }
+
+    @media (max-width: 50rem) {
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .graph-layout { grid-template-columns: minmax(0, 1fr); }
+      .graph-inspector { max-height: none; }
+      .graph-viewport { height: clamp(17rem, 49vh, 28rem); }
+    }
+
+    @media (max-width: 38rem) {
+      main { width: calc(100% - 1.6rem); padding-top: 1.75rem; }
+      .filters { padding: .7rem; }
+      .filters label:first-child, .filters label:last-child { grid-column: 1 / -1; }
+      .summary-inner { grid-template-columns: minmax(0, 1fr) 1rem; gap: .25rem .7rem; padding: .75rem; }
+      .summary-content { grid-row: 1; grid-column: 1; }
+      .labels { grid-row: 2; grid-column: 1; justify-content: flex-start; }
+      .chevron { grid-row: 1; grid-column: 2; }
+      .experiment-body { padding: .75rem; }
+      .data-summary { grid-template-columns: 1fr; }
+      .change { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .change-factor { grid-column: 1 / -1; margin: 0; }
+      .ranking > summary, .ranking-content { padding-left: .75rem; padding-right: .75rem; }
+      .ranking-controls label { flex: 1 1 9rem; }
+      .score-table th, .score-table td { padding-left: .35rem; padding-right: .35rem; }
+      .rank-table tr > :nth-child(2) { min-width: 10.5rem; }
+      .experiment-results { padding: .65rem; }
+      .result-arm, .result-comparison { padding: .55rem .65rem; }
+      .result-metrics dd { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="project">MammaPrint</p>
+      <h1>Experiment overview</h1>
+      <p class="intro">Open an experiment to see the data, what changed, and how the comparison turned out.</p>
+    </header>
+
+    <nav class="view-switch" aria-label="Experiment overview views">
+      <a id="view-list" href="#" aria-current="page">List</a>
+      <a id="view-graph" href="#graph">Graph</a>
+    </nav>
+
+    <div id="list-view">
+    <details id="rank-runs" class="ranking">
+      <summary>Rank runs</summary>
+      <div id="ranking-content" class="ranking-content"></div>
+    </details>
+
+    <div class="filters" role="search" aria-label="Filter experiments">
+      <label>Search <input id="query" type="search" placeholder="Try CM5, L2, or epithelial" autocomplete="off"></label>
+      <label>Changed factor
+        <select id="factor"><option value="">All factors</option></select>
+      </label>
+      <label>Status
+        <select id="status"><option value="">All statuses</option></select>
+      </label>
+      <label>Verdict
+        <select id="verdict"><option value="">All verdicts</option></select>
+      </label>
+    </div>
+    <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
+    <details id="references" class="references" hidden>
+      <summary><span id="references-label">Reference runs</span></summary>
+      <ul id="reference-list" class="experiment-list"></ul>
+    </details>
+    <ul id="experiments" class="experiment-list"></ul>
+    <p id="no-results" class="no-results" hidden>No experiments match these filters.</p>
+    </div>
+
+    <section id="graph-view" aria-labelledby="graph-title" hidden>
+      <header class="graph-heading">
+        <h2 id="graph-title">Comparison lineage</h2>
+        <p id="graph-stats" class="graph-note"></p>
+        <p class="graph-note graph-legend">Baseline → experiment. Gold nodes are references. Comparisons without a registered baseline have no arrow.</p>
+      </header>
+      <div class="graph-layout">
+        <div class="graph-map">
+          <div class="graph-toolbar">
+            <div class="graph-search">
+              <label>Find a node <input id="graph-search" type="search" placeholder="Search ID or title" autocomplete="off"></label>
+            </div>
+            <div class="graph-controls" role="group" aria-label="Graph zoom">
+              <button id="graph-zoom-out" type="button" aria-label="Zoom out">−</button>
+              <button id="graph-zoom-in" type="button" aria-label="Zoom in">+</button>
+              <button id="graph-fit" type="button">Fit all</button>
+            </div>
+          </div>
+          <div id="graph-search-results" class="graph-matches" hidden></div>
+          <div id="graph-viewport" class="graph-viewport" tabindex="0" role="region" aria-label="Graph viewport. Arrow keys pan, plus and minus zoom, and Home fits all nodes." aria-describedby="graph-stats">
+            <svg id="graph-canvas" aria-hidden="true"></svg>
+          </div>
+          <div class="graph-note graph-map-footer">
+            <p id="graph-position" aria-live="polite">Drag to pan. Scroll or pinch to zoom.</p>
+            <button id="graph-show-selection" type="button" hidden>View connections</button>
+          </div>
+        </div>
+        <aside id="graph-details" class="graph-inspector" aria-label="Graph selection" tabindex="0">
+          <p class="graph-note">Select a node or search for an experiment to see its connections.</p>
+        </aside>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript to view and filter this local experiment register.</p></noscript>
+  </main>
+
+  <script type="application/json" id="experiment-data">__EXPERIMENT_RECORDS_JSON__</script>
+  <script>
+    "use strict";
+
+    const statusLabels = {
+      completed: "Completed", in_progress: "In progress", prepared: "Prepared",
+      awaiting_approval: "Awaiting approval", blocked: "Blocked", planned: "Planned",
+    };
+    const verdictLabels = {
+      improved: "Improved", no_clear_gain: "No clear gain", worse: "Worse",
+      mixed: "Mixed", descriptive: "Descriptive", pending: "Pending",
+    };
+    const trackingLabels = {
+      mlflow_run: "MLflow run", mlflow_report: "MLflow report",
+      cluster_report: "Cluster report", cluster_job: "Cluster job record",
+    };
+    const scoreCohorts = {
+      archived_val_304: {
+        label: "Archived validation",
+        scope: "304 reused validation slides. Retrospective comparison.",
+      },
+      record_grouped_oof_v1: {
+        label: "Grouped training OOF",
+        optionLabel: "Training OOF",
+        scope: "Pooled predictions for the same 1,428 training slides across the original five record-grouped held-out folds. Each fit excluded held-out accession families.",
+      },
+    };
+    const scoreMetrics = {
+      auroc: { label: "AUROC", direction: -1 },
+      index_mae: { label: "Index MAE", direction: 1 },
+    };
+    const records = JSON.parse(document.getElementById("experiment-data").textContent);
+    const comparableScores = records
+      .filter((record) => record.status === "completed")
+      .flatMap((record) => (record.scores || []).map((score) => ({ record, score })));
+    const recordsById = new Map(records.map((record) => [record.id.toLowerCase(), record]));
+    const incomingById = new Map();
+    const queryInput = document.getElementById("query");
+    const factorSelect = document.getElementById("factor");
+    const statusSelect = document.getElementById("status");
+    const verdictSelect = document.getElementById("verdict");
+    const experimentList = document.getElementById("experiments");
+    const references = document.getElementById("references");
+    const referencesLabel = document.getElementById("references-label");
+    const referenceList = document.getElementById("reference-list");
+    const resultCount = document.getElementById("result-count");
+    const noResults = document.getElementById("no-results");
+
+    for (const record of records) {
+      for (const comparison of record.comparisons) {
+        if (!comparison.baseline_id) continue;
+        const key = comparison.baseline_id.toLowerCase();
+        if (!incomingById.has(key)) incomingById.set(key, new Map());
+        const groups = incomingById.get(key);
+        if (!groups.has(record)) groups.set(record, new Map());
+        const signature = JSON.stringify(comparison);
+        groups.get(record).set(signature, comparison);
+      }
+    }
+
+    function element(tag, className, content) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    function factorLabel(factor) {
+      return factor[0].toUpperCase() + factor.slice(1);
+    }
+
+    function definition(label, content) {
+      const row = element("div");
+      row.append(element("dt", "", label), element("dd", "", content));
+      return row;
+    }
+
+    function labeledParagraph(label, content, className) {
+      const paragraph = element("p", className);
+      paragraph.append(element("span", "field-label", label), content);
+      return paragraph;
+    }
+
+    function lineageLink(record, label) {
+      const link = element("a", "lineage-link", label);
+      link.href = "#" + record.id;
+      link.addEventListener("click", (event) => {
+        // An identical hash won't fire hashchange. Handle that click as well,
+        // and preserve the browser's regular behavior for opening a new tab.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        if (window.location.hash.toLowerCase() !== "#" + record.id.toLowerCase()) return;
+        event.preventDefault();
+        openLinkedExperiment();
+      });
+      return link;
+    }
+
+    function baselineParagraph(comparison) {
+      const baseline = recordsById.get(comparison.baseline_id?.toLowerCase());
+      const href = comparison.baseline_url && safeHref(comparison.baseline_url);
+      let label = comparison.baseline;
+      if (baseline) {
+        label = lineageLink(baseline, comparison.baseline);
+      } else if (href) {
+        label = artifactAnchor(comparison.baseline, href);
+      }
+      const paragraph = labeledParagraph("Compared with", label);
+      if (baseline && href) {
+        const source = artifactAnchor("Baseline source", href, "baseline-source");
+        source.setAttribute("aria-label", "Baseline source for " + comparison.baseline);
+        paragraph.append(source);
+      }
+      return paragraph;
+    }
+
+    function comparisonCard(comparison) {
+      const card = element("article", "comparison");
+      const header = element("div", "comparison-header");
+      header.append(
+        baselineParagraph(comparison),
+        element("span", "verdict " + comparison.verdict, verdictLabels[comparison.verdict]),
+      );
+      card.append(header);
+      for (const change of comparison.changes) {
+        const row = element("dl", "change");
+        const factor = element("div", "change-factor");
+        factor.append(element("dt", "", "Changed factor"), element("dd", "", factorLabel(change.factor)));
+        row.append(factor, definition("From", change.from), definition("To", change.to));
+        card.append(row);
+      }
+      card.append(labeledParagraph("Held fixed", comparison.held_fixed, "comparison-note"));
+      return card;
+    }
+
+    function safeHref(href) {
+      if (href !== href.trim() || href.startsWith("/") || /[\\\u0000-\u001f\u007f]/u.test(href)) return null;
+      try {
+        const resolved = new URL(href, document.baseURI);
+        if (href.startsWith("https://")) {
+          return resolved.protocol === "https:" && !resolved.username && !resolved.password ? href : null;
+        }
+        return /^[a-z][a-z\d+.-]*:/iu.test(href) ? null : href;
+      } catch {
+        return null;
+      }
+    }
+
+    function artifactAnchor(label, href, className) {
+      const anchor = element("a", className, label);
+      anchor.href = href;
+      return anchor;
+    }
+
+    function scoreValue(value) {
+      return value === undefined ? "—" : value.toFixed(5);
+    }
+
+    function sortScores(rows, metric) {
+      return rows
+        .filter(({ score }) => score[metric] !== undefined)
+        .map(({ record, score }) => ({ record, score, value: scoreValue(score[metric]) }))
+        .sort((left, right) => scoreMetrics[metric].direction * (Number(left.value) - Number(right.value)));
+    }
+
+    function signedScore(value) {
+      const magnitude = scoreValue(Math.abs(value));
+      const sign = Number(magnitude) === 0 ? "" : value < 0 ? "−" : "+";
+      return sign + magnitude;
+    }
+
+    function scoreDelta(score) {
+      if (score.delta_auroc === undefined) return "—";
+      const context = element("div");
+      context.append(element("span", "score-number", signedScore(score.delta_auroc)), " vs " + score.baseline);
+      if (score.delta_auroc_ci) {
+        const bounds = score.delta_auroc_ci.map(signedScore).join(", ");
+        context.append(element("span", "score-context score-number", "CI [" + bounds + "]"));
+      }
+      return context;
+    }
+
+    function scoreSource(score) {
+      const href = safeHref(score.source_url);
+      if (!href) return "—";
+      const link = artifactAnchor("Source", href);
+      link.setAttribute("aria-label", "Score source for " + score.label + " in " + scoreCohorts[score.cohort].label);
+      return link;
+    }
+
+    function scoreTable(headings, rows, { label, className, rowHeader, sortColumn, sortDirection }) {
+      const wrapper = element("div", "table-scroll " + className + "-scroll");
+      wrapper.setAttribute("role", "region");
+      wrapper.setAttribute("aria-label", label);
+      wrapper.tabIndex = 0;
+      const table = element("table", "score-table " + className);
+      const head = element("thead");
+      const header = element("tr");
+      headings.forEach((label, index) => {
+        const cell = element("th", "", label);
+        cell.scope = "col";
+        if (index === sortColumn) cell.setAttribute("aria-sort", sortDirection);
+        header.append(cell);
+      });
+      head.append(header);
+      const body = element("tbody");
+      for (const fields of rows) {
+        const row = element("tr");
+        fields.forEach(([content, className], index) => {
+          const cell = element(index === rowHeader ? "th" : "td", className);
+          if (index === rowHeader) cell.scope = "row";
+          cell.append(content);
+          row.append(cell);
+        });
+        body.append(row);
+      }
+      table.append(head, body);
+      wrapper.append(table);
+      return wrapper;
+    }
+
+    function resultCohort(score) {
+      const section = element("section", "result-cohort");
+      const header = element("header");
+      header.append(element("h4", "", scoreCohorts[score.cohort].label), scoreSource(score));
+      const metrics = element("dl", "result-metrics");
+      for (const [metric, { label }] of Object.entries(scoreMetrics)) {
+        if (score[metric] !== undefined) metrics.append(definition(label, scoreValue(score[metric])));
+      }
+      section.append(header, metrics);
+      if (score.delta_auroc !== undefined) {
+        const paired = element("div", "result-paired");
+        const measures = element("dl");
+        measures.append(definition("Paired ΔAUROC", signedScore(score.delta_auroc)));
+        if (score.delta_auroc_ci) {
+          const bounds = score.delta_auroc_ci.map(signedScore).join(", ");
+          measures.append(definition("95% CI", "[" + bounds + "]"));
+        }
+        paired.append(measures, element("p", "result-baseline", "Compared with " + score.baseline));
+        section.append(paired);
+      }
+      return section;
+    }
+
+    function resultArms(scores) {
+      const arms = new Map();
+      for (const score of scores) {
+        if (!arms.has(score.label)) arms.set(score.label, []);
+        arms.get(score.label).push(score);
+      }
+      const list = element("div", "result-arms");
+      for (const [label, rows] of arms) {
+        const arm = element("article", "result-arm");
+        arm.append(element("h3", "", label), ...rows.map(resultCohort));
+        list.append(arm);
+      }
+      return list;
+    }
+
+    function resultComparison(comparison) {
+      const item = element("article", "result-comparison");
+      const header = element("div", "comparison-header");
+      header.append(
+        labeledParagraph("Compared with", comparison.baseline),
+        element("span", "verdict " + comparison.verdict, verdictLabels[comparison.verdict]),
+      );
+      item.append(header, element("p", "", comparison.result));
+      return item;
+    }
+
+    function resultPanel(record) {
+      const section = element("section", "experiment-results");
+      section.append(element("h2", "", "Results"));
+      if (record.scores?.length) section.append(resultArms(record.scores));
+      if (record.outcome || record.comparisons.length) {
+        const evidence = element("div", "result-evidence");
+        if (record.outcome) evidence.append(labeledParagraph("Outcome", record.outcome, "result-comparison"));
+        evidence.append(...record.comparisons.map(resultComparison));
+        section.append(evidence);
+      } else if (!record.scores?.length) {
+        const message = record.status === "completed" ? "No result is recorded for this entry." : "No results recorded yet.";
+        section.append(element("p", "rank-note", message));
+      }
+      return section;
+    }
+
+    function selectLabel(label, select) {
+      const wrapper = element("label", "", label);
+      wrapper.append(select);
+      return wrapper;
+    }
+
+    function ranking() {
+      const panel = document.getElementById("ranking-content");
+      const scored = comparableScores;
+      if (!scored.length) {
+        panel.append(element("p", "rank-note", "No comparable scores recorded for completed runs."));
+        return;
+      }
+      const availableCohorts = Object.keys(scoreCohorts).filter((cohort) =>
+        scored.some(({ score }) => score.cohort === cohort));
+      const availableMetrics = Object.keys(scoreMetrics).filter((metric) =>
+        scored.some(({ score }) => score[metric] !== undefined));
+      const cohortSelect = element("select");
+      const metricSelect = element("select");
+      for (const cohort of availableCohorts) {
+        const { label, optionLabel } = scoreCohorts[cohort];
+        cohortSelect.add(new Option(optionLabel || label, cohort));
+      }
+      for (const metric of availableMetrics) {
+        metricSelect.add(new Option(scoreMetrics[metric].label, metric));
+      }
+      const controls = element("div", "ranking-controls");
+      if (availableCohorts.length > 1) controls.append(selectLabel("Cohort", cohortSelect));
+      if (availableMetrics.length > 1) controls.append(selectLabel("Sort by", metricSelect));
+      if (controls.children.length) panel.append(controls);
+      const scope = element("p", "rank-note");
+      scope.setAttribute("role", "status");
+      const details = element("p", "rank-note");
+      const results = element("div");
+      panel.append(scope, results, details);
+
+      function updateRanking() {
+        const cohort = cohortSelect.value;
+        const eligible = scored.filter(({ score }) => score.cohort === cohort);
+        const cohortMetrics = availableMetrics.filter((metric) =>
+          eligible.some(({ score }) => score[metric] !== undefined));
+        for (const option of metricSelect.options) {
+          option.disabled = !cohortMetrics.includes(option.value);
+        }
+        if (!cohortMetrics.includes(metricSelect.value)) metricSelect.value = cohortMetrics[0];
+        const key = metricSelect.value;
+        const metric = scoreMetrics[key];
+        const sorted = sortScores(eligible, key);
+        const hasDeltas = sorted.some(({ score }) => score.delta_auroc !== undefined);
+        const headings = ["Rank", "Run / arm", metric.label];
+        if (hasDeltas) headings.push("Δ AUROC");
+        headings.push("Score source");
+        let rank = 0;
+        const rows = sorted.map(({ record, score, value }, index) => {
+          if (!index || value !== sorted[index - 1].value) rank = index + 1;
+          const run = element("div");
+          run.append(lineageLink(record, score.label), element("span", "score-context", record.id));
+          const row = [[String(rank), "score-number"], [run], [value, "score-number"]];
+          if (hasDeltas) row.push([scoreDelta(score)]);
+          row.push([scoreSource(score), "score-source"]);
+          return row;
+        });
+        scope.textContent = scoreCohorts[cohort].scope;
+        const order = metric.direction < 0 ? "Higher AUROC ranks first." : "Lower index MAE ranks first.";
+        details.textContent = order + " Ties share a rank at the displayed precision. Experiment filters apply to the list below.";
+        results.replaceChildren(scoreTable(headings, rows, {
+          label: "Ranked run scores", className: "rank-table", rowHeader: 1,
+          sortColumn: 2, sortDirection: metric.direction < 0 ? "descending" : "ascending",
+        }));
+      }
+
+      cohortSelect.addEventListener("change", updateRanking);
+      metricSelect.addEventListener("change", updateRanking);
+      updateRanking();
+    }
+
+    function linkList(heading, links, { excluded, className } = {}) {
+      const section = element("section", className);
+      const list = element("ul", "artifact-links");
+      const seen = new Set(excluded);
+      for (const link of links) {
+        const href = safeHref(link.url);
+        if (!href || seen.has(href)) continue;
+        seen.add(href);
+        const item = element("li");
+        if (link.kind) item.append(element("span", "link-kind", trackingLabels[link.kind]));
+        item.append(artifactAnchor(link.label, href));
+        list.append(item);
+      }
+      if (!list.children.length) return null;
+      section.append(element("h2", "", heading), list);
+      return section;
+    }
+
+    function incomingSection(groups) {
+      const section = element("section");
+      const list = element("ul", "incoming-list");
+      for (const [source, comparisons] of groups) {
+        const item = element("li");
+        const title = element("p", "incoming-source");
+        title.append(lineageLink(source, source.id + " · " + source.title));
+        if (comparisons.size > 1) {
+          title.append(element("span", "incoming-count", comparisons.size + " comparisons"));
+        }
+        const changes = element("ul", "incoming-changes");
+        for (const comparison of comparisons.values()) {
+          const contrast = element("li");
+          const context = comparison.changes.map((change) =>
+            factorLabel(change.factor) + " · " + change.from + " → " + change.to).join(" / ");
+          const evidence = element("div", "incoming-context");
+          evidence.append(element("p", "", context));
+          if (comparisons.size > 1) evidence.append(element("p", "incoming-result", comparison.result));
+          contrast.append(
+            evidence,
+            element("span", "verdict " + comparison.verdict, verdictLabels[comparison.verdict]),
+          );
+          changes.append(contrast);
+        }
+        item.append(title, changes);
+        list.append(item);
+      }
+      const heading = element("h2", "", "Compared against this run");
+      heading.append(element("span", "incoming-count", groups.size === 1 ? "1 entry" : groups.size + " entries"));
+      section.append(heading, list);
+      return section;
+    }
+
+    function body(record) {
+      const wrapper = element("div", "experiment-body");
+      wrapper.append(resultPanel(record));
+      const tracking = record.tracking || [];
+      const trackingSection = linkList("Run tracking", tracking, { className: "tracking" });
+      if (trackingSection) wrapper.append(trackingSection);
+      const data = element("dl", "data-summary");
+      data.append(definition("Data", record.data.source), definition("Evaluation split", record.data.split));
+      wrapper.append(element("p", "description", record.description), data);
+      if (record.comparisons.length) {
+        const section = element("section");
+        const comparisons = element("div", "comparison-list");
+        comparisons.append(...record.comparisons.map(comparisonCard));
+        section.append(element("h2", "", "Comparisons"), comparisons);
+        wrapper.append(section);
+      } else if (record.kind !== "reference") {
+        wrapper.append(element("p", "teaser", "No controlled comparison recorded."));
+      }
+      if (record.decision) wrapper.append(labeledParagraph("Decision", record.decision, "decision"));
+      const incoming = incomingById.get(record.id.toLowerCase());
+      if (incoming) wrapper.append(incomingSection(incoming));
+      const links = linkList("Links", record.links, { excluded: tracking.map((link) => link.url) });
+      if (links) wrapper.append(links);
+      return wrapper;
+    }
+
+    function experimentRow(record, factors) {
+      const item = element("li");
+      const details = element("details", "experiment");
+      details.id = record.id;
+      const summary = element("summary");
+      const grid = element("span", "summary-inner");
+      const content = element("span", "summary-content");
+      const metadata = element("span", "summary-meta");
+      const time = element("time", "", record.date);
+      time.dateTime = record.date;
+      metadata.append(element("span", "identifier", record.id), time);
+      if (record.kind === "reference") metadata.append(element("span", "", "Reference"));
+      content.append(metadata, element("span", "experiment-name", record.title));
+      const labels = element("span", "labels");
+      labels.append(element("span", "status " + record.status, statusLabels[record.status]));
+      const [comparison] = record.comparisons;
+      if (record.comparisons.length === 1 && comparison.changes.length === 1) {
+        const [change] = comparison.changes;
+        const teaser = element("span", "teaser");
+        teaser.append(element("strong", "", factorLabel(change.factor)), " · ", change.from, " → ", change.to);
+        content.append(teaser);
+      } else if (factors.length) {
+        content.append(element("span", "teaser", factors.map(factorLabel).join(" · ")));
+      }
+      const verdicts = new Set(record.comparisons.map((item) => item.verdict));
+      if (verdicts.size === 1) {
+        const [verdict] = verdicts;
+        labels.append(element("span", "verdict " + verdict, verdictLabels[verdict]));
+      } else if (verdicts.size > 1) {
+        labels.append(element("span", "", record.comparisons.length + " comparisons"));
+      }
+      const chevron = element("span", "chevron");
+      chevron.setAttribute("aria-hidden", "true");
+      grid.append(content, labels, chevron);
+      summary.append(grid);
+      details.append(summary);
+      function populate() {
+        if (details.open && details.children.length === 1) details.append(body(record));
+      }
+      details.addEventListener("toggle", populate);
+      item.append(details);
+      return { item, details, summary, populate };
+    }
+
+    const entries = records.map((record) => {
+      const factors = [...new Set(record.comparisons.flatMap((comparison) =>
+        comparison.changes.map((change) => change.factor)))];
+      const haystack = [
+        record.id, record.title, record.description, record.date, statusLabels[record.status],
+        record.data.source, record.data.split, record.outcome, record.decision, record.kind,
+        ...[...record.links, ...(record.tracking || [])].map((link) => link.label),
+        ...(record.scores || []).flatMap((score) => [score.label, scoreCohorts[score.cohort].label, score.baseline]),
+        ...record.comparisons.flatMap((comparison) => [
+          comparison.baseline, comparison.baseline_id, comparison.held_fixed,
+          comparison.result, verdictLabels[comparison.verdict],
+          ...comparison.changes.flatMap((change) => [change.factor, change.from, change.to]),
+        ]),
+      ].filter(Boolean).join(" ").toLowerCase();
+      return { record, factors, haystack, ...experimentRow(record, factors) };
+    });
+    const entriesById = new Map(entries.map((entry) => [entry.record.id.toLowerCase(), entry]));
+    const experimentCount = records.filter((record) => record.kind !== "reference").length;
+
+    for (const factor of [...new Set(entries.flatMap((entry) => entry.factors))].sort()) {
+      factorSelect.add(new Option(factorLabel(factor), factor));
+    }
+    for (const [status, label] of Object.entries(statusLabels)) {
+      if (records.some((record) => record.status === status)) statusSelect.add(new Option(label, status));
+    }
+    for (const [verdict, label] of Object.entries(verdictLabels)) {
+      verdictSelect.add(new Option(label, verdict));
+    }
+    verdictSelect.add(new Option("No comparison verdict", "no_comparison"));
+    for (const entry of entries) {
+      const list = entry.record.kind === "reference" ? referenceList : experimentList;
+      list.append(entry.item);
+    }
+
+    function matchesComparison(comparisons, factor, verdict) {
+      if (!factor && !verdict) return true;
+      if (verdict === "no_comparison") return !factor && comparisons.length === 0;
+      return comparisons.some((comparison) =>
+        (!verdict || comparison.verdict === verdict)
+          && (!factor || comparison.changes.some((change) => change.factor === factor)));
+    }
+
+    function filterExperiments() {
+      const terms = queryInput.value.toLowerCase().trim().split(/\s+/u).filter(Boolean);
+      const { value: factor } = factorSelect;
+      const { value: status } = statusSelect;
+      const { value: verdict } = verdictSelect;
+      const activeFilters = terms.length || status || factor || verdict;
+      const linked = entriesById.get(window.location.hash.slice(1).toLowerCase());
+      let experiments = 0;
+      let matchedReferences = 0;
+      let visibleReferences = 0;
+      let linkedOutsideFilters = false;
+      for (const { record, haystack, item } of entries) {
+        const matches = (!status || status === record.status)
+          && matchesComparison(record.comparisons, factor, verdict)
+          && terms.every((term) => haystack.includes(term));
+        const isLinked = record === linked?.record;
+        item.hidden = !matches && !isLinked;
+        if (isLinked && !matches) linkedOutsideFilters = true;
+        if (record.kind === "reference") {
+          if (matches) matchedReferences += 1;
+          if (!item.hidden) visibleReferences += 1;
+        } else if (matches) {
+          experiments += 1;
+        }
+      }
+      const label = experimentCount === 1 ? "experiment" : "experiments";
+      resultCount.textContent = `${experiments} of ${experimentCount} ${label}`;
+      if (activeFilters && matchedReferences) {
+        resultCount.append(` · ${matchedReferences} matching ${matchedReferences === 1 ? "reference" : "references"}`);
+      }
+      if (linkedOutsideFilters) resultCount.append(" · Linked entry shown outside the current filters");
+      references.hidden = visibleReferences === 0;
+      referencesLabel.textContent = `Reference runs (${visibleReferences})`;
+      if (linked?.record.kind === "reference" || (activeFilters && matchedReferences)) {
+        references.open = true;
+      }
+      noResults.hidden = experiments > 0 || visibleReferences > 0 || linkedOutsideFilters;
+    }
+
+    const graphGeometry = { width: 140, height: 34, column: 199, row: 53, inset: 22, top: 46 };
+
+    function graphModel() {
+      const byId = new Map(records.map((record, order) => [
+        record.id.toLowerCase(), { record, order, incoming: [], outgoing: [], sourceOnly: [] },
+      ]));
+      const nodes = [...byId.values()];
+      const edges = [];
+      for (const target of nodes) {
+        const byBaseline = new Map();
+        for (const comparison of target.record.comparisons) {
+          const source = byId.get(comparison.baseline_id?.toLowerCase());
+          if (!source) {
+            target.sourceOnly.push(comparison);
+            continue;
+          }
+          let edge = byBaseline.get(source);
+          if (!edge) {
+            edge = { index: edges.length, source, target, comparisons: [] };
+            byBaseline.set(source, edge);
+            edges.push(edge);
+            source.outgoing.push(edge);
+            target.incoming.push(edge);
+          }
+          edge.comparisons.push(comparison);
+        }
+      }
+      return { byId, nodes, edges };
+    }
+
+    function graphComponents(nodes) {
+      const unseen = new Set(nodes);
+      const components = [];
+      const isolated = [];
+      for (const seed of nodes) {
+        if (!unseen.delete(seed)) continue;
+        if (!seed.incoming.length && !seed.outgoing.length) {
+          isolated.push(seed);
+          continue;
+        }
+        const component = [seed];
+        for (const node of component) {
+          for (const { source } of node.incoming) {
+            if (unseen.delete(source)) component.push(source);
+          }
+          for (const { target } of node.outgoing) {
+            if (unseen.delete(target)) component.push(target);
+          }
+        }
+        components.push(component.sort((a, b) => a.order - b.order));
+      }
+      components.sort((a, b) => b.length - a.length || a[0].order - b[0].order);
+      return { components, isolated };
+    }
+
+    function graphLayers(component) {
+      const remaining = new Set(component);
+      const depths = new Map(component.map((node) => [node, 0]));
+      const prerequisites = new Map(component.map((node) => [node, node.incoming.length]));
+      const ready = component.filter((node) => !prerequisites.get(node));
+      const layers = [];
+      let next = 0;
+      while (remaining.size) {
+        // A cyclic component can run out of roots. Break the layout order at
+        // a deterministic node while leaving its back edges in the graph.
+        if (next === ready.length) ready.push(remaining.values().next().value);
+        const node = ready[next++];
+        if (!remaining.delete(node)) continue;
+        const level = depths.get(node);
+        if (!layers[level]) layers[level] = [];
+        layers[level].push(node);
+        for (const { target } of node.outgoing) {
+          if (!remaining.has(target)) continue;
+          depths.set(target, Math.max(level + 1, depths.get(target)));
+          const pending = prerequisites.get(target) - 1;
+          prerequisites.set(target, pending);
+          if (!pending) ready.push(target);
+        }
+      }
+      return layers;
+    }
+
+    function graphLayout(nodes) {
+      const { width, height, column, row, inset, top } = graphGeometry;
+      const { components, isolated } = graphComponents(nodes);
+      const boxes = components.map((component, index) => {
+        const layers = graphLayers(component);
+        const rows = Math.max(...layers.map((layer) => layer.length));
+        layers.forEach((layer, level) => {
+          function verticalAnchor(node) {
+            const placed = node.incoming.map(({ source }) => source.y).filter(Number.isFinite);
+            return placed.length ? placed.reduce((sum, y) => sum + y, 0) / placed.length : top + rows * row / 2;
+          }
+          layer.sort((a, b) => verticalAnchor(a) - verticalAnchor(b) || a.order - b.order);
+          layer.forEach((node, slot) => {
+            node.x = inset + level * column;
+            node.y = top + (rows - layer.length) * row / 2 + slot * row;
+          });
+        });
+        return {
+          nodes: component, label: "Group " + (index + 1) + " · " + component.length + " nodes",
+          width: 2 * inset + (layers.length - 1) * column + width,
+          height: top + (rows - 1) * row + height + inset,
+        };
+      });
+      const shelfWidth = Math.max(880, ...boxes.map((box) => box.width));
+      if (isolated.length) {
+        const step = width + 17;
+        const columns = Math.min(isolated.length, Math.floor((shelfWidth - 2 * inset - width) / step) + 1);
+        isolated.forEach((node, index) => {
+          node.x = inset + index % columns * step;
+          node.y = top + Math.floor(index / columns) * row;
+        });
+        boxes.push({
+          nodes: isolated, label: "Isolated runs · " + isolated.length, isolated: true,
+          width: 2 * inset + (columns - 1) * step + width,
+          height: top + (Math.ceil(isolated.length / columns) - 1) * row + height + inset,
+        });
+      }
+      let x = inset;
+      let y = inset;
+      let shelfHeight = 0;
+      let sceneWidth = 0;
+      const gap = 34;
+      for (const box of boxes) {
+        if (x > inset && x + box.width > shelfWidth + inset) {
+          x = inset;
+          y += shelfHeight + gap;
+          shelfHeight = 0;
+        }
+        box.x = x;
+        box.y = y;
+        for (const node of box.nodes) {
+          node.x += x;
+          node.y += y;
+        }
+        shelfHeight = Math.max(shelfHeight, box.height);
+        sceneWidth = Math.max(sceneWidth, x + box.width + inset);
+        x += box.width + gap;
+      }
+      return { boxes, width: sceneWidth || 1, height: y + shelfHeight + inset, components: components.length, isolated: isolated.length };
+    }
+
+    function graphSvg(tag, attributes = {}, contents) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+      if (contents !== undefined) node.textContent = contents;
+      return node;
+    }
+
+    function drawGraph(canvas, model, scene) {
+      const { width, height } = graphGeometry;
+      const defs = graphSvg("defs");
+      const marker = graphSvg("marker", {
+        id: "graph-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9,
+        markerHeight: 9, markerUnits: "userSpaceOnUse", orient: "auto",
+      });
+      marker.append(graphSvg("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "#517c71" }));
+      defs.append(marker);
+      const stage = graphSvg("g", { class: "graph-stage" });
+      const boxes = graphSvg("g");
+      const edges = graphSvg("g");
+      const nodes = graphSvg("g");
+      for (const box of scene.boxes) {
+        boxes.append(
+          graphSvg("rect", {
+            class: "graph-component" + (box.isolated ? " isolated" : ""),
+            x: box.x, y: box.y, width: box.width, height: box.height, rx: 12,
+          }),
+          graphSvg("text", { class: "graph-component-label", x: box.x + 22, y: box.y + 28 }, box.label),
+        );
+      }
+      for (const edge of model.edges) {
+        const { source, target } = edge;
+        const x = source.x + width;
+        const y = source.y + height / 2;
+        const endY = target.y + height / 2;
+        const forward = target.x > source.x;
+        const endX = forward ? target.x : target.x + width;
+        const bend = forward ? (x + endX) / 2 : Math.max(x, endX) + 42;
+        const d = `M ${x} ${y} C ${bend} ${y} ${bend} ${endY} ${endX} ${endY}`;
+        edge.graphElement = graphSvg("g", { class: "graph-edge", "data-edge-index": edge.index });
+        edge.graphElement.append(
+          graphSvg("title", {}, source.record.id + " → " + target.record.id + " · " + edge.comparisons.length + " comparisons"),
+          graphSvg("path", { class: "graph-line", d, "marker-end": "url(#graph-arrow)" }),
+          graphSvg("path", { class: "graph-edge-hit", d }),
+        );
+        edges.append(edge.graphElement);
+      }
+      for (const node of model.nodes) {
+        const { record } = node;
+        const kind = record.kind === "reference" ? " reference" : "";
+        const isolation = !node.incoming.length && !node.outgoing.length ? " isolated" : "";
+        const id = record.id.length > 17 ? record.id.slice(0, 16) + "…" : record.id;
+        node.graphElement = graphSvg("g", {
+          class: "graph-node" + kind + isolation, "data-node-id": record.id,
+          transform: `translate(${node.x} ${node.y})`,
+        });
+        node.graphElement.append(
+          graphSvg("title", {}, record.id + " · " + record.title),
+          graphSvg("rect", { width, height, rx: 5 }),
+          graphSvg("text", { x: width / 2, y: height / 2, "text-anchor": "middle", "dominant-baseline": "central" }, id),
+        );
+        nodes.append(node.graphElement);
+      }
+      stage.append(boxes, edges, nodes);
+      canvas.append(defs, stage);
+      return stage;
+    }
+
+    function graphEvidence(label, comparisons, open = false) {
+      const evidence = element("details", "graph-evidence");
+      evidence.open = open;
+      evidence.append(element("summary", "", label));
+      for (const comparison of comparisons) {
+        const detail = comparisonCard(comparison);
+        detail.append(labeledParagraph("Result", comparison.result, "comparison-note"));
+        evidence.append(detail);
+      }
+      return evidence;
+    }
+
+    function showGraphNode(inspector, node, selectedEdge, selectNode) {
+      const { record, incoming, outgoing, sourceOnly } = node;
+      const title = element("h3", "", record.id + " · " + record.title);
+      const summary = element("p", "graph-note", (record.kind === "reference" ? "Reference · " : "") + statusLabels[record.status]);
+      const open = lineageLink(record, "Open experiment");
+      open.classList.add("graph-open");
+      inspector.replaceChildren(title, summary, open);
+      if (selectedEdge) {
+        const { source, target, comparisons } = selectedEdge;
+        const edgeName = source.record.id + " → " + target.record.id;
+        inspector.append(graphEvidence(edgeName + " · " + comparisons.length +
+          (comparisons.length === 1 ? " comparison" : " comparisons"), comparisons, true));
+      }
+      if (!incoming.length && !outgoing.length) {
+        inspector.append(element("p", "graph-note", "No linked experiments."));
+      }
+      for (const [heading, edges, other] of [
+        ["Registered baselines", incoming, (edge) => edge.source],
+        ["Experiments using this baseline", outgoing, (edge) => edge.target],
+      ]) {
+        if (!edges.length) continue;
+        const block = element("section");
+        const list = element("ul", "graph-connections");
+        for (const edge of edges) {
+          const neighbor = other(edge);
+          const name = neighbor.record.id + " · " + neighbor.record.title;
+          const button = element("button", "", name);
+          button.type = "button";
+          button.addEventListener("click", () => {
+            selectNode(neighbor);
+            inspector.focus({ preventScroll: true });
+          });
+          const item = element("li");
+          item.append(button);
+          if (edge !== selectedEdge) {
+            const count = edge.comparisons.length;
+            item.append(graphEvidence(count + (count === 1 ? " comparison" : " comparisons"), edge.comparisons));
+          }
+          list.append(item);
+        }
+        block.append(element("h4", "", heading + " (" + edges.length + ")"), list);
+        inspector.append(block);
+      }
+      if (sourceOnly.length) {
+        inspector.append(graphEvidence("Without a registered baseline (" + sourceOnly.length + ")", sourceOnly));
+      }
+      inspector.scrollTop = 0;
+    }
+
+    function mountGraph() {
+      const model = graphModel();
+      const scene = graphLayout(model.nodes);
+      const viewport = document.getElementById("graph-viewport");
+      const inspector = document.getElementById("graph-details");
+      const search = document.getElementById("graph-search");
+      const matchesBox = document.getElementById("graph-search-results");
+      const locationLabel = document.getElementById("graph-position");
+      const showSelection = document.getElementById("graph-show-selection");
+      const stage = drawGraph(document.getElementById("graph-canvas"), model, scene);
+      const withoutBaseline = model.nodes.reduce((total, node) => total + node.sourceOnly.length, 0);
+      document.getElementById("graph-stats").textContent =
+        `${model.nodes.length} nodes · ${model.edges.length} directed edges · ${scene.components} connected groups · ${scene.isolated} isolated · ${withoutBaseline} comparisons without a registered baseline`;
+
+      const camera = { x: 0, y: 0, scale: 1, fitted: true };
+      let viewportWidth = viewport.clientWidth;
+      let viewportHeight = viewport.clientHeight;
+      let frame = 0;
+      let highlightedNodes = [];
+      let highlightedEdges = [];
+      let searchMatches = [];
+
+      function fitScale() {
+        return Math.max(.001, Math.min(1.15, (viewport.clientWidth - 24) / scene.width, (viewport.clientHeight - 24) / scene.height));
+      }
+
+      function paintCamera() {
+        frame = 0;
+        if (!viewport.clientWidth) return;
+        const inset = 32;
+        const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+        camera.x = clamp(camera.x, inset - scene.width * camera.scale, viewport.clientWidth - inset);
+        camera.y = clamp(camera.y, inset - scene.height * camera.scale, viewport.clientHeight - inset);
+        stage.setAttribute("transform", `translate(${camera.x} ${camera.y}) scale(${camera.scale})`);
+        viewport.classList.toggle("zoomed-out", camera.scale < .56);
+      }
+
+      function updateCamera() {
+        if (!frame) frame = requestAnimationFrame(paintCamera);
+      }
+
+      function fit() {
+        if (!viewport.clientWidth) return;
+        camera.scale = fitScale();
+        camera.x = (viewport.clientWidth - scene.width * camera.scale) / 2;
+        camera.y = (viewport.clientHeight - scene.height * camera.scale) / 2;
+        camera.fitted = true;
+        updateCamera();
+      }
+
+      function center() {
+        return { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 };
+      }
+
+      function zoomAt(factor, point = center()) {
+        const scale = Math.min(2.8, Math.max(fitScale() * .65, camera.scale * factor));
+        const ratio = scale / camera.scale;
+        camera.x = point.x - (point.x - camera.x) * ratio;
+        camera.y = point.y - (point.y - camera.y) * ratio;
+        camera.scale = scale;
+        camera.fitted = false;
+        updateCamera();
+      }
+
+      function focusNode(node) {
+        const { x, y } = center();
+        camera.scale = Math.max(1.05, camera.scale);
+        camera.x = x - (node.x + graphGeometry.width / 2) * camera.scale;
+        camera.y = y - (node.y + graphGeometry.height / 2) * camera.scale;
+        camera.fitted = false;
+        updateCamera();
+      }
+
+      function selectNode(node, selectedEdge = null) {
+        for (const item of [...highlightedNodes, ...highlightedEdges]) {
+          item.graphElement.classList.remove("is-active", "is-related");
+        }
+        highlightedEdges = [...node.incoming, ...node.outgoing];
+        highlightedNodes = [node, ...new Set(highlightedEdges.map(({ source, target }) =>
+          source === node ? target : source))];
+        for (const item of [...highlightedNodes, ...highlightedEdges]) item.graphElement.classList.add("is-related");
+        node.graphElement.classList.add("is-active");
+        if (selectedEdge) selectedEdge.graphElement.classList.add("is-active");
+        stage.classList.add("has-selection");
+        showGraphNode(inspector, node, selectedEdge, selectNode);
+        locationLabel.textContent = node.record.id + " selected.";
+        showSelection.hidden = false;
+        if (!selectedEdge) focusNode(node);
+      }
+
+      function navigateMatch(node) {
+        selectNode(node);
+        search.value = node.record.id;
+        searchMatches = [node];
+        matchesBox.hidden = true;
+        search.focus({ preventScroll: true });
+      }
+
+      function findGraphNodes() {
+        const query = search.value.toLowerCase().trim();
+        const terms = query.split(/\s+/u).filter(Boolean);
+        searchMatches = [];
+        matchesBox.replaceChildren();
+        matchesBox.hidden = !terms.length;
+        if (!terms.length) return;
+        const priority = (node) => {
+          const id = node.record.id.toLowerCase();
+          return id === query ? 0 : id.startsWith(query) ? 1 : 2;
+        };
+        searchMatches = model.nodes.filter(({ record }) => {
+          const text = (record.id + " " + record.title).toLowerCase();
+          return terms.every((term) => text.includes(term));
+        }).sort((a, b) => priority(a) - priority(b) || a.order - b.order);
+        const hits = searchMatches.length;
+        const first = searchMatches.slice(0, 10);
+        const message = element("p", "graph-note", !hits ? "No matching nodes." :
+          hits > first.length ? `Showing ${first.length} of ${hits} matching nodes.` :
+          hits + (hits === 1 ? " matching node." : " matching nodes."));
+        message.setAttribute("role", "status");
+        matchesBox.append(message);
+        if (!hits) return;
+        const list = element("ul", "graph-match-list");
+        for (const node of first) {
+          const button = element("button", "", node.record.id + " · " + node.record.title);
+          button.type = "button";
+          button.dataset.nodeId = node.record.id;
+          button.addEventListener("click", () => navigateMatch(node));
+          const item = element("li");
+          item.append(button);
+          list.append(item);
+        }
+        matchesBox.append(list);
+      }
+
+      function activateGraphTarget(target) {
+        const node = target.closest(".graph-node");
+        const link = target.closest(".graph-edge");
+        if (node) {
+          selectNode(model.byId.get(node.dataset.nodeId.toLowerCase()));
+        } else if (link) {
+          const edge = model.edges[Number(link.dataset.edgeIndex)];
+          selectNode(edge.target, edge);
+        }
+      }
+
+      const pointers = new Map();
+      let gesture;
+      function localPoint(event) {
+        const bounds = viewport.getBoundingClientRect();
+        return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      }
+      const midpoint = ([first, second]) => ({ x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 });
+      const distance = ([first, second]) => Math.hypot(first.x - second.x, first.y - second.y);
+      viewport.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || pointers.size === 2) return;
+        const point = localPoint(event);
+        if (!pointers.size) gesture = { target: event.target, start: point, moved: false };
+        else gesture.moved = true;
+        pointers.set(event.pointerId, point);
+        if (event.isTrusted) viewport.setPointerCapture(event.pointerId);
+      });
+      viewport.addEventListener("pointermove", (event) => {
+        const previous = pointers.get(event.pointerId);
+        if (!previous) return;
+        const before = [...pointers.values()];
+        const point = localPoint(event);
+        pointers.set(event.pointerId, point);
+        const after = [...pointers.values()];
+        const pinching = pointers.size === 2;
+        if (!gesture.moved && distance([gesture.start, point]) < 5) return;
+        gesture.moved = true;
+        viewport.classList.add("is-dragging");
+        const from = pinching ? midpoint(before) : previous;
+        const to = pinching ? midpoint(after) : point;
+        if (pinching && distance(before) > 0) zoomAt(distance(after) / distance(before), from);
+        camera.x += to.x - from.x;
+        camera.y += to.y - from.y;
+        camera.fitted = false;
+        updateCamera();
+      });
+      function endGesture(event) {
+        if (!pointers.delete(event.pointerId) || pointers.size) return;
+        viewport.classList.remove("is-dragging");
+        if (!gesture.moved && event.type === "pointerup") activateGraphTarget(gesture.target);
+        gesture = undefined;
+      }
+      viewport.addEventListener("pointerup", endGesture);
+      viewport.addEventListener("pointercancel", endGesture);
+      viewport.addEventListener("click", (event) => {
+        if (!event.detail) activateGraphTarget(event.target);
+      });
+      viewport.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        const delta = Math.min(1.2, Math.max(-1.2, event.deltaY * (event.deltaMode ? .06 : .002)));
+        zoomAt(Math.exp(-delta), localPoint(event));
+      }, { passive: false });
+      viewport.addEventListener("keydown", (event) => {
+        switch (event.key) {
+          case "Home": fit(); break;
+          case "+": case "=": zoomAt(1.28); break;
+          case "-": zoomAt(1 / 1.28); break;
+          case "ArrowUp": camera.y += 52; camera.fitted = false; updateCamera(); break;
+          case "ArrowDown": camera.y -= 52; camera.fitted = false; updateCamera(); break;
+          case "ArrowLeft": camera.x += 52; camera.fitted = false; updateCamera(); break;
+          case "ArrowRight": camera.x -= 52; camera.fitted = false; updateCamera(); break;
+          default: return;
+        }
+        event.preventDefault();
+      });
+      document.getElementById("graph-zoom-out").addEventListener("click", () => zoomAt(1 / 1.28));
+      document.getElementById("graph-zoom-in").addEventListener("click", () => zoomAt(1.28));
+      document.getElementById("graph-fit").addEventListener("click", fit);
+      showSelection.addEventListener("click", () => {
+        inspector.focus({ preventScroll: true });
+        inspector.scrollIntoView({ block: "nearest" });
+      });
+      search.addEventListener("input", findGraphNodes);
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && searchMatches.length) {
+          event.preventDefault();
+          navigateMatch(searchMatches[0]);
+        }
+      });
+      new ResizeObserver(() => {
+        const width = viewport.clientWidth;
+        const height = viewport.clientHeight;
+        if (!width || !height) return;
+        if (camera.fitted) {
+          fit();
+        } else {
+          camera.x += (width - viewportWidth) / 2;
+          camera.y += (height - viewportHeight) / 2;
+          updateCamera();
+        }
+        viewportWidth = width;
+        viewportHeight = height;
+      }).observe(viewport);
+      fit();
+    }
+
+    function openLinkedExperiment() {
+      filterExperiments();
+      const entry = entriesById.get(window.location.hash.slice(1).toLowerCase());
+      if (!entry) return;
+      entry.details.open = true;
+      entry.populate();
+      entry.summary.focus({ preventScroll: true });
+      entry.details.scrollIntoView();
+    }
+
+    let graphMounted = false;
+    function openView() {
+      const graph = window.location.hash === "#graph";
+      const graphView = document.getElementById("graph-view");
+      const listView = document.getElementById("list-view");
+      const wasGraph = !graphView.hidden;
+      graphView.hidden = !graph;
+      listView.hidden = graph;
+      document.getElementById("view-list").removeAttribute("aria-current");
+      document.getElementById("view-graph").removeAttribute("aria-current");
+      document.getElementById(graph ? "view-graph" : "view-list").setAttribute("aria-current", "page");
+      if (graph && !graphMounted) {
+        mountGraph();
+        graphMounted = true;
+      }
+      if (wasGraph !== graph) window.scrollTo(0, 0);
+      if (!graph) openLinkedExperiment();
+    }
+
+    queryInput.addEventListener("input", filterExperiments);
+    factorSelect.addEventListener("change", filterExperiments);
+    statusSelect.addEventListener("change", filterExperiments);
+    verdictSelect.addEventListener("change", filterExperiments);
+    window.addEventListener("hashchange", openView);
+    ranking();
+    openView();
+  </script>
+</body>
+</html>

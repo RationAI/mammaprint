@@ -1,0 +1,15 @@
+# @package dataset.levels.3
+# Level-3 EMBEDDINGS card (cancer_mask masks) — precomputed Virchow2 features.
+# Physical facts come from /data/levels/l3; only name + URIs live here.
+# `uris` per split are produced from the whole embeddings artifact by:
+#   python scripts/preprocessing/split_dataset.py --kind embedded \
+#     --uri <whole level-3 cancer_mask embeddings artifact URI> --name l3_cancer_mask
+defaults:
+  - /data/levels/l3@_here_
+  - _self_
+
+name: l3_cancer_mask_embed
+uris:
+  train: "mlflow-artifacts:/3/<run_id>/artifacts/l3_cancer_mask_embed_train"
+  val: "mlflow-artifacts:/3/<run_id>/artifacts/l3_cancer_mask_embed_val"
+  test: "mlflow-artifacts:/3/<run_id>/artifacts/l3_cancer_mask_embed_test"

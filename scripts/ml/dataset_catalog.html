@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MammaPrint dataset catalog</title>
+  <style>
+    :root {
+      font: 16px/1.55 system-ui, sans-serif;
+      color: #172f30;
+      background: #f3f5f2;
+      --surface: #fff;
+      --muted: #4a6260;
+      --line: #d7e0da;
+      --accent: #136157;
+      --wash: #eef4f0;
+      --warn: #8a4b08;
+      --warn-wash: #fbf1e4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 3rem, 67rem); margin: 0 auto; padding: 3.5rem 0 4rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.055em; line-height: 1.08; }
+    h2 { font-size: 1.03rem; letter-spacing: -.015em; margin: 1.6rem 0 .6rem; }
+    h3 { font-size: .86rem; color: var(--muted); margin: .8rem 0 .3rem; }
+    a { color: var(--accent); text-underline-offset: .15em; }
+    :focus-visible { outline: 3px solid #197c71; outline-offset: 3px; }
+    p, a, code { overflow-wrap: anywhere; }
+    .project { color: var(--accent); font-size: .86rem; font-weight: 720; margin-bottom: .35rem; }
+    .intro { color: var(--muted); margin-top: .75rem; max-width: 52rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; margin: 1.4rem 0 .4rem; }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: .55rem; padding: .6rem .8rem; }
+    .stat b { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--muted); font-size: .8rem; }
+    .filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: .7rem;
+      margin: 1rem 0 .75rem; padding: .9rem 1rem 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); }
+    .filters label { display: grid; gap: .28rem; font-size: .82rem; font-weight: 650; }
+    .filters input, .filters select { min-width: 0; width: 100%; min-height: 2.45rem; padding: .45rem .6rem;
+      border: 1px solid #b1c2ba; border-radius: .35rem; font: inherit; font-size: .89rem; color: inherit; background: var(--surface); }
+    .count { color: var(--muted); font-size: .85rem; margin: 0 0 .6rem; }
+    .cards { display: grid; gap: .55rem; list-style: none; padding: 0; margin: 0; }
+    details.card { background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; }
+    details.card > summary { list-style: none; cursor: pointer; padding: .7rem 1rem; display: grid;
+      grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .8rem; align-items: baseline; }
+    details.card > summary::-webkit-details-marker { display: none; }
+    .card-id { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; }
+    .card-facts { color: var(--muted); font-size: .84rem; grid-column: 1 / -1; }
+    .badges { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-end; }
+    .badge { font-size: .74rem; font-weight: 650; padding: .08rem .45rem; border-radius: 1rem; background: var(--wash); color: var(--accent); white-space: nowrap; }
+    .badge.warn { background: var(--warn-wash); color: var(--warn); }
+    .body { padding: .2rem 1rem 1rem; border-top: 1px solid var(--line); font-size: .9rem; }
+    .body ul { margin: .2rem 0; padding-left: 1.1rem; }
+    .issues li { color: var(--warn); }
+    .notes li { color: var(--muted); }
+    table { border-collapse: collapse; font-size: .85rem; }
+    th, td { padding: .3rem .55rem; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+    thead th { border-top: 0; color: var(--muted); font-size: .78rem; background: var(--wash); }
+    .muted { color: var(--muted); }
+    code { font-size: .82rem; }
+    pre { background: var(--wash); padding: .6rem .8rem; border-radius: .4rem; overflow-x: auto; font-size: .8rem; }
+    .orphans { background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; padding: .7rem 1rem; }
+    @media (max-width: 760px) { .filters { grid-template-columns: 1fr 1fr; } .filters label:first-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+<main>
+  <p class="project">MammaPrint</p>
+  <h1>Dataset catalog</h1>
+  <p class="intro">Generated from the YAML dataset cards under <code>configs/data</code>, which stay the source of truth. Each card is joined to the
+    <a href="../experiment-overview/index.html">experiment register</a> by card path, card name or MLflow run ID (strong links), by its mask label and level (weak label matches), and to the October seeds 0–2 sweep by mask and level.
+    Cards are collected from this checkout, every local and remote branch and uncommitted cards in other worktrees; each card keeps all its versions and one canonical version.
+    Rebuild with <code>uv run python scripts/ml/dataset_catalog.py build --all-refs</code>.</p>
+  <p class="intro" id="meta"></p>
+  <div class="stats" id="stats"></div>
+  <div class="filters">
+    <label>Search<input id="q" type="search" placeholder="card, name, run ID, register ID"></label>
+    <label>Kind<select id="kind"></select></label>
+    <label>Encoder<select id="encoder"></select></label>
+    <label>Level<select id="level"></select></label>
+    <label>Show<select id="show">
+      <option value="">All cards</option>
+      <option value="issues">Cards with issues</option>
+      <option value="missing">Not in this checkout</option>
+      <option value="untracked">Untracked here</option>
+      <option value="unsplit">No train/val/test split</option>
+      <option value="unlinked">Not linked in the register</option>
+      <option value="legacy">Legacy card format</option>
+      <option value="divergent">Versions point at different runs</option>
+    </select></label>
+  </div>
+  <p class="count" id="count"></p>
+  <ul class="cards" id="cards"></ul>
+  <h2>Dataset-producing register records with no matching card</h2>
+  <div class="orphans" id="orphans"></div>
+</main>
+<script id="data" type="application/json">__DATASET_RECORDS_JSON__</script>
+<script>
+const {cards, meta} = JSON.parse(document.getElementById("data").textContent);
+const REGISTER = "../experiment-overview/index.html#";
+const el = (tag, attrs = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v; else node.setAttribute(k, v);
+  }
+  for (const kid of kids) if (kid !== null && kid !== undefined) node.append(kid instanceof Node ? kid : String(kid));
+  return node;
+};
+const fill = (id, values) => {
+  const select = document.getElementById(id);
+  select.append(el("option", {value: ""}, "All"));
+  for (const v of values) select.append(el("option", {value: String(v)}, String(v)));
+};
+fill("kind", [...new Set(cards.map(c => c.kind))].sort());
+fill("encoder", [...new Set(cards.map(c => c.encoder))].sort());
+fill("level", [...new Set(cards.map(c => c.level).filter(l => l !== null))].sort((a, b) => a - b));
+
+document.getElementById("meta").textContent =
+  `Sources: ${meta.sources.join(", ")}. Built at commit ${meta.head || "unknown"}.`;
+const stat = (n, label) => el("div", {class: "stat"}, el("b", {}, n), el("span", {}, label));
+const stats = document.getElementById("stats");
+stats.append(
+  stat(cards.length, "dataset cards"),
+  stat(cards.filter(c => !c.present_in.includes("working tree")).length, "not in this checkout"),
+  stat(cards.filter(c => c.git === "untracked").length, "untracked here"),
+  stat(cards.filter(c => c.schema === "legacy").length, "legacy format"),
+  stat(cards.filter(c => c.kind === "embedded" && c.split_state !== "train/val/test").length, "embedded cards without full split"),
+  stat(cards.filter(c => !c.register.length).length, "no strong register link"),
+  stat(meta.orphan_producers.length, "production records without a card"),
+);
+
+const links = list => {
+  const ul = el("ul");
+  for (const m of list) {
+    ul.append(el("li", {}, el("a", {href: REGISTER + m.id}, m.id), ` ${m.date} · ${m.status}`,
+      m.evaluated ? " · has result" : "", m.match ? ` · ${m.match}` : "", el("br"), el("span", {class: "muted"}, m.title)));
+  }
+  return ul;
+};
+
+function render(card) {
+  const badges = el("span", {class: "badges"});
+  const badge = (text, warn) => badges.append(el("span", {class: warn ? "badge warn" : "badge"}, text));
+  badge(card.split_state, card.kind === "embedded" && card.split_state !== "train/val/test");
+  if (card.git !== "tracked") badge(card.git, true);
+  if (card.schema === "legacy") badge("legacy format", true);
+  if (card.versions.length > 1) badge(`${card.versions.length} versions`, card.versions.some(v => !v.canonical && v.other_runs.length));
+  if (card.register.length) badge(`${card.register.length} linked`);
+  else if (card.register_label_matches.length) badge(`${card.register_label_matches.length} label matches`);
+  if (card.sweep) badge("Oct sweep");
+  if (card.issues.length) badge(`${card.issues.length} issue${card.issues.length > 1 ? "s" : ""}`, true);
+  const facts = [card.kind, card.encoder !== "-" ? card.encoder : null,
+    card.level !== null ? `L${card.level}` : null, card.mpp ? `${card.mpp} µm/px` : null,
+    card.stride ? `stride ${card.stride}` : null, card.tile_cap ? `cap ${card.tile_cap.toLocaleString()} tiles/slide` : null,
+    card.name].filter(Boolean).join(" · ");
+  const summary = el("summary", {}, el("span", {class: "card-id"}, card.id), badges, el("span", {class: "card-facts"}, facts));
+  const body = el("div", {class: "body"});
+  if (card.description) body.append(el("p", {}, card.description));
+  if (card.issues.length) { body.append(el("h3", {}, "Issues")); const ul = el("ul", {class: "issues"}); card.issues.forEach(i => ul.append(el("li", {}, i))); body.append(ul); }
+  if (card.notes.length) { body.append(el("h3", {}, "Notes")); const ul = el("ul", {class: "notes"}); card.notes.forEach(i => ul.append(el("li", {}, i))); body.append(ul); }
+  body.append(el("h3", {}, `Splits (${card.uri_key || "no URI map"})`));
+  const table = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "split"), el("th", {}, "status"))));
+  const tbody = el("tbody");
+  for (const [split, status] of Object.entries(card.splits)) tbody.append(el("tr", {}, el("td", {}, split), el("td", {}, status)));
+  table.append(tbody); body.append(table);
+  body.append(el("h3", {}, "Location"), el("p", {}, el("code", {}, card.path), ` · ${card.git} · canonical version from ${card.canonical_source}`));
+  body.append(el("h3", {}, `Versions across ${card.present_in.length} sources`));
+  const vt = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "version"), el("th", {}, "sources"), el("th", {}, "differs in runs"))));
+  const vb = el("tbody");
+  card.versions.forEach((v, i) => vb.append(el("tr", {},
+    el("td", {}, v.canonical ? "canonical" : `other ${i}`),
+    el("td", {}, v.sources.join(", ")),
+    el("td", {}, v.other_runs.length ? v.other_runs.map(r => r.slice(0, 8)).join(" ") : (v.placeholders ? "placeholders only" : "-")))));
+  vt.append(vb); body.append(vt);
+  body.append(el("details", {}, el("summary", {}, "Canonical card text"), el("pre", {}, el("code", {}, card.content))));
+  if (card.run_ids.length) body.append(el("h3", {}, "MLflow run IDs"), el("p", {}, el("code", {}, card.run_ids.join(" "))));
+  body.append(el("h3", {}, "Register records linked by path, name or run ID"));
+  body.append(card.register.length ? links(card.register) : el("p", {class: "muted"}, "None."));
+  if (card.register_label_matches.length) {
+    const weak = el("details", {}, el("summary", {}, `${card.register_label_matches.length} register records name its mask and level (weak match)`), links(card.register_label_matches));
+    body.append(el("h3", {}, "Label matches"), weak);
+  }
+  if (card.sweep) {
+    body.append(el("h3", {}, "October sweep (by mask and level)"),
+      el("p", {}, `${card.sweep.finished} of ${card.sweep.runs} runs finished; test AUROC median ${card.sweep.median_test_auroc}, best ${card.sweep.best_test_auroc} (test set reused for selection; exploratory).`));
+  }
+  return el("li", {}, el("details", {class: "card", id: card.id.replaceAll("/", "-")}, summary, body));
+}
+
+const filters = ["q", "kind", "encoder", "level", "show"].map(id => document.getElementById(id));
+function update() {
+  const [q, kind, encoder, level, show] = filters.map(f => f.value.trim().toLowerCase());
+  const shown = cards.filter(c => {
+    if (kind && c.kind !== kind) return false;
+    if (encoder && c.encoder.toLowerCase() !== encoder) return false;
+    if (level && String(c.level) !== level) return false;
+    if (show === "issues" && !c.issues.length) return false;
+    if (show === "missing" && c.present_in.includes("working tree")) return false;
+    if (show === "untracked" && c.git !== "untracked") return false;
+    if (show === "unsplit" && c.split_state === "train/val/test") return false;
+    if (show === "unlinked" && c.register.length) return false;
+    if (show === "legacy" && c.schema !== "legacy") return false;
+    if (show === "divergent" && !c.versions.some(v => !v.canonical && v.other_runs.length)) return false;
+    if (q) {
+      const hay = [c.id, c.name, c.description, c.content, ...c.present_in, ...c.run_ids, ...c.register.map(m => m.id), ...c.register_label_matches.map(m => m.id)].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const list = document.getElementById("cards");
+  list.replaceChildren(...shown.map(render));
+  document.getElementById("count").textContent = `${shown.length} of ${cards.length} cards`;
+}
+filters.forEach(f => f.addEventListener("input", update));
+update();
+
+const orphans = document.getElementById("orphans");
+if (meta.orphan_producers.length) orphans.append(links(meta.orphan_producers));
+else orphans.append(el("p", {class: "muted"}, "None."));
+if (location.hash) {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target) { target.open = true; target.scrollIntoView(); }
+}
+</script>
+</body>
+</html>

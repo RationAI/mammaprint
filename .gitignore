@@ -180,3 +180,14 @@ lightning_logs/
 
 # Local isolated feature worktrees
 .worktrees/
+
+# Local experiment outputs: per-slide reports, crops and tables stay off the
+# public repository. Only the experiment register and dataset catalog are tracked.
+outputs/*
+!outputs/experiment-overview/
+!outputs/dataset-overview/
+*.oci.tar
+
+# Label workbooks and slide lists (sensitive)
+tabulky/
+subory.txt

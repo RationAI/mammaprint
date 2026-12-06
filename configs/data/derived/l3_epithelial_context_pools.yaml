@@ -1,0 +1,58 @@
+# Pooled L3 context features for the frozen CM5 core roster.
+schema_version: 1
+name: l3_epithelial_context_pools
+parent_card: l3_broad_context.yaml
+parent_manifest_sha256: 80e1ba6d3f52022bbd053911b7a23b369ceb1423ade27e52dbd041b8857f0a17
+artifact_root: /mnt/projects/mammaprint/l3-context-cpu/20261204-followups/correction
+
+artifacts:
+  context_means:
+    file: context_means.parquet
+    sha256: 334426fdf2862c319df43651915436e6130b2dce31406531f4b8bb7b0714c1b2
+  predictions:
+    file: predictions.csv
+    sha256: 1251aba04ae679dbc27c61ba1b7507b87fe2a0b6a256678e1f8854307943e0a8
+  fitted_heads:
+    file: heads.npz
+    sha256: ad4b3016da9d0b98627edd1410fbb8aacd147616717ca824f75c04fd8936fbcb
+  comparison_results:
+    file: results.json
+    sha256: 59ede09c9d6b1fc655c262f922ceb1bb651b105ed2cb5de4a336e30a5f5693b4
+  report:
+    file: report.md
+    sha256: c0d3dc0c796df6cddc89bf4a956ef944d7330061f34b1c47cdd8df521690a4d0
+
+# Read the CM5 means, recorded targets and original training folds from the parent card.
+row_key: [split, slide_id]
+embedding_dimension: 2560
+empty_context_mean: nan_vector
+pools:
+  broad:
+    mask_rule: null
+    mean_column: broad_mean
+    tile_count_column: broad_tiles
+  epithelial_low:
+    mask_rule: {score: epithelium_overlap, operator: "<=", threshold: 0.25}
+    mean_column: epithelial_low_mean
+    tile_count_column: epithelial_low_tiles
+  epithelial_high:
+    mask_rule: {score: epithelium_overlap, operator: ">", threshold: 0.25}
+    mean_column: epithelial_high_mean
+    tile_count_column: epithelial_high_tiles
+
+splits:
+  train:
+    slides: 1428
+    tiles: {broad: 233502, epithelial_low: 132464, epithelial_high: 101038}
+    without_context: {broad: 10, epithelial_low: 17, epithelial_high: 94}
+  val:
+    slides: 304
+    tiles: {broad: 48437, epithelial_low: 27519, epithelial_high: 20918}
+    without_context: {broad: 6, epithelial_low: 6, epithelial_high: 32}
+
+comparison:
+  job: mammaprint-l3-bounded-context-20261204
+  frozen_checkpoint_sha256: 74a50ce0c5565a671d00f189dc5bb25a8e7f45f62101ad72e0a6446536e74fc1
+  correction_logit_bound: 0.5
+  decision_cutoff: 0.5
+  prediction_fit_scope: {train: grouped_out_of_fold, val: full_training_refit}

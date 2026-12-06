@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: blob:;">
+<title>Blinded breast H&amp;E review</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#142520;background:#eef3ed;--ink:#142520;--muted:#465850;--line:#c3d0c8;--accent:#175446;--paper:#fff;--focus:#995519;}
+*{box-sizing:border-box} body{margin:0} header,.content{max-width:1220px;margin:auto;padding:20px 30px} header{padding-bottom:10px}h1{font-size:clamp(1.7rem,4vw,2.65rem);letter-spacing:-.03em;line-height:1.04;margin:.1rem 0 .65rem}h2,h3{line-height:1.16}h2{font-size:1.2rem;margin:.5rem 0 1rem}h3{margin:0 0 10px}p{margin:.45rem 0} .intro{color:var(--muted);max-width:75ch} .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end} label{display:grid;gap:4px;font-weight:600} label span{font-weight:500;color:var(--muted)} input,select,button,textarea{font:inherit} button,select,input[type=text],input[type=number],textarea{border:1px solid #879e90;border-radius:6px;background:#fff;color:var(--ink);padding:7px 10px} button{cursor:pointer} button:disabled{opacity:.55;cursor:default} button:hover:not(:disabled){background:#e8f4ec}button.primary{color:#fff;background:var(--accent);border-color:var(--accent)}button.primary:hover{background:#206b59}:focus-visible{outline:2px solid var(--focus);outline-offset:2px} button.marking{background:#d4ede2;border-color:#326753}.card{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fff;margin-bottom:20px}.views{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.view{margin:0;min-width:0}.viewport{position:relative;overflow:auto;max-height:690px;border-radius:5px;border:1px solid #d5dad6;background:#e3e7e3}.canvas{position:relative;display:block;width:100%;margin:auto}.canvas img{width:100%;height:auto;display:block}.canvas svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}.canvas.drawing svg{cursor:crosshair}.caption{font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.45rem;justify-content:space-between;margin:.35rem 0}.caption button{font-size:.85rem;padding:2px 6px}.inkline{fill:none;stroke-width:2px;vector-effect:non-scaling-stroke;pointer-events:none}.inkline.region{stroke:#007b9e;stroke-dasharray:6 4}.inkline.epithelial{stroke:#a65500}.inkline.collagen{stroke:#15735b}.inkline.draft{stroke:#222;stroke-dasharray:3 3}.scale{stroke:#161c18;stroke-width:3px;vector-effect:non-scaling-stroke;paint-order:stroke;pointer-events:none}.readout{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.readout input{width:100%}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:.6rem 0}.tools{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.tools button{font-size:.88rem}.note{font-size:.92rem;color:var(--muted)}.input-area{display:grid;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.status{min-height:1.5em;color:#324d43;font-size:.95rem}.manual{margin-left:auto;color:var(--accent)} .error{color:#8f2f25}.review-actions{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}.check{display:inline-flex;align-items:center;gap:6px}.skip-link{color:var(--accent)}
+@media(max-width:720px){header,.content{padding:14px}.views{grid-template-columns:1fr}.readout{grid-template-columns:1fr 1fr}.caption{font-size:.85rem}.manual{margin:0}}
+@media print{body{background:#fff}button,.review-actions,.navigator{display:none}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Blinded breast H&amp;E review</h1>
+  <p class="intro">Review each field independently. Estimate the area of each tissue feature inside the 672 µm square, excluding background and open space. Mark uncertain features as such. Describe what you see and avoid assigning a diagnosis.</p>
+  <section class="controls review-actions" aria-label="Response management">
+    <label>Reviewer code <input id="reviewer" type="text" autocomplete="off" maxlength="40" placeholder="Your assigned code"></label>
+    <button id="export" class="primary">Export responses</button>
+    <button id="exportCsv">Export CSV</button>
+    <button id="resume">Resume from JSON</button>
+    <input id="file" type="file" accept="application/json,.json" hidden>
+    <a class="manual" href="response-template.csv" download>Manual CSV template</a>
+  </section>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+</header>
+<main class="content">
+  <nav class="controls navigator" aria-label="Slide navigation">
+    <button id="prev">Previous slide</button>
+    <label>Slide set <select id="slides"></select></label>
+    <button id="next">Next slide</button>
+    <label class="check"><input type="checkbox" id="outline" checked> Show review square</label>
+  </nav>
+  <div id="fields"></div>
+</main>
+<script>
+"use strict";
+const packet = /*PACKET_DATA*/null;
+const $ = id => document.getElementById(id);
+const metrics = [
+  ["matrix_percent", "Acellular collagen matrix"],
+  ["cellular_stroma_percent", "Reactive or cellular stroma"],
+  ["epithelial_nest_percent", "Epithelial nests"],
+  ["narrow_cord_percent", "Narrow infiltrating cords"],
+];
+const confidence = ["", "clear", "uncertain", "not seen", "ungradable"];
+const geometry = ["", "marked", "not seen confidently", "ungradable"];
+const modes = [["epithelial", "Sparse epithelium"], ["collagen", "Adjacent collagen"]];
+const all = packet.cases.flatMap(slide => slide.fields.map(field => ({...field, slide: slide.alias})));
+const fresh = () => ({gradable: "", matrix_percent: "", cellular_stroma_percent: "", epithelial_nest_percent: "", narrow_cord_percent: "", lumen_cleft: "", geometry_status: "", pairs: [{}, {}], comment: ""});
+let state = Object.fromEntries(all.map(field => [field.alias, fresh()]));
+let slideIndex = 0;
+const ns = "http://www.w3.org/2000/svg";
+
+function node(tag, attrs, text) {
+  const result = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) result.setAttribute(key, value);
+  if (text !== undefined) result.textContent = text;
+  return result;
+}
+function svgNode(name, attrs) {
+  const result = document.createElementNS(ns, name);
+  for (const [key, value] of Object.entries(attrs)) result.setAttribute(key, value);
+  return result;
+}
+function note(message, error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+function updateProgress() {
+  const finished = Object.values(state).filter(row => row.gradable && row.geometry_status).length;
+  note(`${finished} of ${all.length} fields have a gradability and outline response.`);
+}
+function renderView(spec, title, draw) {
+  const fig = node("figure", {class:"view"});
+  const caption = node("figcaption", {class:"caption"});
+  caption.append(node("span", {}, `${title} · ${spec.mpp[0].toFixed(3)} µm/px · scale bar 50 µm`));
+  const canvas = node("div", {class:"canvas"});
+  const image = node("img", {src:spec.image, width:spec.width, height:spec.height, alt:title, draggable:"false"});
+  const svg = svgNode("svg", {viewBox:`0 0 ${spec.width} ${spec.height}`, role:"img", "aria-label":"Review square and native-scale marks"});
+  const [x0,y0,x1,y1] = spec.roi;
+  if ($("outline").checked) svg.append(svgNode("rect", {x:x0,y:y0,width:x1-x0,height:y1-y0,class:"inkline region"}));
+  const scaleX = 25, scaleY = spec.height - 25;
+  svg.append(svgNode("line", {x1:scaleX,y1:scaleY,x2:scaleX + 50/spec.mpp[0],y2:scaleY,class:"scale"}));
+  if (draw) {
+    const zoom = node("button", {type:"button"}, "Show at native pixels");
+    zoom.onclick = () => {
+      const active = !canvas.style.width;
+      canvas.style.width = active ? `${spec.width}px` : "";
+      zoom.textContent = active ? "Fit to view" : "Show at native pixels";
+    };
+    caption.append(zoom);
+  }
+  canvas.append(image,svg);
+  const wrapper = node("div", {class:"viewport"});
+  wrapper.append(canvas);
+  fig.append(caption,wrapper);
+  return {fig,canvas,svg};
+}
+function fieldControl(label, input) {
+  const wrapper = node("label");
+  wrapper.append(document.createTextNode(label),input);
+  return wrapper;
+}
+function selectField(row, key, label, values) {
+  const select = node("select");
+  values.forEach(value => select.append(node("option", {value}, value || "Choose")));
+  select.value = row[key];
+  select.onchange = () => { row[key] = select.value; updateProgress(); };
+  return [fieldControl(label,select),select];
+}
+function area(points) {
+  return Math.abs(points.reduce((sum,[x,y],i) => {
+    const [nx,ny] = points[(i+1) % points.length]; return sum + x*ny-y*nx;
+  },0)/2);
+}
+function renderField(field) {
+  const row = state[field.alias];
+  const card = node("article", {class:"card", "data-field":field.alias});
+  card.append(node("h3", {}, `Field ${field.alias}`));
+  const views = node("div", {class:"views"});
+  const context = renderView(field.context,"Native wider context",false);
+  const detail = renderView(field.detail,"Native marking view",true);
+  views.append(context.fig,detail.fig);
+  card.append(views);
+
+  const ratings = node("div", {class:"readout"});
+  metrics.forEach(([key,label]) => {
+    const input = node("input", {type:"number", min:0, max:100, step:"any", placeholder:"%", name:key});
+    input.value = row[key];
+    input.oninput = () => { row[key] = input.value; };
+    ratings.append(fieldControl(label,input));
+  });
+  const clinical = node("div", {class:"row"});
+  const [grade] = selectField(row,"gradable","Field gradability",["","gradable","partially gradable","ungradable"]);
+  const [lumen] = selectField(row,"lumen_cleft","Lumen or cleft appearance",confidence);
+  const [outlineLabel,outlineStatus] = selectField(row,"geometry_status","Sparse epithelium and adjacent collagen geometry",geometry);
+  clinical.append(grade,lumen,outlineLabel);
+  card.append(clinical,ratings);
+  const tools = node("div", {class:"tools"});
+  tools.append(node("p", {class:"note"},"If confident, mark one or two nearby pairs of sparse epithelium and collagen. Choose a target, click at least three boundary points on the native marking view, then close the polygon. Mark uncertain tissue in the field comment."));
+  const switches = node("div", {class:"row"});
+  const markerStatus = node("p", {class:"status",role:"status"});
+  let slot = 0, selected = null, draft = [];
+  const pairChooser = node("select", {"aria-label":"Pair to mark"});
+  [1,2].forEach(n => pairChooser.append(node("option", {value:n-1},`Pair ${n}`)));
+  pairChooser.onchange = () => { slot = Number(pairChooser.value);draft = [];selected = null; redraw(); };
+  switches.append(pairChooser);
+  const buttons = Object.fromEntries(modes.map(([key,label]) => [key,node("button", {type:"button","aria-pressed":"false"},label)]));
+  const close = node("button", {type:"button"},"Close polygon");
+  const undo = node("button", {type:"button"},"Undo point");
+  const remove = node("button", {type:"button"},"Remove selected mark");
+  const cancel = node("button", {type:"button"},"Stop drawing");
+  modes.forEach(([key]) => {
+    const button = buttons[key];
+    button.onclick = () => { selected = key;draft = [];redraw(); };
+    switches.append(button);
+  });
+  switches.append(close,undo,remove,cancel);
+  tools.append(switches,markerStatus);
+  const comment = node("textarea", {rows:2,maxlength:1500,placeholder:"Note uncertain shapes, scant cells, artifacts or marking limitations."});
+  comment.value = row.comment;
+  comment.oninput = () => { row.comment = comment.value; };
+  tools.append(fieldControl("Field comment",comment));
+  card.append(tools);
+  function redraw(message = "") {
+    detail.svg.querySelectorAll(".user-mark").forEach(item => item.remove());
+    row.pairs.forEach(pair => modes.forEach(([key]) => {
+      if (pair[key]) detail.svg.append(svgNode("polygon", {points:pair[key].map(p=>p.join(",")).join(" "),class:`inkline user-mark ${key}`}));
+    }));
+    if (draft.length) detail.svg.append(svgNode("polyline", {points:draft.map(p=>p.join(",")).join(" "),class:"inkline user-mark draft"}));
+    const count = row.pairs.filter(pair => pair.epithelial && pair.collagen).length;
+    markerStatus.textContent = message || (selected ? `Pair ${slot+1} · ${draft.length} boundary points` : `${count} saved complete ${count===1 ? "pair" : "pairs"}`);
+    detail.canvas.classList.toggle("drawing", !!selected);
+    modes.forEach(([key]) => buttons[key].setAttribute("aria-pressed", String(selected===key)));
+    close.disabled = !selected || draft.length < 3;
+    undo.disabled = !draft.length;
+    remove.disabled = !selected || !row.pairs[slot][selected];
+    cancel.disabled = !selected;
+  }
+  detail.svg.addEventListener("click", event => {
+    if (!selected) return;
+    const pt = new DOMPoint(event.clientX,event.clientY).matrixTransform(detail.svg.getScreenCTM().inverse());
+    const xy = [Math.round(pt.x),Math.round(pt.y)];
+    const [x0,y0,x1,y1] = field.detail.roi;
+    if (xy[0]<x0 || xy[1]<y0 || xy[0]>x1 || xy[1]>y1) { redraw("Choose a point inside the review square.");return; }
+    if (draft.some(p => p[0]===xy[0] && p[1]===xy[1])) { redraw("This boundary point is already marked.");return; }
+    draft.push(xy);redraw();
+  });
+  close.onclick = () => {
+    if (draft.length<3 || area(draft)<=0) { redraw("Choose three or more points enclosing an area.");return; }
+    row.pairs[slot][selected] = draft;
+    draft = [];selected = null;row.geometry_status = "marked";
+    outlineStatus.value = row.geometry_status;redraw();updateProgress();
+  };
+  undo.onclick = () => { draft.pop();redraw(); };
+  remove.onclick = () => { if (selected) delete row.pairs[slot][selected];draft=[];redraw(); };
+  cancel.onclick = () => { draft=[];selected=null;redraw(); };
+  redraw();
+  return card;
+}
+function render() {
+  const slide = packet.cases[slideIndex];
+  const fields = $("fields");
+  fields.replaceChildren(node("h2", {}, `Slide set ${slide.alias}`),...slide.fields.map(renderField));
+  $("slides").value = String(slideIndex);
+  $("prev").disabled = slideIndex === 0;
+  $("next").disabled = slideIndex === packet.cases.length - 1;
+}
+function response() {
+  const code = $("reviewer").value.trim();
+  return {schema_version:1, packet_id:packet.packet_id, reviewer_code:code, coordinate_frame:"native L1 crop pixel edges: integer x right, y down", fields:all.map(f=>({slide_alias:f.slide,field_alias:f.alias,...state[f.alias]}))};
+}
+function exportFile(name,mime,contents) {
+  const url = URL.createObjectURL(new Blob([contents],{type:mime}));
+  const link = node("a",{href:url,download:name});
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),100);
+}
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = "'"+text;
+  return `"${text.replaceAll('"','""')}"`;
+}
+function download(isCsv) {
+  const r = response();
+  if (!r.reviewer_code) { note("Enter your assigned reviewer code before exporting.",true);$("reviewer").focus();return; }
+  if (r.fields.some(f=>metrics.some(([key])=>f[key]!=="" && !(Number(f[key])>=0 && Number(f[key])<=100)))) { note("Check that tissue percentages are between zero and 100 before exporting.",true);return; }
+  if (!isCsv) exportFile("review-responses.json","application/json",JSON.stringify(r,null,2)+"\n");
+  else {
+    const lines = [packet.columns.join(",")];
+    for (const f of r.fields) {
+      const row = {...r,...f,pairs_json:JSON.stringify(f.pairs)};
+      lines.push(packet.columns.map(key=>csvCell(row[key])).join(","));
+    }
+    exportFile("review-responses.csv","text/csv",lines.join("\r\n")+"\r\n");
+  }
+  note("Responses exported to your browser’s downloads. Export again after any changes.");
+}
+function validatePolygon(points, spec) {
+  const [x0,y0,x1,y1] = spec.roi;
+  return Array.isArray(points) && points.length>=3 && points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1) && area(points)>0;
+}
+async function load(file) {
+  const r = JSON.parse(await file.text());
+  if (r.schema_version!==1 || r.packet_id!==packet.packet_id || typeof r.reviewer_code!=="string" || r.fields.length!==all.length) throw Error("The file belongs to a different packet or schema.");
+  const restored = {};
+  for (const f of all) {
+    const item = r.fields.find(row => row.field_alias===f.alias && row.slide_alias===f.slide);
+    if (!item || !Array.isArray(item.pairs) || item.pairs.length!==2) throw Error("The file does not match the packet’s field aliases.");
+    if (!item.pairs.every(pair=>pair && Object.keys(pair).every(k=>modes.some(([key])=>key===k)&&validatePolygon(pair[k],f.detail)))) throw Error("One saved polygon falls outside the native review square.");
+    if (!["","gradable","partially gradable","ungradable"].includes(item.gradable)||!confidence.includes(item.lumen_cleft)||!geometry.includes(item.geometry_status)|| typeof item.comment!=="string" || item.comment.length>1500) throw Error("A response uses an invalid field value.");
+    if (!metrics.every(([key])=>typeof item[key]==="string"&&(item[key]==="" || Number(item[key])>=0&&Number(item[key])<=100))) throw Error("Tissue percentages must be between zero and 100.");
+    restored[f.alias] = Object.fromEntries(Object.keys(fresh()).map(key=>[key,item[key]]));
+  }
+  state=restored;$("reviewer").value=r.reviewer_code;render();updateProgress();
+}
+packet.cases.forEach((s,i)=>$("slides").append(node("option",{value:i},s.alias)));
+$("slides").onchange = e => { slideIndex=Number(e.target.value);render(); };
+$("prev").onclick = () => { slideIndex--;render(); };
+$("next").onclick = () => { slideIndex++;render(); };
+$("outline").onchange = render;
+$("export").onclick = () => download(false);
+$("exportCsv").onclick = () => download(true);
+$("resume").onclick = () => $("file").click();
+$("file").onchange = async e => { if (e.target.files[0]) { try { await load(e.target.files[0]); } catch (error) { note(error.message,true); } e.target.value=""; } };
+render();updateProgress();
+</script>
+</body>
+</html>
