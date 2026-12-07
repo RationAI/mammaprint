@@ -1,0 +1,15 @@
+{
+  "experiment_id": "OPTIMUS-L2-TISSUE-UNCAPPED",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "observed_at": "2026-12-07T18:31:27Z",
+  "expected_slides": 2042,
+  "slide_parquets_by_shard": [190, 189, 184, 187],
+  "slide_parquets_total": 750,
+  "completion_receipts": 0,
+  "jobs_observed_at": "2026-12-07T18:30:17Z",
+  "job_status": "The four current Job UIDs matched the prior status receipt; each was active and ready with no terminal condition.",
+  "mlflow_observed_at": "2026-12-07T18:30:17Z",
+  "mlflow_status": "The four current runs linked from the production record reported RUNNING.",
+  "method": "Read-only Job status and the approved aggregate count from the existing shard 0 pod. Slide stems were assigned to shards with the production SHA-256 rule."
+}
