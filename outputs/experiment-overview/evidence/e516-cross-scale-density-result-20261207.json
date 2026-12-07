@@ -1,0 +1,537 @@
+{
+  "experiment": "E516",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e516-cross-scale-density-20261207",
+  "job_uid": "c32cfc94-264b-4cf3-8131-3e380b650961",
+  "pod_uid": "5f92daec-5c7f-4ac3-97d3-03a731d9f411",
+  "job_start_timestamp_utc": "2026-12-07T13:38:57Z",
+  "job_completion_timestamp_utc": "2026-12-07T13:39:17Z",
+  "pod_phase": "Succeeded",
+  "container_exit_code": 0,
+  "container_finished_timestamp_utc": "2026-12-07T13:39:14Z",
+  "manifest_sha256": "00a587c5f29cb2c6575fcf1590819ceba01b9ace0e0c2c0d88088b7a92f2d77c",
+  "source_payload_sha256": "5df7523a23774eb414657bc170b0eaab29ae3f6d8ac37bfed815717403301df0",
+  "terminal_stdout_aggregate_sha256": "9bd4b5e7a18a53a8e7058062af5d8ecceb938f956161fe02f5714d0451c38ea0",
+  "terminal_status_receipt_sha256": "2718a3fd487d0761b716ca55041d1d262bcf8c5bd05010c140b43c7fc674415c",
+  "aggregate": {
+    "archive_inputs": [],
+    "arm_metrics": {
+      "h1_l2_score": {
+        "auroc": 0.8572485367173281,
+        "balanced_accuracy": 0.7681658550981261,
+        "index_mae": 0.15974750382730699,
+        "recall_a": 0.7689243027888446,
+        "recall_b": 0.7674074074074074,
+        "strong_false_highs": 22,
+        "strong_false_lows": 13,
+        "strong_wrong_signs": 35,
+        "wrong_signs": 331
+      },
+      "h1_l2_score_mitosis": {
+        "auroc": 0.8628380305936747,
+        "balanced_accuracy": 0.7783296443854213,
+        "index_mae": 0.15806916464340276,
+        "recall_a": 0.798140770252324,
+        "recall_b": 0.7585185185185185,
+        "strong_false_highs": 27,
+        "strong_false_lows": 8,
+        "strong_wrong_signs": 35,
+        "wrong_signs": 315
+      },
+      "raw_l2_cm5_alpha100": {
+        "auroc": 0.842294033741577,
+        "balanced_accuracy": 0.7529437804338203,
+        "index_mae": 0.16516122953750156,
+        "recall_a": 0.750332005312085,
+        "recall_b": 0.7555555555555555,
+        "strong_false_highs": 23,
+        "strong_false_lows": 16,
+        "strong_wrong_signs": 39,
+        "wrong_signs": 353
+      },
+      "stack_l1_optimus_1_cm5": {
+        "auroc": 0.8578643450887806,
+        "balanced_accuracy": 0.7681658550981261,
+        "index_mae": 0.15974116059540033,
+        "recall_a": 0.7689243027888446,
+        "recall_b": 0.7674074074074074,
+        "strong_false_highs": 23,
+        "strong_false_lows": 12,
+        "strong_wrong_signs": 35,
+        "wrong_signs": 331
+      },
+      "stack_l1_optimus_1_cm5_mitosis": {
+        "auroc": 0.8636486154148837,
+        "balanced_accuracy": 0.7718931680684669,
+        "index_mae": 0.15807598469119957,
+        "recall_a": 0.7941567065073041,
+        "recall_b": 0.7496296296296296,
+        "strong_false_highs": 28,
+        "strong_false_lows": 7,
+        "strong_wrong_signs": 35,
+        "wrong_signs": 324
+      }
+    },
+    "contrasts": {
+      "h1_l2_score_mitosis_vs_h1_l2_score": {
+        "all_baseline_misses": null,
+        "all_candidate_misses": null,
+        "all_corrected": null,
+        "all_introduced": null,
+        "all_slides": null,
+        "baseline": "h1_l2_score",
+        "candidate": "h1_l2_score_mitosis",
+        "contrast": "difference",
+        "delta_auroc": 0.005589493876346552,
+        "delta_auroc_ci_high": 0.009615150813244412,
+        "delta_auroc_ci_low": 0.0016727728088888004,
+        "delta_index_mae": -0.001678339183904226,
+        "delta_index_mae_ci_high": -0.00012610634452087536,
+        "delta_index_mae_ci_low": -0.0033141140094482746,
+        "matched_coverage": {
+          "common_answered": 607,
+          "introduced_strong_high_risk_misses": 1,
+          "removed_strong_high_risk_misses": 0
+        },
+        "priority": "secondary",
+        "scope": "train_oof",
+        "strong_negative_index_baseline_misses": null,
+        "strong_negative_index_candidate_misses": null,
+        "strong_negative_index_corrected": null,
+        "strong_negative_index_introduced": null,
+        "strong_negative_index_slides": null,
+        "strong_positive_index_baseline_misses": null,
+        "strong_positive_index_candidate_misses": null,
+        "strong_positive_index_corrected": null,
+        "strong_positive_index_introduced": null,
+        "strong_positive_index_slides": null,
+        "zero_cutoff": {
+          "strong_high_risk": {
+            "baseline_misses": 22,
+            "candidate_misses": 27,
+            "corrected": 1,
+            "delta_miss_rate_ci": [
+              0.0,
+              0.0425531914893617
+            ],
+            "introduced": 6,
+            "slides": 246
+          },
+          "strong_low_risk": {
+            "baseline_misses": 13,
+            "candidate_misses": 8,
+            "corrected": 5,
+            "delta_miss_rate_ci": [
+              -0.054547938400397414,
+              -0.005747126436781609
+            ],
+            "introduced": 0,
+            "slides": 187
+          }
+        }
+      },
+      "h1_l2_score_mitosis_vs_raw_l2_cm5_alpha100": {
+        "all_baseline_misses": null,
+        "all_candidate_misses": null,
+        "all_corrected": null,
+        "all_introduced": null,
+        "all_slides": null,
+        "baseline": "raw_l2_cm5_alpha100",
+        "candidate": "h1_l2_score_mitosis",
+        "contrast": "difference",
+        "delta_auroc": 0.020543996852097735,
+        "delta_auroc_ci_high": 0.02840189549194682,
+        "delta_auroc_ci_low": 0.01228867368240881,
+        "delta_index_mae": -0.007092064894098804,
+        "delta_index_mae_ci_high": -0.004091915608379659,
+        "delta_index_mae_ci_low": -0.009980652713557569,
+        "matched_coverage": {
+          "common_answered": 548,
+          "introduced_strong_high_risk_misses": 1,
+          "removed_strong_high_risk_misses": 1
+        },
+        "priority": "secondary",
+        "scope": "train_oof",
+        "strong_negative_index_baseline_misses": null,
+        "strong_negative_index_candidate_misses": null,
+        "strong_negative_index_corrected": null,
+        "strong_negative_index_introduced": null,
+        "strong_negative_index_slides": null,
+        "strong_positive_index_baseline_misses": null,
+        "strong_positive_index_candidate_misses": null,
+        "strong_positive_index_corrected": null,
+        "strong_positive_index_introduced": null,
+        "strong_positive_index_slides": null,
+        "zero_cutoff": {
+          "strong_high_risk": {
+            "baseline_misses": 23,
+            "candidate_misses": 27,
+            "corrected": 4,
+            "delta_miss_rate_ci": [
+              -0.011117424242424243,
+              0.04524886877828054
+            ],
+            "introduced": 8,
+            "slides": 246
+          },
+          "strong_low_risk": {
+            "baseline_misses": 16,
+            "candidate_misses": 8,
+            "corrected": 8,
+            "delta_miss_rate_ci": [
+              -0.07650273224043716,
+              -0.016304347826086956
+            ],
+            "introduced": 0,
+            "slides": 187
+          }
+        }
+      },
+      "h1_l2_score_mitosis_vs_stack_l1_optimus_1_cm5": {
+        "all_baseline_misses": null,
+        "all_candidate_misses": null,
+        "all_corrected": null,
+        "all_introduced": null,
+        "all_slides": null,
+        "baseline": "stack_l1_optimus_1_cm5",
+        "candidate": "h1_l2_score_mitosis",
+        "contrast": "difference",
+        "delta_auroc": 0.0049736855048940765,
+        "delta_auroc_ci_high": 0.00914250358269396,
+        "delta_auroc_ci_low": 0.0009684967250297217,
+        "delta_index_mae": -0.0016719959519975736,
+        "delta_index_mae_ci_high": 9.780545982545188e-06,
+        "delta_index_mae_ci_low": -0.003381836922130088,
+        "matched_coverage": {
+          "common_answered": 600,
+          "introduced_strong_high_risk_misses": 1,
+          "removed_strong_high_risk_misses": 0
+        },
+        "priority": "secondary",
+        "scope": "train_oof",
+        "strong_negative_index_baseline_misses": null,
+        "strong_negative_index_candidate_misses": null,
+        "strong_negative_index_corrected": null,
+        "strong_negative_index_introduced": null,
+        "strong_negative_index_slides": null,
+        "strong_positive_index_baseline_misses": null,
+        "strong_positive_index_candidate_misses": null,
+        "strong_positive_index_corrected": null,
+        "strong_positive_index_introduced": null,
+        "strong_positive_index_slides": null,
+        "zero_cutoff": {
+          "strong_high_risk": {
+            "baseline_misses": 23,
+            "candidate_misses": 27,
+            "corrected": 2,
+            "delta_miss_rate_ci": [
+              -0.004291845493562232,
+              0.03862993645407058
+            ],
+            "introduced": 6,
+            "slides": 246
+          },
+          "strong_low_risk": {
+            "baseline_misses": 12,
+            "candidate_misses": 8,
+            "corrected": 4,
+            "delta_miss_rate_ci": [
+              -0.046153846153846156,
+              -0.005128205128205128
+            ],
+            "introduced": 0,
+            "slides": 187
+          }
+        }
+      },
+      "h1_l2_score_mitosis_vs_stack_l1_optimus_1_cm5_mitosis": {
+        "all_baseline_misses": null,
+        "all_candidate_misses": null,
+        "all_corrected": null,
+        "all_introduced": null,
+        "all_slides": null,
+        "baseline": "stack_l1_optimus_1_cm5_mitosis",
+        "candidate": "h1_l2_score_mitosis",
+        "contrast": "difference",
+        "delta_auroc": -0.0008105848212089928,
+        "delta_auroc_ci_high": 0.0007640128039505879,
+        "delta_auroc_ci_low": -0.002297591384575523,
+        "delta_index_mae": -6.820047796812778e-06,
+        "delta_index_mae_ci_high": 0.000557615151509233,
+        "delta_index_mae_ci_low": -0.000566865391722001,
+        "matched_coverage": {
+          "common_answered": 650,
+          "introduced_strong_high_risk_misses": 0,
+          "removed_strong_high_risk_misses": 0
+        },
+        "priority": "primary",
+        "scope": "train_oof",
+        "strong_negative_index_baseline_misses": null,
+        "strong_negative_index_candidate_misses": null,
+        "strong_negative_index_corrected": null,
+        "strong_negative_index_introduced": null,
+        "strong_negative_index_slides": null,
+        "strong_positive_index_baseline_misses": null,
+        "strong_positive_index_candidate_misses": null,
+        "strong_positive_index_corrected": null,
+        "strong_positive_index_introduced": null,
+        "strong_positive_index_slides": null,
+        "zero_cutoff": {
+          "strong_high_risk": {
+            "baseline_misses": 28,
+            "candidate_misses": 27,
+            "corrected": 1,
+            "delta_miss_rate_ci": [
+              -0.013159343844191977,
+              0.0
+            ],
+            "introduced": 0,
+            "slides": 246
+          },
+          "strong_low_risk": {
+            "baseline_misses": 7,
+            "candidate_misses": 8,
+            "corrected": 0,
+            "delta_miss_rate_ci": [
+              0.0,
+              0.017444410444716427
+            ],
+            "introduced": 1,
+            "slides": 187
+          }
+        }
+      },
+      "h1_l2_score_vs_stack_l1_optimus_1_cm5": {
+        "all_baseline_misses": null,
+        "all_candidate_misses": null,
+        "all_corrected": null,
+        "all_introduced": null,
+        "all_slides": null,
+        "baseline": "stack_l1_optimus_1_cm5",
+        "candidate": "h1_l2_score",
+        "contrast": "difference",
+        "delta_auroc": -0.0006158083714524754,
+        "delta_auroc_ci_high": 0.0009542430749383461,
+        "delta_auroc_ci_low": -0.0021100828237527597,
+        "delta_index_mae": 6.3432319066525356e-06,
+        "delta_index_mae_ci_high": 0.0005847043363981114,
+        "delta_index_mae_ci_low": -0.0005600702422359834,
+        "matched_coverage": {
+          "common_answered": 644,
+          "introduced_strong_high_risk_misses": 0,
+          "removed_strong_high_risk_misses": 0
+        },
+        "priority": "secondary",
+        "scope": "train_oof",
+        "strong_negative_index_baseline_misses": null,
+        "strong_negative_index_candidate_misses": null,
+        "strong_negative_index_corrected": null,
+        "strong_negative_index_introduced": null,
+        "strong_negative_index_slides": null,
+        "strong_positive_index_baseline_misses": null,
+        "strong_positive_index_candidate_misses": null,
+        "strong_positive_index_corrected": null,
+        "strong_positive_index_introduced": null,
+        "strong_positive_index_slides": null,
+        "zero_cutoff": {
+          "strong_high_risk": {
+            "baseline_misses": 23,
+            "candidate_misses": 22,
+            "corrected": 1,
+            "delta_miss_rate_ci": [
+              -0.012552301255230125,
+              0.0
+            ],
+            "introduced": 0,
+            "slides": 246
+          },
+          "strong_low_risk": {
+            "baseline_misses": 12,
+            "candidate_misses": 13,
+            "corrected": 0,
+            "delta_miss_rate_ci": [
+              0.0,
+              0.01694915254237288
+            ],
+            "introduced": 1,
+            "slides": 187
+          }
+        }
+      },
+      "stack_l1_optimus_1_cm5_mitosis_vs_stack_l1_optimus_1_cm5": {
+        "all_baseline_misses": null,
+        "all_candidate_misses": null,
+        "all_corrected": null,
+        "all_introduced": null,
+        "all_slides": null,
+        "baseline": "stack_l1_optimus_1_cm5",
+        "candidate": "stack_l1_optimus_1_cm5_mitosis",
+        "contrast": "difference",
+        "delta_auroc": 0.005784270326103069,
+        "delta_auroc_ci_high": 0.009735992737356591,
+        "delta_auroc_ci_low": 0.0017707453818974956,
+        "delta_index_mae": -0.0016651759042007608,
+        "delta_index_mae_ci_high": -5.065898723369573e-05,
+        "delta_index_mae_ci_low": -0.003338926532222056,
+        "matched_coverage": {
+          "common_answered": 604,
+          "introduced_strong_high_risk_misses": 1,
+          "removed_strong_high_risk_misses": 0
+        },
+        "priority": "secondary",
+        "scope": "train_oof",
+        "strong_negative_index_baseline_misses": null,
+        "strong_negative_index_candidate_misses": null,
+        "strong_negative_index_corrected": null,
+        "strong_negative_index_introduced": null,
+        "strong_negative_index_slides": null,
+        "strong_positive_index_baseline_misses": null,
+        "strong_positive_index_candidate_misses": null,
+        "strong_positive_index_corrected": null,
+        "strong_positive_index_introduced": null,
+        "strong_positive_index_slides": null,
+        "zero_cutoff": {
+          "strong_high_risk": {
+            "baseline_misses": 23,
+            "candidate_misses": 28,
+            "corrected": 2,
+            "delta_miss_rate_ci": [
+              -0.0037331167357130693,
+              0.044181160124368415
+            ],
+            "introduced": 7,
+            "slides": 246
+          },
+          "strong_low_risk": {
+            "baseline_misses": 12,
+            "candidate_misses": 7,
+            "corrected": 5,
+            "delta_miss_rate_ci": [
+              -0.05319148936170213,
+              -0.005617192894356918
+            ],
+            "introduced": 0,
+            "slides": 187
+          }
+        }
+      }
+    },
+    "e492_rowwise_parity": {
+      "atol": 1e-10,
+      "max_absolute_difference": {
+        "raw_l2_cm5_alpha100": 2.2246093855926574e-14,
+        "stack_l1_optimus_1_cm5": 2.051803171809752e-12,
+        "stack_l1_optimus_1_cm5_mitosis": 1.7474355296087651e-12
+      }
+    },
+    "experiment": "E516",
+    "input_provenance": {
+      "e492_fit_sha256": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8",
+      "e492_predictions_sha256": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f",
+      "e492_training_receipt_sha256": "4b6dfbe171eadf86f1527ab4cedbe8d0f283f197a5c6853805264dfb33714eae",
+      "e492_training_source_lock_sha256": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005"
+    },
+    "l2_score_by_density_interaction": {
+      "all_baseline_misses": null,
+      "all_candidate_misses": null,
+      "all_corrected": null,
+      "all_introduced": null,
+      "all_slides": null,
+      "baseline": "stack_l1_optimus_1_cm5_mitosis",
+      "candidate": "h1_l2_score_mitosis",
+      "contrast": "l2_score_by_density_interaction",
+      "delta_auroc": -0.00019477644975651742,
+      "delta_auroc_ci_high": 0.0005031413155032607,
+      "delta_auroc_ci_low": -0.00090533651868481,
+      "delta_index_mae": -1.3163279703465314e-05,
+      "delta_index_mae_ci_high": 0.00020678336809723112,
+      "delta_index_mae_ci_low": -0.00022673558993910464,
+      "priority": "secondary",
+      "scope": "train_oof",
+      "strong_negative_index_baseline_misses": null,
+      "strong_negative_index_candidate_misses": null,
+      "strong_negative_index_corrected": null,
+      "strong_negative_index_introduced": null,
+      "strong_negative_index_slides": null,
+      "strong_positive_index_baseline_misses": null,
+      "strong_positive_index_candidate_misses": null,
+      "strong_positive_index_corrected": null,
+      "strong_positive_index_introduced": null,
+      "strong_positive_index_slides": null
+    },
+    "matched_coverage": {
+      "h1_l2_score": {
+        "agreement": 0.9154078549848943,
+        "answered": 662,
+        "answered_strong_high_risk": 181,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.5081481481481481,
+        "deferral_fraction_nonnegative": 0.5617529880478087,
+        "deferred_high_risk": 343,
+        "deferred_nonnegative": 423,
+        "missed_strong_high_risk": 1
+      },
+      "h1_l2_score_mitosis": {
+        "agreement": 0.918429003021148,
+        "answered": 662,
+        "answered_strong_high_risk": 174,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.5096296296296297,
+        "deferral_fraction_nonnegative": 0.5604249667994687,
+        "deferred_high_risk": 344,
+        "deferred_nonnegative": 422,
+        "missed_strong_high_risk": 2
+      },
+      "raw_l2_cm5_alpha100": {
+        "agreement": 0.9003021148036254,
+        "answered": 662,
+        "answered_strong_high_risk": 175,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.49777777777777776,
+        "deferral_fraction_nonnegative": 0.5710491367861886,
+        "deferred_high_risk": 336,
+        "deferred_nonnegative": 430,
+        "missed_strong_high_risk": 2
+      },
+      "stack_l1_optimus_1_cm5": {
+        "agreement": 0.9123867069486404,
+        "answered": 662,
+        "answered_strong_high_risk": 179,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.5125925925925926,
+        "deferral_fraction_nonnegative": 0.5577689243027888,
+        "deferred_high_risk": 346,
+        "deferred_nonnegative": 420,
+        "missed_strong_high_risk": 1
+      },
+      "stack_l1_optimus_1_cm5_mitosis": {
+        "agreement": 0.918429003021148,
+        "answered": 662,
+        "answered_strong_high_risk": 174,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.5125925925925926,
+        "deferral_fraction_nonnegative": 0.5577689243027888,
+        "deferred_high_risk": 346,
+        "deferred_nonnegative": 420,
+        "missed_strong_high_risk": 2
+      }
+    },
+    "normalized_families": 1413,
+    "paired_family_bootstrap_draws": 2000,
+    "paired_family_bootstrap_seed": 20261206,
+    "passes_promotion": false,
+    "promotion_gates": {
+      "coverage_agreement_at_least_both_references": true,
+      "coverage_no_introduced_strong_high_risk_misses_vs_base": false,
+      "coverage_no_more_strong_high_risk_misses_vs_density": true,
+      "lower_mae_vs_density": true,
+      "primary_auroc_gain_and_positive_ci": false,
+      "zero_fewer_strong_high_risk_misses_vs_density": true,
+      "zero_no_introduced_strong_high_risk_misses_vs_base": false
+    },
+    "scope": "original_training_grouped_oof",
+    "test_inputs": [],
+    "training_slides": 1428
+  }
+}
