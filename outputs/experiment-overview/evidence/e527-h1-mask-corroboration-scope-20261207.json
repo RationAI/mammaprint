@@ -1,0 +1,142 @@
+{
+  "experiment": "E527",
+  "status": "planned",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e527-h1-mask-corroboration-20261207",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "manifest_sha256": "cae0868c88467b6acd895e056aded3fccb70e94c37111a689ff02b29bda01d66",
+  "manifest_bytes": 142660,
+  "payload_sha256": "9a2d00383534103b8788151dd0a7342224eba0ab259c32c03ed245afd412642f",
+  "resources": {
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    },
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    }
+  },
+  "active_deadline_seconds": 3600,
+  "backoff_limit": 0,
+  "readonly_input_mounts": {
+    "roster": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
+    },
+    "e508_lock": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-next-research/e508-fit/inputs/fit-lock.json",
+      "sha256": "2a37e9abba75c59a791addc60dd5d9689ade364ea21bd800f8eb6ff5182aecd3"
+    },
+    "e503_training": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-next-research/e508-fit/inputs/e503-training.npz",
+      "sha256": "c5fdca2ae2c78365fb96fcc4032069cfc6994dd3c1fb8ca860eecfec8799c73b"
+    },
+    "e90_fit": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e90-l1-optimus-ridge-fit/manifest.json",
+      "sha256": "b80c04040f41431d8df409d3195cf1a3342128d6b3ab79ed6c56588d2a31a7a3"
+    },
+    "cm5_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/manifest.json",
+      "sha256": "69eb995e91a028ed125b11e2e3b73c094da67d1fa73b0b41b2ca0d2ebeffbc0d"
+    },
+    "cm5_pool": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/pooled.npz",
+      "sha256": "d7590898e865635d6031d0f670cb04cc354d9373b8e46edc51bff7159b80cfb2"
+    },
+    "tissue_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-tissue-split-pool/manifest.json",
+      "sha256": "9ed9d601bafca89df6f629219b717f38dc8a40bdd46c7e6f600dd7d7c7467059"
+    },
+    "tissue_pool": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-tissue-split-pool/pooled.npz",
+      "sha256": "488222af70c6817bf3065adf4f58c625c2c0742892a53b3b5f07a0913c3378ca"
+    }
+  },
+  "packaged_input_pins": {
+    "outputs/experiment-overview/evidence/e492-training-source-lock-20261206.json": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005"
+  },
+  "e90_training_metrics_csv_sha256": "1ef3b87b3aa442c706ee11d5eb3d1ec81ea347171fef71e9ba33b6fc3b7a8787",
+  "e90_training_metrics_witness": {
+    "cm5": {
+      "auroc": 0.8579548472775564,
+      "index_mae": 0.16015360937128872,
+      "balanced_accuracy": 0.7666076435000737,
+      "recall_a": 0.7702523240371846,
+      "recall_b": 0.762962962962963,
+      "wrong_signs": 333,
+      "strong_wrong_signs": 37,
+      "strong_false_lows": 13,
+      "strong_false_highs": 24
+    },
+    "tissue": {
+      "auroc": 0.8527253947174265,
+      "index_mae": 0.1641366374358461,
+      "balanced_accuracy": 0.7730942895086321,
+      "recall_a": 0.7861885790172642,
+      "recall_b": 0.76,
+      "wrong_signs": 323,
+      "strong_wrong_signs": 32,
+      "strong_false_lows": 9,
+      "strong_false_highs": 23
+    }
+  },
+  "e503_source_manifest_sha256": "f27eb3d3029102f6e285fce35a54e4cf4e40e3c14fd7b563935c0ce67d91aa8e",
+  "coordinate_set_sha256": {
+    "cm5": "3ef9a8a3fd779d9fdb32fd654ec82e3cdbef68403e951c4d44f35971edc9c60f",
+    "tissue": "33258c299c9200db8f92d4694517e1d1217736974902fc88295d2701dee68d42"
+  },
+  "independent_mask_provenance_note_sha256": "31845784cb676b8039ab7d27b590f3ec942a9b01f2cbb227a7b05a754dae7952",
+  "archive_feature_values_decoded": [],
+  "test_inputs": [],
+  "detector_inputs": [],
+  "raw_bag_inputs": [],
+  "project_writes": false,
+  "gpu_devices": 0,
+  "tracking_service": false,
+  "protected_input_bytes": {
+    "cm5_pool": 39262980,
+    "tissue_pool": 39262980,
+    "e503_train_only_attestation": 166886
+  },
+  "training_slides": 1428,
+  "normalized_families": 1413,
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "fixed_normalized_ridge_alpha": 1.0,
+  "exact_answer_count": 662,
+  "arms": [
+    "cm5_margin_only",
+    "tissue_sign_corroboration",
+    "cm5_margin_with_matched_sign_quota"
+  ],
+  "minimum_point_agreement_gain": 0.005,
+  "reference_parity_atol": 1e-10,
+  "paired_bootstrap": {
+    "draws": 2000,
+    "seed": 20261206,
+    "unit": "normalized family stratified by target sign pattern"
+  },
+  "output": {
+    "pod_local_aggregate": "/scratch/mammaprint-e527-h1-mask-corroboration-20261207.json",
+    "stdout": "Aggregate metrics and provenance JSON only"
+  },
+  "offline_verification": [
+    "Deterministic manifest render",
+    "Detached packaged CLI startup",
+    "Exact source and output-only scratch scope",
+    "Original E503 tie arithmetic and label-blind quota policy",
+    "Family leakage and parity checks on synthetic inputs",
+    "Train-only NPZ slice read",
+    "Infeasible consensus handling",
+    "Directional guards and fixed-coverage controls"
+  ]
+}
