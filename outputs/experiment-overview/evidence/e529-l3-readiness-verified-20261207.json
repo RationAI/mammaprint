@@ -1,0 +1,78 @@
+{
+  "experiment_id": "E529",
+  "status": "verified_e529_readiness_metadata",
+  "scope": "exact historical L3 tissue-only train and reused validation directories",
+  "source_commit": "036e22a3d5f8e4c39b8f962850cf8a0d03ccf92b",
+  "source_worker_sha256": "1c71981de2463cbd85635d51f3a9b3b5500d943fe5e9b75ee799e3e65237b736",
+  "original_primitives_sha256": "9d59b167765d237e50e0d6940c81981397b81e7009d6e461f7f5de9252d0484d",
+  "evidence": {
+    "workstation_footer_receipt": "e529-l3-readiness-footer-20261207.json",
+    "workstation_footer_receipt_sha256": "1111351ae45120ec96cd627c24ddb8cce4e31e74cfcf9bf3cb479f25803fa88d",
+    "workstation_worker_stdout_sha256": "22a2c9d24c14b2fb3abde7a8bab992e2e4db8da0d8d3e112b80b9e1df3a93d3b",
+    "workstation_stderr_empty": true,
+    "workstation_exit_code": 0,
+    "kubas_mapping_receipt": "e529-l3-readiness-mapping-20261207.json",
+    "kubas_mapping_receipt_sha256": "359466bfe5a0393a9d56d4302a6a0415b94024fe87b6837b60e2ceac5e933cdc",
+    "kubas_mapping_status": "e529-l3-readiness-mapping-terminal-20261207.json",
+    "kubas_mapping_status_sha256": "fd7de00572bbaf8319967be1fca8beb34cdfa6c728453ee8e87e06d02138b502",
+    "kubas_mapping_manifest": "e529-l3-mapping-retry-job-20261207.json",
+    "kubas_mapping_manifest_sha256": "8483028ddb52424d693870fd9c1f7bac841df267bad3fdf351d16d76c1c7219e"
+  },
+  "totals": {
+    "bags": 1734,
+    "tiles": 4647372,
+    "listed_source_bytes": 48687409957,
+    "footer_scan_requests": 3470,
+    "footer_scan_body_bytes": 3798817,
+    "footer_scan_seconds": 114.058,
+    "mapping_listing_requests": 2,
+    "mapping_listing_body_bytes": 204169,
+    "mapping_worker_seconds": 0.526,
+    "mapping_job_seconds": 6.0
+  },
+  "checks": {
+    "same_counts_sizes_and_ordered_listing_stems": true,
+    "one_to_one_mapping_join": true,
+    "disjoint_train_val_stems": true,
+    "matches_synthetic_train_and_val_maxima": true,
+    "index_mapping_column_present": true,
+    "parquet_schema": {
+      "embedding": "list<float32>",
+      "x": "int32",
+      "y": "int32"
+    },
+    "feature_pages_read": false,
+    "assay_or_held_test_values_decoded": false,
+    "whole_object_hashes_verified": false,
+    "per_row_embedding_width_verified": false,
+    "label_eligibility_verified": false
+  },
+  "mapping_sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+  "splits": {
+    "train": {
+      "file_count": 1429,
+      "list_sha256": "8f01205f74f53bb0553fc8a6e80df0ef8c5f0d6bd2dfc6b54fabc7df2ab48fe1",
+      "listed_bytes": 40550754541,
+      "max_tiles": 10766,
+      "min_tiles": 122,
+      "ordered_footer_inventory_sha256": "e16ecc64cacabc9af1c53d0988248a5e9637a816038136a134b70294b7b9da86",
+      "ordered_listing_stems_sha256": "e8375731ed0cbefc3c23168cd748aad1dfbdae0855c443eb439d8bad8cde79a5",
+      "strong_validator_files": 0,
+      "total_tiles": 3871635,
+      "ordered_mapping_stems_sha256": "41c755951ff96d276e6cf130cb0f59bd9a8177221a3c53ed33df87e970e606bf"
+    },
+    "val": {
+      "file_count": 305,
+      "list_sha256": "de85ed31f29a7f0a2187235c1de99f5f1b8bd2cd65ac5f5a021c948e307f4100",
+      "listed_bytes": 8136655416,
+      "max_tiles": 7617,
+      "min_tiles": 168,
+      "ordered_footer_inventory_sha256": "82af8bdb96682b7e6d17986ca5b84839f20a0135be2086d2f27be0159e567174",
+      "ordered_listing_stems_sha256": "25decb5b9cf8368afd03feaf712ebe37bc252674f3ae98ea55f3b1bc909c9d8c",
+      "strong_validator_files": 0,
+      "total_tiles": 775737,
+      "ordered_mapping_stems_sha256": "d72b10190147e83718f784170fd8b848e8b16b75aa9e1d2530ff97a9e55227fb"
+    }
+  },
+  "decision": "The data metadata prerequisite passed. Production staging must verify the ordered metadata locks again and check full embedding widths and index label eligibility. Training remains separately approval-gated."
+}

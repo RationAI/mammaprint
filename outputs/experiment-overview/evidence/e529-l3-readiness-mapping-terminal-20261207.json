@@ -1,0 +1,50 @@
+{
+  "job": {
+    "name": "mammaprint-e529-l3-mapping-retry-20261207",
+    "uid": "f945f87d-11f8-45a2-b391-746bc33cf646",
+    "status": {
+      "completionTime": "2026-12-07T17:45:04Z",
+      "conditions": [
+        {
+          "lastProbeTime": "2026-12-07T17:45:04Z",
+          "lastTransitionTime": "2026-12-07T17:45:04Z",
+          "message": "Reached expected number of succeeded pods",
+          "reason": "CompletionsReached",
+          "status": "True",
+          "type": "SuccessCriteriaMet"
+        },
+        {
+          "lastProbeTime": "2026-12-07T17:45:04Z",
+          "lastTransitionTime": "2026-12-07T17:45:04Z",
+          "message": "Reached expected number of succeeded pods",
+          "reason": "CompletionsReached",
+          "status": "True",
+          "type": "Complete"
+        }
+      ],
+      "ready": 0,
+      "startTime": "2026-12-07T17:44:58Z",
+      "succeeded": 1,
+      "terminating": 0,
+      "uncountedTerminatedPods": {}
+    }
+  },
+  "pod": {
+    "name": "mammaprint-e529-l3-mapping-retry-20261207-htrth",
+    "uid": "943c295c-8b66-4cf2-9742-4bac33108299",
+    "phase": "Succeeded",
+    "startTime": "2026-12-07T17:44:58Z",
+    "container": {
+      "name": "e529-l3-mapping",
+      "restartCount": 0,
+      "termination": {
+        "exitCode": 0,
+        "reason": "Completed",
+        "startedAt": "2026-12-07T17:44:59Z",
+        "finishedAt": "2026-12-07T17:45:02Z"
+      }
+    }
+  },
+  "manifest_sha256": "8483028ddb52424d693870fd9c1f7bac841df267bad3fdf351d16d76c1c7219e",
+  "aggregate_sha256": "359466bfe5a0393a9d56d4302a6a0415b94024fe87b6837b60e2ceac5e933cdc"
+}
