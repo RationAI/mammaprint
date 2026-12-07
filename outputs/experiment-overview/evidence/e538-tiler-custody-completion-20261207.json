@@ -1,0 +1,28 @@
+{
+  "experiment": "E538",
+  "planned_commit": "f30423dd88357b9f4583f4814d2bd31c5521030c",
+  "accepted_manifest_sha256": "c7377d3d20f5b579ab161f2f9adf1baca057e2de7174b5d526029b11fc6a70b9",
+  "source_payload_sha256": "8bb299d05c5552724148e9be008e3ea4d32f80ce828e1f378cc3747cc245860a",
+  "worker_sha256": "a8f237c7ae1988dd2fc11f1a3e59cc4d899b4168275acccd70377246220acb09",
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e538-cm5-tiler-custody-20261207",
+  "job_uid": "f5d56831-74f9-473b-8534-36243be4e3e2",
+  "created_at": "2026-12-07T19:28:08Z",
+  "manifest": "e538-tiler-custody.job.json",
+  "job_url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e538-cm5-tiler-custody-20261207",
+  "job_started_at": "2026-12-07T19:28:08Z",
+  "job_completed_at": "2026-12-07T19:28:28Z",
+  "job_condition": "Complete",
+  "job_succeeded": 1,
+  "sanitized_status_sha256": "be705520a13a38d9cb78075bf2be3c6580c837e442854e585d5e8da5a6101edf",
+  "aggregate": {
+    "file": "e538-tiler-custody-aggregate-20261207.json",
+    "sha256": "fd553dd7951d96f5ff7abfc048a0c1e2805944c69410a785d466d2bee3a5426c",
+    "bytes": 2052,
+    "stdout_lines": 1
+  },
+  "scope": "original_training_cm5_tiler_custody_e537_scorer_geometry_only",
+  "staged_tiler_cleanup_verified": true,
+  "model_fit_run": false
+}
