@@ -1,0 +1,73 @@
+{
+  "experiment": "E543",
+  "status": "awaiting_approval",
+  "scope": "record_grouped_oof_v1",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e543-retained-piqe-metadata-20261207",
+  "manifest": "e543-retained-piqe-metadata.job.json",
+  "manifest_bytes": 260724,
+  "manifest_sha256": "7c090b07402ca9512122eb0365d66946bc36f45407bff6fce9f98eab19bac56f",
+  "payload_sha256": "1cee8a102f8adabcb63b6bb1f42ed0c904b08918755f46b3037b547704f7cb37",
+  "preregistration_sha256": "b9e97f43e8e36a667aac17e1ff7d3125b61e3d6e957f32faf0cc3d593f1e56c1",
+  "pinned_inherited_source_revision": "addc13d1186651f864f31148b4115d1ce33741c2",
+  "source_sha256": {
+    "scripts/ml/run_e543_retained_piqe_metadata.py": "c9e8266974c6710bcd5caacaaa395ea7b807982e7bdd7ea09443ad0c48244898",
+    "scripts/ml/render_e543_retained_piqe_metadata_job.py": "1d5df7f9093c00a4cec6f4d062174ee1b5e273171eedf5d188492079e299779c",
+    "tests/test_e543_retained_piqe_metadata.py": "f47cdd1facf9a5ec6bafb51308fdc0a6a47dba902a0b57fc6669e4d4277eb0e6"
+  },
+  "resources": {
+    "requests": {"cpu": "4", "memory": "6Gi"},
+    "limits": {"cpu": "4", "memory": "6Gi"}
+  },
+  "backoff_limit": 0,
+  "scratch": {"emptyDir": {}},
+  "read_only_pvc": "projects-rw",
+  "read_only_mounts": {
+    "roster": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
+    },
+    "clean": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/clean/clean.npz",
+      "sha256": "65f8ad24c26b82d8f680b19905565814827de62515872d61cffdc9145ea3e484",
+      "members_decoded": ["train_slide_ids", "train_features", "train_counts", "train_indices"]
+    },
+    "reference": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/predictions.private.npz",
+      "sha256": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f",
+      "members_decoded": ["ids", "folds", "raw_l2_cm5_alpha100"]
+    }
+  },
+  "input_witnesses": {
+    "e492_training_source_lock_sha256": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005",
+    "expected_e480_reconstructed_piqe_csv_sha256": "6eb192b2c4153a2382a742004433f2223b27f9bad8e878cfe8d67445d1b9f9f8",
+    "expected_tiff": 230,
+    "expected_mrxs": 1198,
+    "expected_original_retained_tiles": 11436024,
+    "expected_training_families": 1413
+  },
+  "tiler_transport": {
+    "method": "GET",
+    "host": "mlflow-s3.rationai-mlflow",
+    "object_prefix": "/api/2.0/mlflow-artifacts/artifacts/3/698ec2dcda3a4b7aa57b250dbbbfaec0/artifacts/mou_2_224_cancer_mask",
+    "objects": {
+      "slides.parquet": {"bytes": 171598, "sha256": "cf047512a9775b69d67c61b8b5256e5297fa855dfdb3adc9ac27f8a6534af46d"},
+      "tiles.parquet": {"bytes": 67490364, "sha256": "7bd55001d46782e8a9e63c5a1eb430257bce7c1f60a29a1ce1f7aa74d5de1c02"}
+    },
+    "max_requests": 2,
+    "max_verified_body_bytes": 67661962,
+    "chunked_eof_sentinel_bytes_per_object": 1,
+    "socket_inactivity_seconds": 15,
+    "transfer_cooperative_deadline_seconds": 240,
+    "credential_sources": [],
+    "fallbacks": []
+  },
+  "output": {"scratch_file": "/scratch/e543-retained-piqe-metadata.json", "stdout": "aggregate JSON"},
+  "project_writes": false,
+  "archived_validation_feature_or_label_members_decoded": [],
+  "test_inputs": [],
+  "protected_inputs_accessed_during_preparation": false,
+  "submission_performed": false,
+  "local_checks": {"tests_passed": 35, "subtests_passed": 4, "ruff_check": "passed", "ruff_format_check": "passed"}
+}
