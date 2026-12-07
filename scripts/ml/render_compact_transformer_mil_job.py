@@ -96,7 +96,7 @@ def git_output(*argv: str) -> str:
     return subprocess.check_output(["git", *argv], cwd=batch.ROOT, text=True).strip()
 
 
-def reviewed_topology() -> batch.JobTopology:
+def reviewed_topology(gpu_profile: str = GPU_PROFILE) -> batch.JobTopology:
     reference = (batch.ROOT / TOPOLOGY_REFERENCE).read_bytes()
     if hashlib.sha256(reference).hexdigest() != TOPOLOGY_SHA256:
         raise ValueError("The topology reference differs from the reviewed manifest")
@@ -105,7 +105,7 @@ def reviewed_topology() -> batch.JobTopology:
     container = pod["containers"][0]
     env = {item["name"]: item.get("value") for item in container["env"]}
     return {
-        "gpu_limits": {f"nvidia.com/{GPU_PROFILE}": 1},
+        "gpu_limits": {f"nvidia.com/{gpu_profile}": 1},
         "node_selector": pod.get("nodeSelector", {}),
         "mounts": [
             mount for mount in container["volumeMounts"] if mount["name"] == "projects"
@@ -140,7 +140,10 @@ def build_bootstrap(source: str, card_path: str, split_uris: tuple[str, str]) ->
     ).replace(runner, STAGE_INPUTS + runner)
 
 
-def render(source: str, *, h1_cm5: bool = False) -> dict[str, Any]:
+def render(source: str, *, h1_cm5: bool = False, mig10: bool = False) -> dict[str, Any]:
+    if mig10 and not h1_cm5:
+        raise ValueError("The MIG 10 profile is scoped to the H1 CM5 pilot.")
+    gpu_profile = "mig-1g.10gb" if mig10 else GPU_PROFILE
     card = H1_CARD if h1_cm5 else CARD
     split_uris = H1_SPLIT_URIS if h1_cm5 else SPLIT_URIS
     job_name = H1_JOB_NAME if h1_cm5 else JOB_NAME
@@ -155,7 +158,7 @@ def render(source: str, *, h1_cm5: bool = False) -> dict[str, Any]:
         overlay_base=BASE,
         overlay_embedding_loader=False,
         image=IMAGE,
-        gpu=GPU_PROFILE,
+        gpu=gpu_profile,
         cpu="16",
         memory="48Gi",
         shm="8Gi",
@@ -211,7 +214,7 @@ def render(source: str, *, h1_cm5: bool = False) -> dict[str, Any]:
         overlay_paths=RUNTIME_OVERLAY,
         bootstrap=build_bootstrap(source, card, split_uris),
         bootstrap_args=split_uris,
-        topology=reviewed_topology(),
+        topology=reviewed_topology(gpu_profile),
     )
     job["metadata"]["annotations"].update(
         {
@@ -227,12 +230,18 @@ def render(source: str, *, h1_cm5: bool = False) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-commit", required=True, type=batch.git_sha)
+    parser.add_argument("--mig10", action="store_true", help="Request one 10 GB MIG.")
     parser.add_argument(
         "--h1-cm5", action="store_true", help="Use the published L1 H1 CM5 bags."
     )
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(render(args.source_commit, h1_cm5=args.h1_cm5), indent=2))
+        print(
+            json.dumps(
+                render(args.source_commit, h1_cm5=args.h1_cm5, mig10=args.mig10),
+                indent=2,
+            )
+        )
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Could not render the compact transformer Job: {error}\n")
 

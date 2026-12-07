@@ -82,13 +82,13 @@
               "requests": {
                 "cpu": "16",
                 "memory": "48Gi",
-                "nvidia.com/mig-2g.24gb": 1,
+                "nvidia.com/mig-1g.10gb": 1,
                 "ephemeral-storage": "192Gi"
               },
               "limits": {
                 "cpu": "16",
                 "memory": "48Gi",
-                "nvidia.com/mig-2g.24gb": 1,
+                "nvidia.com/mig-1g.10gb": 1,
                 "ephemeral-storage": "192Gi"
               }
             },

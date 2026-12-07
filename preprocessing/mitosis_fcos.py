@@ -419,10 +419,14 @@ def run(client: MlflowClient, args: argparse.Namespace) -> int:
         (
             s
             for s in selection["slides"]
-            if s["split"] == "train" and s["tile_count"] > 0
+            if s["split"] == args.split and s["tile_count"] > 0
         ),
         key=lambda s: s["slide_id"],
     )
+    if args.expected_slides is not None and len(slides) != args.expected_slides:
+        raise ValueError(
+            f"{args.split} roster has {len(slides)} eligible slides, expected {args.expected_slides}"
+        )
     if args.slide_ids:
         wanted = set(args.slide_ids.split(","))
         slides = [s for s in slides if s["slide_id"] in wanted]
@@ -430,9 +434,14 @@ def run(client: MlflowClient, args: argparse.Namespace) -> int:
         order = np.random.default_rng(SEED).permutation(len(slides))[: args.limit]
         slides = [slides[i] for i in sorted(order)]
     slides = slides[args.shard :: args.num_shards]
+    if not slides:
+        raise ValueError("The requested detector shard is empty")
     checkpoint = fetch_checkpoint(args.work_dir / "FCOS_x101.ckpt")
     tags = {
-        "workflow": WORKFLOW,
+        "workflow": WORKFLOW
+        if args.split == "train"
+        else "mitosis-fcos-heldout-detection",
+        "detector_split": args.split,
         "checkpoint_sha256": CHECKPOINT_SHA256,
         "fcos_cli_commit": FCOS_CLI_COMMIT,
         "selection_run_id": args.selection_run_id,
@@ -447,10 +456,12 @@ def run(client: MlflowClient, args: argparse.Namespace) -> int:
     if args.dry_run:
         return 0
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.split != "train" and device.type != "cuda":
+        raise RuntimeError("Held-out detector production requires the requested GPU")
     model = build_model(checkpoint).to(device)
     run_id = client.create_run(
         experiment.experiment_id,
-        run_name=f"mitosis FCOS-x101 CM5 L0 {tags['shard']}",
+        run_name=f"mitosis FCOS-x101 CM5 L0 {args.split} {tags['shard']}",
         tags=tags,
     ).info.run_id
     print(f"MLflow run {run_id}", flush=True)
@@ -544,8 +555,14 @@ def run(client: MlflowClient, args: argparse.Namespace) -> int:
                 summary = summarize(slide, prepared["mpp0"], fields, detections)
                 summary.update({k: round(v, 2) for k, v in timing.items()})
                 summary["seconds"] = round(time.perf_counter() - start, 2)
-                summaries.append(summary)
+                if args.split != "train" and not math.isfinite(
+                    summary["density_per_mm2"]
+                ):
+                    raise ValueError(
+                        "Held-out slide has no readable sampled cancer area"
+                    )
                 client.log_artifacts(run_id, str(out), artifact_path=f"slides/{stem}")
+                summaries.append(summary)
                 shutil.rmtree(out, ignore_errors=True)
                 print(
                     json.dumps({"n": number + 1, "of": len(slides), **summary}),
@@ -593,7 +610,9 @@ def run(client: MlflowClient, args: argparse.Namespace) -> int:
         raise
     pool.shutdown(wait=False, cancel_futures=True)
     # Isolated unreadable slides are data findings, not job failures.
-    tolerated = len(failures) <= max(1, len(slides) // 20)
+    tolerated = not failures or (
+        args.split == "train" and len(failures) <= max(1, len(slides) // 20)
+    )
     client.set_tag(run_id, "failed_slides", str(len(failures)))
     client.set_terminated(run_id, status="FINISHED" if tolerated else "FAILED")
     return 0 if tolerated else 1
@@ -607,8 +626,10 @@ def main() -> int:
     parser.add_argument("--selection-digest", required=True)
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--runtime-id", required=True)
+    parser.add_argument("--split", choices=("train", "val", "test"), default="train")
+    parser.add_argument("--expected-slides", type=int)
     parser.add_argument(
-        "--limit", type=int, default=0, help="Seeded subset of train slides (smoke)"
+        "--limit", type=int, default=0, help="Seeded subset of the chosen split (smoke)"
     )
     parser.add_argument(
         "--slide-ids", default="", help="Comma-separated explicit slide IDs"

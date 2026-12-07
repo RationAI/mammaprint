@@ -1,0 +1,155 @@
+{
+  "source": "mammaprint-mitosis-fcos-a40",
+  "pod": {
+    "restartPolicy": "Never",
+    "nodeSelector": {
+      "nvidia.com/gpu.product": "NVIDIA-A40"
+    },
+    "securityContext": {
+      "runAsGroup": 1000,
+      "runAsNonRoot": true,
+      "runAsUser": 1000,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "volumes": [
+      {
+        "name": "data",
+        "persistentVolumeClaim": {
+          "claimName": "data-ro"
+        }
+      },
+      {
+        "name": "public-data",
+        "persistentVolumeClaim": {
+          "claimName": "rationai-data-ro-pvc-jobs"
+        }
+      },
+      {
+        "name": "projects",
+        "persistentVolumeClaim": {
+          "claimName": "projects-rw"
+        }
+      },
+      {
+        "emptyDir": {
+          "medium": "Memory",
+          "sizeLimit": "8Gi"
+        },
+        "name": "shm"
+      },
+      {
+        "emptyDir": {
+          "sizeLimit": "24Gi"
+        },
+        "name": "scratch"
+      }
+    ],
+    "containers": [
+      {
+        "image": "cerit.io/rationai/base:2.0.6",
+        "imagePullPolicy": "Always",
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        },
+        "resources": {
+          "limits": {
+            "cpu": "10",
+            "ephemeral-storage": "30Gi",
+            "memory": "32Gi",
+            "nvidia.com/gpu": "1"
+          },
+          "requests": {
+            "cpu": "10",
+            "ephemeral-storage": "30Gi",
+            "memory": "32Gi",
+            "nvidia.com/gpu": "1"
+          }
+        },
+        "volumeMounts": [
+          {
+            "mountPath": "/mnt/data",
+            "name": "data",
+            "readOnly": true
+          },
+          {
+            "mountPath": "/mnt/data/Public",
+            "name": "public-data",
+            "readOnly": true
+          },
+          {
+            "mountPath": "/mnt/projects",
+            "name": "projects",
+            "readOnly": true
+          },
+          {
+            "mountPath": "/dev/shm",
+            "name": "shm"
+          },
+          {
+            "mountPath": "/scratch",
+            "name": "scratch"
+          }
+        ],
+        "env": [
+          {
+            "name": "MLFLOW_TRACKING_URI",
+            "value": "http://mlflow-s3.rationai-mlflow"
+          },
+          {
+            "name": "MLFLOW_TRACKING_USERNAME",
+            "value": "kissmi"
+          },
+          {
+            "name": "MLFLOW_HTTP_REQUEST_TIMEOUT",
+            "value": "600"
+          },
+          {
+            "name": "HTTPS_PROXY",
+            "value": "http://proxy.ics.muni.cz:3128"
+          },
+          {
+            "name": "NO_PROXY",
+            "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow"
+          },
+          {
+            "name": "TMPDIR",
+            "value": "/scratch"
+          },
+          {
+            "name": "UV_CACHE_DIR",
+            "value": "/scratch/uv-cache"
+          },
+          {
+            "name": "GIT_CONFIG_GLOBAL",
+            "value": "/scratch/gitconfig"
+          },
+          {
+            "name": "VCS_USER",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "username",
+                "name": "gitlab-deploy-token"
+              }
+            }
+          },
+          {
+            "name": "VCS_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "gitlab-deploy-token"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

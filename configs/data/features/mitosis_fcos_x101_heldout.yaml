@@ -1,0 +1,18 @@
+# @package dataset.features.mitosis_heldout
+# Frozen FCOS-x101 detector for CM5 held-out images. No assay data are inputs.
+# Train artifacts remain registered in mitosis_fcos_x101.yaml.
+name: mitosis_fcos_x101_cm5_l0_heldout
+level: 0
+splits: [val, test]
+detector:
+  checkpoint_sha256: 11d573409b6a761edc03946b1f7b88443d00df0db1c2e07989a27a0bda66c33e
+  positive_threshold: 0.548
+  score_floor: 0.2
+source:
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
+  heatmap_run_id: 70b1c915966d43e3b5be46668075bd93
+  expected_slides: {val: 304, test: 308}
+uris:
+  val: "mlflow-artifacts:/3/<run_id>/artifacts/val-summary.parquet"
+  test: "mlflow-artifacts:/3/<run_id>/artifacts/test-summary.parquet"
+primary_feature: density_per_mm2

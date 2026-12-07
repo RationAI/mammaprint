@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from sklearn.metrics import roc_auc_score
 
+from scripts.ml import compare_h1_compact_mitosis as compact
 from scripts.ml import run_e492_nested_optimus_mitosis as worker
 
 
@@ -124,6 +125,27 @@ def test_held_family_labels_do_not_change_any_outer_prediction(training):
             assert (
                 changed[arm][~all_held_family] != expected[arm][~all_held_family]
             ).any()
+
+
+def test_compact_mitosis_preserves_baseline_and_rejects_outer_rows(training):
+    data = worker.training_arrays(training, production=False)
+    n = len(data.ids)
+    rng = np.random.default_rng(16)
+    inner_scores = np.full((5, n), np.nan)
+    outer_scores = rng.normal(size=n)
+    for fold, fit, _ in worker.cross_validation(
+        np.arange(n), data.folds, data.families, data.target
+    ):
+        inner_scores[fold - 1, fit] = rng.normal(size=len(fit))
+    result = compact.fit(data, inner_scores, outer_scores)
+    reference, _ = worker.fit_nested_optimus_mitosis(data)
+    np.testing.assert_array_equal(result["mean"], reference[worker.OPTIMUS])
+    np.testing.assert_array_equal(
+        result["mean_density"], reference[worker.OPTIMUS + "_mitosis"]
+    )
+    inner_scores[0, data.folds == 1] = 0
+    with pytest.raises(ValueError, match="outer-fit rows"):
+        compact.fit(data, inner_scores, outer_scores)
 
 
 def test_fixed_risk_and_paired_interaction_use_same_seven_arms(training):
