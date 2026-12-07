@@ -1,0 +1,142 @@
+{
+  "experiment": "E525",
+  "status": "planned",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e525-l2-stain-perturbation-20261207",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "manifest_sha256": "09bade5c16651f7163487f1d745f9b14aee8faa0343da8871d85bc55820ebede",
+  "manifest_bytes": 150302,
+  "payload_sha256": "9207b438f5150e6920c9c1680c8983228b6dd5802fd114efbce2fb06ef59b35f",
+  "resources": {
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    },
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    }
+  },
+  "active_deadline_seconds": 3600,
+  "backoff_limit": 0,
+  "readonly_input_mounts": {
+    "roster": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
+    },
+    "pool_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/manifest.json",
+      "sha256": "4355734b9298a0d8fd3789882b14858501624ada92e101ba2072ddff5bd066fd"
+    },
+    "fit_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-ridge-fit/manifest.json",
+      "sha256": "599d568ad17617d62779c718109f909e864a9ef1a561a3244dbd2c5215489e50"
+    },
+    "clean_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/clean/manifest.json",
+      "sha256": "0cac89a44a28fd950d63ae0d44339088d9acd52b4e0c05e9f50a88e8c006728d"
+    },
+    "augmented_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/augmentations/manifest.json",
+      "sha256": "9e433ee93738d7d51d9d372c00aca73ae738092baa9ed4d797b780f74029c633"
+    },
+    "clean": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/clean/clean.npz",
+      "sha256": "65f8ad24c26b82d8f680b19905565814827de62515872d61cffdc9145ea3e484"
+    },
+    "combined": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/augmentations/stain-rotation.npz",
+      "sha256": "6fa8e110874d988e765becefb0e5c6d2510bc0a287721c4b214af541c716a101"
+    },
+    "e492_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/manifest.json",
+      "sha256": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8"
+    },
+    "e492_receipt": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/training-input-receipt.json",
+      "sha256": "4b6dfbe171eadf86f1527ab4cedbe8d0f283f197a5c6853805264dfb33714eae"
+    },
+    "e492_scores": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/predictions.private.npz",
+      "sha256": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f"
+    },
+    "e84_coverage": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261205-e84-tiling-values-card-coverage/local-augmentation-coverage.json",
+      "sha256": "6ba677f4e9fb0e79ce189dc44751820d5e5837ee4c296a46b6d107542e4920d7"
+    },
+    "stain": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/augmentations/stain.npz",
+      "sha256": "b564465feaead7c3138e7848d40f3866c2e7f1a305f6ef7a74947ba1871b1854"
+    },
+    "rotation": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/augmentations/rotation.npz",
+      "sha256": "9c4873f53d03b8790e3f0febeaf19ac955bd28d1c46dab052f41a90093ef9855"
+    }
+  },
+  "packaged_input_pins": {
+    "outputs/experiment-overview/evidence/e492-training-source-lock-20261206.json": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005",
+    "outputs/experiment-overview/evidence/e521-l2-dropout-expectation-aggregate-20261207.json": "56a832b56e541f040644b45c4d563f58eb5a3e8633b514f143650c0600b2e764",
+    "preprocessing/tile_augmentation.py": "15452f11dbe89ecf8f922e3bfcca20da46e0da13be4a859d5b83ec943447338b"
+  },
+  "clean_archive_members_decoded": [],
+  "test_inputs": [],
+  "detector_inputs": [],
+  "raw_bag_inputs": [],
+  "project_writes": false,
+  "gpu_devices": 0,
+  "tracking_service": false,
+  "pooled_input_bytes": {
+    "clean_container": 16555344,
+    "stain_train_only": 13644276,
+    "rotation_train_only": 13644585,
+    "combined_train_only": 13645214
+  },
+  "training_slides": 1428,
+  "normalized_families": 1413,
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "reference_training_recipe": "dropout_clean",
+  "reference_dropout": 0.5,
+  "primary_view": "stain",
+  "reference_view": "stain-rotation",
+  "drift_anchor_view": "clean",
+  "descriptive_control_view": "rotation",
+  "shared_producer_commit": "1b97b83d50456693f17fbf032109c9967187ed63",
+  "selection_manifest_digest": "8bc61bbd05280e19cddf4fbf375996bfdbad235ae34583aaad5f6ee148671d8a",
+  "embedding_recipe": "he-od-residual-0.90-1.10-cardinal-v1",
+  "embedding_seed": 42,
+  "embedding_encoder_revision": "3158645804b69e3f3bc4439d4116edddf0840a72",
+  "stain_and_turn_draw_match_slides_required": 1428,
+  "combined_operation_order": [
+    "stain_adjustment",
+    "cardinal_rotation"
+  ],
+  "e521_reference_aggregate_atol": 1e-10,
+  "e492_reference_oof_atol": 1e-10,
+  "minimum_relative_point_drift_reduction": 0.2,
+  "paired_bootstrap": {
+    "draws": 2000,
+    "seed": 20261206,
+    "unit": "normalized family stratified by target sign pattern"
+  },
+  "output": {
+    "pod_local_aggregate": "/scratch/mammaprint-e525-l2-stain-perturbation-20261207.json",
+    "stdout": "Aggregate metrics and provenance JSON only"
+  },
+  "offline_verification": [
+    "Deterministic manifest render",
+    "Detached packaged CLI startup",
+    "Paired view draw reconstruction checked against the exact producer code on synthetic inputs",
+    "Exact train-only view keys and ordered inventory check",
+    "E521 clean and combined score replay on synthetic inputs",
+    "Family leakage challenge and directional diagnostic safeguards"
+  ]
+}
