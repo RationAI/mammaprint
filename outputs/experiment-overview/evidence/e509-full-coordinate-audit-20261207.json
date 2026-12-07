@@ -1,0 +1,44 @@
+{
+  "experiment_id": "E509",
+  "job": {
+    "name": "mammaprint-e509-coordinate-audit-20261206",
+    "context": "kubas-cluster",
+    "namespace": "rationai-jobs-ns",
+    "started_at_utc": "2026-12-06T22:38:08Z",
+    "completed_at_utc": "2026-12-06T23:02:01Z",
+    "succeeded": 1,
+    "scope": "original-development-coordinates-only",
+    "source_payload_sha256": "6ef265bb9d8e9d9451c635bce6d04068576649192492a54457c41bfdd25062c7",
+    "input_lock_sha256": "40956d1549fd0a439e74b5c1666df3e2ec19fcced6f3ccaf2cff9d35d75a2c98",
+    "pod_exit_code": 0,
+    "elapsed_seconds": 1433,
+    "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e509-coordinate-audit-20261206"
+  },
+  "aggregate_sha256": "490c5b8c5c42d6784ec040e02dc3091a507170d85222a33a4ca61319c1fb6608",
+  "aggregate": {
+    "scope": "train_only",
+    "slide_pairs": 1428,
+    "pairs_with_gaps": 0,
+    "scales": {
+      "4": {
+        "cm5_regions": 884117,
+        "tissue_regions": 1290030,
+        "cm5_regions_without_tissue_context": 0
+      },
+      "8": {
+        "cm5_regions": 261388,
+        "tissue_regions": 390913,
+        "cm5_regions_without_tissue_context": 0
+      },
+      "12": {
+        "cm5_regions": 133033,
+        "tissue_regions": 199090,
+        "cm5_regions_without_tissue_context": 0
+      }
+    },
+    "listed_body_bytes": 273307649690,
+    "eligible_for_spatial_screen": true,
+    "assay_fit_run": false,
+    "input_lock_sha256": "40956d1549fd0a439e74b5c1666df3e2ec19fcced6f3ccaf2cff9d35d75a2c98"
+  }
+}

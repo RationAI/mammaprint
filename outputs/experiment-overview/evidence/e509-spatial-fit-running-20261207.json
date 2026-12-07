@@ -1,0 +1,54 @@
+{
+  "experiment_id": "E509",
+  "job": {
+    "name": "mammaprint-e509-spatial-fit-20261207",
+    "context": "kubas-cluster",
+    "namespace": "rationai-jobs-ns",
+    "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e509-spatial-fit-20261207",
+    "started_at_utc": "2026-12-07T10:11:43Z",
+    "observed_at_utc": "2026-12-07T12:49:29Z",
+    "active": 1,
+    "ready": 1,
+    "pod_phase": "Running",
+    "container_restarts": 0,
+    "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+    "resources": {
+      "limits": {
+        "cpu": "8",
+        "memory": "32Gi"
+      },
+      "requests": {
+        "cpu": "8",
+        "ephemeral-storage": "210Gi",
+        "memory": "32Gi"
+      }
+    },
+    "scope": "original-development-training-only-nested-p1"
+  },
+  "scope_pins": {
+    "source_payload_sha256": "77ab52f1bbf65d056f52dfa6ade1c5790c956f0af49637d17268d9fa139a96be",
+    "coordinate_audit_sha256": "490c5b8c5c42d6784ec040e02dc3091a507170d85222a33a4ca61319c1fb6608",
+    "e492_baseline_receipt_sha256": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8",
+    "input_lock_sha256": "ebc80e089d9203cb873a872600c81451efe58fbaef66ef8db96508ad8afb3f1c",
+    "admitted_source_parquet_bytes": 273307649690,
+    "input_lock": {
+      "scope": "train_only",
+      "fit_protocol_version": 1,
+      "audit_sha256": "490c5b8c5c42d6784ec040e02dc3091a507170d85222a33a4ca61319c1fb6608",
+      "roster_sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+      "reference_pool_sha256": "c31671815c2c1367b75be3a7fb581c323504ef7e6d527021f621d9a17884a387",
+      "mapping_sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+      "targets_sha256": "23dbb66c51af9acc84bb934fb3474958cf3b6bfe251fedaaf7b0b24dad2a7d88",
+      "e492_manifest_sha256": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8"
+    },
+    "worker_sha256": {
+      "scripts/ml/e509_deployed/run_e509_spatial_fit.py": "5c75e80ce6b17e414e656e2ea748e338573262459649bd8255bb1df560ef9c69",
+      "scripts/ml/e509_deployed/e509_spatial_model.py": "c2b7c2e39d449a78d29c9b96134054a3d6a6bd45f729c6544e4b9289ed97497f"
+    }
+  },
+  "observed_source_cache": {
+    "logged_at": "2026-12-07T13:45:13.172980391+01:00",
+    "cached_training_pairs": 1100,
+    "target_training_pairs": 1428
+  }
+}
