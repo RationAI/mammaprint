@@ -1,0 +1,22 @@
+# Check conditional mitotic concentration in six sealed E515 controls
+
+E534 asks whether the existing FCOS detection tables can measure same-field concentration with the slide’s observed count and sampled cancer area held fixed. This is a technical check on six distinct families selected by the outcome-blind E515 rule, with three MRXS and three TIFF controls. It uses no assay values or model predictions. [Original E515 panel and count replay](e515-six-control-readiness-20261207.json)
+
+## Fixed inputs and exact checks
+
+Use only the original six cached `fields.parquet` and six `detections.parquet` files. Require the exact E515 panel SHA-256 `01f40226f0ad02025ef61ecf11bf013356e44cad09d3eb98d64f6d52cdec4d83` and private source receipt SHA-256 `6fb48af26600a35e1d90a7abebf6c28f36fae04b1ff6210c9d5f00ca6b5a0eb4`. Require every input’s archived byte count, SHA-256 and exact artifact role in its frozen E492 shard. Verify the pinned original producer and its 1,024-pixel grid. Check the original ordered, unique nonoverlapping field coordinates against the witnessed slide geometry, exact producer area from the stored cancer fraction and x-axis pitch, and all detection field assignments. Retain all original eligible, readable random sample fields, including fields with zero positives and fields also counted among the producer’s blocks. Omit block-only and failed reads. Count the original saved detections with score strictly above 0.548 and recorded CM5 value at least 128. Do not recalculate raster support. [Original producer](../../../preprocessing/mitosis_fcos.py) · [Frozen E492 source lock](e492-training-source-lock-20261206.json)
+
+Replay the exact original count and ordered area sum for each control against the prior private E515 replay receipt SHA-256 `4e2e9dd272b290997b28dd4b1e2c37a1c46ccc9585383318b434240bd43d3e83`. E515 previously compared each of those six values to its corresponding summary under the six E492 shard numeric witnesses. Require the public E515 evidence of that check and exactly 970 readable sample fields across all six controls. This check uses those existing witness values and does not reopen the summary Parquets or images. Stop if a source, assignment or replay check fails. [E515 public readiness receipt](e515-six-control-readiness-20261207.json)
+
+## Conditional statistic and support rule
+
+For a control, let `c_i` and `a_i` be its positive count and recorded cancer area for sampled field `i`. Let `C = Σ c_i` and `A = Σ a_i`. Calculate `Σ c_i(c_i−1) / [C(C−1)] − Σ(a_i/A)^2` for `C ≥ 2`. For `C < 2`, record zero contribution and mark the statistic as unsupported by a pair. The second term is the exact conditional expectation of the first if events are independently allocated to fields in proportion to each field’s area. Use 10,000 multinomial allocations per control preserving `C` and the full area vector, with NumPy PCG64 seeded by `SeedSequence([20261207, E515 slot])`. Give all six controls equal weight in the pooled null and observed summaries. Report the observed number of unordered same-field pairs and the analytic expectation, the pooled statistic and central 95% simulated null range, and the number of controls with enough events or an observed pair. Treat the null as a check of the conditional measurement, without testing cohort efficacy.
+
+The technical support rule requires at least four of six controls with `C ≥ 2` and at least two of six with an observed same-field pair. The first requirement checks support in most controls. The second requires positive evidence on more than one control. Passing would motivate a separately scoped full source inventory. The six controls describe the stored detector’s measurement on its historical CM5 support. Tissue-mask misregistration, sampling reliability across the full cohort, and clinical performance remain outside this check.
+
+Run locally under Python 3.12.16, NumPy 2.4.4 and PyArrow 23.0.1. The 12 table files total 99,541 bytes. The worker stages only a small aggregate JSON in owner-only scratch. Use the existing owner-only E515 cache and a new output file. The command performs no fitting, image decoding, network access or cluster work. [Worker](../../../scripts/ml/run_e534_fcos_concentration.py) · [Synthetic checks](../../../tests/test_e534_fcos_concentration.py)
+
+```bash
+python -B -m scripts.ml.run_e534_fcos_concentration \
+  --sources "$E515_SEALED_CACHE" --output "$E534_PRIVATE_AGGREGATE"
+```
