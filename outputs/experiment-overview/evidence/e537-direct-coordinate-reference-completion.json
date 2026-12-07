@@ -1,0 +1,14 @@
+{
+  "experiment": "E537",
+  "registered_commit": "cd831b92363b983524796c3d0e17a616cef183dd",
+  "registered_scope_sha256": "c52b5c4d06c0fcfe49f76a0b2593b4779c7b437a9b14e087ac33ca5c04774f20",
+  "registered_worker_sha256": "1e83fe332e2a45035814507ca5fe59e06af0804e940dcd117a4cb64275ef1fd0",
+  "execution": "local workstation, clean archived registered source",
+  "started_at_utc": "2026-12-07T19:12:50Z",
+  "finished_at_utc": "2026-12-07T19:16:09Z",
+  "exit_code": 0,
+  "stderr_bytes": 0,
+  "aggregate_bytes": 1225,
+  "aggregate_sha256": "ac498d810252ec9d7f841a4ab3c40f4dcf2baaeb40b33b90d49ac0c7ad28892c",
+  "private_local_status_sha256": "3f6c9f7682294540182c40f7db84f68283b551955b26ca359b5b088aaeb0c0f3"
+}
