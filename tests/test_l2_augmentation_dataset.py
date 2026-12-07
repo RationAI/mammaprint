@@ -1,13 +1,21 @@
+import functools
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 import torch
+from lightning.pytorch import Trainer
 from omegaconf import OmegaConf
 
 from ml.data import DataModule, SingleScaleDataset
+from ml.models import MammaprintModule
+from ml.models.aggregators import MaxPool, MeanPool
+from ml.models.encoders import IdentityEncoder
+from ml.models.heads import LinearHead
 
 
 class L2AugmentationDatasetTest(unittest.TestCase):
@@ -126,6 +134,88 @@ class L2AugmentationDatasetTest(unittest.TestCase):
             bag = train[0][0]
             torch.testing.assert_close(bag, twin[0][0])
             torch.testing.assert_close(bag.remainder(100), clean[0][0])
+
+    def test_mean_cache_reuses_bags_and_matches_lightning_fit(self):
+        configs = {
+            split: OmegaConf.create(
+                {"_target_": "ml.data.SingleScaleDataset", **self.dataset_args(split)}
+            )
+            for split in ("train", "val", "test")
+        }
+
+        def fit(*, cached):
+            torch.manual_seed(47)
+            model = MammaprintModule(
+                IdentityEncoder(1),
+                MeanPool(1),
+                LinearHead(1),
+                loss=torch.nn.MSELoss(),
+                optimizer=functools.partial(torch.optim.Adam, lr=1e-3),
+            )
+            datamodule = DataModule(cache_bag_means=cached, train_seed=13, **configs)
+            trainer = Trainer(
+                accelerator="cpu",
+                devices=1,
+                max_epochs=2,
+                num_sanity_val_steps=0,
+                logger=False,
+                enable_checkpointing=False,
+                enable_model_summary=False,
+                enable_progress_bar=False,
+            )
+            trainer.fit(model, datamodule=datamodule)
+            return datamodule, model
+
+        reference_loader, reference = fit(cached=False)
+        with patch.object(pd, "read_parquet", wraps=pd.read_parquet) as reads:
+            cached_loader, candidate = fit(cached=True)
+            # Clean and augmented train, clean val.
+            self.assertEqual(reads.call_count, 3)
+            observed = set()
+            for _ in range(24):
+                cached, label, metadata = cached_loader.train_dataset[0]
+                raw, raw_label, raw_metadata = reference_loader.train_dataset[0]
+                torch.testing.assert_close(cached, raw.mean(0, keepdim=True))
+                torch.testing.assert_close(label, raw_label)
+                self.assertEqual(metadata, raw_metadata)
+                observed.add(cached.item())
+            self.assertEqual(observed, {2.5, 102.5})
+            self.assertEqual(reads.call_count, 27)  # The later reads are all uncached.
+        torch.testing.assert_close(
+            candidate.state_dict(), reference.state_dict(), rtol=0, atol=0
+        )
+        probe, _, _ = cached_loader.train_dataset.load_sample(
+            0, rng=np.random.default_rng(42)
+        )
+        self.assertEqual(probe.shape, (6, 1))
+        cached_loader.setup("test")
+        bag, _, _ = next(iter(cached_loader.predict_dataloader()))[0]
+        self.assertEqual(bag.shape, (6, 1))
+
+    def test_mean_cache_rejects_non_mean_pooling_and_capped_bags(self):
+        for aggregator, cap, error in (
+            (MaxPool(1), None, "identity encoder and mean pooling"),
+            (MeanPool(1), 3, "without a training tile cap"),
+        ):
+            with self.subTest(aggregator=type(aggregator).__name__, cap=cap):
+                configs = {
+                    split: OmegaConf.create(
+                        {
+                            "_target_": "ml.data.SingleScaleDataset",
+                            **self.dataset_args(split, cap=cap),
+                        }
+                    )
+                    for split in ("train", "val")
+                }
+                datamodule = DataModule(cache_bag_means=True, **configs)
+                datamodule.trainer = SimpleNamespace(
+                    lightning_module=MammaprintModule(
+                        IdentityEncoder(1), aggregator, LinearHead(1)
+                    )
+                )
+                datamodule.setup("fit")
+                with self.assertRaisesRegex(ValueError, error):
+                    datamodule.train_dataloader()
 
     def test_checkpoints_replay_view_state_with_or_without_shuffle_seed(self):
         def datamodule(train_seed):

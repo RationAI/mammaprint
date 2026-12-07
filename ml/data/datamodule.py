@@ -41,6 +41,8 @@ class DataModule(pl.LightningDataModule):
         persistent_workers: Keep workers alive between epochs.
         eval_batch_size: Slides per validation, test, or prediction batch.
         train_seed: Optional dedicated seed for shuffling and training workers.
+        cache_bag_means: Prepare a per-fit CPU cache for full embedding bags
+            with an identity encoder and mean pooling. Applies to train and val.
         **datasets: One entry per split (``train``/``val``/``test``), each an
             unresolved dataset ``DictConfig`` instantiated in :meth:`setup`.
             Prediction reuses the test split.
@@ -54,6 +56,7 @@ class DataModule(pl.LightningDataModule):
         persistent_workers: bool = False,
         eval_batch_size: int | None = None,
         train_seed: int | None = None,
+        cache_bag_means: bool = False,
         **datasets: DictConfig,
     ) -> None:
         super().__init__()
@@ -61,6 +64,7 @@ class DataModule(pl.LightningDataModule):
         self.num_workers = num_workers
         self.pin_memory = pin_memory
         self.persistent_workers = persistent_workers
+        self.cache_bag_means = cache_bag_means
         self.eval_batch_size = (
             batch_size if eval_batch_size is None else eval_batch_size
         )
@@ -92,8 +96,11 @@ class DataModule(pl.LightningDataModule):
 
     def _dataloader(self, split: str, shuffle: bool) -> DataLoader[Sample]:
         training = split == "train"
+        dataset = self._datasets[split]
+        if self.cache_bag_means and split in ("train", "val"):
+            self._prepare_mean_cache(dataset)
         return DataLoader(
-            self._datasets[split],
+            dataset,
             batch_size=self.batch_size if training else self.eval_batch_size,
             shuffle=shuffle,
             generator=self._train_generator if training else None,
@@ -102,6 +109,24 @@ class DataModule(pl.LightningDataModule):
             persistent_workers=self.persistent_workers and self.num_workers > 0,
             collate_fn=mil_collate,
         )
+
+    def _prepare_mean_cache(self, dataset: Dataset[Sample]) -> None:
+        from ml.models.aggregators.mean import MeanPool
+        from ml.models.encoders.identity import IdentityEncoder
+        from ml.models.module import MammaprintModule
+
+        model = getattr(self.trainer, "lightning_module", None)
+        if (
+            type(model) is not MammaprintModule
+            or type(model.encoder) is not IdentityEncoder
+            or type(model.aggregator) is not MeanPool
+            or type(dataset) is not SingleScaleDataset
+        ):
+            raise ValueError(
+                "cache_bag_means requires SingleScaleDataset with an identity "
+                "encoder and mean pooling."
+            )
+        dataset.prepare_mean_cache()
 
     @property
     def train_dataset(self) -> Dataset[Sample]:

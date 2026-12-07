@@ -104,6 +104,7 @@ class SingleScaleDataset(Dataset[MILSample]):
         self.view_seed = view_seed
         self._view_rng: np.random.Generator | None = None
         self._view_worker_seed: int | None = None
+        self._mean_cache: tuple[dict[Path, int], torch.Tensor] | None = None
         (level, card) = next(iter(levels.items()))
         self.level = int(level)
 
@@ -237,6 +238,39 @@ class SingleScaleDataset(Dataset[MILSample]):
             return self.augmented_embeddings_dir
         return self.embeddings_dir
 
+    def prepare_mean_cache(self) -> None:
+        """Pool each full bag once before DataLoader workers start."""
+        if self.train_tile_cap is not None:
+            raise ValueError(
+                "cache_bag_means requires full bags without a training tile cap."
+            )
+        if self._mean_cache is not None:
+            return
+        directories = [self.embeddings_dir]
+        if self.augmented_embeddings_dir is not None:
+            directories.append(self.augmented_embeddings_dir)
+        paths = {
+            directory / f"{slide_id}.parquet": slide_id
+            for directory in directories
+            for slide_id in self.slides["name"]
+        }
+        if not paths:
+            raise ValueError("cache_bag_means requires at least one eligible slide.")
+        logger.info(
+            "Building an in-memory cache for %d embedding bag means.", len(paths)
+        )
+        means = torch.stack(
+            [
+                self._make_bag(self._read_frame(path), slide_id).mean(dim=0)
+                for path, slide_id in paths.items()
+            ]
+        )
+        self._mean_cache = {path: idx for idx, path in enumerate(paths)}, means
+        logger.info("Cached %d embedding bag means.", len(paths))
+
+    def _read_frame(self, path: Path) -> pd.DataFrame:
+        return pd.read_parquet(path, columns=list(self.embedding_columns))
+
     def load_sample(
         self, idx: int, rng: np.random.Generator | None = None
     ) -> MILSample:
@@ -246,25 +280,31 @@ class SingleScaleDataset(Dataset[MILSample]):
             self._choose_embedding_directory() if rng is None else self.embeddings_dir
         )
         slide_id = row["name"]
-        frame = pd.read_parquet(
-            directory / f"{slide_id}.parquet", columns=list(self.embedding_columns)
-        )
-        if self.train_tile_cap is not None and len(frame) > self.train_tile_cap:
-            if rng is None:
-                worker = get_worker_info()
-                worker_seed = worker.seed if worker is not None else None
-                if self._tile_rng is None or worker_seed != self._tile_worker_seed:
-                    seed = (
-                        self.tile_seed
-                        if worker_seed is None
-                        else [self.tile_seed, worker_seed]
-                    )
-                    self._tile_rng = np.random.default_rng(seed)
-                    self._tile_worker_seed = worker_seed
-                rng = self._tile_rng
-            indices = rng.choice(len(frame), size=self.train_tile_cap, replace=False)
-            frame = frame.iloc[indices]
-        bag = self._make_bag(frame, slide_id)
+        path = directory / f"{slide_id}.parquet"
+        if self._mean_cache is not None and rng is None:
+            by_path, means = self._mean_cache
+            idx = by_path[path]
+            bag = means[idx : idx + 1].clone()
+        else:
+            frame = self._read_frame(path)
+            if self.train_tile_cap is not None and len(frame) > self.train_tile_cap:
+                if rng is None:
+                    worker = get_worker_info()
+                    worker_seed = worker.seed if worker is not None else None
+                    if self._tile_rng is None or worker_seed != self._tile_worker_seed:
+                        seed = (
+                            self.tile_seed
+                            if worker_seed is None
+                            else [self.tile_seed, worker_seed]
+                        )
+                        self._tile_rng = np.random.default_rng(seed)
+                        self._tile_worker_seed = worker_seed
+                    rng = self._tile_rng
+                indices = rng.choice(
+                    len(frame), size=self.train_tile_cap, replace=False
+                )
+                frame = frame.iloc[indices]
+            bag = self._make_bag(frame, slide_id)
         label = get_label(row, self.label_mode)
         metadata: SlideMetadata = {"slide_id": slide_id}
         return bag, label, metadata

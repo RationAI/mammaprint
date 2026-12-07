@@ -9,6 +9,8 @@ datamodule:
   num_workers: 0
   pin_memory: false
   persistent_workers: false
+  # Cache one CPU-computed vector per slide and view for identity + mean pooling.
+  cache_bag_means: false
   train: &dataset
     _target_: ml.data.SingleScaleDataset
     split: train
