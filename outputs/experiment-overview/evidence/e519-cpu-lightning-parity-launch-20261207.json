@@ -1,0 +1,15 @@
+{
+  "experiment": "E519",
+  "target": "kubas-cluster/rationai-jobs-ns",
+  "job": "mammaprint-e519-l2-cache-lightning-cpu-20261207",
+  "job_uid": "c7fa5934-d00c-4d0b-897e-97ab7d8626a6",
+  "manifest_sha256": "64b9c33a1d4dba5c7f44f75dd3cb5ede4c13de84d042923372ff48ce1e1d26cb",
+  "source_commit": "fd7175455c5aa068e267bbb4eb36e4c96277fd87",
+  "accepted_at_utc": "2026-12-07T15:26:12Z",
+  "job_status_observed_at_utc": "2026-12-07T15:26:52Z",
+  "job_status": {
+    "active": 1,
+    "ready": 1
+  },
+  "rancher_job": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e519-l2-cache-lightning-cpu-20261207"
+}
