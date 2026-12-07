@@ -1,0 +1,195 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mp-l2-cm5-compact-transformer-20261207",
+    "namespace": "rationai-jobs-ns",
+    "labels": {
+      "created_by": "kissmi"
+    },
+    "annotations": {
+      "mammaprint.rationai.org/target-context": "kubas-cluster",
+      "mammaprint.rationai.org/source-commit": "7b7cb3d690471b991696c87424e12c75892239ee",
+      "mammaprint.rationai.org/batch-id": "mp-l2-cm5-compact-transformer-20261207",
+      "mammaprint.rationai.org/overlay-base": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+      "mammaprint.rationai.org/scope": "level-2-cm5-train,val",
+      "mammaprint.rationai.org/mapping-sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "ttlSecondsAfterFinished": 604800,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "mp-l2-cm5-compact-transformer-20261207"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "terminationGracePeriodSeconds": 20,
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "runAsGroup": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "volumes": [
+          {
+            "name": "projects",
+            "persistentVolumeClaim": {
+              "claimName": "projects-rw"
+            }
+          },
+          {
+            "name": "scratch",
+            "emptyDir": {
+              "sizeLimit": "176Gi"
+            }
+          },
+          {
+            "name": "shm",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "8Gi"
+            }
+          }
+        ],
+        "containers": [
+          {
+            "name": "training-batch",
+            "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "/bin/bash",
+              "-c"
+            ],
+            "args": [
+              "set -euo pipefail\nWORK=/training-scratch/repo\nexport GIT_TERMINAL_PROMPT=0\nexport GIT_CONFIG_COUNT=1\nexport GIT_CONFIG_KEY_0=credential.https://gitlab.ics.muni.cz.helper\nexport GIT_CONFIG_VALUE_0='!f() { if [ \"$$1\" = get ]; then printf \"%s\\n\" \"username=$$VCS_USER\" \"password=$$VCS_PASSWORD\"; fi; }; f'\ngit clone --no-checkout https://github.com/RationAI/mammaprint.git \"$$WORK\"\ngit -C \"$$WORK\" checkout --detach \"$$1\"\ncd \"$$WORK\"\nif [ -n \"$$4\" ]; then\n    printf '%s' \"$$4\" | base64 --decode | gzip -dc | git apply\nfi\ntest \"$$(git hash-object scripts/ml/run_training_batch.py)\" = d1e6628d13901efa45e21b7af30181733e556f69\ntest \"$$(git hash-object scripts/ml/training_batch_resources.py)\" = 02b0ca75156e57aa8a69b2bc8324f08c0fd52c36\ntest \"$$(git hash-object configs/experiment/ml/train_mil_embeddings_compact_transformer_regression.yaml)\" = a1f84ba1f8a63129af595f820a34d461532f2d5e\ntest \"$$(git hash-object configs/ml/aggregator/compact_transformer.yaml)\" = 34e9215649281806bb082275dfde885aa32fc97c\ntest \"$$(git hash-object configs/ml/metrics/prediction_sd.yaml)\" = cf4b342dc6b8bbd5bc3b3c20f85a2c22da3a34f3\ntest \"$$(git hash-object configs/ml/metrics/r2.yaml)\" = 34005722201268f674485e0d260abdd3bb1c77f1\ntest \"$$(git hash-object configs/ml/metrics/strong_high_risk_misses.yaml)\" = da7dc3e7774b0a2de6169de2136cdb63631c3625\ntest \"$$(git hash-object ml/metrics/regression.py)\" = e9b3ec547cd9b6eb3afca64601ef1f861d21c6c6\ntest \"$$(git hash-object ml/models/aggregators/__init__.py)\" = b35f2b11f115d7727b021e01ccba3dd1e355d9bb\ntest \"$$(git hash-object ml/models/aggregators/compact_transformer.py)\" = 50c81853342e9c891cf116a2004d7f6827c13a9c\nprintf '%s\\n' \"$$2\" > /training-scratch/spec.json\nuv sync --frozen\nunset VCS_USER VCS_PASSWORD GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0\n.venv/bin/python -m scripts.ml.training_batch_resources --probe > /training-scratch/gpu.json\ncat /training-scratch/gpu.json\n.venv/bin/python - /mnt/projects/mammaprint/data_mapping.csv /training-scratch/train-val-mapping.csv 90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286 <<'PY'\nimport csv\nimport hashlib\nimport io\nimport sys\nfrom pathlib import Path\n\nsource, destination, expected_sha = sys.argv[1:]\npayload = Path(source).read_bytes()\nif hashlib.sha256(payload).hexdigest() != expected_sha:\n    sys.exit('Original mapping SHA-256 does not match the reviewed input')\nreader = csv.DictReader(io.StringIO(payload.decode('utf-8-sig'), newline=''))\nfields = ('path', 'split', 'mammaprint_index')\nif not set(fields).issubset(reader.fieldnames or ()):\n    sys.exit('Original mapping lacks the required path, split or index column')\nsplits = set()\nwith Path(destination).open('x', encoding='utf-8', newline='') as stream:\n    writer = csv.DictWriter(stream, fieldnames=fields)\n    writer.writeheader()\n    for row in reader:\n        split = row['split']\n        if split in ('train', 'val'):\n            splits.add(split)\n            writer.writerow({field: row[field] for field in fields})\nif splits != {'train', 'val'}:\n    sys.exit('Original mapping does not contain both train and validation rows')\nPY\nmkdir -p /training-scratch/input-downloads\nTMPDIR=/training-scratch/input-downloads .venv/bin/python -m scripts.ml.stage_training_batch_embeddings \\\n    --train-uri \"$$6\" --val-uri \"$$7\" --output /training-scratch/shared-embeddings\nexec .venv/bin/python -m scripts.ml.run_training_batch --spec /training-scratch/spec.json \\\n    --output-root \"$$3\" --scratch-root /training-scratch/fits --attempt-id \"$$5\" \\\n    --execution-id \"$$TRAIN_POD_UID\" --gpu-info /training-scratch/gpu.json\n",
+              "training-batch",
+              "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+              "{\"version\":1,\"batch_id\":\"mp-l2-cm5-compact-transformer-20261207\",\"max_parallel\":1,\"runs\":[{\"id\":\"mean-seed-0\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=mean\",\"+logger.tags.training_arm=mean\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=0\"]},{\"id\":\"gated-seed-0\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=abmil_attention\",\"+logger.tags.training_arm=gated\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=0\"]},{\"id\":\"query-seed-0\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=compact_transformer\",\"ml.aggregator.contextualize=false\",\"+logger.tags.training_arm=query\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=0\"]},{\"id\":\"contextual-seed-0\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=compact_transformer\",\"ml.aggregator.contextualize=true\",\"+logger.tags.training_arm=contextual\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=0\"]},{\"id\":\"mean-seed-1\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=mean\",\"+logger.tags.training_arm=mean\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=1\"]},{\"id\":\"gated-seed-1\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=abmil_attention\",\"+logger.tags.training_arm=gated\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=1\"]},{\"id\":\"query-seed-1\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=compact_transformer\",\"ml.aggregator.contextualize=false\",\"+logger.tags.training_arm=query\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=1\"]},{\"id\":\"contextual-seed-1\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=compact_transformer\",\"ml.aggregator.contextualize=true\",\"+logger.tags.training_arm=contextual\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=1\"]},{\"id\":\"mean-seed-2\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=mean\",\"+logger.tags.training_arm=mean\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=2\"]},{\"id\":\"gated-seed-2\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=abmil_attention\",\"+logger.tags.training_arm=gated\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=2\"]},{\"id\":\"query-seed-2\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=compact_transformer\",\"ml.aggregator.contextualize=false\",\"+logger.tags.training_arm=query\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=2\"]},{\"id\":\"contextual-seed-2\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_compact_transformer_regression\",\"data/embedded=cancer_mask_5/l2\",\"dataset.data_mapping=/training-scratch/train-val-mapping.csv\",\"dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val\",\"~dataset.levels.2.uris.all\",\"~dataset.levels.2.uris.test\",\"~datamodule.test\",\"test_after_fit=false\",\"+logger.tags.training_base_commit=212a1cf5ceb3f1e76d4f232103e6edbaf37172cc\",\"ml/aggregator=compact_transformer\",\"ml.aggregator.contextualize=true\",\"+logger.tags.training_arm=contextual\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_recipe_commit=7b7cb3d690471b991696c87424e12c75892239ee\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=2\"]}]}",
+              "/mnt/projects/mammaprint/training-batches/compact-transformer-20261207",
+              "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",
+              "mp-l2-cm5-compact-transformer-20261207",
+              "mlflow-artifacts:/3/b88229631c214c8e8d1161ce5f2ef23b/artifacts/l2_cancer_mask_5_embed_train",
+              "mlflow-artifacts:/3/d47d498ad0524ad2b14a140779a66e4f/artifacts/l2_cancer_mask_5_embed_val"
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "16",
+                "memory": "48Gi",
+                "nvidia.com/mig-1g.10gb": 1,
+                "ephemeral-storage": "192Gi"
+              },
+              "limits": {
+                "cpu": "16",
+                "memory": "48Gi",
+                "nvidia.com/mig-1g.10gb": 1,
+                "ephemeral-storage": "192Gi"
+              }
+            },
+            "env": [
+              {
+                "name": "MLFLOW_TRACKING_URI",
+                "value": "http://mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "MLFLOW_TRACKING_USERNAME",
+                "value": "kissmi"
+              },
+              {
+                "name": "MLFLOW_HTTP_REQUEST_TIMEOUT",
+                "value": "600"
+              },
+              {
+                "name": "HYDRA_FULL_ERROR",
+                "value": "1"
+              },
+              {
+                "name": "HTTPS_PROXY",
+                "value": "http://proxy.ics.muni.cz:3128"
+              },
+              {
+                "name": "NO_PROXY",
+                "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "UV_CACHE_DIR",
+                "value": "/training-scratch/uv-cache"
+              },
+              {
+                "name": "MPLCONFIGDIR",
+                "value": "/training-scratch/matplotlib"
+              },
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "2"
+              },
+              {
+                "name": "MKL_NUM_THREADS",
+                "value": "2"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "2"
+              },
+              {
+                "name": "VCS_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "VCS_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "password"
+                  }
+                }
+              },
+              {
+                "name": "TRAIN_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/mnt/projects",
+                "name": "projects"
+              },
+              {
+                "name": "scratch",
+                "mountPath": "/training-scratch"
+              },
+              {
+                "name": "shm",
+                "mountPath": "/dev/shm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "activeDeadlineSeconds": 432000
+  }
+}

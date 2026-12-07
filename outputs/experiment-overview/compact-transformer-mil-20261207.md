@@ -5,7 +5,7 @@ The pilot asks whether learned-query pooling improves continuous MammaPrint inde
 | Arm | Slide pooling | Comparison |
 |---|---|---|
 | `mean` | Mean of the projected tiles | Primary matched baseline |
-| `gated` | Gated attention over the projected tiles | Stronger learned-pooling baseline |
+| `gated` | Gated attention over the projected tiles | Learned-pooling baseline |
 | `query` | Eight learned queries attend to the projected tile bag | Compare with mean and gated |
 | `contextual` | The same query pooling, followed by one transformer block over the eight queries | Compare with query |
 
@@ -15,7 +15,13 @@ All arms use seeds 0, 1, and 2, the same 2,560-to-256 projection, scalar regress
 
 The [renderer](../../scripts/ml/render_compact_transformer_mil_job.py) prepares one Job named `mp-l2-cm5-compact-transformer-20261207` for context `kubas-cluster` and namespace `rationai-jobs-ns`. One A100 MIG device runs the twelve fits sequentially, with all four arms for each seed together. The 120-hour deadline allows for the historical L2 training rate of about 16 minutes per epoch. The worker stages the train and validation embedding artifacts once and writes checkpoints, logs, and the runner receipt under `/mnt/projects/mammaprint/training-batches/compact-transformer-20261207`. The manifest identifies the exact image digest, GPU and host resources, and committed source.
 
-Use the [submission script](../../scripts/ml/submit_compact_transformer_mil_job.py) only after approval of the reviewed manifest and its SHA-256. It verifies the manifest bytes and the target before submitting.
+The [reviewed manifest](evidence/mp-l2-cm5-compact-transformer-20261207.json) has SHA-256 `a22fed842d069079f12d1f1ee77396392fbaad85d0d7d29b8f3e9d650853b669`. Use the [submission script](../../scripts/ml/submit_compact_transformer_mil_job.py) only after approval for those exact bytes. From a shell with a configured Kubas context, run:
+
+```sh
+python3 scripts/ml/submit_compact_transformer_mil_job.py \
+  outputs/experiment-overview/evidence/mp-l2-cm5-compact-transformer-20261207.json \
+  --approved-sha256 a22fed842d069079f12d1f1ee77396392fbaad85d0d7d29b8f3e9d650853b669
+```
 
 ## Read the results
 
