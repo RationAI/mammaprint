@@ -1,0 +1,50 @@
+{
+  "job": {
+    "name": "mammaprint-e533-training-head-compiler-20261207",
+    "uid": "b6a33af1-ac7b-4960-b53a-e67b53cc247e",
+    "status": {
+      "completionTime": "2026-12-07T18:20:44Z",
+      "conditions": [
+        {
+          "lastProbeTime": "2026-12-07T18:20:44Z",
+          "lastTransitionTime": "2026-12-07T18:20:44Z",
+          "message": "Reached expected number of succeeded pods",
+          "reason": "CompletionsReached",
+          "status": "True",
+          "type": "SuccessCriteriaMet"
+        },
+        {
+          "lastProbeTime": "2026-12-07T18:20:44Z",
+          "lastTransitionTime": "2026-12-07T18:20:44Z",
+          "message": "Reached expected number of succeeded pods",
+          "reason": "CompletionsReached",
+          "status": "True",
+          "type": "Complete"
+        }
+      ],
+      "ready": 0,
+      "startTime": "2026-12-07T18:20:10Z",
+      "succeeded": 1,
+      "terminating": 0,
+      "uncountedTerminatedPods": {}
+    }
+  },
+  "pod": {
+    "name": "mammaprint-e533-training-head-compiler-20261207-b29sj",
+    "uid": "3451107b-6dc9-4fae-84df-03cde1cba219",
+    "phase": "Succeeded",
+    "startTime": "2026-12-07T18:20:10Z",
+    "container": {
+      "name": "e533-training-head-compiler",
+      "restartCount": 0,
+      "termination": {
+        "exitCode": 0,
+        "reason": "Completed",
+        "startedAt": "2026-12-07T18:20:11Z",
+        "finishedAt": "2026-12-07T18:20:41Z"
+      }
+    }
+  },
+  "manifest_sha256": "ce346ba565fae2ea148de7d2a7e0e82890d6166376571cf66e5522c1b342cdd7",
+  "aggregate_sha256": "bfa0bd5f8c15c71b6025d1b3c84c99d32c64c3ee3ef3149228da35d213c6029a"
+}
