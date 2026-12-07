@@ -1,0 +1,18 @@
+{
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-l3-a40-spatial-pe-comparison",
+  "job_uid": "c65553b1-d1c9-485a-ad64-1d5600ff6091",
+  "creation_timestamp": "2026-12-07T19:59:23Z",
+  "pod": "mammaprint-l3-a40-spatial-pe-comparison-r7jgq",
+  "pod_uid": "5baf894d-96ea-47ac-b428-4987f12455f7",
+  "manifest_sha256": "7d659e8ae7f51e5e6d4382462f12e9a8a235fab21b4c2853cc7d8b452405fa49",
+  "admission": "created once following NotFound",
+  "pod_phase_at_check": "Pending",
+  "trainer_gpu_request": "1 NVIDIA GPU; NVIDIA-A40 selector",
+  "init_resources": "8 CPU, 32Gi memory, 96Gi ephemeral request",
+  "trainer_resources": "8 CPU, 48Gi memory, 96Gi ephemeral request",
+  "scratch": "no sizeLimit or ephemeral-storage hard limits",
+  "shm": "8Gi memory-backed",
+  "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-l3-a40-spatial-pe-comparison"
+}
