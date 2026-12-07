@@ -1,0 +1,70 @@
+{
+  "experiment": "E511",
+  "checked_on": "2026-12-07",
+  "scope": "public deposit metadata, published methods, project registry metadata and frozen worker contract",
+  "assessment_readiness": "blocked_on_controlled_access_and_cohort_qualification",
+  "cohort": {
+    "name": "TJMUCH-MP",
+    "bioproject": "PRJCA035385",
+    "published_patients": 477,
+    "study_doi": "10.1002/advs.202510307",
+    "published_methods": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12822445/pdf/#page=15",
+    "published_data_availability": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12822445/pdf/#page=19",
+    "public_data_deposits": [
+      {
+        "id": "OMIX008755",
+        "contents": "MammaPrint results workbook for 477 patients",
+        "access": "controlled",
+        "url": "https://ngdc.cncb.ac.cn/omix/release/OMIX008755"
+      },
+      {
+        "id": "OMIX012519",
+        "contents": "H&E histopathology image archives",
+        "access": "controlled",
+        "url": "https://ngdc.cncb.ac.cn/omix/release/OMIX012519"
+      }
+    ],
+    "access_terms": "https://ngdc.cncb.ac.cn/omix/term_and_policy?lang=en_GB",
+    "published_acquisition": "Aperio Leica GT450 v1.0.1 at nominal 40×, with cases collected in Tianjin from January 2019 through December 2023",
+    "published_assay": "Commercial MammaPrint from the Agendia-appointed assay partner, with raw continuous scores in [-1, 1]. CPMP used (x + 1)/2 for its own model.",
+    "zero_boundary": "The paper groups exact zero as high risk. The frozen E511 evaluator defines high risk as index < 0 and strong high risk as index <= -0.30. Preserve raw scores and audit the boundary before evaluation.",
+    "related_non_deposited_cohort": "The article describes a separate 54-patient TJMUCH-BH set. Neither of the two deposited TJMUCH-MP accessions establishes availability of those cases."
+  },
+  "project_metadata": {
+    "mlflow_dataset_experiment": "80",
+    "run_count": 1,
+    "original_registry_run": "c8800b450f4b466cb7e81181b30244cb",
+    "active_mlflow_experiments_checked_by_run_name": 19,
+    "matching_external_run_names": 0,
+    "search_terms": ["TJMUCH", "OMIX", "E511", "PRJCA035385"],
+    "approved_external_cohort_or_grant_verified": false
+  },
+  "requirements_before_assessment": [
+    "Obtain or locate institutional access covering both controlled deposits and the intended research and processing environment.",
+    "Have data custodians confirm an assay-to-patient-to-slide linkage and exclusion of patients in all original project splits. Use opaque IDs and record aggregate proof. Site and collection dates alone do not prove disjointness.",
+    "Before seeing target values, freeze a deterministic one-slide-per-patient rule, diagnostic sample linkage, and common feature-ready roster. Retain the linkage schema, accession year and actual slide format. Preserve the frozen all-zero indicator handling for unseen format and year.",
+    "Verify native reader compatibility, both pixel pitches, pyramid transforms and mask registration. Reproduce the 0.485 and 0.97 µm/px CM5 embedding inputs. The frozen FCOS worker expects native level-0 pitch 0.20–0.30 µm/px and uses square-pixel cancer area. Resolve anisotropy or missing native pitch before counting.",
+    "Use the pinned FCOS-x101 checkpoint and CM5 masks. Preserve the seeded 1024-pixel fields, strict detector score >0.548, and density per successfully sampled cancer mm². Match finite coverage across both encoders and detector, then seal the score bundle before an independent custodian links signed commercial index outcomes."
+  ],
+  "freeze_provenance": {
+    "registered_status": "The registry reports three development-only frozen heads for 1,428 slides and 1,413 normalized families.",
+    "checkout_verification": "Freeze and protocol-lock receipts are linked to an ignored output directory that is absent here. Recover the original protected manifest and verify the recorded SHA and head-bundle SHA before scoring.",
+    "freeze_worker": "scripts/ml/freeze_e511_three_arm_heads.py",
+    "freeze_worker_sha256": "075f67f006f415bb85b38418e3d627ebda4fa58ae614d4e2a8dd73d6ab8fe313",
+    "endpoint_worker": "scripts/ml/evaluate_e511_three_arm_endpoints.py",
+    "endpoint_worker_sha256": "157e702223e671612db15010195eb4c0b6fca702804c08dc75a94287a9a5017d",
+    "score_evaluate_entrypoint": "scripts/ml/run_e511_independent.py",
+    "score_evaluate_entrypoint_sha256": "adc7c31b18d3961fbc3f1fc77ee5df8871a872cba097b377c25178bb69d86d55",
+    "cluster_drafts": "Existing score and evaluation drafts have placeholder input-lock digests. A read-only project-volume check found their proposed score staging parent absent or not traversable. The authoritative original freeze location is unspecified in this checkout, so this check establishes no loss of the original freeze."
+  },
+  "local_worker_verification": {
+    "frozen_endpoint_tests_passed": 3,
+    "synthetic_score_then_evaluate": "Passed with a reversed opaque-ID outcome order and verified score and outcome bundle digests.",
+    "used_real_case_data": false
+  },
+  "access_request_sent": false,
+  "external_case_files_opened": false,
+  "assay_outcomes_linked": false,
+  "historical_test_opened": false,
+  "jobs_submitted": false
+}
