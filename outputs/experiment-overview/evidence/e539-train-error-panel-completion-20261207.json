@@ -1,0 +1,21 @@
+{
+  "aggregate_bytes": 1249,
+  "aggregate_sha256": "04ec11237cd629df13903e6c50846e44efa0cd51a6daa6ac6781e40e2be6ce99",
+  "exit_code": 0,
+  "experiment": "E539",
+  "finished_at_utc": "2026-12-07T19:49:08Z",
+  "local_workstation": true,
+  "private_ledger": {
+    "bytes": 1264,
+    "mode": "0600",
+    "owner_verified": true,
+    "sha256": "1f87807ef0fcb2fceee014baf2b3f0d98e89a3230eda096e4daa8036d2a47370"
+  },
+  "registered_commit": "46fc4c3bc6b037862ea4b0eea13cf6b565c81bb4",
+  "started_at_utc": "2026-12-07T19:49:06Z",
+  "stderr_bytes": 0,
+  "scope_sha256": "87a368582baf392347635fa52541e5e67efed3a9566ba5c2b2b748f1a23efd7e",
+  "worker_sha256": "17577e3dc1c41e04b7ef6dfbb31f8c3247c6c986c9cb45af404b253e4031a8fc",
+  "private_local_status_sha256": "54a4dcbb29ad4823cdfa14e0928b6e88cfa0d6b94de0252e5ee5e1685a2bf3a0",
+  "aggregate_file": "e539-train-error-panel-aggregate-20261207.json"
+}
