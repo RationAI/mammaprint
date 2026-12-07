@@ -4,7 +4,9 @@ import base64
 import gzip
 import json
 import os
+import stat
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -44,10 +46,16 @@ def test_log_hides_python_native_and_child_output(tmp_path, capfd):
         assert text in result
 
 
-def test_stage_exact_parent_mount_and_archive_only_payload():
-    job = renderer.render_stage()
-    assert job == renderer.render_stage()
-    assert job["metadata"]["name"] == old_stage.NAME + "-r1"
+@pytest.mark.parametrize("revision", [1, 2])
+def test_stage_exact_parent_mount_and_archive_only_payload(
+    tmp_path, monkeypatch, revision
+):
+    proof = tmp_path / "source-proof.json"
+    proof.write_text("{}\n")
+    monkeypatch.setattr(old_stage, "PROOF_SHA", sha256_file(proof))
+    job = renderer.render_stage(proof, revision=revision)
+    assert job == renderer.render_stage(proof, revision=revision)
+    assert job["metadata"]["name"] == old_stage.NAME + f"-r{revision}"
     container, package = unpack(job)
     assert container["resources"]["requests"] == old_stage.REQUESTS
     assert container["volumeMounts"][3] == {
@@ -55,12 +63,59 @@ def test_stage_exact_parent_mount_and_archive_only_payload():
         "mountPath": "/e257-parent",
         "subPath": custody.PROJECT_PARENT,
     }
-    assert "scripts/ml/stage_e257_l2_validation_r1.py" in package
+    worker = "r1" if revision == 1 else "protected"
+    assert f"scripts/ml/stage_e257_l2_validation_{worker}.py" in package
+    assert package[old_stage.PROOF_PATH] == proof.read_text()
     assert json.loads(package[renderer.CONFIG_NAME])["dry_run_slide_forwards"] == 0
     assert not any(name.endswith((".parquet", ".ckpt", ".csv")) for name in package)
+    proof.write_text('{"changed": true}\n')
+    with pytest.raises(ValueError, match="reviewed digest"):
+        renderer.render_stage(proof, revision=revision)
 
 
-def test_score_requires_exact_pair_of_real_format_receipts(tmp_path):
+def test_inherited_setgid_is_cleared_without_relaxing_private_mode(
+    tmp_path, monkeypatch
+):
+    root = tmp_path.resolve() / "stage"
+    root.mkdir(mode=0o700)
+    owner = root.stat().st_uid
+    original_lstat, original_fstat, original_fchmod = Path.lstat, os.fstat, os.fchmod
+    requested_modes = []
+
+    def inherited_setgid(metadata):
+        return os.stat_result((metadata.st_mode | stat.S_ISGID, *metadata[1:]))
+
+    def chmod(fd, mode):
+        requested_modes.append(mode)
+        original_fchmod(fd, mode)
+
+    # macOS strips setgid from directory modes. Model the inherited Linux bit
+    # until the real descriptor-level chmod has run.
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            Path,
+            "lstat",
+            lambda path: (
+                inherited_setgid(original_lstat(path))
+                if path == root and not requested_modes
+                else original_lstat(path)
+            ),
+        )
+        patch.setattr(os, "fstat", lambda fd: inherited_setgid(original_fstat(fd)))
+        patch.setattr(os, "fchmod", chmod)
+        with pytest.raises(ValueError, match="exact mode"):
+            custody.private_directory(root, owner, exact=True)
+        custody.finalize_new_directory(root, owner)
+    assert requested_modes == [0o700]
+    assert stat.S_IMODE(root.stat().st_mode) == 0o700
+    root.chmod(0o770)
+    with pytest.raises(ValueError, match="Unexpected owner or mode"):
+        custody.finalize_new_directory(root, owner)
+    assert stat.S_IMODE(root.stat().st_mode) == 0o770
+
+
+@pytest.mark.parametrize("revision", [1, 2])
+def test_score_requires_exact_pair_of_real_format_receipts(tmp_path, revision):
     preflight = tmp_path / "preflight.json"
     receipt = tmp_path / "custody.json"
     fake_dry = {
@@ -83,28 +138,34 @@ def test_score_requires_exact_pair_of_real_format_receipts(tmp_path):
         },
     }
     preflight.write_text(json.dumps(fake_dry))
+    project = (
+        custody.PROJECT_DIRECTORY if revision == 1 else custody.R2_PROJECT_DIRECTORY
+    )
     owner = {
         "schema_version": 1,
-        "workflow": "E257-r1",
+        "workflow": f"E257-r{revision}",
         "cohort": "archived_val_304",
-        "project_directory": custody.PROJECT_DIRECTORY,
+        "project_directory": project,
         "storage_owner_uid": 1001,
         "staging_effective_uid": 1000,
         "bundle_sha256": "a" * 64,
         "dry_receipt_sha256": sha256_file(preflight),
     }
     receipt.write_text(json.dumps(owner))
-    job = renderer.render_score(preflight, receipt)
-    assert job == renderer.render_score(preflight, receipt)
-    assert job["metadata"]["name"] == old_score.NAME + "-r1"
+    job = renderer.render_score(preflight, receipt, revision=revision)
+    assert job == renderer.render_score(preflight, receipt, revision=revision)
+    assert job["metadata"]["name"] == old_score.NAME + f"-r{revision}"
     container, package = unpack(job)
     assert container["volumeMounts"][0]["readOnly"] is True
+    assert container["volumeMounts"][0]["subPath"] == f"{project}/input"
+    assert container["volumeMounts"][1]["subPath"] == f"{project}/output"
     assert container["resources"]["requests"] == old_score.REQUESTS
     assert json.loads(package[renderer.CONFIG_NAME])["custody_sha256"] == sha256_file(
         receipt
     )
-    assert "scripts/ml/score_e244_l2_validation_r1.py" in package
+    worker = "r1" if revision == 1 else "protected"
+    assert f"scripts/ml/score_e244_l2_validation_{worker}.py" in package
     owner["dry_receipt_sha256"] = "d" * 64
     receipt.write_text(json.dumps(owner))
     with pytest.raises(ValueError, match="different staging result"):
-        renderer.render_score(preflight, receipt)
+        renderer.render_score(preflight, receipt, revision=revision)

@@ -44,7 +44,6 @@ PACKAGE = (
     "scripts/ml/build_e256_validation_metadata.py",
     "scripts/ml/record_families.py",
     WORKER_PATH,
-    PROOF_PATH,
 )
 LIMITS = {"cpu": "4", "memory": "12Gi"}
 REQUESTS = LIMITS | {"ephemeral-storage": "6Gi"}
@@ -69,10 +68,17 @@ cat "$receipt"
 """
 
 
-def render():
-    for path, digest in ((WORKER, WORKER_SHA), (PROOF_PATH, PROOF_SHA)):
-        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"{path} differs from its reviewed digest")
+def read_proof(path):
+    content = path.read_bytes()
+    if hashlib.sha256(content).hexdigest() != PROOF_SHA:
+        raise ValueError("The E243 membership proof differs from its reviewed digest")
+    return content.decode("utf-8")
+
+
+def render(proof_path=None):
+    if hashlib.sha256((ROOT / WORKER).read_bytes()).hexdigest() != WORKER_SHA:
+        raise ValueError(f"{WORKER} differs from its reviewed digest")
+    proof = read_proof(proof_path or ROOT / PROOF_PATH)
     config = json.dumps(
         {
             "scope": "archived_val_304",
@@ -83,7 +89,9 @@ def render():
         },
         sort_keys=True,
     )
-    payload, source_sha = _package_payload(PACKAGE, config)
+    payload, source_sha = _package_payload(
+        PACKAGE, config, extra_files={PROOF_PATH: proof}
+    )
     command = ["uv", "run", "--no-project", "--python", "3.12"]
     for requirement in REQUIREMENTS:
         command.extend(("--with", requirement))
@@ -133,8 +141,9 @@ def render():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job-output", type=Path, required=True)
+    parser.add_argument("--membership-proof", type=Path)
     args = parser.parse_args()
-    job = render()
+    job = render(args.membership_proof)
     os.umask(0o077)
     with args.job_output.open("x", encoding="utf-8") as output:
         json.dump(job, output, indent=2)

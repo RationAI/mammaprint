@@ -1,0 +1,186 @@
+{
+  "experiment_ids": [
+    "E257",
+    "E244",
+    "E510"
+  ],
+  "staging_job": {
+    "name": "mammaprint-e257-l2-validation-stage-20261206-r2",
+    "context": "kubas-cluster",
+    "namespace": "rationai-jobs-ns",
+    "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e257-l2-validation-stage-20261206-r2",
+    "started_at_utc": "2026-12-07T10:14:16Z",
+    "completed_at_utc": "2026-12-07T10:18:36Z",
+    "elapsed_seconds": 260,
+    "succeeded": 1,
+    "pod_exit_code": 0,
+    "resources": {
+      "limits": {
+        "cpu": "4",
+        "memory": "12Gi"
+      },
+      "requests": {
+        "cpu": "4",
+        "ephemeral-storage": "6Gi",
+        "memory": "12Gi"
+      }
+    },
+    "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+    "stage": "e257-l2-validation-stage",
+    "source_payload_sha256": "9a090cc41e291e1f232f46e1ef2e6955b4e9e56dfe304f99e9732364be3d73cf",
+    "input_config_sha256": "b20f45030c929e529d1708b07c7aa59fa1488e5342f26a36befc4076fd0d2132"
+  },
+  "staging_dry_run": {
+    "cohort": "archived_val_304",
+    "dataset_split_opened": "val",
+    "dry_run_metadata_and_checkpoint_checks_only": true,
+    "historical_eligible_rows": 304,
+    "historical_matches_locked_roster": true,
+    "local_bundle_sha256": "07d842758558b6b06e02f7f30a4a707582fc416a0af05fd6535c213f6cece22d",
+    "locked_validation_rows": 304,
+    "scored_slide_forwards": 0
+  },
+  "scoring_job": {
+    "name": "mammaprint-e244-l2-validation-cpu-20261206-r2",
+    "context": "kubas-cluster",
+    "namespace": "rationai-jobs-ns",
+    "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e244-l2-validation-cpu-20261206-r2",
+    "started_at_utc": "2026-12-07T10:42:37Z",
+    "completed_at_utc": "2026-12-07T10:50:27Z",
+    "elapsed_seconds": 470,
+    "succeeded": 1,
+    "pod_exit_code": 0,
+    "resources": {
+      "limits": {
+        "cpu": "4",
+        "memory": "12Gi"
+      },
+      "requests": {
+        "cpu": "4",
+        "ephemeral-storage": "6Gi",
+        "memory": "12Gi"
+      }
+    },
+    "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+    "stage": "e244-l2-validation-cpu",
+    "source_payload_sha256": "1c17826e840db40f8b883f578f6cd925e5c42306c8de6fc048fe12c9e6e7570b",
+    "input_config_sha256": "6d8480cfb0412f242d2738474f1b6d5d3ed70ee5a9e832f62e207383f3d4ee1a",
+    "storage_custody_sha256": "d884f7534d57aceabcb8223088a4fb7019dcd21647333ddc9b70fae57f00092c",
+    "archived_input_bundle_sha256": "07d842758558b6b06e02f7f30a4a707582fc416a0af05fd6535c213f6cece22d"
+  },
+  "deployed_worker_sha256": {
+    "scripts/ml/stage_e257_l2_validation_protected.py": "42ed9b7cc98ecaaed95d23e1580cf95c32a05806ef3e10fcbe0ed5ed851c38ef",
+    "scripts/ml/score_e244_l2_validation_protected.py": "bc7c573b5db53892ede7625bacd7985c3f7627a64165cf15c6eb937dadcd9c67",
+    "scripts/ml/e257_volume_custody.py": "c26b512de52bae0e4e700b28ba734bc6780701ee030181af77bddd61dbfa3ef7",
+    "scripts/ml/replay_e241_l2_validation.py": "780e820c9c9d6b9b48c2f403b46775c3e9ab8305c5f0f5fb608fd1790f52ade7"
+  },
+  "aggregate_sha256": "70fde8c0214eaca39c2e5fe665d95740158456f55b60e4663773de4a78c4a937",
+  "aggregate": {
+    "arms": {
+      "bare_real": {
+        "historical_logged_metrics": {
+          "auroc": 0.8350345492362976,
+          "mae": 0.18878160417079926,
+          "mse": 0.05409291386604309
+        },
+        "historical_metric_parity_status": "passed",
+        "metrics_on_locked_roster": {
+          "auroc": 0.8350345492362976,
+          "mae": 0.18878161907196045,
+          "mse": 0.05409293249249458
+        }
+      },
+      "bare_shuffled": {
+        "historical_logged_metrics": {
+          "auroc": 0.8366416096687317,
+          "mae": 0.1859389692544937,
+          "mse": 0.053413040935993195
+        },
+        "historical_metric_parity_status": "passed",
+        "metrics_on_locked_roster": {
+          "auroc": 0.8366416096687317,
+          "mae": 0.1859389841556549,
+          "mse": 0.05341305211186409
+        }
+      },
+      "baseline": {
+        "historical_logged_metrics": {
+          "auroc": 0.8371628522872925,
+          "mae": 0.1875184178352356,
+          "mse": 0.05403236299753189
+        },
+        "historical_metric_parity_status": "passed",
+        "metrics_on_locked_roster": {
+          "auroc": 0.8371627926826477,
+          "mae": 0.1875184029340744,
+          "mse": 0.05403236299753189
+        }
+      }
+    },
+    "bootstrap_family_draws": 2000,
+    "bootstrap_seed": 241,
+    "checkpoint_pins": {
+      "bare_real": {
+        "checkpoint_sha256": "c4a66945c65835dd0a2f5110bbe970e4ab2d313b1fc4a553afd76a36400ddb68",
+        "logged_step": 62831,
+        "recipe_sha256": "ff0b73a5af120059f6adc4b9af53db2af236225d207cb5f9852442a925b28436",
+        "run_id": "3666208dda3f447681032d5186ce1115"
+      },
+      "bare_shuffled": {
+        "checkpoint_sha256": "268d58abcf2d8e6335b0ecbcb14600628f906a0087ea4288306a4f15b0983477",
+        "logged_step": 79967,
+        "recipe_sha256": "93f59c11d69b3fe01449b00118d03496015fa3db292df9b25cef18fe548582ec",
+        "run_id": "79ff17d5a40e4d559e1184b18889a1d9"
+      },
+      "baseline": {
+        "checkpoint_sha256": "f0fcf7a23676fa8eb0640fc19647d8d227654f913141543e21a90641744db189",
+        "logged_step": 37127,
+        "recipe_sha256": "b235dd5db5f410b91fdfe2a54a21bd4a7451343068d2f06571effe319f939383",
+        "run_id": "09ebab6fb92549d38f56901b7f624800"
+      }
+    },
+    "cohort": "archived_val_304",
+    "contrasts": {
+      "bare_real_minus_bare_shuffled": {
+        "auroc": {
+          "difference": -0.001607060432434082,
+          "percentile_95": [
+            -0.011989097858663006,
+            0.009018010291595258
+          ]
+        },
+        "mae": {
+          "difference": 0.002842634916305542,
+          "percentile_95": [
+            -0.0014539011766134902,
+            0.0069983320622827895
+          ]
+        }
+      },
+      "bare_real_minus_baseline": {
+        "auroc": {
+          "difference": -0.0021282434463500977,
+          "percentile_95": [
+            -0.014554032923598201,
+            0.010402124881291544
+          ]
+        },
+        "mae": {
+          "difference": 0.0012632161378860474,
+          "percentile_95": [
+            -0.0039492221381733795,
+            0.006091299376608939
+          ]
+        }
+      }
+    },
+    "dataset_split_opened": "val",
+    "dry_run_metadata_and_checkpoint_checks_only": false,
+    "family_count": 302,
+    "historical_eligible_rows": 304,
+    "historical_matches_locked_roster": true,
+    "local_bundle_sha256": "07d842758558b6b06e02f7f30a4a707582fc416a0af05fd6535c213f6cece22d",
+    "locked_validation_rows": 304,
+    "scored_slide_forwards": 912
+  }
+}

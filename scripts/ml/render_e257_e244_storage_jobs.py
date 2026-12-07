@@ -1,8 +1,9 @@
-"""Review the E257-r1 staging and receipt-gated E244-r1 scoring Jobs."""
+"""Render the protected E257 staging and receipt-gated E244 scoring Jobs."""
 
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from scripts.ml import e257_volume_custody as custody
@@ -11,6 +12,7 @@ from scripts.ml import render_e257_l2_validation_stage_job as staging
 from scripts.ml.render_magnification_mask_screen_jobs import (
     CONFIG_NAME,
     PAYLOAD_ENV,
+    ROOT,
     _package_payload,
     _worker_bootstrap,
 )
@@ -25,10 +27,14 @@ CUSTODY_SOURCES = (
 )
 
 
-def update_package(job, files, cfg, module, scratch, *, config_arg=False):
+def update_package(
+    job, files, cfg, module, scratch, *, revision, config_arg=False, extra_files=None
+):
     content = json.dumps(cfg, sort_keys=True)
-    payload, source_sha = _package_payload(files, content)
-    job["metadata"]["name"] += "-r1"
+    payload, source_sha = _package_payload(files, content, extra_files=extra_files)
+    job["metadata"]["name"] += f"-r{revision}"
+    if revision == 2:
+        job["spec"]["template"]["metadata"]["labels"]["app"] = job["metadata"]["name"]
     job["metadata"]["annotations"].update(
         {
             P + "source-payload-sha256": source_sha,
@@ -49,36 +55,42 @@ def update_package(job, files, cfg, module, scratch, *, config_arg=False):
     return container
 
 
-def render_stage():
-    job = staging.render()
+def render_stage(proof_path=None, *, revision=1):
+    child = custody.PROJECT_CHILD if revision == 1 else custody.R2_PROJECT_CHILD
+    suffix = "r1" if revision == 1 else "protected"
+    worker = f"stage_e257_l2_validation_{suffix}"
+    proof_path = proof_path or ROOT / staging.PROOF_PATH
+    job = staging.render(proof_path)
     container = update_package(
         job,
         (
             *staging.PACKAGE,
             *CUSTODY_SOURCES,
-            "scripts/ml/stage_e257_l2_validation_r1.py",
+            f"scripts/ml/{worker}.py",
         ),
         {
             "scope": custody.SCOPE,
             "validation_rows": 304,
             "admitted_private_artifact_bytes": 24_257_345_185,
             "dry_run_slide_forwards": 0,
-            "project_child": custody.PROJECT_CHILD,
+            "project_child": child,
         },
-        "scripts.ml.stage_e257_l2_validation_r1",
-        "/scratch/e257-r1",
+        f"scripts.ml.{worker}",
+        f"/scratch/e257-r{revision}",
+        revision=revision,
+        extra_files={staging.PROOF_PATH: staging.read_proof(proof_path)},
     )
     for mount in container["volumeMounts"]:
         if mount["mountPath"] == staging.ROOT_MOUNT:
             mount.update(mountPath=PARENT_MOUNT, subPath=custody.PROJECT_PARENT)
     job["metadata"]["annotations"][P + "output-root"] = (
-        f"/mnt/projects/{custody.PROJECT_DIRECTORY}"
+        f"/mnt/projects/{custody.PROJECT_PARENT}/{child}"
     )
     return job
 
 
-def render_score(preflight, receipt):
-    record = custody.read_receipt(receipt)
+def render_score(preflight, receipt, *, revision=1):
+    record = custody.read_receipt(receipt, revision=revision)
     bundle_sha = replay.checked_preflight(preflight)
     if (
         record["dry_receipt_sha256"] != sha256_file(preflight)
@@ -86,24 +98,35 @@ def render_score(preflight, receipt):
     ):
         raise ValueError("The ownership receipt is for a different staging result")
     custody_sha = sha256_file(receipt)
+    suffix = "r1" if revision == 1 else "protected"
+    worker = f"score_e244_l2_validation_{suffix}"
     job = replay.render(preflight)
-    update_package(
+    container = update_package(
         job,
         (
             *replay.WORKER_FILES,
             *CUSTODY_SOURCES,
-            "scripts/ml/score_e244_l2_validation_r1.py",
+            f"scripts/ml/{worker}.py",
         ),
         {
             "bundle_sha256": bundle_sha,
             "membership_sha256": replay.MEMBERSHIP_SHA,
             "custody_sha256": custody_sha,
         },
-        "scripts.ml.score_e244_l2_validation_r1",
-        "/scratch/e244-r1",
+        f"scripts.ml.{worker}",
+        f"/scratch/e244-r{revision}",
+        revision=revision,
         config_arg=True,
     )
     job["metadata"]["annotations"][P + "storage-custody-sha256"] = custody_sha
+    project = record["project_directory"]
+    job["metadata"]["annotations"][P + "output-root"] = (
+        f"/mnt/projects/{project}/output/run"
+    )
+    for mount in container["volumeMounts"]:
+        if mount["mountPath"] in (replay.INPUT, replay.OUTPUT):
+            name = Path(mount["subPath"]).name
+            mount["subPath"] = f"{project}/{name}"
     return job
 
 
@@ -114,14 +137,23 @@ def main():
     mode.add_argument("--stage", action="store_true")
     mode.add_argument("--preflight-receipt", type=Path)
     parser.add_argument("--storage-custody-receipt", type=Path)
+    parser.add_argument("--membership-proof", type=Path)
+    parser.add_argument("--revision", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     if args.stage == (args.storage_custody_receipt is not None):
         parser.error("Scoring requires the observed storage custody receipt")
+    if args.stage and args.revision == 2 and args.membership_proof is None:
+        parser.error("--membership-proof is required for revision 2 staging")
+    if not args.stage and args.membership_proof is not None:
+        parser.error("--membership-proof is for staging only")
     job = (
-        render_stage()
+        render_stage(args.membership_proof, revision=args.revision)
         if args.stage
-        else render_score(args.preflight_receipt, args.storage_custody_receipt)
+        else render_score(
+            args.preflight_receipt, args.storage_custody_receipt, revision=args.revision
+        )
     )
+    os.umask(0o077)
     with args.job_output.open("x", encoding="utf-8") as output:
         json.dump(job, output, indent=2)
         output.write("\n")

@@ -14,6 +14,7 @@ import pytest
 from scripts.ml import e257_volume_custody as custody
 from scripts.ml import render_e257_l2_validation_stage_job as renderer
 from scripts.ml import stage_e257_l2_validation as worker
+from scripts.ml import stage_e257_l2_validation_protected as revised_storage_worker
 from scripts.ml import stage_e257_l2_validation_r1 as storage_worker
 from scripts.ml.record_families import canonical_family
 from scripts.ml.run_e492_protected_fit import FitStageError
@@ -124,7 +125,7 @@ def record_sources(fixture, remote, tmp_path, monkeypatch):
     return (labels, ledger1, ledger2), proof, listing
 
 
-@pytest.mark.parametrize("storage_revision", [False, True])
+@pytest.mark.parametrize("storage_revision", [0, 1, 2])
 def test_e256_e253_e241_run_without_remote_data_or_forwards(
     tmp_path, monkeypatch, storage_revision
 ):
@@ -193,25 +194,39 @@ def test_e256_e253_e241_run_without_remote_data_or_forwards(
                 return project
             old_umask = os.umask(0o077)
             try:
-                receipt = storage_worker.stage_project(
-                    project.resolve(), sources, proof
+                stage_worker = (
+                    storage_worker if storage_revision == 1 else revised_storage_worker
                 )
+                receipt = stage_worker.stage_project(project.resolve(), sources, proof)
             finally:
                 os.umask(old_umask)
-            protected = project.resolve() / custody.PROJECT_CHILD
+            child = (
+                custody.PROJECT_CHILD
+                if storage_revision == 1
+                else custody.R2_PROJECT_CHILD
+            )
+            protected = project.resolve() / child
             input_root, output_root = protected / "input", protected / "output"
             bundle_digest = receipt["dry_run"]["local_bundle_sha256"]
             storage_owner = input_root.stat().st_uid
             assert (
                 custody.check_scoring_mounts(
-                    input_root, output_root, receipt["custody_sha256"], bundle_digest
+                    input_root,
+                    output_root,
+                    receipt["custody_sha256"],
+                    bundle_digest,
+                    revision=storage_revision,
                 )
                 == storage_owner
             )
             assert storage_owner != os.geteuid()
             with pytest.raises(ValueError, match="disagrees"):
                 custody.check_scoring_mounts(
-                    input_root, output_root, "a" * 64, bundle_digest
+                    input_root,
+                    output_root,
+                    "a" * 64,
+                    bundle_digest,
+                    revision=storage_revision,
                 )
             bundle = input_root / "bundle.json"
             original = bundle.rename(input_root / "old-bundle.json")
@@ -223,6 +238,7 @@ def test_e256_e253_e241_run_without_remote_data_or_forwards(
                         output_root,
                         receipt["custody_sha256"],
                         bundle_digest,
+                        revision=storage_revision,
                     )
             finally:
                 bundle.unlink()
@@ -243,7 +259,11 @@ def test_e256_e253_e241_run_without_remote_data_or_forwards(
         with pytest.raises(OSError, match="truncated"):
             stage(failure)
         if storage_revision:
-            failure /= custody.PROJECT_CHILD
+            failure /= (
+                custody.PROJECT_CHILD
+                if storage_revision == 1
+                else custody.R2_PROJECT_CHILD
+            )
         assert not (failure / "input").exists()
         assert not list(failure.glob(".e257-staging-*"))
         assert not list(failure.glob(".e257-input-*"))
@@ -274,9 +294,12 @@ def test_e256_e253_e241_run_without_remote_data_or_forwards(
         fixture.doCleanups()
 
 
-def test_exact_job_has_only_validated_scopes_and_deterministic_payload():
-    job = renderer.render()
-    assert renderer.render() == job
+def test_exact_job_has_only_validated_scopes_and_deterministic_payload(tmp_path, monkeypatch):
+    proof = tmp_path / "proof.json"
+    proof.write_text("{}\n")
+    monkeypatch.setattr(renderer, "PROOF_SHA", worker.metadata.sha256(proof.read_bytes()))
+    job = renderer.render(proof)
+    assert renderer.render(proof) == job
     assert job["spec"]["backoffLimit"] == 0
     assert "activeDeadlineSeconds" not in job["spec"]
     pod = job["spec"]["template"]["spec"]
@@ -295,7 +318,7 @@ def test_exact_job_has_only_validated_scopes_and_deterministic_payload():
     payload = json.loads(
         gzip.decompress(base64.b64decode(env["MAMMAPRINT_MASK_SCREEN_PAYLOAD"]))
     )
-    assert set(payload) == {*renderer.PACKAGE, "screen-config.json"}
+    assert set(payload) == {*renderer.PACKAGE, renderer.PROOF_PATH, "screen-config.json"}
     assert not any(name.endswith((".parquet", ".ckpt", ".csv")) for name in payload)
     assert env["MLFLOW_TRACKING_URI"] == worker.TRACKING_URI
     assert worker.ARTIFACT_BYTES == 24_257_345_185

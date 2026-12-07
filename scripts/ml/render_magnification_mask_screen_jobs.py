@@ -98,8 +98,11 @@ def _build_payload(stage: str, config: str) -> tuple[str, str]:
     return _package_payload(paths, config)
 
 
-def _package_payload(paths: tuple[str, ...], config: str) -> tuple[str, str]:
+def _package_payload(
+    paths: tuple[str, ...], config: str, *, extra_files: dict[str, str] | None = None
+) -> tuple[str, str]:
     files = {path: (ROOT / path).read_text(encoding="utf-8") for path in paths}
+    files.update(extra_files or {})
     files[CONFIG_NAME] = config
     payload = gzip.compress(json.dumps(files, sort_keys=True).encode(), mtime=0)
     encoded = base64.b64encode(payload).decode()

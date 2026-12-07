@@ -1,4 +1,4 @@
-"""Bind the E257-r1 staging and scoring permissions to the same project volume."""
+"""Bind the E257 staging and scoring permissions to the same project volume."""
 
 import json
 import os
@@ -20,6 +20,9 @@ from scripts.ml.run_e492_protected_fit import (
 PROJECT_PARENT = "mammaprint/magnification-mask-screen"
 PROJECT_CHILD = "20261206-e244-l2-validation"
 PROJECT_DIRECTORY = f"{PROJECT_PARENT}/{PROJECT_CHILD}"
+R2_PROJECT_CHILD = "20261207-e244-l2-validation-r2"
+R2_PROJECT_DIRECTORY = f"{PROJECT_PARENT}/{R2_PROJECT_CHILD}"
+R2_WORKFLOW = "E257-r2"
 CUSTODY = "e257-volume-custody.json"
 DRY_RECEIPT = "e241-preflight/receipt.json"
 SCOPE = "archived_val_304"
@@ -31,19 +34,38 @@ def probe_output(directory):
         return preflight_publication(Path(work))
 
 
-def private_directory(path, owner):
+def private_directory(path, owner, *, exact=False):
     if path.resolve(strict=True) != path:
         raise ValueError("The protected project directory is not canonical")
     verify_private(path, directory=True, mode=0o700, owner=owner)
+    if exact and stat.S_IMODE(path.lstat().st_mode) != 0o700:
+        raise ValueError("The protected project directory must have exact mode 0700")
 
 
-def private_tree(root, owner):
-    private_directory(root, owner)
+def finalize_new_directory(path, owner):
+    """Clear inherited setgid on a newly created owner-only directory."""
+    if path.resolve(strict=True) != path:
+        raise ValueError("The new protected project directory is not canonical")
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        metadata = os.fstat(fd)
+        mode = stat.S_IMODE(metadata.st_mode)
+        if metadata.st_uid != owner or mode not in (0o700, 0o2700):
+            raise ValueError("Unexpected owner or mode on the new protected directory")
+        if mode == 0o2700:
+            os.fchmod(fd, 0o700)
+    finally:
+        os.close(fd)
+    private_directory(path, owner, exact=True)
+
+
+def private_tree(root, owner, *, exact=False):
+    private_directory(root, owner, exact=exact)
     for path in root.rglob("*"):
-        directory = stat.S_ISDIR(path.lstat().st_mode)
-        verify_private(
-            path, directory=directory, mode=0o700 if directory else 0o600, owner=owner
-        )
+        if stat.S_ISDIR(path.lstat().st_mode):
+            private_directory(path, owner, exact=exact)
+        else:
+            verify_private(path, directory=False, mode=0o600, owner=owner)
 
 
 @contextmanager
@@ -65,12 +87,13 @@ def private_log(path, owner):
                 raise
 
 
-def receipt(owner, staged):
+def receipt(owner, staged, *, revision=1):
+    project = PROJECT_DIRECTORY if revision == 1 else R2_PROJECT_DIRECTORY
     return {
         "schema_version": 1,
-        "workflow": "E257-r1",
+        "workflow": f"E257-r{revision}",
         "cohort": SCOPE,
-        "project_directory": PROJECT_DIRECTORY,
+        "project_directory": project,
         "storage_owner_uid": owner,
         "staging_effective_uid": os.geteuid(),
         "bundle_sha256": sha256_file(staged / "bundle.json"),
@@ -78,15 +101,16 @@ def receipt(owner, staged):
     }
 
 
-def read_receipt(path):
+def read_receipt(path, *, revision=1):
     if not stat.S_ISREG(path.lstat().st_mode) or path.stat().st_size > 4096:
         raise ValueError("Expected the bounded standalone storage custody receipt")
     record = json.loads(path.read_bytes())
+    project = PROJECT_DIRECTORY if revision == 1 else R2_PROJECT_DIRECTORY
     fixed = {
         "schema_version": 1,
-        "workflow": "E257-r1",
+        "workflow": f"E257-r{revision}",
         "cohort": SCOPE,
-        "project_directory": PROJECT_DIRECTORY,
+        "project_directory": project,
     }
     integer_keys = ("storage_owner_uid", "staging_effective_uid")
     hash_keys = ("bundle_sha256", "dry_receipt_sha256")
@@ -102,19 +126,21 @@ def read_receipt(path):
             for k in hash_keys
         )
     ):
-        raise ValueError("The storage custody receipt differs from E257-r1")
+        raise ValueError(f"The storage custody receipt differs from E257-r{revision}")
     return record
 
 
-def check_scoring_mounts(input_root, output_root, expected_custody_sha, bundle_sha):
+def check_scoring_mounts(
+    input_root, output_root, expected_custody_sha, bundle_sha, *, revision=1
+):
     manifest = input_root / CUSTODY
-    observed = read_receipt(manifest)
+    observed = read_receipt(manifest, revision=revision)
     owner = observed["storage_owner_uid"]
     verify_private(manifest, directory=False, mode=0o600, owner=owner)
-    private_directory(input_root, owner)
-    private_directory(output_root, owner)
+    private_directory(input_root, owner, exact=revision == 2)
+    private_directory(output_root, owner, exact=revision == 2)
     bundle, staged_dry = input_root / "bundle.json", input_root / DRY_RECEIPT
-    private_directory(staged_dry.parent, owner)
+    private_directory(staged_dry.parent, owner, exact=revision == 2)
     for path in (bundle, staged_dry):
         verify_private(path, directory=False, mode=0o600, owner=owner)
     if (
@@ -125,5 +151,7 @@ def check_scoring_mounts(input_root, output_root, expected_custody_sha, bundle_s
         or sha256_file(staged_dry) != observed["dry_receipt_sha256"]
         or probe_output(output_root) != owner
     ):
-        raise ValueError("Scoring custody disagrees with the verified E257-r1 stage")
+        raise ValueError(
+            f"Scoring custody disagrees with the verified E257-r{revision} stage"
+        )
     return owner
