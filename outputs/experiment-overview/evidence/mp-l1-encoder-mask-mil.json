@@ -1,0 +1,81 @@
+{
+  "observed_at_utc": "2026-12-07T12:35:53Z",
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+  "scope": "Existing submitted Jobs, including the suspended original tissue mean Job. Exact Job handles and training container arguments match the reviewed local manifests.",
+  "train_validation_only": true,
+  "selection_metric": "Minimum valid/loss (MSE) for each seed",
+  "jobs": [
+    {
+      "name": "mp-l1-v2-tissue-attention-20261207",
+      "created_at_utc": "2026-12-07T11:21:15Z",
+      "pod_phase": "Running",
+      "gpu_request": "1 × nvidia.com/mig-1g.10gb",
+      "manifest_sha256": "b11db5b3f347902f559da4e27ad6e23275b08308af898a3ef9f75f3ad608d587",
+      "max_parallel_fits": 2,
+      "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mp-l1-v2-tissue-attention-20261207",
+      "arms": [
+        {
+          "encoder": "Virchow2",
+          "mask": "Tissue",
+          "pooling": "Gated attention",
+          "card": "configs/data/embedded/tissue_only/l1.yaml",
+          "seeds": [
+            {"seed": 0, "state": "running", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/71ca510965194bb9854f3c50443a1aea"},
+            {"seed": 1, "state": "running", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/64cf949cfcce49768d72ab5e6272435a"},
+            {"seed": 2, "state": "queued"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mp-l1-queued-mig20-a-20261207",
+      "created_at_utc": "2026-12-07T11:54:34Z",
+      "pod_phase": "Pending",
+      "scheduling_reason": "Unschedulable",
+      "gpu_request": "1 × nvidia.com/mig-2g.20gb",
+      "manifest_sha256": "0113f0cf2b654fbab4189b6e113982cd469bbbdbf56e2cd95420cdfb8859e26b",
+      "max_parallel_fits": 1,
+      "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mp-l1-queued-mig20-a-20261207",
+      "arms": [
+        {"encoder": "Virchow2", "mask": "CM5", "pooling": "Gated attention", "card": "configs/data/embedded/cancer_mask_5/l1.yaml", "seeds": [0, 1, 2]},
+        {"encoder": "Virchow2", "mask": "CM5", "pooling": "Mean", "card": "configs/data/embedded/cancer_mask_5/l1.yaml", "seeds": [0, 1, 2]},
+        {"encoder": "H-optimus-0", "mask": "CM5", "pooling": "Gated attention", "card": "configs/data/embedded/cancer_mask_5_h_optimus_0/l1.yaml", "seeds": [0, 1, 2]},
+        {"encoder": "H-optimus-0", "mask": "CM5", "pooling": "Mean", "card": "configs/data/embedded/cancer_mask_5_h_optimus_0/l1.yaml", "seeds": [0, 1, 2]}
+      ],
+      "fits_started": 0
+    },
+    {
+      "name": "mp-l1-v2-tissue-mean-20261207",
+      "created_at_utc": "2026-12-07T11:21:15Z",
+      "suspended_at_utc": "2026-12-07T11:54:13Z",
+      "suspended": true,
+      "pod_count": 0,
+      "mlflow_runs": 0,
+      "gpu_request": "1 × nvidia.com/mig-1g.10gb",
+      "manifest_sha256": "219f6ede036f069c8cb0cdcf6d7580cbd16d756af817332a42bf2dd0e5f5c296",
+      "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mp-l1-v2-tissue-mean-20261207",
+      "arms": [
+        {"encoder": "Virchow2", "mask": "Tissue", "pooling": "Mean", "card": "configs/data/embedded/tissue_only/l1.yaml", "seeds": [0, 1, 2]}
+      ],
+      "active_fits": 0
+    }
+  ],
+  "roster_verification": {
+    "method": "Enumerated the six pinned MLflow train and validation artifact directories and compared sets of Parquet file stems. Counts describe the published input bags.",
+    "encoders": ["Virchow2", "H-optimus-0", "H-optimus-1"],
+    "cm5": {"train_per_encoder": 1428, "validation_per_encoder": 304, "matching_train_and_validation_rosters_across_encoders": true},
+    "tissue": {"train_per_encoder": 1429, "validation_per_encoder": 305, "matching_train_and_validation_rosters_across_encoders": true},
+    "mask_intersection": {"train": 1428, "validation": 304}
+  },
+  "historical_control_verification": {
+    "record_id": "MP-H1-L1-MIL",
+    "verified_configs": "Nine historical H-optimus-1 fits plus the two running Virchow2 tissue attention seeds.",
+    "matched_recipe_settings": ["frozen identity encoder", "linear head with dropout 0.5", "MSE", "Adam with learning rate 0.001 and weight decay 0.001", "validation MSE checkpoint and early stopping", "batch size 1 and zero loader workers", "512-unit gated attention where applicable"],
+    "historical_test_after_fit": false,
+    "historical_test_datamodule_configured": true,
+    "current_test_datamodule_configured": false,
+    "current_explicit_index_split_validation": true
+  }
+}
