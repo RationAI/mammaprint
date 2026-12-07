@@ -1,0 +1,103 @@
+{
+  "experiment": "E538",
+  "status": "planned",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e538-cm5-tiler-custody-20261207",
+  "manifest_sha256": "c7377d3d20f5b579ab161f2f9adf1baca057e2de7174b5d526029b11fc6a70b9",
+  "manifest_bytes": 223792,
+  "payload_sha256": "8bb299d05c5552724148e9be008e3ea4d32f80ce828e1f378cc3747cc245860a",
+  "source_sha256": {
+    "scripts/ml/run_e538_tiler_custody.py": "a8f237c7ae1988dd2fc11f1a3e59cc4d899b4168275acccd70377246220acb09",
+    "scripts/ml/render_e538_tiler_custody_job.py": "50cab4baacb140277ea08469f13738e8ad4370a9ac755e4cfe772a07a6fa6354",
+    "tests/test_e538_tiler_custody.py": "7c21ca5851352b734e08fbf17de0cc1a72ef1ae8521f98f38b89c3bb88b3af0b"
+  },
+  "pinned_e536_transport_sha256": "5de1e10416cf1a1e7b530757a42feec8c22abd557fd586cce2e07165dcf3ebe5",
+  "pinned_h1_scorer_geometry_sha256": "afc0b7b109d75ccfd282cd667679b163542c542d638f51ac4b13fe1244e86130",
+  "resources": {
+    "requests": {
+      "cpu": "2",
+      "memory": "4Gi",
+      "ephemeral-storage": "2Gi"
+    },
+    "limits": {
+      "cpu": "2",
+      "memory": "4Gi"
+    }
+  },
+  "mounts": [
+    {
+      "name": "results",
+      "mountPath": "/inputs/roster.csv",
+      "subPath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/data_mapping.csv",
+      "subPath": "mammaprint/data_mapping.csv",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/scratch"
+    }
+  ],
+  "volumes": [
+    {
+      "name": "results",
+      "persistentVolumeClaim": {
+        "claimName": "projects-rw",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "scratch",
+      "emptyDir": {}
+    }
+  ],
+  "active_deadline_seconds": 1200,
+  "backoff_limit": 0,
+  "protected_input_pins": {
+    "original_roster_sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+    "original_mapping_sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+    "canonical_training_order_sha256": "6555e91d56805c1e6280ec274058a110503302991cb6f18300b7330557ae6309",
+    "e537_aggregate_sha256": "ac498d810252ec9d7f841a4ab3c40f4dcf2baaeb40b33b90d49ac0c7ad28892c"
+  },
+  "transport": {
+    "method": "GET",
+    "host": "mlflow-s3.rationai-mlflow",
+    "object_prefix": "/api/2.0/mlflow-artifacts/artifacts/3/698ec2dcda3a4b7aa57b250dbbbfaec0/artifacts/mou_2_224_cancer_mask",
+    "max_requests": 2,
+    "objects": {
+      "slides.parquet": {
+        "bytes": 171598,
+        "sha256": "cf047512a9775b69d67c61b8b5256e5297fa855dfdb3adc9ac27f8a6534af46d"
+      },
+      "tiles.parquet": {
+        "bytes": 67490364,
+        "sha256": "7bd55001d46782e8a9e63c5a1eb430257bce7c1f60a29a1ce1f7aa74d5de1c02"
+      }
+    },
+    "max_verified_body_bytes": 67661962,
+    "chunked_eof_sentinel_bytes_per_object": 1,
+    "socket_inactivity_seconds": 15,
+    "transfer_cooperative_deadline_seconds": 240,
+    "credential_sources": [],
+    "fallbacks": []
+  },
+  "geometry": {
+    "exact_training_bags": 1428,
+    "exact_training_coordinates": 11436024,
+    "canonical_offsets_sha256": "42adda4ce609e076b153ba7b4d121f3f6f3c4699dc485682a7e2eb06c1bba907",
+    "canonical_native_keys_sha256": "93737b3a2e08fe7e6ab5000a4726e657f527119f0fb041c5355c7bcc31c95649",
+    "only_array_output": "canonical hashes"
+  },
+  "assay_or_embedding_values_decoded": false,
+  "model_fit_run": false,
+  "project_writes": false,
+  "coordinate_packet_persisted": false,
+  "aggregate_output": "/scratch/e538-tiler-custody.json",
+  "submission_performed": false,
+  "isolated_payload_import_and_zero_get_custody_failure_smoke": true
+}
