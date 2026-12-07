@@ -20,16 +20,19 @@ def main() -> None:
     parser.add_argument("--split", choices=plan.COUNTS, required=True)
     parser.add_argument(
         "--runs",
-        nargs=plan.SHARDS,
+        nargs="+",
         required=True,
         help="MLflow run IDs in shard index order.",
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if len(set(args.runs)) != plan.SHARDS or any(
-        not re.fullmatch(r"[a-f0-9]{32}", run) for run in args.runs
+    shards = len(args.runs)
+    if (
+        shards not in (1, plan.SHARDS)
+        or len(set(args.runs)) != shards
+        or any(not re.fullmatch(r"[a-f0-9]{32}", run) for run in args.runs)
     ):
-        parser.error("Expected eight distinct MLflow run IDs.")
+        parser.error("Expected one split run or eight distinct shard run IDs.")
     client = MlflowClient()
     worker_sha = hashlib.sha256(plan.WORKER.read_bytes()).hexdigest()
     tables = []
@@ -58,7 +61,7 @@ def main() -> None:
                 "worker_sha256": worker_sha,
                 "selection_run_id": plan.SELECTION_RUN,
                 "selection_digest": plan.SELECTION_SHA,
-                "shard": f"{shard}/{plan.SHARDS}",
+                "shard": f"{shard}/{shards}",
                 "smoke": "false",
                 "failed_slides": "0",
             }
@@ -77,9 +80,9 @@ def main() -> None:
             summary = pq.read_table(
                 client.download_artifacts(run_id, "summary.parquet", str(destination))
             )
-            if sorted(summary["slide_id"].to_pylist()) != roster[
-                shard :: plan.SHARDS
-            ] or set(summary["split"].to_pylist()) != {args.split}:
+            if sorted(summary["slide_id"].to_pylist()) != roster[shard::shards] or set(
+                summary["split"].to_pylist()
+            ) != {args.split}:
                 raise ValueError(
                     f"Summary has incorrect slide coverage for shard {shard}"
                 )

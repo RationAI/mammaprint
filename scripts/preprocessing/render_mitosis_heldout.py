@@ -25,7 +25,9 @@ NAMESPACE = "rationai-jobs-ns"
 
 
 def render(split: str) -> dict:
-    count = COUNTS[split]
+    combined = split == "val-test"
+    splits = tuple(COUNTS) if combined else (split,)
+    shards = 1 if combined else SHARDS
     topology = TOPOLOGY.read_bytes()
     if hashlib.sha256(topology).hexdigest() != TOPOLOGY_SHA:
         raise ValueError("Original A40 topology does not match the reviewed pin")
@@ -36,14 +38,34 @@ def render(split: str) -> dict:
     worker_sha = hashlib.sha256(worker).hexdigest()
     payload = base64.b64encode(gzip.compress(worker, mtime=0)).decode()
     name = f"mp-fcos-x101-cm5-{split}-20261207"
-    command = [
-        ".venv/bin/python", "-m", "preprocessing.mitosis_fcos",
-        "--selection-run-id", SELECTION_RUN, "--selection-digest", SELECTION_SHA,
-        "--split", split, "--expected-slides", str(count),
-        "--work-dir", "/scratch/mitosis", "--runtime-id", f"{IMAGE}@git:{BASE}+worker:{worker_sha}",
-        "--num-shards", str(SHARDS), "--shard", "-1", "--workers", "6",
-        "--batch-size", "8", "--overlays", "0",
+    commands = [
+        shlex.join([
+            ".venv/bin/python", "-m", "preprocessing.mitosis_fcos",
+            "--selection-run-id", SELECTION_RUN, "--selection-digest", SELECTION_SHA,
+            "--split", part, "--expected-slides", str(COUNTS[part]),
+            "--work-dir", f"/scratch/mitosis-{part}" if combined else "/scratch/mitosis",
+            "--runtime-id", f"{IMAGE}@git:{BASE}+worker:{worker_sha}",
+            "--num-shards", str(shards), "--shard", "0" if combined else "-1",
+            "--workers", "6", "--batch-size", "8", "--overlays", "0",
+        ])
+        for part in splits
     ]  # fmt: skip
+    if combined:
+        run_lines = [
+            "status=0",
+            *(f"{cmd} || status=1" for cmd in commands),
+            'exit "$status"',
+        ]
+        schedule = {"completions": 1, "parallelism": 1, "backoffLimit": 0}
+    else:
+        run_lines = ["exec " + commands[0]]
+        schedule = {
+            "completionMode": "Indexed",
+            "completions": SHARDS,
+            "parallelism": PARALLELISM,
+            "backoffLimitPerIndex": 1,
+            "maxFailedIndexes": 0,
+        }
     script = "\n".join(
         [
             "set -euo pipefail",
@@ -59,21 +81,22 @@ def render(split: str) -> dict:
             f"printf '%s  %s\\n' {worker_sha} preprocessing/mitosis_fcos.py | sha256sum -c -",
             "uv sync --frozen",
             "unset VCS_USER VCS_PASSWORD GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0",
-            "exec " + shlex.join(command),
+            *run_lines,
         ]
     )
     container.update(name="mitosis-fcos", image=IMAGE, command=["/bin/bash", "-c"])
     container["args"] = [script.replace("$", "$$")]
-    container["env"].append(
-        {
-            "name": "JOB_COMPLETION_INDEX",
-            "valueFrom": {
-                "fieldRef": {
-                    "fieldPath": "metadata.annotations['batch.kubernetes.io/job-completion-index']"
-                }
-            },
-        }
-    )
+    if not combined:
+        container["env"].append(
+            {
+                "name": "JOB_COMPLETION_INDEX",
+                "valueFrom": {
+                    "fieldRef": {
+                        "fieldPath": "metadata.annotations['batch.kubernetes.io/job-completion-index']"
+                    }
+                },
+            }
+        )
     return {
         "apiVersion": "batch/v1",
         "kind": "Job",
@@ -88,11 +111,7 @@ def render(split: str) -> dict:
             },
         },
         "spec": {
-            "completionMode": "Indexed",
-            "completions": SHARDS,
-            "parallelism": PARALLELISM,
-            "backoffLimitPerIndex": 1,
-            "maxFailedIndexes": 0,
+            **schedule,
             "ttlSecondsAfterFinished": 604800,
             "template": {"spec": pod},
         },
@@ -101,5 +120,5 @@ def render(split: str) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=COUNTS, required=True)
+    parser.add_argument("--split", choices=(*COUNTS, "val-test"), required=True)
     print(json.dumps(render(parser.parse_args().split), indent=2))
