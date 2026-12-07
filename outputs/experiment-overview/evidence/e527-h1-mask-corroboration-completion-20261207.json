@@ -1,0 +1,58 @@
+{
+  "experiment": "E527",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e527-h1-mask-corroboration-20261207",
+  "job_uid": "e2364ab2-b8f4-405c-ad99-beac0a536f59",
+  "pod": "mammaprint-e527-h1-mask-corroboration-20261207-h7454",
+  "pod_uid": "f0f52b06-824d-47f4-a766-5e2287a74c0f",
+  "pod_controller_owner_uid": "e2364ab2-b8f4-405c-ad99-beac0a536f59",
+  "pod_ownership_source": "Terminal observer verified the pod controller owner against the exact submitted Job UID.",
+  "job_start_timestamp_utc": "2026-12-07T17:25:48Z",
+  "job_completion_timestamp_utc": "2026-12-07T17:26:07Z",
+  "job_elapsed_seconds": 19,
+  "job_state": "Complete",
+  "succeeded_pods": 1,
+  "pod_phase": "Succeeded",
+  "container_started_at_utc": "2026-12-07T17:25:49Z",
+  "container_finished_at_utc": "2026-12-07T17:26:03Z",
+  "container_elapsed_seconds": 14,
+  "container_exit_code": 0,
+  "container_restarts": 0,
+  "manifest_sha256": "cae0868c88467b6acd895e056aded3fccb70e94c37111a689ff02b29bda01d66",
+  "source_payload_sha256": "9a2d00383534103b8788151dd0a7342224eba0ab259c32c03ed245afd412642f",
+  "observer_terminal_status_sha256": "8872682bdf228772628116d8589ef19bc6909b69ba59bf6cdbf137047d5aa5bf",
+  "aggregate": {
+    "path": "e527-h1-mask-corroboration-aggregate-20261207.json",
+    "sha256": "364688c59e0301d2712ad54cf6afe3982587b74676ca0739ee40dd06576e8fcc",
+    "bytes": 5193,
+    "scope": "original_training_family_fold_oof_mask_sign_corroboration",
+    "training_slides": 1428,
+    "normalized_families": 1413,
+    "original_folds": 5,
+    "answered_per_policy": 662,
+    "archive_feature_values_decoded": [],
+    "test_inputs": [],
+    "raw_bag_inputs": [],
+    "reference_parity": {
+      "e503_cm5_rowwise_max_abs_delta": 9.50350909079134e-14,
+      "e90_train_aggregate_max_abs_delta": {
+        "cm5": 2.7755575615628914e-17,
+        "tissue": 0.0
+      },
+      "tolerance": 1e-10
+    },
+    "advancement_gates": {
+      "candidate_feasible": true,
+      "gain_at_least_0_005_vs_unrestricted": false,
+      "paired_95_lower_above_zero_vs_unrestricted": false,
+      "paired_95_lower_above_zero_vs_matched_sign_quota": false,
+      "no_new_strong_high_risk_misses": true,
+      "no_new_strong_low_risk_misses": true,
+      "at_least_one_fewer_strong_high_risk_miss": false,
+      "preserves_correctly_answered_strong_high_risk": true,
+      "preserves_correctly_answered_strong_low_risk": true
+    },
+    "passes_advancement_gates": false
+  }
+}
