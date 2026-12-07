@@ -1,0 +1,49 @@
+{
+  "job": {
+    "name": "mammaprint-e529-l3-data-readiness-20261207",
+    "uid": "934a3162-315c-483b-9524-1450ec222f0b",
+    "status": {
+      "conditions": [
+        {
+          "lastProbeTime": "2026-12-07T17:38:13Z",
+          "lastTransitionTime": "2026-12-07T17:38:13Z",
+          "message": "Job has reached the specified backoff limit",
+          "reason": "BackoffLimitExceeded",
+          "status": "True",
+          "type": "FailureTarget"
+        },
+        {
+          "lastProbeTime": "2026-12-07T17:38:13Z",
+          "lastTransitionTime": "2026-12-07T17:38:13Z",
+          "message": "Job has reached the specified backoff limit",
+          "reason": "BackoffLimitExceeded",
+          "status": "True",
+          "type": "Failed"
+        }
+      ],
+      "failed": 1,
+      "ready": 0,
+      "startTime": "2026-12-07T17:37:55Z",
+      "terminating": 0,
+      "uncountedTerminatedPods": {}
+    }
+  },
+  "pod": {
+    "name": "mammaprint-e529-l3-data-readiness-20261207-t7g8t",
+    "uid": "a4d6ab91-acbf-49e8-acaf-9879c01ed97e",
+    "phase": "Failed",
+    "startTime": "2026-12-07T17:37:55Z",
+    "container": {
+      "name": "e529-l3-readiness",
+      "restartCount": 0,
+      "termination": {
+        "exitCode": 1,
+        "reason": "Error",
+        "startedAt": "2026-12-07T17:37:56Z",
+        "finishedAt": "2026-12-07T17:38:10Z"
+      }
+    }
+  },
+  "manifest_sha256": "0c884a104393a0b32b4b3d46223ef2398b379a4447224619d6ba7aae161e0f0a",
+  "aggregate_sha256": "b182a32ebe53e76fe42acf3c903b4c955be3b2a646dad2d5db8538a0b8dd0daa"
+}
