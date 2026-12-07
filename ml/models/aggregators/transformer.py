@@ -27,6 +27,8 @@ class TransformerMIL(Aggregator[Bag]):
         num_layers: Number of transformer encoder layers.
         mlp_ratio: Feed-forward hidden width as a multiple of ``feature_dim``.
         dropout: Dropout inside the transformer layers.
+        final_cls_query_only: Compute only the CLS row in the final layer.
+            With dropout enabled, this changes the shapes of the random draws.
     """
 
     def __init__(
@@ -36,6 +38,7 @@ class TransformerMIL(Aggregator[Bag]):
         num_layers: int = 2,
         mlp_ratio: float = 4.0,
         dropout: float = 0.1,
+        final_cls_query_only: bool = False,
     ) -> None:
         super().__init__()
         if feature_dim % num_heads != 0:
@@ -47,6 +50,7 @@ class TransformerMIL(Aggregator[Bag]):
             raise ValueError("num_layers must be at least 1.")
         self.feature_dim = feature_dim
         self.num_heads = num_heads
+        self.final_cls_query_only = final_cls_query_only
 
         # Learnable CLS token prepended to the tile sequence; its final embedding
         # is the slide vector.
@@ -97,9 +101,15 @@ class TransformerMIL(Aggregator[Bag]):
 
         # Final self-attention layer, keeping the CLS<-all attention map.
         normed = self.final_norm1(sequence)
+        query = normed
+        if self.final_cls_query_only:
+            # The output projection, residuals and feed-forward network act on
+            # each row independently. Only the CLS row contributes to the readout.
+            query = normed[:, :1]
+            sequence = sequence[:, :1]
         attended, attn_weights = self.final_attn(
-            normed, normed, normed, need_weights=True, average_attn_weights=True
-        )  # attended: (1, N+1, D); attn_weights: (1, N+1, N+1)
+            query, normed, normed, need_weights=True, average_attn_weights=True
+        )
         sequence = sequence + self.final_attn_dropout(attended)
         sequence = sequence + self.final_ff_dropout(
             self.final_ff(self.final_norm2(sequence))

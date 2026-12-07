@@ -66,6 +66,7 @@ class SpatialTransformerMIL(Aggregator[Bag]):
         pe_base: Sinusoidal frequency base ``θ`` (as in Vaswani et al.).
         pe_span: Span constant mapping normalised ``[0, 1]`` coordinates into a
             usable phase range (larger = finer positional resolution).
+        final_cls_query_only: Compute only the CLS row in the final layer.
     """
 
     def __init__(
@@ -80,6 +81,7 @@ class SpatialTransformerMIL(Aggregator[Bag]):
         pe_scale: float = 0.1,
         pe_base: float = 10000.0,
         pe_span: float = 64.0,
+        final_cls_query_only: bool = False,
     ) -> None:
         super().__init__()
         if feature_dim % 4 != 0:
@@ -107,6 +109,7 @@ class SpatialTransformerMIL(Aggregator[Bag]):
             num_layers=num_layers,
             mlp_ratio=mlp_ratio,
             dropout=dropout,
+            final_cls_query_only=final_cls_query_only,
         )
 
     @property

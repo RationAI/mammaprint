@@ -14,6 +14,7 @@ num_heads: 8
 num_layers: 2
 mlp_ratio: 4.0
 dropout: 0.1
+final_cls_query_only: false
 pe_scale: 0.1
 pe_base: 10000.0
 pe_span: 64.0
