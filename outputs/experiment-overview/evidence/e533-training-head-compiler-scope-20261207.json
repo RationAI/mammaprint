@@ -1,0 +1,151 @@
+{
+  "experiment": "E533",
+  "status": "planned",
+  "job": "mammaprint-e533-training-head-compiler-20261207",
+  "target": "kubas-cluster/rationai-jobs-ns",
+  "manifest_sha256": "ce346ba565fae2ea148de7d2a7e0e82890d6166376571cf66e5522c1b342cdd7",
+  "manifest_bytes": 171202,
+  "payload_sha256": "8196e205437c88f9e0f2d41beea7e3ab118f9e1217cd8c303dac6ad45f81318c",
+  "payload_members": 36,
+  "worker_sha256": "a2a6f6d8a01d4aaf9ffd87ceb95df90e732dac3e6ef9603c02c7887a56b4256f",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "resources": {
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    },
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    }
+  },
+  "active_deadline_seconds": 3600,
+  "backoff_limit": 0,
+  "mounts": [
+    {
+      "name": "results",
+      "mountPath": "/fit-input/roster.csv",
+      "subPath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/fit-input/data_mapping.csv",
+      "subPath": "mammaprint/data_mapping.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/fit-input/l2-pooled.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261204/l2/pooled.npz",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/fit-input/l1-pooled.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/pooled.npz",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/fit-input/l1-manifest.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/manifest.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/e492-fit/manifest.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/manifest.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/e492-fit/training-input-receipt.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/training-input-receipt.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/e492-fit/predictions.private.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/predictions.private.npz",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/witness/fit-lock.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-next-research/e508-fit/inputs/fit-lock.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/witness/e503-training.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-next-research/e508-fit/inputs/e503-training.npz",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/scratch"
+    }
+  ],
+  "volumes": [
+    {
+      "name": "results",
+      "persistentVolumeClaim": {
+        "claimName": "projects-rw",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "scratch",
+      "emptyDir": {
+        "sizeLimit": "4Gi"
+      }
+    }
+  ],
+  "original_detector": {
+    "requests": 32,
+    "listed_bytes": 265746,
+    "training_numeric_witness_sha256": "407cceff550e20d406a1746b84d705bf8581a3329b1bc4e6b2c039ca86ab9a8b"
+  },
+  "published_e503": {
+    "run": "6ccdfbca0ba34b558db641a4024b3d5b",
+    "host": "mlflow-s3.rationai-mlflow",
+    "objects": {
+      "manifest.json": {
+        "bytes": 1660,
+        "sha256": "f27eb3d3029102f6e285fce35a54e4cf4e40e3c14fd7b563935c0ce67d91aa8e"
+      },
+      "reference-head.npz": {
+        "bytes": 12814,
+        "sha256": "5a03d9010f1337f6194adf098e5270d50835760b7300e784232b000c29ee0d43"
+      }
+    },
+    "head_body_read_at_review": false
+  },
+  "dataset_internal_reads": 34,
+  "listed_internal_body_bytes": 280220,
+  "training_scope": {
+    "slides": 1428,
+    "families": 1413,
+    "outer_folds": 5,
+    "inner_folds": 4,
+    "absolute_cutoffs": {
+      "raw_l2_cm5_alpha100": 0.155319934171661,
+      "stack_l1_optimus_1_cm5": 0.1581987748495105,
+      "stack_l1_optimus_1_cm5_mitosis": 0.15919686554604578
+    },
+    "answers_per_arm": 662,
+    "max_abs_parity": 1e-10
+  },
+  "checks": {
+    "synthetic_tests_passed": 5,
+    "payload_members_match_local_sources": true,
+    "shell_syntax_passed": true,
+    "protected_actual_fits": false,
+    "original_freeze_recovered": false,
+    "original_e153_reverified": false,
+    "coefficients_exported": false
+  }
+}
