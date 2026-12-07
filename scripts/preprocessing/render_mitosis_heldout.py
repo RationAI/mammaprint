@@ -34,6 +34,13 @@ def render(split: str) -> dict:
     pod = json.loads(topology)["pod"]
     pod["automountServiceAccountToken"] = False
     (container,) = pod["containers"]
+    if combined:
+        for resource in container["resources"].values():
+            resource.pop("ephemeral-storage", None)
+        scratch = next(
+            volume for volume in pod["volumes"] if volume["name"] == "scratch"
+        )
+        scratch["emptyDir"].pop("sizeLimit", None)
     worker = WORKER.read_bytes()
     worker_sha = hashlib.sha256(worker).hexdigest()
     payload = base64.b64encode(gzip.compress(worker, mtime=0)).decode()

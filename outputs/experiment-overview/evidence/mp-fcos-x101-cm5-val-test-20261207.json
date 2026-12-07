@@ -57,9 +57,7 @@
             "name": "shm"
           },
           {
-            "emptyDir": {
-              "sizeLimit": "24Gi"
-            },
+            "emptyDir": {},
             "name": "scratch"
           }
         ],
@@ -78,13 +76,11 @@
             "resources": {
               "limits": {
                 "cpu": "10",
-                "ephemeral-storage": "30Gi",
                 "memory": "32Gi",
                 "nvidia.com/gpu": "1"
               },
               "requests": {
                 "cpu": "10",
-                "ephemeral-storage": "30Gi",
                 "memory": "32Gi",
                 "nvidia.com/gpu": "1"
               }

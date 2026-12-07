@@ -16,11 +16,11 @@ python3 scripts/ml/submit_compact_transformer_mil_job.py --h1-cm5 \
 
 ## Detector submission
 
-The [combined Job](mp-fcos-x101-cm5-val-test-20261207.json) targets `kubas-cluster` / `rationai-jobs-ns`. It requests one A40, 10 CPUs, 32 GiB RAM and 30 GiB ephemeral storage. It attempts both splits and reports failure if either split fails. Obtain approval for this exact manifest before submitting it.
+The [combined Job](mp-fcos-x101-cm5-val-test-20261207.json) targets `kubas-cluster` / `rationai-jobs-ns`. It requests one A40, 10 CPUs and 32 GiB RAM. It has no explicit ephemeral-storage request or limit, scratch-disk size cap or execution deadline. It attempts both splits and reports failure if either split fails. Obtain approval for this exact manifest before submitting it.
 
 ```bash
 cd outputs/experiment-overview/evidence
-printf '%s  %s\n' 47f980b96acc7a86ecd99579f186551caf3197459f86a973489e60f87c374ddf mp-fcos-x101-cm5-val-test-20261207.json | shasum -a 256 -c - &&
+printf '%s  %s\n' 84880dc82a6c97cbb2905ccf949015c8c75285a85426aaab81e7c3fd83bbbb74 mp-fcos-x101-cm5-val-test-20261207.json | shasum -a 256 -c - &&
   kubectl --context kubas-cluster -n rationai-jobs-ns create -f mp-fcos-x101-cm5-val-test-20261207.json
 ```
 
