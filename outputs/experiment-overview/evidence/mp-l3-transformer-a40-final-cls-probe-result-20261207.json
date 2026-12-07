@@ -1,0 +1,138 @@
+{
+  "experiment_id": "MP-L3-TRANSFORMER-A40-CLS-QUERY-PROBE",
+  "status": "completed",
+  "manifest": "mp-l3-transformer-a40-final-cls-probe-20261207.json",
+  "manifest_sha256": "30051b6269aabeceac6920f9b1831d4bd1c03fd0db5a3852ef1daa466ba9d920",
+  "target": "kubas-cluster/rationai-jobs-ns",
+  "job": {
+    "name": "mp-l3-transformer-a40-final-cls-probe-20261207",
+    "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mp-l3-transformer-a40-final-cls-probe-20261207",
+    "uid": "6f6f7cd7-7134-4a87-8d99-f63dad648bf3",
+    "owned_pod_uid": "3e2f9612-79fd-426b-9033-fd672ebc6c0a",
+    "started_at": "2026-12-07T17:23:48Z",
+    "completed_at": "2026-12-07T17:25:12Z",
+    "condition": "Complete",
+    "pod_phase": "Succeeded",
+    "exit_code": 0,
+    "restarts": 0
+  },
+  "verified_receipt_sha256": {
+    "cls.json": "2839d125fccdc52f082b4deb99b69c2320fa48d890b4d7baf2b12b683630ac21",
+    "dense.json": "35d2c8bb38bcb3157fcc7faead66c4d67eb5c7861055a4eaf8ab3591d5b66d50",
+    "pair.json": "72eab84c84eafee1a85fabc07126bdcd19fc9ac44c6fbb45be02856c74ce19c1",
+    "job-status.json": "a28b120b452a36520bd1df72eeadb1e9bd9537877622c05a921bad2c8f01430f",
+    "pod-status.json": "9c4c5e48d2fdff1dd9f19f65497fe4a5fd84ffa534750157df27fee5ed6861cc"
+  },
+  "runtime": {
+    "allocator": "native",
+    "compute_capability": [
+      8,
+      6
+    ],
+    "cuda": "13.0",
+    "cuda_property_total_bytes": 47696969728,
+    "cuda_total_bytes": 47696969728,
+    "cudnn": 91900,
+    "device": "NVIDIA A40",
+    "first_block_sdp_flags": {
+      "cudnn": true,
+      "efficient": true,
+      "flash": true,
+      "math": true
+    },
+    "float32_matmul_precision": "highest",
+    "nvml_device": "NVIDIA A40",
+    "nvml_full_device_proof": "nvml_non_mig",
+    "nvml_total_bytes": 48305799168,
+    "sm_count": 84,
+    "torch": "2.11.0+cu130",
+    "same_physical_gpu_uuid_verified": true
+  },
+  "fixtures": {
+    "dtype": "float32",
+    "training": {
+      "shape": [
+        10766,
+        2562
+      ],
+      "seed": 0
+    },
+    "evaluation": {
+      "shape": [
+        7617,
+        2562
+      ],
+      "seed": 1
+    }
+  },
+  "modes": {
+    "dense": {
+      "completed_updates": 2,
+      "completed_evaluation": true,
+      "finite_outputs_and_training_gradients_verified": true,
+      "wall_seconds": 4.580680584069341,
+      "periodic_nvml_samples": 43,
+      "phase_boundaries": [
+        "pre_train",
+        "post_train",
+        "pre_eval",
+        "post_eval"
+      ],
+      "measurements": {
+        "corrected_allocator_peak_bytes": 22737518592,
+        "nvml_device_peak_bytes": 23415554048,
+        "visible_cuda_bytes": 47696969728,
+        "within_80_percent": true
+      },
+      "corrected_allocator_percent_cuda_visible": 47.670782277500074,
+      "nvml_percent_cuda_visible": 49.09233056424997
+    },
+    "cls": {
+      "completed_updates": 2,
+      "completed_evaluation": true,
+      "finite_outputs_and_training_gradients_verified": true,
+      "wall_seconds": 3.441808120929636,
+      "periodic_nvml_samples": 33,
+      "phase_boundaries": [
+        "pre_train",
+        "post_train",
+        "pre_eval",
+        "post_eval"
+      ],
+      "measurements": {
+        "corrected_allocator_peak_bytes": 6300041216,
+        "nvml_device_peak_bytes": 6978076672,
+        "visible_cuda_bytes": 47696969728,
+        "within_80_percent": true
+      },
+      "corrected_allocator_percent_cuda_visible": 13.208472680606432,
+      "nvml_percent_cuda_visible": 14.630020967356327
+    }
+  },
+  "paired_savings": {
+    "corrected_allocator_peak_bytes": {
+      "reduction_bytes": 16437477376,
+      "reduction_gib": 15.30859375,
+      "reduction_percent_of_dense": 72.29230977642118,
+      "reduction_percentage_points_of_cuda_visible": 34.46230959689365
+    },
+    "nvml_device_peak_bytes": {
+      "reduction_bytes": 16437477376,
+      "reduction_gib": 15.30859375,
+      "reduction_percent_of_dense": 70.1989683537041,
+      "reduction_percentage_points_of_cuda_visible": 34.46230959689365
+    }
+  },
+  "gate": {
+    "maximum_candidate_percent_of_cuda_visible_bytes": 80,
+    "maximum_candidate_bytes": 38157575782,
+    "both_receipts_valid": true,
+    "passes_pair_gate": true
+  },
+  "interpretation": [
+    "Both modes fit the preregistered limit on this A40. CLS-query attention saved 15.31 GiB by either memory measure.",
+    "Measurements came from one matched synthetic train and evaluation pair on one full A40. The probe did not fit a dataset or test predictive performance.",
+    "The first-block SDPA flags show which backends were enabled. The runtime operator was not profiled.",
+    "The H100 MIG comparison remains unrun. Production training requires separate review and explicit submission approval."
+  ]
+}
