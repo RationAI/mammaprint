@@ -1,0 +1,53 @@
+{
+  "observed_at_utc": "2026-12-07T22:01:53Z",
+  "scope": "Interim reused-validation metrics at the minimum logged validation loss; neither fit has finished.",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "mlflow_experiment_id": "3",
+  "jobs": {
+    "CM5": {
+      "name": "mp-l2-same-pyramid-cm5-20261207",
+      "uid": "f0c09a59-2bc9-4b84-9e5b-fae083af2b1d",
+      "active": 1,
+      "ready": 1,
+      "seed": 0,
+      "run_id": "c462a2c999ac406fbcf6f29221bf108f",
+      "run_status": "RUNNING",
+      "best_step": 29924,
+      "best_epoch": 20,
+      "mse": 0.07016365975141525,
+      "mae": 0.2175956666469574,
+      "thresholded_f1": 0.6598639488220215,
+      "latest_validation_step": 32774,
+      "auroc": null,
+      "historical_seed_0_run_id": "7813dba42d87405a885b5807f1ee23e9",
+      "audit": "New seed 0 aggregate matches historical CM5 train and validation aggregates in prior receipt.",
+      "owned_pod_phase": "Running",
+      "owned_pod_ready": true,
+      "owned_pod_restarts": 0
+    },
+    "EAN5": {
+      "name": "mp-l2-same-pyramid-ean5-20261207",
+      "uid": "be062540-858b-452d-8e4f-19cdf10b0242",
+      "active": 1,
+      "ready": 1,
+      "seed": 0,
+      "run_id": "9549b3b816a848da95c750bed8fa82ed",
+      "run_status": "RUNNING",
+      "best_step": 17003,
+      "best_epoch": 11,
+      "mse": 0.07179012894630432,
+      "mae": 0.2139347940683365,
+      "thresholded_f1": 0.7080745100975037,
+      "latest_validation_step": 21254,
+      "auroc": null,
+      "historical_seed_0_run_id": "f09a4ad6c7fe45a79992e8a4b8ed4299",
+      "audit": "Historical EAN5 aggregates match across baseline seeds; matching the new EAN5 run remains unverified.",
+      "owned_pod_phase": "Running",
+      "owned_pod_ready": true,
+      "owned_pod_restarts": 0
+    }
+  },
+  "note": "Neither run logs validation AUROC. No other matching fits were found.",
+  "pod_status_observed_at": "2026-12-07T22:00:47Z"
+}
