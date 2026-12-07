@@ -310,8 +310,22 @@ def test_manifest_isolates_project_mapping_to_cpu_init():
     (init,) = spec["initContainers"]
     (app,) = spec["containers"]
     assert manifest["spec"]["activeDeadlineSeconds"] == 21600
-    assert app["resources"]["limits"]["nvidia.com/gpu"] == "1"
-    assert "nvidia.com/gpu" not in init["resources"]["limits"]
+    assert init["resources"] == {
+        "requests": {"cpu": "8", "memory": "32Gi", "ephemeral-storage": "96Gi"},
+        "limits": {"cpu": "8", "memory": "32Gi"},
+    }
+    assert app["resources"] == {
+        "requests": {
+            "cpu": "8",
+            "memory": "48Gi",
+            "ephemeral-storage": "96Gi",
+            "nvidia.com/gpu": "1",
+        },
+        "limits": {"cpu": "8", "memory": "48Gi", "nvidia.com/gpu": "1"},
+    }
+    volumes = {volume["name"]: volume for volume in spec["volumes"]}
+    assert volumes["scratch"]["emptyDir"] == {}
+    assert volumes["shm"]["emptyDir"] == {"medium": "Memory", "sizeLimit": "8Gi"}
     assert any(m["name"] == "mapping" and m["readOnly"] for m in init["volumeMounts"])
     assert not any(m["name"] == "mapping" for m in app["volumeMounts"])
     assert not any("valueFrom" in env for env in app["env"])

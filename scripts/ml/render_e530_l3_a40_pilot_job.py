@@ -65,10 +65,11 @@ def env_list(values):
 
 
 def resources(cpu, memory, *, gpu=False):
-    values = {"cpu": cpu, "memory": memory, "ephemeral-storage": "96Gi"}
+    requests = {"cpu": cpu, "memory": memory, "ephemeral-storage": "96Gi"}
+    limits = {"cpu": cpu, "memory": memory}
     if gpu:
-        values["nvidia.com/gpu"] = "1"
-    return {"requests": values, "limits": values}
+        requests["nvidia.com/gpu"] = limits["nvidia.com/gpu"] = "1"
+    return {"requests": requests, "limits": limits}
 
 
 def mount(subpath, *, read_only):
@@ -230,7 +231,7 @@ exec .venv/bin/python -B -m scripts.ml.l3_a40_pilot_run
                                 "readOnly": True,
                             },
                         },
-                        {"name": "scratch", "emptyDir": {"sizeLimit": "80Gi"}},
+                        {"name": "scratch", "emptyDir": {}},
                         {
                             "name": "shm",
                             "emptyDir": {"medium": "Memory", "sizeLimit": "8Gi"},

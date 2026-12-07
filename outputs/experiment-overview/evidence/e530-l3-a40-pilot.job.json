@@ -48,9 +48,7 @@
           },
           {
             "name": "scratch",
-            "emptyDir": {
-              "sizeLimit": "80Gi"
-            }
+            "emptyDir": {}
           },
           {
             "name": "shm",
@@ -159,8 +157,7 @@
               },
               "limits": {
                 "cpu": "8",
-                "memory": "32Gi",
-                "ephemeral-storage": "96Gi"
+                "memory": "32Gi"
               }
             },
             "volumeMounts": [
@@ -256,7 +253,6 @@
               "limits": {
                 "cpu": "8",
                 "memory": "48Gi",
-                "ephemeral-storage": "96Gi",
                 "nvidia.com/gpu": "1"
               }
             },

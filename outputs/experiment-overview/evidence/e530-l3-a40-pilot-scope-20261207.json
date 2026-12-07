@@ -1,8 +1,8 @@
 {
   "experiment": "E530",
   "manifest": "e530-l3-a40-pilot.job.json",
-  "manifest_sha256": "70394005040bb98f7773e3f61808e5e68991cad669cff7535442a44b714ade3b",
-  "manifest_bytes": 49341,
+  "manifest_sha256": "f0800f360bfb32e826520cf8e986d17e2f4c3b7330c0adb2347a90557cb89e2d",
+  "manifest_bytes": 49204,
   "job": "mammaprint-e530-l3-a40-operational-pilot-20261207",
   "target": "kubas-cluster/rationai-jobs-ns",
   "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
@@ -18,8 +18,7 @@
     },
     "limits": {
       "cpu": "8",
-      "memory": "32Gi",
-      "ephemeral-storage": "96Gi"
+      "memory": "32Gi"
     }
   },
   "trainer_resources": {
@@ -32,7 +31,6 @@
     "limits": {
       "cpu": "8",
       "memory": "48Gi",
-      "ephemeral-storage": "96Gi",
       "nvidia.com/gpu": "1"
     }
   },
@@ -46,9 +44,7 @@
     },
     {
       "name": "scratch",
-      "emptyDir": {
-        "sizeLimit": "80Gi"
-      }
+      "emptyDir": {}
     },
     {
       "name": "shm",
