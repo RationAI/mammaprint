@@ -1,0 +1,80 @@
+{
+  "experiment": "E519",
+  "target": "kubas-cluster/rationai-jobs-ns",
+  "job": "mammaprint-e519-l2-cache-lightning-cpu-20261207",
+  "manifest_sha256": "64b9c33a1d4dba5c7f44f75dd3cb5ede4c13de84d042923372ff48ce1e1d26cb",
+  "manifest_bytes": 331114,
+  "source_commit": "fd7175455c5aa068e267bbb4eb36e4c96277fd87",
+  "required_cache_ancestor": "95df11e64bb3de878544b41194b5b40d9e9c2c80",
+  "source_payload_sha256": "284cb3d457249d30343602ab851338d6f63ef104d990b2f572e3fb5691e0edf4",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "requests_and_limits": {
+    "cpu": "4",
+    "memory": "12Gi",
+    "ephemeral-storage": "36Gi"
+  },
+  "scratch_limit_gib": 32,
+  "staged_bag_limit_gib": 28,
+  "active_deadline_seconds": 7200,
+  "backoff_limit": 0,
+  "node_arch": "amd64",
+  "gpu_devices": 0,
+  "writable_mounts": [
+    "/scratch"
+  ],
+  "read_only_mounts": [
+    {
+      "name": "results",
+      "mountPath": "/inputs/roster.csv",
+      "subPath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/augmented",
+      "subPath": "mammaprint/l2-augmentation-v1/outputs/stain-rotation/production/embeddings",
+      "readOnly": true
+    }
+  ],
+  "dependency_bootstrap": "Install the archived uv.lock in scratch. Use the existing GitLab deploy token for dependency reads during bootstrap, then unset it before input staging and both fits.",
+  "tracking_and_artifacts": "Each fit uses a private SQLite MLflow store and file artifact root inside /scratch/e519. Only successful aggregate evidence is printed to stdout and written to /scratch/e519/aggregate.json.",
+  "inputs": {
+    "verified_E517_bag_count": 224,
+    "verified_E517_bag_bytes": 18442700325,
+    "verified_E517_ordered_bag_hashes_sha256": "2b0613334c084c377585a4c3b24fee31dc12c1df60a854528dbe2f3a5ac108bb",
+    "roster_sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+    "selection": "Rank original slide stems per split by SHA-256 of E517-cached-mean-pilot-v1 + NUL + slide ID, breaking ties by slide ID. Stage clean then augmented training objects in rank order, followed by clean validation objects in rank order.",
+    "training_slides": 96,
+    "archived_validation_slides": 32,
+    "target": "Use the centered set (2*k+1-n)/n for each split of size n. Assign targets in slide hash rank order with alternating positive and negative signs, beginning with the smallest positive magnitude.",
+    "outcome_mapping": false,
+    "test": false
+  },
+  "pair": {
+    "fit_order": [
+      "datamodule.cache_bag_means=false",
+      "datamodule.cache_bag_means=true"
+    ],
+    "preset": "ml/train_mil_embeddings_l2_augmentation",
+    "seed": 0,
+    "epochs_per_arm": 2,
+    "trainer_accelerator": "cpu",
+    "trainer_devices": 1,
+    "precision": "32-true",
+    "omp_mkl_openblas_threads_each": 2,
+    "loader_workers": 0,
+    "batch_size": 1,
+    "gradient_accumulation": 1,
+    "optimizer_updates_per_arm": 192,
+    "scheduled_validation_steps_per_arm": 64,
+    "sanity_validation_steps_per_arm": 2,
+    "augmented_training_steps_by_epoch": [
+      44,
+      52
+    ],
+    "maximum_absolute_error": 1e-06,
+    "monitor_checks": "Replay the resolved plateau scheduler on each arm’s epoch validation losses and compare final state. Check raw-minimum semantics for early stopping and checkpoint selection. Compare final and saved callback states between arms."
+  },
+  "timing": "Report common input staging and coordinate verification, the two cache builds by split, each arm’s sanity, train and validation loop intervals, and each ml.train process wall time. Cache build is already included in the cached fit wall time. Staging and preflight are outside fit wall time. Fixed fit order makes timings descriptive.",
+  "local_fixture_evidence": "e519-cpu-lightning-parity-fixture-20261207.json"
+}
