@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-07T22:02:11Z",
+  "job_uid": "c65553b1-d1c9-485a-ad64-1d5600ff6091",
+  "pod_uid": "5baf894d-96ea-47ac-b428-4987f12455f7",
+  "job_active": 1,
+  "pod_phase": "Running",
+  "stage": {
+    "status": "verified_staged_metadata",
+    "staged_bytes": 48687409957,
+    "started_at": "2026-12-07T19:59:24Z",
+    "finished_at": "2026-12-07T20:02:55Z",
+    "exit_code": 0,
+    "checkout_install_seconds": 27,
+    "stage_worker_seconds": 173.6332521449076,
+    "download_seconds": 171.52122972300276,
+    "init_cgroup_memory_peak_bytes": 34363850752
+  },
+  "trainer_started_at": "2026-12-07T20:02:59Z",
+  "active_fit": {
+    "id": "seed-0-pe-zero",
+    "started_at": "2026-12-07T20:04:29.044574+00:00"
+  },
+  "queued_fits": [
+    "seed-0-pe-point-one",
+    "seed-1-pe-point-one",
+    "seed-1-pe-zero",
+    "seed-2-pe-zero",
+    "seed-2-pe-point-one"
+  ],
+  "completed_fit_receipts": 0,
+  "aggregate_metrics": "unavailable",
+  "fit_runtime_device_headroom": "unavailable until fit receipt",
+  "matrix_complete": false,
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job_name": "mammaprint-l3-a40-spatial-pe-comparison",
+  "pod_status_observed_at": "2026-12-07T22:00:47Z",
+  "job_ready": 1,
+  "owned_pod_ready": true,
+  "owned_pod_restarts": 0
+}
