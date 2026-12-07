@@ -1,0 +1,76 @@
+{
+  "scope": {
+    "manifest": "mp-l3-transformer-a40-final-cls-probe-20261207.json",
+    "sha256": "30051b6269aabeceac6920f9b1831d4bd1c03fd0db5a3852ef1daa466ba9d920",
+    "bytes": 34998,
+    "template_sha256": "162aa62d0997a3c6bb40f66b010acb6d877b7062405c8d82fe7cd6988e86eab3",
+    "source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+    "candidate_commit": "c765b909e943d04f5d9c814d32dd0a2d8eecfe92",
+    "overlay_sha256": "06c1a65552688310256062ea84d48827c9a45775911983f96069c8b75b0d7bea",
+    "worker_sha256": "7a6110f49fe63cc3215bb9d9dc4c774e91f70d88e8f5ec78d8b6a7f6d43a25c5",
+    "target": "kubas-cluster/rationai-jobs-ns",
+    "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+    "node_selector": {
+      "nvidia.com/gpu.product": "NVIDIA-A40"
+    },
+    "resources": {
+      "requests": {
+        "cpu": "8",
+        "memory": "24Gi",
+        "ephemeral-storage": "40Gi",
+        "nvidia.com/gpu": "1"
+      },
+      "limits": {
+        "cpu": "8",
+        "memory": "24Gi",
+        "nvidia.com/gpu": "1"
+      }
+    },
+    "approved_profile": "full NVIDIA A40 only",
+    "active_deadline_seconds": 1800,
+    "backoff_limit": 0,
+    "gpu_modes": [
+      "dense",
+      "cls"
+    ],
+    "seconds_per_mode": 360,
+    "kill_grace_seconds_per_mode": 15,
+    "train_tiles": 10766,
+    "eval_tiles": 7617,
+    "dtype": "float32",
+    "data_mounts": 0,
+    "raw_bag_inputs": false,
+    "runtime_first_block_backend_profiled": false,
+    "gate": "both valid measured modes; candidate corrected allocator and per-device NVML peaks no more than 80% of actual CUDA visible memory"
+  },
+  "verification": {
+    "byte_identical_rerender": true,
+    "embedded_worker_matches": true,
+    "embedded_worker_compiles": true,
+    "only_a40_placement_and_hardware_worker_changed_vs_mig_template": true,
+    "bootstrap_shell_syntax_passed": true,
+    "mock_tests_passed": {
+      "a40": 5,
+      "mig_regression": 14
+    },
+    "project_mounts": 0,
+    "job_local_empty_dir_volumes": 2,
+    "real_cuda_or_nvml_execution": false,
+    "cluster_submission": false
+  },
+  "references": {
+    "worker": "scripts/ml/probe_l3_final_cls_a40.py",
+    "renderer": "scripts/ml/render_l3_final_cls_a40_probe.py",
+    "tests": "tests/test_l3_final_cls_a40_probe.py",
+    "scheduler_placement_reference": "Existing Kubas mammaprint-h1-l2-tissue-uncapped-a40-s0 shard job. A read-only projection of scheduling and resource fields confirmed the GPU selector, one GPU request and limit, and absence of tolerations.",
+    "paired_mig_template": "outputs/experiment-overview/evidence/mp-l3-transformer-mig24-final-cls-probe-20261207.json"
+  },
+  "runtime_checks": [
+    "Require exactly one CUDA-visible NVIDIA A40 and validate the identical physical GPU UUID and product through NVML.",
+    "Require a non-MIG handle. Accept NVML NOT_SUPPORTED for the handle-type query only after verifying the exact physical GPU UUID and NVIDIA A40 product.",
+    "Validate native CUDA allocator counters and independently plausible and stable CUDA and NVML capacities. Both candidate peaks use actual CUDA-visible bytes as the gate denominator.",
+    "Require both modes to complete two updates and evaluation on the same physical GPU and runtime. Record phase samples, periodic NVML peaks and paired absolute byte differences.",
+    "Record the enabled first-block SDPA backend settings. The actual operator remains unprofiled.",
+    "Interpret memory headroom for one full NVIDIA A40 with these synthetic inputs."
+  ]
+}
