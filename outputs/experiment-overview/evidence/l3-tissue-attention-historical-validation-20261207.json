@@ -1,0 +1,103 @@
+{
+  "scope": "historical_l3_tissue_attention_validation_context_only",
+  "sweep_snapshot": "October canonical seeds 0–2 sweep",
+  "actual_fit_month": "2026-09",
+  "mlflow_experiment_id": "3",
+  "exact_identity_query": "One active run matched each exact name. All three finished. No search pagination remained.",
+  "logged_source_git_commit": "f2f2d1b505d0ac23e4043edddb7a98c2dc43fd0d",
+  "recipe_from_resolved_configs": {
+    "label_mode": "index",
+    "encoder": "IdentityEncoder on frozen Virchow2 2560-dimensional embeddings",
+    "pooling": "AttentionMIL with attention dimension 512",
+    "head": "One linear output with dropout 0.5",
+    "loss": "torch.nn.MSELoss",
+    "optimizer": "torch.optim.Adam",
+    "optimizer_learning_rate": 0.001,
+    "train_batch_size": 1,
+    "configured_max_epochs": 100,
+    "checkpoint_monitor": "valid/loss",
+    "checkpoint_monitor_mode": "min",
+    "configured_save_top_k": 1
+  },
+  "train_and_validation_uri_verification": {
+    "card": "configs/data/embedded/tissue_only/l3.yaml",
+    "published_inventory_receipt": "outputs/experiment-overview/evidence/e529-l3-readiness-verified-20261207.json",
+    "resolved_dataset_and_datamodule_uri_match_in_all_runs": true,
+    "train": {
+      "uri": "mlflow-artifacts:/3/7bda595fa2b24f618d2476468c564368/artifacts/embeddings_train",
+      "published_bags": 1429
+    },
+    "reused_validation": {
+      "uri": "mlflow-artifacts:/3/d74838d175b342569af851b7a36f31e9/artifacts/embeddings_val",
+      "published_bags": 305
+    },
+    "actual_historical_materialized_roster_and_order_verified": false
+  },
+  "validation_endpoint_rules": {
+    "selection": "First minimum in complete valid/mse history, ordered by logged step and timestamp if tied. Each observed minimum is unique.",
+    "matched_readout": "Use the same logged step for valid/loss and valid/mae. The matched loss equals the selected MSE for each seed.",
+    "valid_spearman_entries": [0, 0, 0],
+    "checkpoint_identity_verified": false
+  },
+  "fits": [
+    {
+      "seed": 0,
+      "run_name": "mammaprint-sweep-tissue-l3-linear-attention-regression-s0",
+      "run_id": "31809eff99684e84b7b0211e8ede8c9a",
+      "run_url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/31809eff99684e84b7b0211e8ede8c9a",
+      "started_at": "2026-09-08T17:42:47.639Z",
+      "finished_at": "2026-09-08T23:15:07.915Z",
+      "resolved_config_sha256": "20541878ddfba5ef8a9a9a7040f76893be3398bc027785f6110577f4843b15d8",
+      "validation_entries_per_loss_mse_mae_series": 36,
+      "first_minimum_mse_step": 37153,
+      "validation_mse": 0.0561426505446434,
+      "validation_loss": 0.0561426505446434,
+      "validation_mae": 0.19052816927433014
+    },
+    {
+      "seed": 1,
+      "run_name": "mammaprint-sweep-tissue-l3-linear-attention-regression-s1",
+      "run_id": "cb090df492b4486c872764b8527e065c",
+      "run_url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/cb090df492b4486c872764b8527e065c",
+      "started_at": "2026-09-16T01:09:12.678Z",
+      "finished_at": "2026-09-16T04:40:13.509Z",
+      "resolved_config_sha256": "ea0106679c709460bdff6542b5c7c5131ba97ace15abcc827e0791243f402ea8",
+      "validation_entries_per_loss_mse_mae_series": 41,
+      "first_minimum_mse_step": 44298,
+      "validation_mse": 0.05854691565036774,
+      "validation_loss": 0.05854691565036774,
+      "validation_mae": 0.19482167065143585
+    },
+    {
+      "seed": 2,
+      "run_name": "mammaprint-sweep-tissue-l3-linear-attention-regression-s2",
+      "run_id": "35844443f1164bae8ae2ad75d13bccbe",
+      "run_url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/35844443f1164bae8ae2ad75d13bccbe",
+      "started_at": "2026-09-17T07:51:20.056Z",
+      "finished_at": "2026-09-17T11:41:23.178Z",
+      "resolved_config_sha256": "488dfab973e291bc5bd498a0e36a06adab6cf9d3987ab6e47e3da076a788aac6",
+      "validation_entries_per_loss_mse_mae_series": 45,
+      "first_minimum_mse_step": 50014,
+      "validation_mse": 0.05841458588838577,
+      "validation_loss": 0.05841458588838577,
+      "validation_mae": 0.19496874511241913
+    }
+  ],
+  "descriptive_across_seed_summary": {
+    "seed_count": 3,
+    "validation_mse_and_loss_mean": 0.05770138402779897,
+    "validation_mse_and_loss_sample_sd": 0.0013515233424211618,
+    "validation_mae_mean": 0.1934395283460617,
+    "validation_mae_sample_sd": 0.0025223830909843277
+  },
+  "read_scope": {
+    "exact_run_searches": 3,
+    "resolved_configs_read": 3,
+    "validation_only_history_requests": 12,
+    "test_metric_endpoints_read": false,
+    "checkpoint_bodies_read": false,
+    "embedding_or_case_data_read": false,
+    "retained_fields": "Exact run identities, timing and source tag, allowed recipe and URI facts, and the selected validation aggregate."
+  },
+  "interpretation": "These historical gated-attention fits supply descriptive validation context on the published split routes. The model recipe differs from the spatial Transformer, and the historical scored roster and checkpoint identity are unverified. PE-off remains the primary control within the paired efficacy comparison."
+}
