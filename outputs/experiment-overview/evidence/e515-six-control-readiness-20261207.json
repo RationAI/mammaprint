@@ -1,0 +1,90 @@
+{
+  "experiment": "E515",
+  "date": "2026-12-07",
+  "scope": "six_frozen_training_controls_outcome_blind",
+  "prefit_state": "blocked_by_incomplete_landmark_and_cm5_alignment_review",
+  "preregistration_commit": "e84d00658c0491b6522694fdcf5006ee453ebdcf",
+  "panel": {
+    "sha256": "01f40226f0ad02025ef61ecf11bf013356e44cad09d3eb98d64f6d52cdec4d83",
+    "controls": 6,
+    "distinct_families": 6,
+    "mrxs": 3,
+    "tiff": 3,
+    "real_selection_runs": 1
+  },
+  "selector_sources": {
+    "original_roster": {
+      "bytes": 54910,
+      "sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
+    },
+    "fcos_selection_manifest": {
+      "bytes": 2013234,
+      "sha256": "5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b"
+    },
+    "both_original_pins_matched": true
+  },
+  "production_l2": {
+    "run_id": "698ec2dcda3a4b7aa57b250dbbbfaec0",
+    "slides": {
+      "bytes": 171598,
+      "sha256": "cf047512a9775b69d67c61b8b5256e5297fa855dfdb3adc9ac27f8a6534af46d"
+    },
+    "tiles": {
+      "bytes": 67490364,
+      "sha256": "7bd55001d46782e8a9e63c5a1eb430257bce7c1f60a29a1ce1f7aa74d5de1c02"
+    },
+    "producer_ratiopath_commit": "8eb007e86388767193e73e89a0743f60254af9ec",
+    "wsi_geometry_controls_matched": 6,
+    "exact_archived_tissue_overlaps": 37239,
+    "compared_archived_tissue_overlaps": 37239
+  },
+  "original_fcos": {
+    "sealed_summary_shard_witnesses_matched": 6,
+    "controls_matching_stored_original_count_area_and_density": 6,
+    "readable_random_sample_fields_checked": 970
+  },
+  "native_tissue": {
+    "controls_matching_native_tiff_geometry": 6,
+    "first_ifd_interior_windows_byte_equal": 6,
+    "first_ifd_right_windows_byte_equal": 6,
+    "first_ifd_bottom_windows_byte_equal": 6,
+    "independent_overlap_windows_byte_equal": 12,
+    "historical_e496_tiff_bottom_edge_cause": "unresolved"
+  },
+  "source_transfer": {
+    "controls_with_wsi_metadata": 6,
+    "original_field_detection_cm5_tissue_bodies": 24,
+    "bytes_for_those_bodies": 23171201,
+    "whole_wsi_bodies": 0
+  },
+  "blinded_landmark_review": {
+    "state": "frozen_uncertain",
+    "first_review_sha256": "201aab4de148f95e62b36d560e3f632c8dff2e2f4f9694faa7adfc6f93af0e6f",
+    "controls": 6,
+    "original_native_image_sets": 18,
+    "fine_cm5_alignment_uncertain": 6,
+    "controls_without_reliable_exterior_glass_landmark": 4,
+    "landmark_crops_apparently_mostly_padded": 1,
+    "original_foreground_points_checked": 6,
+    "original_foreground_points_inside_native_tissue": 6,
+    "original_exterior_points_checked": 2,
+    "original_exterior_points_outside_native_tissue": 2,
+    "original_exterior_points_inside_coarse_cm5_support": 1,
+    "original_foreground_points_inside_coarse_cm5_support": 5,
+    "interpretation": "All supplied points match the native tissue foreground rule. The coarse CM5 footprint covers one independently identified exterior point. These point checks leave fine CM5 registration unresolved. The apparently padded crop had no reliable exterior landmark."
+  },
+  "proposed_same_control_followup": [
+    "Keep the first review and supplied point coordinates frozen.",
+    "Offer the existing H&E-only interior and boundary crops for the four controls missing exterior landmarks to a separate blinded reader.",
+    "If neither existing crop has an exterior tissue edge, allow one additional logged native crop on the same control. Choose the footprint from native H&E before revealing either mask.",
+    "Record foreground and exterior points from H&E and freeze the observations before checking the registered tissue and CM5 pixels. Keep unavailable or contradictory evidence visible."
+  ],
+  "pending_fit_inputs": [
+    "Adequate independent exterior landmarks and resolution of the original visual registration uncertainty on the sealed control panel.",
+    "Complete 1,428-slide owner-only source inventory, exact field support and frozen detector witnesses across all 32 shards.",
+    "Exact E492 training bundle or verified reassembly and rowwise E492 baseline replay."
+  ],
+  "assay_targets_opened": false,
+  "fits_run": 0,
+  "cluster_submissions": 0
+}
