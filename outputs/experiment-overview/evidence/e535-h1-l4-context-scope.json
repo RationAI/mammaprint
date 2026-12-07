@@ -1,0 +1,114 @@
+{
+  "experiment": "E535",
+  "status": "planned",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e535-h1-l4-context-20261207",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "manifest_sha256": "88da2d9e42176e9d8a76e983d1cf8c6ca25c84e2ef68da1d2e09dc013811f909",
+  "manifest_bytes": 149240,
+  "payload_sha256": "b3b2b96f8152f3613ad70537ff7e4ab4fce8ff337c938e73a6a5e4d119f829fb",
+  "worker_sha256": "84d79225aae04577894502ff2c5e2935afd9620e86add0c8f8240080313bbf36",
+  "resources": {
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    },
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    }
+  },
+  "active_deadline_seconds": 3600,
+  "backoff_limit": 0,
+  "mounts": [
+    {
+      "name": "results",
+      "mountPath": "/inputs/roster",
+      "subPath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/e508_lock",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-next-research/e508-fit/inputs/fit-lock.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/e503_training",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-next-research/e508-fit/inputs/e503-training.npz",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/cm5_manifest",
+      "subPath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/manifest.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/cm5_pool",
+      "subPath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/pooled.npz",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/e492_receipt",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/training-input-receipt.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/l4_manifest",
+      "subPath": "mammaprint/magnification-mask-screen/20261205-l4-cm5-count-match-r1/manifest.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/l4_pool",
+      "subPath": "mammaprint/magnification-mask-screen/20261205-l4-cm5-count-match-r1/pooled.npz",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/scratch"
+    }
+  ],
+  "volumes": [
+    {
+      "name": "results",
+      "persistentVolumeClaim": {
+        "claimName": "projects-rw",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "scratch",
+      "emptyDir": {
+        "sizeLimit": "4Gi"
+      }
+    }
+  ],
+  "aggregate_output": "/scratch/mammaprint-e535-h1-l4-context-20261207.json",
+  "internal_mlflow_reads": [],
+  "detector_inputs": [],
+  "raw_bag_inputs": [],
+  "archived_validation_values_decoded": [],
+  "test_inputs": [],
+  "e40_source_verification": {
+    "e44_job_uid": "721a8039-a044-45bf-96c8-30540ca61742",
+    "e44_job_completed_at": "2026-12-05T14:50:04Z",
+    "e44_payload_sha256": "3f0894d4516769d7806cdb66b3722ffb835e3470f3d1ca48be41fcb39ace71ac",
+    "e44_config_sha256": "95f6431acb8469be15d6b6f1c20bf04d36be7dcdb043c4a22981c2d95c7b5e0e",
+    "e40_manifest_sha256": "2b05f77cf7d8cf2a03062e53776f76bead63fc8d84df5d267fa95dc69213c210",
+    "e40_pool_sha256": "25a0a7d28eccdf89df5e855a3d4cbf492a4a66dbdb8a4751b02b3d5deb0d7b17",
+    "policy": "cm5",
+    "source_mode": "common_source_descriptive",
+    "training_rows": 1428,
+    "cm5_tiles": 741554,
+    "pool_opened_during_metadata_recovery": false
+  }
+}
