@@ -1,0 +1,20 @@
+{
+  "experiment_id": "E509",
+  "observed_at_utc": "2026-12-07T15:21:06Z",
+  "job": {
+    "name": "mammaprint-e509-spatial-fit-20261207",
+    "uid": "6e535926-5dfa-4977-a217-35a844ec78eb",
+    "context": "kubas-cluster",
+    "namespace": "rationai-jobs-ns",
+    "active": 1,
+    "ready": 1,
+    "succeeded": 0,
+    "failed": 0
+  },
+  "progress": {
+    "source_caching_phase": "completed",
+    "completed_fit_partitions": 8,
+    "latest_partition_completed_at_utc": "2026-12-07T15:18:21Z",
+    "aggregate_publication_logged": false
+  }
+}
