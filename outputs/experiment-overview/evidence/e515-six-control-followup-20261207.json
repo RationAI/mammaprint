@@ -1,0 +1,114 @@
+{
+  "additional_h_and_e_and_overlay_review": {
+    "controls_revisited_after_the_second_review": 3,
+    "first_ifd_point_samples_confirmed": 4,
+    "frozen_exterior_points": 1,
+    "frozen_exterior_points_inside_coarse_cm5_support": 1,
+    "frozen_exterior_points_outside_native_tissue": 1,
+    "frozen_foreground_points": 3,
+    "frozen_foreground_points_inside_coarse_cm5_support": 2,
+    "frozen_foreground_points_inside_native_tissue": 2,
+    "h_and_e_only_review_sha256": "35855cdf2c08e36a4a32d82e962202372117deb5c69f6bcc71b7afad980bf146",
+    "independent_native_tissue_mismatch": {
+      "coarse_cm5_support": true,
+      "direct_first_ifd_matches_chunked_read": true,
+      "frozen_landmark_l0_33px_square_stain_like_fraction": 0.9936,
+      "native_tissue_foreground": false,
+      "native_tissue_grid_approximate_l0_distance_to_nearest_foreground_px": 48.66,
+      "native_tissue_grid_distance_to_nearest_foreground_in_cells": 6.083,
+      "same_control_as_earlier_foreground_mismatch": true
+    },
+    "visual_overlay_review": {
+      "matched_frozen_h_and_e_coordinates": 3,
+      "observations": "One crop showed a continuous outer section edge that the tissue mask broadly followed. CM5 covered the exterior point in that crop. A separate crop showed a stained patch outside tissue foreground. The overlay observations did not establish directional displacement.",
+      "overlay_bundle_receipt_sha256": "5f167b2a695aa4f9abca507f80fd9f86d515f55961a800f5bcaf65d8411c1d1c",
+      "sha256": "c1cd0554e9022d27e7fc542f2974ea72fea243e129f7b4991dfb97505afb5a70"
+    }
+  },
+  "assay_targets_opened": false,
+  "cluster_submissions": 0,
+  "coarse_cm5_registration": {
+    "cell_l0_px_range": [
+      16.0002,
+      16.0025
+    ],
+    "cell_pitch_um_range": [
+      3.8848,
+      3.8854
+    ],
+    "original_pyramid_level": 1,
+    "visual_interpretation": "Both overlay reviews showed coarse regional support. The observations left geometric displacement unresolved."
+  },
+  "date": "2026-12-07",
+  "experiment": "E515",
+  "fits_run": 0,
+  "followup_crop_limits": {
+    "bounded_h_and_e_pyramid_navigation_images": 4,
+    "controls_with_exhausted_one_extra_l0_crop_allowance": 4,
+    "locked_geometry_before_mask_access": true,
+    "new_native_l0_crops_acquired": 4,
+    "new_native_l0_crops_already_independently_reviewed": 4,
+    "new_native_l0_crops_pending_h_and_e_only_review": 0,
+    "original_control_panel_and_landmarks_preserved": true
+  },
+  "landmark_qualification": {
+    "additional_foreground_landmarks_outside_native_tissue": 2,
+    "distinct_controls_with_additional_foreground_landmarks_outside_native_tissue": 1,
+    "distinct_controls_with_independently_identified_exterior_points": 3,
+    "distinct_controls_without_confident_exterior_points": 3,
+    "independent_exterior_points_inside_coarse_cm5_support": 2,
+    "independent_exterior_points_outside_native_tissue": 3,
+    "result": "blocked"
+  },
+  "original_readiness_receipt": {
+    "commit": "37f181c029b215cd51ce24c355aea0168b1f65ae",
+    "path": "e515-six-control-readiness-20261207.json",
+    "sha256": "9200b2378fb6ef6802a8ead55ead25c83a1c2ead635b3e9460564c62ef678622"
+  },
+  "pending_fit_inputs": [
+    "Resolve two first-IFD-confirmed native tissue landmark discrepancies on one sealed control and the incomplete independent exterior and coarse CM5 registration review. All four extra L0 crop allowances were used. Preserve all frozen points.",
+    "Complete 1,428-slide owner-only source inventory, exact field support and frozen detector witnesses across all 32 shards.",
+    "Exact E492 training bundle or verified reassembly and rowwise E492 baseline replay."
+  ],
+  "prefit_state": "blocked_by_native_tissue_landmark_mismatch_and_incomplete_registration_review",
+  "retained_first_review": {
+    "first_ifd_windows_per_control": 3,
+    "h_and_e_review_sha256": "201aab4de148f95e62b36d560e3f632c8dff2e2f4f9694faa7adfc6f93af0e6f",
+    "historical_l2_tissue_overlaps_reproduced": 37239,
+    "original_exterior_points": 2,
+    "original_fcos_controls_reproduced": 6,
+    "original_foreground_points": 6,
+    "original_native_image_sets": 18,
+    "panel_sha256": "01f40226f0ad02025ef61ecf11bf013356e44cad09d3eb98d64f6d52cdec4d83",
+    "sealed_controls": 6
+  },
+  "scope": "six_frozen_training_controls_outcome_blind",
+  "second_h_and_e_and_overlay_review": {
+    "additional_native_crops_reviewed": 1,
+    "controls_revisited": 4,
+    "display_and_archived_coordinate_membership_differences": 0,
+    "exact_existing_overlay_arrays_reproduced": 16,
+    "frozen_exterior_points": 0,
+    "frozen_foreground_points": 9,
+    "frozen_foreground_points_inside_coarse_cm5_support": 8,
+    "frozen_foreground_points_inside_native_tissue": 8,
+    "groups_lacking_exterior_points": 4,
+    "independent_native_tissue_mismatch": {
+      "coarse_cm5_support_at_same_frozen_point": true,
+      "frozen_landmark_l0_33px_square_stain_like_fraction": 0.9137,
+      "native_background_verified_by_first_ifd_tile": true,
+      "native_tissue_grid_approximate_l0_distance_to_nearest_foreground_px": 240.0,
+      "native_tissue_grid_distance_to_nearest_foreground_in_cells": 30.0
+    },
+    "previously_prepared_native_crops_reviewed": 8,
+    "second_h_and_e_only_review_sha256": "597cc4238d271c38da3ea884855e43803da260be1e618d1f96bd8e9b37b2f4ee",
+    "second_stage_visual_overlay_review": {
+      "coarse_cm5_support_crossed_adipocyte_spaces_and_straight_cutoffs": true,
+      "matched_frozen_h_and_e_coordinates": 9,
+      "native_tissue_foreground_landmarks_visually_covered": 8,
+      "registration_verdict": "unresolved_without_confirmed_exterior_landmarks",
+      "sha256": "1ffc6da5ca611dbd28ec377b5051cebf68c2c1a9002134ec69899ff45da3a14c",
+      "uncovered_stained_septum": 1
+    }
+  }
+}
