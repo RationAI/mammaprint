@@ -17,6 +17,7 @@ from scripts.ml.evaluate_e511_three_arm_endpoints import (
 )
 from scripts.ml.fit_magnification_mask_screen import stratified_record_draws
 from scripts.ml.fit_tiling_values_mask_pools import bootstrap_metrics, point_estimates
+from scripts.ml.prepare_e515_control_panel import PANEL_RULE
 from scripts.ml.run_e512_protected_density import directional_misses
 from scripts.ml.run_e514_h1_cap_density import (
     FULL_BASE,
@@ -295,6 +296,9 @@ def run(args):
         or packet_receipt["scope"] != "original_training_without_outcomes"
         or packet_receipt["training_rows"] != e492.TRAIN_ROWS
         or packet_receipt["source_lock_sha256"] != binding.LOCK_SHA
+        or packet_receipt["control_panel_rule"] != PANEL_RULE
+        or packet_receipt["qualified_controls"] != 6
+        or packet_receipt["verified_original_l2_tissue_overlaps"] <= 0
         or packet_receipt["baseline_detector_numeric_witness_sha256"]
         != lock["detector_training_numeric_witness_sha256"]
     ):
@@ -344,6 +348,7 @@ def run(args):
         | {
             "measurement_sha256": packet_receipt["measurements_sha256"],
             "measurement_receipt_sha256": args.measurement_receipt_sha256,
+            "control_panel_sha256": packet_receipt["control_panel_sha256"],
             "registration_qualification_sha256": packet_receipt[
                 "registration_qualification_sha256"
             ],
