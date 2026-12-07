@@ -1,0 +1,33 @@
+{
+  "experiment": "E535",
+  "planned_commit": "c4be5044c8b8198043a080e43edadd3e425dd7a7",
+  "accepted_manifest_sha256": "88da2d9e42176e9d8a76e983d1cf8c6ca25c84e2ef68da1d2e09dc013811f909",
+  "source_payload_sha256": "b3b2b96f8152f3613ad70537ff7e4ab4fce8ff337c938e73a6a5e4d119f829fb",
+  "job": "mammaprint-e535-h1-l4-context-20261207",
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job_uid": "0c345399-a8f4-4359-b5e3-321bafe0ebf5",
+  "created_at": "2026-12-07T18:45:05Z",
+  "job_url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e535-h1-l4-context-20261207",
+  "manifest": "e535-h1-l4-context.job.json",
+  "worker_sha256": "84d79225aae04577894502ff2c5e2935afd9620e86add0c8f8240080313bbf36",
+  "job_started_at": "2026-12-07T18:45:05Z",
+  "job_completed_at": "2026-12-07T18:45:24Z",
+  "job_condition": "Complete",
+  "owned_pod_uid": "915dbf71-56d8-4d7b-8c59-aa102a3fd28d",
+  "pod_phase": "Succeeded",
+  "container_exit_code": 0,
+  "container_restarts": 0,
+  "container_finished_at": "2026-12-07T18:45:21Z",
+  "sanitized_status_sha256": "5b9f4ffcb0adc2d126df56c5c209282888544bdf8cf24a478897c4a472ab24a5",
+  "aggregate": {
+    "file": "e535-h1-l4-context-aggregate-20261207.json",
+    "sha256": "c7c6ddfa77c4fb7b4e48f332ee0e596c3ed533e9e6dc7ba378bb00410ee772e8",
+    "bytes": 13960,
+    "stdout_lines": 1
+  },
+  "scope": "original_training_family_oof_only",
+  "training_slides": 1428,
+  "training_families": 1413,
+  "scientific_gate_passed": false
+}
