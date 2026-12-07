@@ -1,0 +1,57 @@
+{
+  "cluster_context": "kubas-cluster",
+  "completion_receipt": {
+    "completion_time": "2026-12-07T16:03:40Z",
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-07T16:03:40Z",
+        "reason": "CompletionsReached",
+        "status": "True",
+        "type": "SuccessCriteriaMet"
+      },
+      {
+        "lastTransitionTime": "2026-12-07T16:03:41Z",
+        "reason": "CompletionsReached",
+        "status": "True",
+        "type": "Complete"
+      }
+    ],
+    "container_exit_code": 0,
+    "context": "kubas-cluster",
+    "job_name": "mammaprint-e522-l2-capacity-matched-ridge-20261207",
+    "job_uid": "eb82737f-09cc-4b5c-84c7-91a7f988c88e",
+    "namespace": "rationai-jobs-ns",
+    "pod_name": "mammaprint-e522-l2-capacity-matched-ridge-20261207-8xhm8",
+    "pod_phase": "Succeeded",
+    "pod_uid": "632bcea4-af89-4ed2-a98f-46b0c320e7fa",
+    "start_time": "2026-12-07T16:03:24Z",
+    "succeeded": 1
+  },
+  "experiment": "E522",
+  "job_elapsed_seconds": 16,
+  "job_link": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e522-l2-capacity-matched-ridge-20261207",
+  "manifest_sha256": "2c3c02a5b51364725b8872601619db4ba3e655f5b71b73a53a6b2ad72c247eda",
+  "payload_sha256": "0e17c395857460f64a9556a208839fc27b372c678cfc6be4a0d2a13eaf633723",
+  "published_aggregate": "e522-l2-capacity-matched-ridge-aggregate-20261207.json",
+  "published_aggregate_sha256": "09a67f063834ca7d01e2b4252ca689be6c19e61501d85b5cc1354a50150f2dd4",
+  "source_aggregate_stdout_sha256": "88b2fadca58294a52a1ab002c570a4d6fc180842142114e9adc7e3904bb8684c",
+  "source_job_status_sha256": "90ac0ff64bdd2d69774350a469328063e7c9739fde5d65beab2747f0a9583faa",
+  "status": "completed",
+  "verification": {
+    "direction": "Each per-view transition compares the isotropic candidate with the fixed dropout clean-only reference on the same view. The primary drift metric compares the within-slide clean-to-combined changes across the two heads.",
+    "e492_raw_l2_alpha100_oof_max_abs_score_delta": 2.2246093855926574e-14,
+    "e521_dropout_clean_both_view_max_abs_aggregate_delta": 5.551115123125783e-17,
+    "gate_arithmetic": {
+      "clean_auroc_95_lower_at_least_minus_003": true,
+      "clean_mae_95_upper_at_most_plus_001": true,
+      "clean_no_introduced_strong_low_risk_misses": false,
+      "drift_delta_95_upper_below_zero": true,
+      "drift_relative_reduction_at_least_20_percent": false,
+      "no_introduced_strong_high_risk_misses_on_either_view": false
+    },
+    "input_scope": "The aggregate input pins match the preregistered read-only mounts, packaged E492 lock, and E521 aggregate. The aggregate contains only original training fold summaries.",
+    "limits": "The comparison uses matched effective degrees of freedom for analytical optima on the published E87 float32 slide means. It does not evaluate stochastic Adam or any live MIL jobs.",
+    "max_abs_df_difference": 9.634959496906959e-12,
+    "reference_scope": "E492 supplies the raw L2 α100 rowwise witness, including identical signs and 662-answer membership. E521 supplies fixed both-view score metrics and directional aggregates. The pinned worker verified the exact directional counts before fitting the candidate."
+  }
+}
