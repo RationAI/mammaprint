@@ -1,5 +1,5 @@
 {
-  "observed_at_utc": "2026-12-07T12:35:36Z",
+  "observed_at_utc": "2026-12-07T16:04:00Z",
   "cluster_context": "kubas-cluster",
   "namespace": "rationai-jobs-ns",
   "source_commit": "7f3e58d2134283a445f7ac3518d4638348c2ce0d",
@@ -27,6 +27,7 @@
     "CM5": {
       "name": "mp-l2-same-pyramid-cm5-20261207",
       "created_at_utc": "2026-12-07T11:21:13Z",
+      "uid": "f0c09a59-2bc9-4b84-9e5b-fae083af2b1d",
       "state": "Running",
       "pod_restarts": 0,
       "hydra_recipe": "ml/multiscale/screen/cm5_mean_regression",
@@ -36,12 +37,12 @@
     "EAN5": {
       "name": "mp-l2-same-pyramid-ean5-20261207",
       "created_at_utc": "2026-12-07T11:22:47Z",
-      "state": "Pending",
-      "scheduler_reason": "Unschedulable",
-      "scheduler_node_counts": {"total": 19, "unallocated_claims": 11, "insufficient_cpu": 2, "untolerated_taint": 2, "unschedulable": 4},
+      "uid": "be062540-858b-452d-8e4f-19cdf10b0242",
+      "state": "Running",
+      "pod_restarts": 0,
       "hydra_recipe": "ml/multiscale/screen/ean5_mean_regression",
       "ephemeral_storage_request": "223Gi",
-      "observed_runs": []
+      "observed_runs": [{"seed": 0, "run_id": "9549b3b816a848da95c750bed8fa82ed", "status": "RUNNING"}]
     }
   },
   "aggregate_pyramid_audit": {
