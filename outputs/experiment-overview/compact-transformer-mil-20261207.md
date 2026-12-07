@@ -11,13 +11,15 @@ The pilot asks whether learned-query pooling improves continuous MammaPrint inde
 
 All arms use seeds 0, 1, and 2, the same 2,560-to-256 projection, scalar regression head, MSE, and AdamW at `1.5e-4`. The loader uses the seed for the slide order and the random sample of up to 1,024 tiles per training slide. Validation uses the complete bag. One slide is processed at a time with four-slide gradient accumulation. Training has a 30-epoch ceiling, early stopping after eight checks without lower validation MAE, and a checkpoint at minimum validation MAE. The archived test split is outside the job scope.
 
-## Approval
+## Submission
 
 The [renderer](../../scripts/ml/render_compact_transformer_mil_job.py) prepares one Job named `mp-l2-cm5-compact-transformer-20261207` for context `kubas-cluster` and namespace `rationai-jobs-ns`. The twelve fits are queued by seed. Up to five run at once on one `nvidia.com/mig-2g.24gb` slice. The worker stages the train and validation embedding artifacts once and writes checkpoints, logs, and the runner receipt under `/mnt/projects/mammaprint/training-batches/compact-transformer-20261207`. The manifest requests 16 CPUs, 48 GiB RAM and 192 GiB ephemeral storage with a 120-hour deadline.
 
 The [memory estimator](../../scripts/ml/training_batch_memory.md) budgets 1.75 GiB per compact fit, or 8.75 GiB for five. A previous 24 GB MIG allocation exposed 21.625 GiB. Five-way peak memory and throughput will come from the runner telemetry.
 
-The [five-fit manifest](evidence/mp-l2-cm5-compact-transformer-20261207.json) has SHA-256 `d9c9df4e195ea04bfaf8830025e2506019a6d18e0a23a4e5d514c3029f2cb82a` and supersedes the two-fit proposal. Use the [submission script](../../scripts/ml/submit_compact_transformer_mil_job.py) only after approval for those exact bytes. From a shell with a configured Kubas context, run:
+Kubas accepted the [approved five-fit manifest](evidence/mp-l2-cm5-compact-transformer-20261207.json) at 13:40:04 UTC on 7 December 2026. Its SHA-256 is `d9c9df4e195ea04bfaf8830025e2506019a6d18e0a23a4e5d514c3029f2cb82a`. [Live Job](https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mp-l2-cm5-compact-transformer-20261207)
+
+The [submission script](../../scripts/ml/submit_compact_transformer_mil_job.py) verified the digest and target when the Job was created.
 
 ```sh
 python3 scripts/ml/submit_compact_transformer_mil_job.py \
