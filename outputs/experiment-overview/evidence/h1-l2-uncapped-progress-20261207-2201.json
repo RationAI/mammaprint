@@ -1,0 +1,24 @@
+{
+  "experiment_id": "OPTIMUS-L2-TISSUE-UNCAPPED",
+  "observed_at": "2026-12-07T22:01:53Z",
+  "expected_slides": 2042,
+  "slide_parquets_by_shard": [
+    218,
+    216,
+    213,
+    219
+  ],
+  "slide_parquets_total": 866,
+  "completion_receipts": 0,
+  "method": "Approved read-only aggregate count from the existing shard 0 pod, using the production SHA-256 shard assignment.",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "jobs_observed_at": "2026-12-07T22:00:47Z",
+  "jobs": [
+    "mammaprint-h1-l2-tissue-uncapped-a40-s0",
+    "mammaprint-h1-l2-tissue-uncapped-a40-s1",
+    "mammaprint-h1-l2-tissue-uncapped-a40-s2",
+    "mammaprint-h1-l2-tissue-uncapped-a40-s3-r1"
+  ],
+  "job_status": "All four current Jobs were active and ready. Their owned pods were running and ready, with zero restarts."
+}
