@@ -1,0 +1,15 @@
+{
+  "experiment_id": "MP-L1-ENCODER-MASK-MIL",
+  "mlflow_experiment_id": "3",
+  "job": "mp-l1-v2-tissue-attention-20261207",
+  "selection_rule": "Checkpoint callback monitors valid/loss in min mode; logged valid/loss equals valid/mse at each selected step. Best checkpoint score matches the minimum logged valid/loss for each run.",
+  "step_convention": "The validation metric step is checkpoint global_step minus one; logged epoch agrees with checkpoint epoch.",
+  "seed_2_config_parity": "Resolved seed 2 configuration matches seeds 0 and 1 except seed, logger.run_name, logger.tags.training_run_id, metadata.run_name and trainer.default_root_dir.",
+  "checkpoint_verification": "Each downloaded checkpoints/best/checkpoint.ckpt contains the selected epoch, global step and ModelCheckpoint monitor and best score. The best score matches the complete logged validation-loss history minimum and the loss at the selected metric step.",
+  "absent_fields": [],
+  "fits": [
+    {"seed": 0, "run_id": "71ca510965194bb9854f3c50443a1aea", "status": "FINISHED", "checkpoint_verified": true, "epoch": 26, "checkpoint_global_step": 38583, "metric_step": 38582, "valid_mse": 0.05447559803724289, "valid_mae": 0.18787796795368195, "valid_sign_auroc": 0.829451322555542, "valid_spearman": 0.6408140659332275},
+    {"seed": 1, "run_id": "64cf949cfcce49768d72ab5e6272435a", "status": "FINISHED", "checkpoint_verified": true, "epoch": 30, "checkpoint_global_step": 44299, "metric_step": 44298, "valid_mse": 0.05441882833838463, "valid_mae": 0.18854303658008575, "valid_sign_auroc": 0.8313060998916626, "valid_spearman": 0.6481171250343323},
+    {"seed": 2, "run_id": "1010cec5e57a4d2db910a94c488aeddd", "status": "FINISHED", "checkpoint_verified": true, "epoch": 11, "checkpoint_global_step": 17148, "metric_step": 17147, "valid_mse": 0.053033940494060516, "valid_mae": 0.18585218489170074, "valid_sign_auroc": 0.836482048034668, "valid_spearman": 0.6506326198577881}
+  ]
+}
