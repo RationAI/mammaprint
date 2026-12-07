@@ -7,16 +7,10 @@ import json
 import re
 import subprocess
 from pathlib import Path, PurePosixPath
-from typing import Any, get_args
+from typing import Any, TypedDict, get_args
 
 from hydra.core.override_parser.overrides_parser import OverridesParser
 from hydra.errors import HydraException
-from kube_jobs import storage
-from kube_jobs.constants import HTTPS_PROXY, NO_PROXY, TTL_SECONDS_AFTER_FINISHED
-from kube_jobs.resolve_gpu import JobGPUType, resolve_gpu
-from kube_jobs.resolve_storage import resolve_storage
-from kubernetes import client
-from kubernetes.utils.quantity import parse_quantity
 
 from scripts.ml.run_training_batch import BatchSpec, identifier, validate_spec
 
@@ -162,7 +156,11 @@ def seed_spec(args: argparse.Namespace) -> BatchSpec:
 
 
 def committed_overlay(
-    base: str, source: str, *, include_embedding_loader: bool = False
+    base: str,
+    source: str,
+    *,
+    include_embedding_loader: bool = False,
+    extra_paths: tuple[str, ...] = (),
 ) -> str:
     subprocess.run(
         ["git", "merge-base", "--is-ancestor", base, source], cwd=ROOT, check=True
@@ -182,6 +180,7 @@ def committed_overlay(
             source,
             "--",
             *paths,
+            *extra_paths,
         ],
         cwd=ROOT,
     )
@@ -197,12 +196,52 @@ def secret(name: str, key: str) -> dict[str, Any]:
     }
 
 
-def render_job(args: argparse.Namespace) -> dict[str, Any]:
+class JobTopology(TypedDict):
+    gpu_limits: dict[str, Any]
+    node_selector: dict[str, str]
+    mounts: list[dict[str, Any]]
+    volumes: list[dict[str, Any]]
+    https_proxy: str
+    no_proxy: str
+    ttl: int
+
+
+def resolve_job_topology(gpu_kind: str) -> JobTopology:
+    from kube_jobs import storage
+    from kube_jobs.constants import HTTPS_PROXY, NO_PROXY, TTL_SECONDS_AFTER_FINISHED
+    from kube_jobs.resolve_gpu import resolve_gpu
+    from kube_jobs.resolve_storage import resolve_storage
+    from kubernetes import client
+
+    gpu = resolve_gpu(gpu_kind)
+    mounts, volumes = resolve_storage([storage.secure.DATA, storage.secure.PROJECTS])
+    with client.ApiClient() as api:
+        return {
+            "gpu_limits": gpu.limits,
+            "node_selector": gpu.node_selector,
+            "mounts": api.sanitize_for_serialization(mounts),
+            "volumes": api.sanitize_for_serialization(volumes),
+            "https_proxy": HTTPS_PROXY,
+            "no_proxy": f"{NO_PROXY},mlflow-s3.rationai-mlflow",
+            "ttl": TTL_SECONDS_AFTER_FINISHED,
+        }
+
+
+def render_job(
+    args: argparse.Namespace,
+    *,
+    spec: BatchSpec | None = None,
+    overlay_paths: tuple[str, ...] = (),
+    bootstrap: str = BOOTSTRAP,
+    bootstrap_args: tuple[str, ...] = (),
+    topology: JobTopology | None = None,
+) -> dict[str, Any]:
     if args.overlay_embedding_loader and not args.overlay_base:
         raise ValueError("--overlay-embedding-loader requires --overlay-base")
-    spec = seed_spec(args)
-    gpu = resolve_gpu(args.gpu)
-    mounts, volumes = resolve_storage([storage.secure.DATA, storage.secure.PROJECTS])
+    if overlay_paths and not args.overlay_base:
+        raise ValueError("Extra overlay paths require --overlay-base")
+    spec = seed_spec(args) if spec is None else validate_spec(spec)
+    topology = resolve_job_topology(args.gpu) if topology is None else topology
     annotations = {
         ANNOTATION + "target-context": args.context,
         ANNOTATION + "source-commit": args.source_commit,
@@ -215,18 +254,20 @@ def render_job(args: argparse.Namespace) -> dict[str, Any]:
             args.overlay_base,
             args.source_commit,
             include_embedding_loader=args.overlay_embedding_loader,
+            extra_paths=overlay_paths,
         )
         if args.overlay_embedding_loader:
             annotations[ANNOTATION + "overlay-embedding-loader"] = "true"
 
     worker_args = [
-        BOOTSTRAP,
+        bootstrap,
         "training-batch",
         args.overlay_base or args.source_commit,
         json.dumps(spec, separators=(",", ":"), ensure_ascii=True),
         str(args.output_root),
         overlay,
         args.job_name,
+        *bootstrap_args,
     ]
     # Kubelet expands $(NAME) before Bash processes arguments.
     worker_args = [value.replace("$", "$$") for value in worker_args]
@@ -235,8 +276,10 @@ def render_job(args: argparse.Namespace) -> dict[str, Any]:
             "A bootstrap argument is too large. Use a smaller batch or a published source."
         )
 
-    resources = {"cpu": args.cpu, "memory": args.memory, **gpu.limits}
+    resources = {"cpu": args.cpu, "memory": args.memory, **topology["gpu_limits"]}
     if args.ephemeral_storage is not None:
+        from kubernetes.utils.quantity import parse_quantity
+
         scratch_size = parse_quantity(args.scratch_size)
         ephemeral_storage = parse_quantity(args.ephemeral_storage)
         if (
@@ -254,8 +297,8 @@ def render_job(args: argparse.Namespace) -> dict[str, Any]:
         "MLFLOW_TRACKING_USERNAME": args.username,
         "MLFLOW_HTTP_REQUEST_TIMEOUT": "600",
         "HYDRA_FULL_ERROR": "1",
-        "HTTPS_PROXY": HTTPS_PROXY,
-        "NO_PROXY": f"{NO_PROXY},mlflow-s3.rationai-mlflow",
+        "HTTPS_PROXY": topology["https_proxy"],
+        "NO_PROXY": topology["no_proxy"],
         "UV_CACHE_DIR": f"{SCRATCH}/uv-cache",
         "MPLCONFIGDIR": f"{SCRATCH}/matplotlib",
     }
@@ -271,9 +314,6 @@ def render_job(args: argparse.Namespace) -> dict[str, Any]:
             }
         )
 
-    with client.ApiClient() as api:
-        storage_mounts = api.sanitize_for_serialization(mounts)
-        storage_volumes = api.sanitize_for_serialization(volumes)
     pod = {
         "restartPolicy": "Never",
         "terminationGracePeriodSeconds": 20,
@@ -285,7 +325,7 @@ def render_job(args: argparse.Namespace) -> dict[str, Any]:
             "seccompProfile": {"type": "RuntimeDefault"},
         },
         "volumes": [
-            *storage_volumes,
+            *topology["volumes"],
             {"name": "scratch", "emptyDir": {"sizeLimit": args.scratch_size}},
             {"name": "shm", "emptyDir": {"medium": "Memory", "sizeLimit": args.shm}},
         ],
@@ -316,18 +356,18 @@ def render_job(args: argparse.Namespace) -> dict[str, Any]:
                     "capabilities": {"drop": ["ALL"]},
                 },
                 "volumeMounts": [
-                    *storage_mounts,
+                    *topology["mounts"],
                     {"name": "scratch", "mountPath": SCRATCH},
                     {"name": "shm", "mountPath": "/dev/shm"},
                 ],
             }
         ],
     }
-    if gpu.node_selector:
-        pod["nodeSelector"] = gpu.node_selector
+    if topology["node_selector"]:
+        pod["nodeSelector"] = topology["node_selector"]
     job_spec = {
         "backoffLimit": 0,
-        "ttlSecondsAfterFinished": TTL_SECONDS_AFTER_FINISHED,
+        "ttlSecondsAfterFinished": topology["ttl"],
         "template": {"metadata": {"labels": {"app": args.job_name}}, "spec": pod},
     }
     if args.active_deadline_seconds:
@@ -346,6 +386,8 @@ def render_job(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> None:
+    from kube_jobs.resolve_gpu import JobGPUType
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--context", required=True)
     parser.add_argument("--namespace", required=True, type=dns_label)

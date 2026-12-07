@@ -49,3 +49,54 @@ class IndexSignAUROC(Metric):
         # while avoiding the functional metric's auto-sigmoid on large scores.
         _, ranks = scores.unique(sorted=True, return_inverse=True)
         return binary_auroc(ranks.float() / scores.numel(), signs)
+
+
+class PredictionSD(Metric):
+    """Population standard deviation of scalar slide predictions."""
+
+    full_state_update = False
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.add_state(
+            "total", default=torch.zeros((), dtype=torch.float64), dist_reduce_fx="sum"
+        )
+        self.add_state(
+            "squares",
+            default=torch.zeros((), dtype=torch.float64),
+            dist_reduce_fx="sum",
+        )
+        self.add_state(
+            "count", default=torch.zeros((), dtype=torch.long), dist_reduce_fx="sum"
+        )
+
+    def update(self, preds: Tensor, target: Tensor) -> None:
+        values = preds.flatten().double()
+        self.total += values.sum()
+        self.squares += values.square().sum()
+        self.count += values.numel()
+
+    def compute(self) -> Tensor:
+        mean = self.total / self.count
+        variance = self.squares / self.count - mean.square()
+        return variance.clamp_min(0).sqrt()
+
+
+class StrongHighRiskMisses(Metric):
+    """Count targets at or below -0.30 that were predicted at or above zero."""
+
+    is_differentiable = False
+    higher_is_better = False
+    full_state_update = False
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.add_state(
+            "count", default=torch.zeros((), dtype=torch.long), dist_reduce_fx="sum"
+        )
+
+    def update(self, preds: Tensor, target: Tensor) -> None:
+        self.count += ((target.flatten() <= -0.30) & (preds.flatten() >= 0)).sum()
+
+    def compute(self) -> Tensor:
+        return self.count.float()

@@ -1,0 +1,33 @@
+# @package _global_
+defaults:
+  - /experiment/ml/train_mil_embeddings_abmil_mean_regression
+  - override /ml/aggregator@ml.aggregator: compact_transformer
+  - override /ml/metrics:
+      - mae
+      - mse
+      - spearman
+      - sign_auroc
+      - r2
+      - prediction_sd
+      - strong_high_risk_misses
+  - _self_
+
+datamodule:
+  batch_size: 1
+
+trainer:
+  max_epochs: 30
+  accumulate_grad_batches: 4
+  log_every_n_steps: 50
+  callbacks:
+    early_stopping:
+      _target_: lightning.pytorch.callbacks.EarlyStopping
+      monitor: valid/mae
+      mode: min
+      patience: 8
+
+metadata:
+  run_name: L2 CM5 compact transformer, seed ${seed}
+  description: L2 CM5 index regression with a shared tile projection and matched MIL pooling arms.
+  hyperparams:
+    slides_per_optimizer_step: ${trainer.accumulate_grad_batches}

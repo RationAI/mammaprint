@@ -1,0 +1,3 @@
+# @package ml.metrics
+r2:
+  _target_: torchmetrics.regression.R2Score
