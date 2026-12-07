@@ -38,10 +38,10 @@ For the [L2 CM5 compact MIL pilot](../../outputs/experiment-overview/compact-tra
 uv run --no-sync python -m scripts.ml.estimate_training_batch_memory \
   --architecture compact-contextual --level 2 --mask cancer_mask_5 \
   --train-batch-size 1 --eval-batch-size 1 --train-tile-cap 1024 \
-  --no-include-test --device-gib 9.50
+  --no-include-test --device-gib 21.625
 ```
 
-The largest recorded validation bag contains 27,875 tiles. The estimate budgets 1.75 GiB per compact fit and gives a VRAM ceiling of four on the 9.50 GiB visible slice at 80% utilization. The pilot starts at two simultaneous fits. Both processes share one staged copy of the embeddings but read and decode their own bags. Use the runner's `resources-summary.json` and fit timestamps to evaluate peak memory and throughput before considering more concurrency.
+The largest recorded validation bag contains 27,875 tiles. The estimate budgets 1.75 GiB per compact fit. Five simultaneous fits budget 8.75 GiB on a MIG 2g.24gb slice that previously exposed 21.625 GiB. The processes share one staged copy of the embeddings but read and decode their own bags. Use the runner's `resources-summary.json` and fit timestamps to measure peak memory and throughput. [MIG 24 GB device receipt](../../outputs/experiment-overview/evidence/l3-transformer-mig24-memory-probe-result-20261207.json)
 
 Scratch scales with simultaneous MLflow downloads even when VRAM is low. Sum all enabled splits, including test when enabled, per active fit. For example, the pinned L2 `cancer_mask_5` train and validation files occupy 132.25 GiB per fit. The two-fit pilot used a 320 GiB scratch volume and a 336 GiB ephemeral-storage reservation to accommodate two copies, startup files, and logs.
 

@@ -43,7 +43,8 @@ ARMS = {
     ),
 }
 SEEDS = (0, 1, 2)
-MAX_PARALLEL = 2
+GPU_PROFILE = "mig-2g.24gb"
+MAX_PARALLEL = 5
 STAGING = f"{batch.SCRATCH}/shared-embeddings"
 TRAIN_VAL_MAPPING = f"{batch.SCRATCH}/train-val-mapping.csv"
 MAPPING_PROJECTION = r"""import csv
@@ -93,7 +94,7 @@ def reviewed_topology() -> batch.JobTopology:
     container = pod["containers"][0]
     env = {item["name"]: item.get("value") for item in container["env"]}
     return {
-        "gpu_limits": {"nvidia.com/mig-1g.10gb": 1},
+        "gpu_limits": {f"nvidia.com/{GPU_PROFILE}": 1},
         "node_selector": pod.get("nodeSelector", {}),
         "mounts": [
             mount for mount in container["volumeMounts"] if mount["name"] == "projects"
@@ -138,7 +139,7 @@ def render(source: str) -> dict[str, Any]:
         overlay_base=BASE,
         overlay_embedding_loader=False,
         image=IMAGE,
-        gpu="mig-1g.10gb",
+        gpu=GPU_PROFILE,
         cpu="16",
         memory="48Gi",
         shm="8Gi",

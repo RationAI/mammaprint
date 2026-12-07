@@ -82,7 +82,10 @@ def test_renders_twelve_fits_and_only_train_validation_sources(committed_source)
     assert pod["volumes"][0]["persistentVolumeClaim"]["claimName"] == "projects-rw"
     (container,) = pod["containers"]
     assert container["image"] == renderer.IMAGE
-    assert container["resources"]["limits"]["nvidia.com/mig-1g.10gb"] == 1
+    for resources in container["resources"].values():
+        assert {k: v for k, v in resources.items() if k.startswith("nvidia.com/")} == {
+            "nvidia.com/mig-2g.24gb": 1
+        }
     command, _, checkout, batch_spec, output, patch, _, *uris = [
         value.replace("$$", "$") for value in container["args"]
     ]
@@ -94,7 +97,7 @@ def test_renders_twelve_fits_and_only_train_validation_sources(committed_source)
     subprocess.run(["bash", "-n"], input=command, text=True, check=True)
 
     spec = json.loads(batch_spec)
-    assert spec["max_parallel"] == 2
+    assert spec["max_parallel"] == 5
     expected_ids = [
         f"{arm}-seed-{seed}" for seed in renderer.SEEDS for arm in renderer.ARMS
     ]
