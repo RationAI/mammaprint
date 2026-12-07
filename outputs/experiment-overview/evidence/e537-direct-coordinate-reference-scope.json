@@ -1,0 +1,77 @@
+{
+  "experiment": "E537",
+  "status": "planned",
+  "scope": "original_training_cm5_archive_coordinates_vs_original_tiler",
+  "execution": "local workstation, no cluster",
+  "command": [
+    "/Users/kissmi/code/mammaprint/.venv/bin/python",
+    "-B",
+    "-m",
+    "scripts.ml.run_e537_coordinate_reference",
+    "--sources",
+    "<exact-owner-only-existing-E515-directory>"
+  ],
+  "fixed_sources_sha256": {
+    "scripts/ml/run_e537_coordinate_reference.py": "1e83fe332e2a45035814507ca5fe59e06af0804e940dcd117a4cb64275ef1fd0",
+    "tests/test_e537_coordinate_reference.py": "273e527ac207171b0558e12b94c0f4fca893f3de5592154f80506079ae8f4f7d",
+    "outputs/experiment-overview/evidence/e537-direct-coordinate-reference-preregistration.md": "14cb4d51ac1c649ca1858743dba92f9dfa9c2a28d63235d5c74bd0958fb4639b"
+  },
+  "local_read_only_inputs": {
+    "roster": {
+      "basename": "roster.csv",
+      "sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+      "bytes": 54910
+    },
+    "slides": {
+      "basename": "l2-slides.parquet",
+      "sha256": "cf047512a9775b69d67c61b8b5256e5297fa855dfdb3adc9ac27f8a6534af46d",
+      "bytes": 171598
+    },
+    "tiles": {
+      "basename": "l2-tiles.parquet",
+      "sha256": "7bd55001d46782e8a9e63c5a1eb430257bce7c1f60a29a1ce1f7aa74d5de1c02",
+      "bytes": 67490364
+    }
+  },
+  "archive": {
+    "listing_url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/api/2.0/mlflow/artifacts/list",
+    "listing_run": "b88229631c214c8e8d1161ce5f2ef23b",
+    "listing_folder": "l2_cancer_mask_5_embed_train",
+    "inventory_sha256": "fcb9fa3066807588aaf190f6466254d99bbeeb89df3c3b973bb6262a87fb3e2c",
+    "coordinate_range_endpoint": "https://xopat.rationai.cloud.trusted.e-infra.cz/api/raw",
+    "coordinate_range_path_prefix": "/secure_mlflow/3/b88229631c214c8e8d1161ce5f2ef23b/artifacts/l2_cancer_mask_5_embed_train/",
+    "listed_objects": 1429,
+    "body_objects": 1428,
+    "allow_other_object_bodies": false
+  },
+  "transport": {
+    "workers": 4,
+    "max_listing_gets": 1,
+    "max_range_gets": 15708,
+    "max_total_requests": 15709,
+    "max_network_bytes_reserved": 268435456,
+    "max_listing_bytes": 1048576,
+    "max_footer_bytes_per_bag": 180000,
+    "max_total_compressed_coordinate_bytes_per_bag": 400000,
+    "max_uncompressed_coordinate_chunk_bytes": 2097152,
+    "max_row_groups_per_bag": 4,
+    "max_rows_per_bag": 65535,
+    "inactivity_seconds": 12,
+    "cooperative_deadline_seconds": 1160,
+    "hard_deadline_seconds": 1200,
+    "retries": 0,
+    "alternative_auth": false,
+    "redirects": false,
+    "proxies": false
+  },
+  "validation": {
+    "minimum_matching_training_bags": 1428,
+    "exact_training_coordinates": 11436024,
+    "assay_values_decoded": false,
+    "whole_embedding_objects_read_or_persisted": false,
+    "coordinate_packet_persisted": false,
+    "project_writes": false,
+    "durable_result": "aggregate stdout only",
+    "embedding_values_decoded": false
+  }
+}
