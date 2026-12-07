@@ -1,0 +1,52 @@
+{
+  "cluster_context": "kubas-cluster",
+  "completion_receipt": {
+    "completionTime": "2026-12-07T15:53:25Z",
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-07T15:53:25Z",
+        "reason": "CompletionsReached",
+        "status": "True",
+        "type": "SuccessCriteriaMet"
+      },
+      {
+        "lastTransitionTime": "2026-12-07T15:53:25Z",
+        "reason": "CompletionsReached",
+        "status": "True",
+        "type": "Complete"
+      }
+    ],
+    "name": "mammaprint-e521-l2-dropout-expectation-20261207",
+    "namespace": "rationai-jobs-ns",
+    "pod_uid": "5874720b-7a2e-4367-9362-dd72c69d6a62",
+    "startTime": "2026-12-07T15:52:52Z",
+    "succeeded": 1,
+    "uid": "ecf7129f-1a6b-4c44-9069-55f2d4620915"
+  },
+  "experiment": "E521",
+  "job_elapsed_seconds": 33,
+  "job_link": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e521-l2-dropout-expectation-20261207",
+  "manifest_sha256": "760ec129ec1753c655464b5b074a05761a60fa90b1e6220568b6320fe5bee4ba",
+  "payload_sha256": "099ff34d68db76be8d36470f960266cf6f1503d9a05221383c509bb0ced4b41f",
+  "published_aggregate": "e521-l2-dropout-expectation-aggregate-20261207.json",
+  "published_aggregate_sha256": "56a832b56e541f040644b45c4d563f58eb5a3e8633b514f143650c0600b2e764",
+  "registered_scope_job": "mammaprint-e521-l2-dropout-expectation-20261207",
+  "source_aggregate_stdout_sha256": "127c01a440969c354740aa79a703e8adcfcdc6554044422a83bfe1f6557b3c9c",
+  "source_job_status_sha256": "086dda782337e6140a0d449c15b71d2953f18257cd287ea75c76f04e2f94d329",
+  "status": "completed",
+  "verification": {
+    "clean_reference_parity": "The pinned worker completed its E492 numeric-witness gate and raw L2 α100 replay. Maximum absolute score difference was zero. Its gate also required identical signs and 662-answer membership.",
+    "gate_arithmetic": {
+      "clean_auroc_95_lower_at_least_minus_003": true,
+      "clean_mae_95_upper_at_most_plus_001": true,
+      "clean_no_introduced_strong_high_risk_misses": true,
+      "drift_interaction_95_upper_below_zero": false
+    },
+    "input_scope": "The aggregate input pins exactly match the preregistered read-only mounts and E492 lock. Only original training OOF scores are reported.",
+    "limits": "The intervals summarize fixed held-family predictions from analytical optima on the published E87 float32 slide means. Changing dropout also changes the scale and shape of regularization. Finite-epoch stochastic MIL and the production DataModule cache are outside this comparison.",
+    "view_mixing_change_in_mean_absolute_drift": {
+      "dropout_0": -0.13309854156948925,
+      "dropout_0_5": -0.00842952885958186
+    }
+  }
+}
