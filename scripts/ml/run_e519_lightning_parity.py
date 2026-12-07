@@ -20,6 +20,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 import torch
 import yaml
+from hydra.utils import instantiate
 from lightning.pytorch import Callback
 
 from scripts.ml.benchmark_l2_cached_means import (
@@ -83,6 +84,27 @@ def scheduler_state(state):
 
 def early_stopping_state(state):
     return {**state, "best_score": state["best_score"].item()}
+
+
+def verify_monitors(losses, reported_scheduler, reported_early_stopping, ml_config):
+    optimizer = instantiate(ml_config["optimizer"])(
+        [torch.zeros((), requires_grad=True)]
+    )
+    scheduler = instantiate(ml_config["lr_scheduler"]["scheduler"])(optimizer)
+    for loss in losses:
+        scheduler.step(loss)
+    require(
+        max_delta(scheduler_state(scheduler.state_dict()), reported_scheduler) == 0.0,
+        "Plateau scheduler state differs from replay of the monitored losses",
+    )
+    best_epoch = min(range(len(losses)), key=losses.__getitem__)
+    require(
+        reported_early_stopping["best_score"] == losses[best_epoch]
+        and reported_early_stopping["wait_count"] == len(losses) - 1 - best_epoch
+        and reported_early_stopping["stopped_epoch"] == 0,
+        "Early stopping did not observe minimum validation loss",
+    )
+    return best_epoch
 
 
 def select_slides(roster):
@@ -527,7 +549,7 @@ def max_delta(reference, candidate):
     return 0.0
 
 
-def compare(raw, cached):
+def compare(raw, cached, ml_config):
     for arm, expected_reads in (
         (raw, {"train": 192, "val": 66}),
         (cached, {"train": 192, "val": 32}),
@@ -600,21 +622,15 @@ def compare(raw, cached):
         "Best checkpoint selection differs",
     )
     for arm, state in ((raw, a), (cached, b)):
-        best_epoch = min(
-            range(EPOCHS), key=lambda epoch: arm["epochs"][epoch]["valid/loss"]
+        losses = [epoch["valid/loss"] for epoch in arm["epochs"]]
+        best_epoch = verify_monitors(
+            losses, arm["final_scheduler"], arm["final_early_stopping"], ml_config
         )
-        score = arm["epochs"][best_epoch]["valid/loss"]
         require(
             state["epoch"] == best_epoch
             and state["global_step"] == (best_epoch + 1) * COUNTS["train"]
-            and arm["best_score"] == score,
+            and arm["best_score"] == losses[best_epoch],
             "Checkpoint did not select minimum validation loss",
-        )
-        require(
-            arm["final_scheduler"]["best"]
-            == arm["final_early_stopping"]["best_score"]
-            == score,
-            "Monitor did not observe minimum validation loss",
         )
     deltas.update(
         validation_metrics=max_delta(raw["epochs"], cached["epochs"]),
@@ -729,7 +745,7 @@ def main():
                     ("cached_mean", cached, cached_seconds),
                 )
             },
-            **compare(raw, cached),
+            **compare(raw, cached, baseline["ml"]),
         }
         write_json(root / "aggregate.json", report)
         print(json.dumps(report, sort_keys=True, allow_nan=False), flush=True)
