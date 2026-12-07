@@ -1,0 +1,73 @@
+{
+  "observed_at_utc": "2026-12-07T12:35:36Z",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "source_commit": "7f3e58d2134283a445f7ac3518d4638348c2ce0d",
+  "head_overlay_sha256": "dd2a37c3eb597df7829bf83e7a9094faa7e311f9ba83c4eaac234aae5661da36",
+  "head_override": "ml.head._target_=scripts.ml.l2_pyramid_head.L2PyramidHead",
+  "pyramid_levels": [4, 3, 2],
+  "level_ratios": [1, 2, 4],
+  "pyramid_tile_extent": 224,
+  "pyramid_selection_seed": 0,
+  "require_complete": true,
+  "overlap_policy": "non_overlapping",
+  "pooling": "Identity adapter, raw within-level mean, concatenate L4/L3/L2, mean across slide regions",
+  "loss": "Continuous-index MSE",
+  "head_dropout": 0.5,
+  "trainable_parameter_counts": {"l2_only": 2561, "historical_all_levels": 7681},
+  "training_seeds": [0, 1, 2],
+  "max_parallel_per_job": 1,
+  "job_backoff_limit": 0,
+  "test_after_fit": false,
+  "gpu_per_job": "1 nvidia.com/mig-1g.10gb",
+  "cpu_per_job": 8,
+  "memory_per_job": "48Gi",
+  "mlflow_experiment_id": "3",
+  "jobs": {
+    "CM5": {
+      "name": "mp-l2-same-pyramid-cm5-20261207",
+      "created_at_utc": "2026-12-07T11:21:13Z",
+      "state": "Running",
+      "pod_restarts": 0,
+      "hydra_recipe": "ml/multiscale/screen/cm5_mean_regression",
+      "ephemeral_storage_request": "258Gi",
+      "observed_runs": [{"seed": 0, "run_id": "c462a2c999ac406fbcf6f29221bf108f", "status": "RUNNING"}]
+    },
+    "EAN5": {
+      "name": "mp-l2-same-pyramid-ean5-20261207",
+      "created_at_utc": "2026-12-07T11:22:47Z",
+      "state": "Pending",
+      "scheduler_reason": "Unschedulable",
+      "scheduler_node_counts": {"total": 19, "unallocated_claims": 11, "insufficient_cpu": 2, "untolerated_taint": 2, "unschedulable": 4},
+      "hydra_recipe": "ml/multiscale/screen/ean5_mean_regression",
+      "ephemeral_storage_request": "223Gi",
+      "observed_runs": []
+    }
+  },
+  "aggregate_pyramid_audit": {
+    "CM5": {
+      "verified_for": "All three historical plain mean runs and the new L2-only seed 0",
+      "train": {"slides_with_all_inputs": 1429, "rejected_slides": 4, "retained_slides": 1425, "retained_regions": 96628, "summary_sha256": "897595b0a74c62f07c448838229ee3c7b2932e0af53b998593f636449c866c5d"},
+      "validation": {"slides_with_all_inputs": 305, "rejected_slides": 2, "retained_slides": 303, "retained_regions": 19481, "summary_sha256": "b4715afceba6bbe51b4dcdfd37c9619de8834f89439c5e360e33de2c2cb4bb65"}
+    },
+    "EAN5": {
+      "verified_for": "All three historical plain mean runs",
+      "train": {"slides_with_all_inputs": 1429, "rejected_slides": 12, "retained_slides": 1417, "retained_regions": 72247, "summary_sha256": "1e8dbcabc7b587a448df21c405c98d6e08d611e4fac6f641b3de3c491c588b0d"},
+      "validation": {"slides_with_all_inputs": 305, "rejected_slides": 8, "retained_slides": 297, "retained_regions": 14336, "summary_sha256": "35398baab4a4c65892f1f503ca26f81f36220c0e29cb94777cec19585cca15f3"}
+    }
+  },
+  "historical_baseline": {
+    "register_id": "MP-MULTISCALE-MIG24",
+    "recipe": "Plain all-level mean regression for the same mask and training seed",
+    "metric_selection": "For each finished run, take the minimum logged valid/loss and use the same step for validation MSE, MAE and F1. F1 uses zero thresholds for score and target.",
+    "compatibility": "Train and validation pyramid aggregate audits match across historical seeds within each mask. The historical seed-0 fits use source aab79d6167031e92f69f45173b4394260c1aaa4f. The mask-specific recipes, selected cards, pyramid implementation, pooling, head and trainer defaults match the pinned source of the new jobs. Seeds 1 and 2 use that same commit. The validation cohorts differ across masks, so compare L2-only with all levels within each mask.",
+    "runs": [
+      {"mask": "CM5", "seed": 0, "run_id": "7813dba42d87405a885b5807f1ee23e9", "epoch": 70, "step": 101174, "mse": 0.05606233, "mae": 0.19273187, "f1": 0.78106511},
+      {"mask": "CM5", "seed": 1, "run_id": "5007a8f4f3694b98ba15a87279b1233a", "epoch": 83, "step": 119699, "mse": 0.05388498, "mae": 0.1886878, "f1": 0.75692308},
+      {"mask": "CM5", "seed": 2, "run_id": "8a9852ffc2a74378bf5da20034ac711d", "epoch": 68, "step": 98324, "mse": 0.05479794, "mae": 0.1876882, "f1": 0.77477479},
+      {"mask": "EAN5", "seed": 0, "run_id": "f09a4ad6c7fe45a79992e8a4b8ed4299", "epoch": 78, "step": 111942, "mse": 0.06028002, "mae": 0.19638494, "f1": 0.75316453},
+      {"mask": "EAN5", "seed": 1, "run_id": "2f5807ee8bab4d64bd6947cb971ba42a", "epoch": 84, "step": 120444, "mse": 0.05765019, "mae": 0.19221717, "f1": 0.77258569},
+      {"mask": "EAN5", "seed": 2, "run_id": "79d558bccd214f9b848875fc27903780", "epoch": 52, "step": 75100, "mse": 0.05849576, "mae": 0.1935682, "f1": 0.75657892}
+    ]
+  }
+}
