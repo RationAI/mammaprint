@@ -1,5 +1,5 @@
 {
-  "observed_at_utc": "2026-12-07T14:49:56Z",
+  "observed_at_utc": "2026-12-07T16:03:17Z",
   "context": "kubas-cluster",
   "namespace": "rationai-jobs-ns",
   "source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
@@ -11,7 +11,10 @@
       "name": "mp-l1-v2-tissue-attention-20261207",
       "uid": "aec8c0e6-a534-45a3-a249-16e1466317a6",
       "created_at_utc": "2026-12-07T11:21:15Z",
-      "pod_phase": "Running",
+      "pod_phase": "Succeeded",
+      "job_state": "Complete",
+      "completion_time_utc": "2026-12-07T16:02:26Z",
+      "container_exit_code": 0,
       "gpu_request": "1 × nvidia.com/mig-1g.10gb",
       "manifest_sha256": "b11db5b3f347902f559da4e27ad6e23275b08308af898a3ef9f75f3ad608d587",
       "max_parallel_fits": 2,
@@ -25,7 +28,7 @@
           "seeds": [
             {"seed": 0, "state": "finished", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/71ca510965194bb9854f3c50443a1aea"},
             {"seed": 1, "state": "finished", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/64cf949cfcce49768d72ab5e6272435a"},
-            {"seed": 2, "state": "running", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/1010cec5e57a4d2db910a94c488aeddd"}
+            {"seed": 2, "state": "finished", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/1010cec5e57a4d2db910a94c488aeddd"}
           ]
         }
       ]
@@ -34,8 +37,8 @@
       "name": "mp-l1-queued-mig20-a-20261207",
       "uid": "1533c817-67c9-4801-b8a9-7a895de82cd7",
       "created_at_utc": "2026-12-07T11:54:34Z",
-      "pod_phase": "Pending",
-      "scheduling_reason": "Unschedulable",
+      "pod_phase": "Running",
+      "container_started_at_utc": "2026-12-07T16:02:31Z",
       "gpu_request": "1 × nvidia.com/mig-2g.20gb",
       "manifest_sha256": "0113f0cf2b654fbab4189b6e113982cd469bbbdbf56e2cd95420cdfb8859e26b",
       "max_parallel_fits": 1,
@@ -46,7 +49,7 @@
         {"encoder": "H-optimus-0", "mask": "CM5", "pooling": "Gated attention", "card": "configs/data/embedded/cancer_mask_5_h_optimus_0/l1.yaml", "seeds": [0, 1, 2]},
         {"encoder": "H-optimus-0", "mask": "CM5", "pooling": "Mean", "card": "configs/data/embedded/cancer_mask_5_h_optimus_0/l1.yaml", "seeds": [0, 1, 2]}
       ],
-      "fits_started": 0
+      "matching_job_prefix_mlflow_runs": 0
     },
     {
       "name": "mp-l1-v2-tissue-mean-20261207",
@@ -74,7 +77,7 @@
   },
   "historical_control_verification": {
     "record_id": "MP-H1-L1-MIL",
-    "verified_configs": "Nine historical H-optimus-1 fits plus the two running Virchow2 tissue attention seeds.",
+    "verified_configs": "Nine historical H-optimus-1 fits plus Virchow2 tissue attention seeds 0 and 1.",
     "matched_recipe_settings": ["frozen identity encoder", "linear head with dropout 0.5", "MSE", "Adam with learning rate 0.001 and weight decay 0.001", "validation MSE checkpoint and early stopping", "batch size 1 and zero loader workers", "512-unit gated attention where applicable"],
     "historical_test_after_fit": false,
     "historical_test_datamodule_configured": true,
