@@ -1,0 +1,457 @@
+{
+  "observed_utc": "2026-12-07T12:43:13.031357+00:00",
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "mlflow_experiment_id": "3",
+  "arms": {
+    "clean": {
+      "job": "mp-l2-cm5-mil-aug-clean-20261207",
+      "job_uid": "831d141f-e6a4-421b-9b26-2ce9d19b690b",
+      "owner_label": "kissmi",
+      "source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+      "source_annotation": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+      "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+      "approved_manifest_sha256": "2b80005ee18ac1a795b83eb569b01ad4f2289d69b74b0cdce93079a29714c27b",
+      "live_worker_fields_match_approved_manifest": [
+        "name",
+        "image",
+        "command",
+        "args",
+        "resources"
+      ],
+      "resources": {
+        "limits": {
+          "cpu": "16",
+          "memory": "80Gi",
+          "nvidia.com/mig-1g.10gb": "1"
+        },
+        "requests": {
+          "cpu": "16",
+          "ephemeral-storage": "192Gi",
+          "memory": "80Gi",
+          "nvidia.com/mig-1g.10gb": "1"
+        }
+      },
+      "local_source_patch": false,
+      "job_deadline_seconds": null,
+      "pod_deadline_seconds": null,
+      "backoff_limit": 0,
+      "start_time": "2026-12-07T11:21:14Z",
+      "completion_time": null,
+      "conditions": [],
+      "active": 1,
+      "succeeded": 0,
+      "failed": 0,
+      "max_parallel": 2,
+      "staged_uris": {
+        "train": "mlflow-artifacts:/3/b88229631c214c8e8d1161ce5f2ef23b/artifacts/l2_cancer_mask_5_embed_train",
+        "val": "mlflow-artifacts:/3/d47d498ad0524ad2b14a140779a66e4f/artifacts/l2_cancer_mask_5_embed_val"
+      },
+      "spec_runs": {
+        "seed-0": [
+          "+experiment=ml/train_mil_embeddings_l2_augmentation",
+          "data/embedded=cancer_mask_5/l2",
+          "test_after_fit=false",
+          "~datamodule.test",
+          "++datamodule.train.validate_index_split=true",
+          "++datamodule.val.validate_index_split=true",
+          "datamodule.num_workers=0",
+          "+logger.tags.augmentation_encoder_parity=sample_only",
+          "seed=0"
+        ],
+        "seed-1": [
+          "+experiment=ml/train_mil_embeddings_l2_augmentation",
+          "data/embedded=cancer_mask_5/l2",
+          "test_after_fit=false",
+          "~datamodule.test",
+          "++datamodule.train.validate_index_split=true",
+          "++datamodule.val.validate_index_split=true",
+          "datamodule.num_workers=0",
+          "+logger.tags.augmentation_encoder_parity=sample_only",
+          "seed=1"
+        ],
+        "seed-2": [
+          "+experiment=ml/train_mil_embeddings_l2_augmentation",
+          "data/embedded=cancer_mask_5/l2",
+          "test_after_fit=false",
+          "~datamodule.test",
+          "++datamodule.train.validate_index_split=true",
+          "++datamodule.val.validate_index_split=true",
+          "datamodule.num_workers=0",
+          "+logger.tags.augmentation_encoder_parity=sample_only",
+          "seed=2"
+        ]
+      },
+      "pods": {
+        "2569205a-7a77-4158-be04-69bd7a998abb": {
+          "name": "mp-l2-cm5-mil-aug-clean-20261207-6wrld",
+          "phase": "Running",
+          "reason": null,
+          "restart_count": 0,
+          "waiting_reason": null,
+          "exit_code": null,
+          "termination_reason": null
+        }
+      },
+      "worker_receipts": {
+        "2569205a-7a77-4158-be04-69bd7a998abb": {
+          "staged": [
+            {
+              "uri": "mlflow-artifacts:/3/b88229631c214c8e8d1161ce5f2ef23b/artifacts/l2_cancer_mask_5_embed_train",
+              "files": 1429,
+              "nonempty_slides": 1428,
+              "parquet_bytes": 118022738001
+            },
+            {
+              "uri": "mlflow-artifacts:/3/d47d498ad0524ad2b14a140779a66e4f/artifacts/l2_cancer_mask_5_embed_val",
+              "files": 305,
+              "nonempty_slides": 304,
+              "parquet_bytes": 23973273229
+            }
+          ],
+          "fit_states": {
+            "seed-0": "running",
+            "seed-1": "running"
+          },
+          "batch_result": null
+        }
+      },
+      "mlflow_runs": [
+        {
+          "run_id": "ee82fe9c2239452ea43d3d0c28558b5b",
+          "run_name": "mp-l2-cm5-mil-aug-clean-20261207-seed-0",
+          "start_time": 1796643182777,
+          "end_time": null,
+          "status": "RUNNING",
+          "tags": {
+            "augmentation_encoder_parity": "sample_only",
+            "training_source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+            "training_recipe_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+            "training_batch_id": "mp-l2-cm5-mil-aug-clean-20261207",
+            "training_run_id": "seed-0",
+            "training_attempt_id": "mp-l2-cm5-mil-aug-clean-20261207",
+            "training_execution_id": "2569205a-7a77-4158-be04-69bd7a998abb"
+          },
+          "latest": {
+            "valid/loss": {
+              "step": 4283,
+              "value": 0.8135866522789001
+            },
+            "valid/mae": {
+              "step": 4283,
+              "value": 0.7948116660118103
+            },
+            "valid/sign_auroc": {
+              "step": 4283,
+              "value": 0.7051210403442383
+            },
+            "valid/spearman": {
+              "step": 4283,
+              "value": 0.4273855686187744
+            }
+          },
+          "latest_training_step": 5640,
+          "test_metric_count": 0,
+          "verified_resolved_config": {
+            "seed": 0,
+            "view_seed": 0,
+            "mode": "fit",
+            "test_after_fit": false,
+            "test_datamodule_present": false,
+            "train_split": "train",
+            "val_split": "val",
+            "train_split_verified": true,
+            "val_split_verified": true,
+            "card": "l2_cancer_mask_5_embed",
+            "has_augmented_training_view": false
+          }
+        },
+        {
+          "run_id": "4301e50396f44048a440dfdf19f3bb4c",
+          "run_name": "mp-l2-cm5-mil-aug-clean-20261207-seed-1",
+          "start_time": 1796643182791,
+          "end_time": null,
+          "status": "RUNNING",
+          "tags": {
+            "augmentation_encoder_parity": "sample_only",
+            "training_source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+            "training_recipe_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+            "training_batch_id": "mp-l2-cm5-mil-aug-clean-20261207",
+            "training_run_id": "seed-1",
+            "training_attempt_id": "mp-l2-cm5-mil-aug-clean-20261207",
+            "training_execution_id": "2569205a-7a77-4158-be04-69bd7a998abb"
+          },
+          "latest": {
+            "valid/loss": {
+              "step": 4283,
+              "value": 1.4447559118270874
+            },
+            "valid/mae": {
+              "step": 4283,
+              "value": 1.1223163604736328
+            },
+            "valid/sign_auroc": {
+              "step": 4283,
+              "value": 0.584545910358429
+            },
+            "valid/spearman": {
+              "step": 4283,
+              "value": 0.12227863818407059
+            }
+          },
+          "latest_training_step": 5615,
+          "test_metric_count": 0,
+          "verified_resolved_config": {
+            "seed": 1,
+            "view_seed": 1,
+            "mode": "fit",
+            "test_after_fit": false,
+            "test_datamodule_present": false,
+            "train_split": "train",
+            "val_split": "val",
+            "train_split_verified": true,
+            "val_split_verified": true,
+            "card": "l2_cancer_mask_5_embed",
+            "has_augmented_training_view": false
+          }
+        }
+      ],
+      "training_views": {
+        "clean_probability_per_full_bag_fetch": 1.0,
+        "augmented_probability_per_full_bag_fetch": 0.0,
+        "data_card": "configs/data/embedded/cancer_mask_5/l2.yaml"
+      }
+    },
+    "stain-rotation": {
+      "job": "mp-l2-cm5-mil-aug-stain-rotation-20261207",
+      "job_uid": "67d930db-de91-49a4-9fe3-f9cf5d1f300b",
+      "owner_label": "kissmi",
+      "source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+      "source_annotation": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+      "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+      "approved_manifest_sha256": "b75db9a298bf3646928c256d2ef13b39e49991e37fd3ad89f5b69c5422e7b14d",
+      "live_worker_fields_match_approved_manifest": [
+        "name",
+        "image",
+        "command",
+        "args",
+        "resources"
+      ],
+      "resources": {
+        "limits": {
+          "cpu": "16",
+          "memory": "80Gi",
+          "nvidia.com/mig-1g.10gb": "1"
+        },
+        "requests": {
+          "cpu": "16",
+          "ephemeral-storage": "192Gi",
+          "memory": "80Gi",
+          "nvidia.com/mig-1g.10gb": "1"
+        }
+      },
+      "local_source_patch": false,
+      "job_deadline_seconds": null,
+      "pod_deadline_seconds": null,
+      "backoff_limit": 0,
+      "start_time": "2026-12-07T11:21:14Z",
+      "completion_time": null,
+      "conditions": [],
+      "active": 1,
+      "succeeded": 0,
+      "failed": 0,
+      "max_parallel": 2,
+      "staged_uris": {
+        "train": "mlflow-artifacts:/3/b88229631c214c8e8d1161ce5f2ef23b/artifacts/l2_cancer_mask_5_embed_train",
+        "val": "mlflow-artifacts:/3/d47d498ad0524ad2b14a140779a66e4f/artifacts/l2_cancer_mask_5_embed_val"
+      },
+      "spec_runs": {
+        "seed-0": [
+          "+experiment=ml/train_mil_embeddings_l2_augmentation",
+          "data/embedded=cancer_mask_5/l2_stain_rotation",
+          "test_after_fit=false",
+          "~datamodule.test",
+          "++datamodule.train.validate_index_split=true",
+          "++datamodule.val.validate_index_split=true",
+          "datamodule.num_workers=0",
+          "+logger.tags.augmentation_encoder_parity=sample_only",
+          "seed=0"
+        ],
+        "seed-1": [
+          "+experiment=ml/train_mil_embeddings_l2_augmentation",
+          "data/embedded=cancer_mask_5/l2_stain_rotation",
+          "test_after_fit=false",
+          "~datamodule.test",
+          "++datamodule.train.validate_index_split=true",
+          "++datamodule.val.validate_index_split=true",
+          "datamodule.num_workers=0",
+          "+logger.tags.augmentation_encoder_parity=sample_only",
+          "seed=1"
+        ],
+        "seed-2": [
+          "+experiment=ml/train_mil_embeddings_l2_augmentation",
+          "data/embedded=cancer_mask_5/l2_stain_rotation",
+          "test_after_fit=false",
+          "~datamodule.test",
+          "++datamodule.train.validate_index_split=true",
+          "++datamodule.val.validate_index_split=true",
+          "datamodule.num_workers=0",
+          "+logger.tags.augmentation_encoder_parity=sample_only",
+          "seed=2"
+        ]
+      },
+      "pods": {
+        "10612cb9-60be-4523-898d-cdc32474a1f8": {
+          "name": "mp-l2-cm5-mil-aug-stain-rotation-20261207-twmgs",
+          "phase": "Running",
+          "reason": null,
+          "restart_count": 0,
+          "waiting_reason": null,
+          "exit_code": null,
+          "termination_reason": null
+        }
+      },
+      "worker_receipts": {
+        "10612cb9-60be-4523-898d-cdc32474a1f8": {
+          "staged": [
+            {
+              "uri": "mlflow-artifacts:/3/b88229631c214c8e8d1161ce5f2ef23b/artifacts/l2_cancer_mask_5_embed_train",
+              "files": 1429,
+              "nonempty_slides": 1428,
+              "parquet_bytes": 118022738001
+            },
+            {
+              "uri": "mlflow-artifacts:/3/d47d498ad0524ad2b14a140779a66e4f/artifacts/l2_cancer_mask_5_embed_val",
+              "files": 305,
+              "nonempty_slides": 304,
+              "parquet_bytes": 23973273229
+            }
+          ],
+          "fit_states": {
+            "seed-0": "running",
+            "seed-1": "running"
+          },
+          "batch_result": null
+        }
+      },
+      "mlflow_runs": [
+        {
+          "run_id": "4930339d1fef4e2c94b03c66a557c495",
+          "run_name": "mp-l2-cm5-mil-aug-stain-rotation-20261207-seed-0",
+          "start_time": 1796643189475,
+          "end_time": null,
+          "status": "RUNNING",
+          "tags": {
+            "augmentation_encoder_parity": "sample_only",
+            "training_source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+            "training_recipe_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+            "training_batch_id": "mp-l2-cm5-mil-aug-stain-rotation-20261207",
+            "training_run_id": "seed-0",
+            "training_attempt_id": "mp-l2-cm5-mil-aug-stain-rotation-20261207",
+            "training_execution_id": "10612cb9-60be-4523-898d-cdc32474a1f8"
+          },
+          "latest": {
+            "valid/loss": {
+              "step": 4283,
+              "value": 0.742719292640686
+            },
+            "valid/mae": {
+              "step": 4283,
+              "value": 0.7571632862091064
+            },
+            "valid/sign_auroc": {
+              "step": 4283,
+              "value": 0.6873127222061157
+            },
+            "valid/spearman": {
+              "step": 4283,
+              "value": 0.38789185881614685
+            }
+          },
+          "latest_training_step": 4357,
+          "test_metric_count": 0,
+          "verified_resolved_config": {
+            "seed": 0,
+            "view_seed": 0,
+            "mode": "fit",
+            "test_after_fit": false,
+            "test_datamodule_present": false,
+            "train_split": "train",
+            "val_split": "val",
+            "train_split_verified": true,
+            "val_split_verified": true,
+            "card": "l2_cancer_mask_5_stain-rotation",
+            "has_augmented_training_view": true
+          }
+        },
+        {
+          "run_id": "441c5a1018594ca099ee431368a96ca8",
+          "run_name": "mp-l2-cm5-mil-aug-stain-rotation-20261207-seed-1",
+          "start_time": 1796643189476,
+          "end_time": null,
+          "status": "RUNNING",
+          "tags": {
+            "augmentation_encoder_parity": "sample_only",
+            "training_source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+            "training_recipe_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+            "training_batch_id": "mp-l2-cm5-mil-aug-stain-rotation-20261207",
+            "training_run_id": "seed-1",
+            "training_attempt_id": "mp-l2-cm5-mil-aug-stain-rotation-20261207",
+            "training_execution_id": "10612cb9-60be-4523-898d-cdc32474a1f8"
+          },
+          "latest": {
+            "valid/loss": {
+              "step": 4283,
+              "value": 1.2023309469223022
+            },
+            "valid/mae": {
+              "step": 4283,
+              "value": 1.0179193019866943
+            },
+            "valid/sign_auroc": {
+              "step": 4283,
+              "value": 0.5907570719718933
+            },
+            "valid/spearman": {
+              "step": 4283,
+              "value": 0.14121897518634796
+            }
+          },
+          "latest_training_step": 4356,
+          "test_metric_count": 0,
+          "verified_resolved_config": {
+            "seed": 1,
+            "view_seed": 1,
+            "mode": "fit",
+            "test_after_fit": false,
+            "test_datamodule_present": false,
+            "train_split": "train",
+            "val_split": "val",
+            "train_split_verified": true,
+            "val_split_verified": true,
+            "card": "l2_cancer_mask_5_stain-rotation",
+            "has_augmented_training_view": true
+          }
+        }
+      ],
+      "training_views": {
+        "clean_probability_per_full_bag_fetch": 0.5,
+        "augmented_probability_per_full_bag_fetch": 0.5,
+        "data_card": "configs/data/embedded/cancer_mask_5/l2_stain_rotation.yaml",
+        "recipe": "he-od-residual-0.90-1.10-cardinal-v1",
+        "augmentation_embedding_seed": 42,
+        "view_sampler_seed": "Matched to each fit seed, 0, 1 or 2",
+        "augmented_encoder_revision": "3158645804b69e3f3bc4439d4116edddf0840a72",
+        "augmentation_manifest_digest": "8bc61bbd05280e19cddf4fbf375996bfdbad235ae34583aaad5f6ee148671d8a",
+        "encoder_parity": "Sample-only E88 verification"
+      }
+    }
+  },
+  "cohort": {
+    "train_nonempty_bags": 1428,
+    "archived_val_nonempty_bags": 304,
+    "archived_validation_reused_for_development": true,
+    "test_dataloader_removed": true,
+    "test_after_fit": false
+  }
+}
