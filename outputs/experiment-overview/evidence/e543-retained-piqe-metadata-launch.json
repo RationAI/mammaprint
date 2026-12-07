@@ -1,0 +1,42 @@
+{
+  "experiment": "E543",
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e543-retained-piqe-metadata-20261207",
+  "job_uid": "ca2cbb32-a039-42df-b962-8b988aa12809",
+  "creation_timestamp": "2026-12-07T22:55:18Z",
+  "manifest_sha256": "7c090b07402ca9512122eb0365d66946bc36f45407bff6fce9f98eab19bac56f",
+  "resources": {
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi"
+    },
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi"
+    }
+  },
+  "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e543-retained-piqe-metadata-20261207",
+  "observation": {
+    "timestamp": "2026-12-07T22:55:39+00:00",
+    "job_status": {
+      "active": 1,
+      "ready": 1
+    },
+    "conditions": [],
+    "pods": [
+      {
+        "name": "mammaprint-e543-retained-piqe-metadata-20261207-rjz9g",
+        "phase": "Running",
+        "containers": [
+          {
+            "ready": true,
+            "restarts": 0,
+            "state": "running",
+            "reason": null
+          }
+        ]
+      }
+    ]
+  }
+}
