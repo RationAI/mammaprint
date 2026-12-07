@@ -1,0 +1,321 @@
+{
+  "aggregate": {
+    "archive_inputs": [],
+    "arm_metrics": {
+      "density_half_margin_cap": {
+        "auroc": 0.8621809060056072,
+        "balanced_accuracy": 0.771078648369485,
+        "index_mae": 0.15834854140732263,
+        "recall_a": 0.7569721115537849,
+        "recall_b": 0.7851851851851852,
+        "strong_false_highs": 21,
+        "strong_false_lows": 12,
+        "strong_wrong_signs": 33,
+        "wrong_signs": 328
+      },
+      "density_hard_revert": {
+        "auroc": 0.8630878953322512,
+        "balanced_accuracy": 0.771078648369485,
+        "index_mae": 0.15816990733636124,
+        "recall_a": 0.7569721115537849,
+        "recall_b": 0.7851851851851852,
+        "strong_false_highs": 21,
+        "strong_false_lows": 12,
+        "strong_wrong_signs": 33,
+        "wrong_signs": 328
+      },
+      "raw_l2_cm5_alpha100": {
+        "auroc": 0.842294033741577,
+        "balanced_accuracy": 0.7529437804338203,
+        "index_mae": 0.1651612295375014,
+        "recall_a": 0.750332005312085,
+        "recall_b": 0.7555555555555555,
+        "strong_false_highs": 23,
+        "strong_false_lows": 16,
+        "strong_wrong_signs": 39,
+        "wrong_signs": 353
+      },
+      "stack_l1_optimus_1_cm5": {
+        "auroc": 0.8578643450887806,
+        "balanced_accuracy": 0.7681658550981261,
+        "index_mae": 0.15974116059539628,
+        "recall_a": 0.7689243027888446,
+        "recall_b": 0.7674074074074074,
+        "strong_false_highs": 23,
+        "strong_false_lows": 12,
+        "strong_wrong_signs": 35,
+        "wrong_signs": 331
+      },
+      "stack_l1_optimus_1_cm5_mitosis": {
+        "auroc": 0.8636486154148837,
+        "balanced_accuracy": 0.7718931680684669,
+        "index_mae": 0.15807598469120232,
+        "recall_a": 0.7941567065073041,
+        "recall_b": 0.7496296296296296,
+        "strong_false_highs": 28,
+        "strong_false_lows": 7,
+        "strong_wrong_signs": 35,
+        "wrong_signs": 324
+      }
+    },
+    "base_high_risk_calls_lost": 0,
+    "contrasts": {
+      "density_half_margin_cap_vs_raw_l2_cm5_alpha100": {
+        "delta_auroc": 0.019886872264030186,
+        "delta_auroc_ci": [
+          0.010455926396764997,
+          0.028731889636978522
+        ],
+        "delta_index_mae": -0.006812688130178768,
+        "delta_index_mae_ci": [
+          -0.010022196456097698,
+          -0.003478456831886347
+        ],
+        "strong_high_risk": {
+          "baseline_misses": 23,
+          "candidate_misses": 21,
+          "corrected": 7,
+          "delta_miss_rate_ci": [
+            -0.03515840101872247,
+            0.017174878647600086
+          ],
+          "introduced": 5,
+          "slides": 246
+        },
+        "strong_low_risk": {
+          "baseline_misses": 16,
+          "candidate_misses": 12,
+          "corrected": 6,
+          "delta_miss_rate_ci": [
+            -0.05076789599088366,
+            0.005376344086021506
+          ],
+          "introduced": 2,
+          "slides": 187
+        }
+      },
+      "density_half_margin_cap_vs_stack_l1_optimus_1_cm5": {
+        "delta_auroc": 0.004316560916826528,
+        "delta_auroc_ci": [
+          0.000845232623305131,
+          0.007843158429598538
+        ],
+        "delta_index_mae": -0.0013926191880736516,
+        "delta_index_mae_ci": [
+          -0.002970216174508772,
+          0.0001475177465302176
+        ],
+        "strong_high_risk": {
+          "baseline_misses": 23,
+          "candidate_misses": 21,
+          "corrected": 2,
+          "delta_miss_rate_ci": [
+            -0.0205761316872428,
+            0.0
+          ],
+          "introduced": 0,
+          "slides": 246
+        },
+        "strong_low_risk": {
+          "baseline_misses": 12,
+          "candidate_misses": 12,
+          "corrected": 0,
+          "delta_miss_rate_ci": [
+            0.0,
+            0.0
+          ],
+          "introduced": 0,
+          "slides": 187
+        }
+      },
+      "density_half_margin_cap_vs_stack_l1_optimus_1_cm5_mitosis": {
+        "delta_auroc": -0.0014677094092765408,
+        "delta_auroc_ci": [
+          -0.0026833526503575013,
+          -0.0003829275129056823
+        ],
+        "delta_index_mae": 0.00027255671612030907,
+        "delta_index_mae_ci": [
+          -6.566321828408093e-05,
+          0.0006260308058430981
+        ],
+        "strong_high_risk": {
+          "baseline_misses": 28,
+          "candidate_misses": 21,
+          "corrected": 7,
+          "delta_miss_rate_ci": [
+            -0.05063661985759493,
+            -0.008509736747205197
+          ],
+          "introduced": 0,
+          "slides": 246
+        },
+        "strong_low_risk": {
+          "baseline_misses": 7,
+          "candidate_misses": 12,
+          "corrected": 0,
+          "delta_miss_rate_ci": [
+            0.005617192894356914,
+            0.05319148936170213
+          ],
+          "introduced": 5,
+          "slides": 187
+        }
+      },
+      "density_hard_revert_vs_stack_l1_optimus_1_cm5": {
+        "delta_auroc": 0.005223550243470543,
+        "delta_auroc_ci": [
+          0.0015940297273164066,
+          0.008883288929486678
+        ],
+        "delta_index_mae": -0.001571253259035038,
+        "delta_index_mae_ci": [
+          -0.0031960598860293747,
+          2.016742368141458e-05
+        ],
+        "strong_high_risk": {
+          "baseline_misses": 23,
+          "candidate_misses": 21,
+          "corrected": 2,
+          "delta_miss_rate_ci": [
+            -0.0205761316872428,
+            0.0
+          ],
+          "introduced": 0,
+          "slides": 246
+        },
+        "strong_low_risk": {
+          "baseline_misses": 12,
+          "candidate_misses": 12,
+          "corrected": 0,
+          "delta_miss_rate_ci": [
+            0.0,
+            0.0
+          ],
+          "introduced": 0,
+          "slides": 187
+        }
+      },
+      "stack_l1_optimus_1_cm5_mitosis_vs_stack_l1_optimus_1_cm5": {
+        "delta_auroc": 0.005784270326103069,
+        "delta_auroc_ci": [
+          0.0017707453818974956,
+          0.009735992737356591
+        ],
+        "delta_index_mae": -0.0016651759041939607,
+        "delta_index_mae_ci": [
+          -0.0033389265322203835,
+          -5.06589872214236e-05
+        ],
+        "strong_high_risk": {
+          "baseline_misses": 23,
+          "candidate_misses": 28,
+          "corrected": 2,
+          "delta_miss_rate_ci": [
+            -0.0037331167357130693,
+            0.044181160124368415
+          ],
+          "introduced": 7,
+          "slides": 246
+        },
+        "strong_low_risk": {
+          "baseline_misses": 12,
+          "candidate_misses": 7,
+          "corrected": 5,
+          "delta_miss_rate_ci": [
+            -0.05319148936170213,
+            -0.005617192894356918
+          ],
+          "introduced": 0,
+          "slides": 187
+        }
+      }
+    },
+    "experiment": "E512",
+    "input_provenance": {
+      "e492_fit_sha256": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8",
+      "e492_predictions_sha256": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f",
+      "e492_training_receipt_sha256": "4b6dfbe171eadf86f1527ab4cedbe8d0f283f197a5c6853805264dfb33714eae",
+      "e508_training_attestation_sha256": "c5fdca2ae2c78365fb96fcc4032069cfc6994dd3c1fb8ca860eecfec8799c73b",
+      "e508_training_lock_sha256": "2a37e9abba75c59a791addc60dd5d9689ade364ea21bd800f8eb6ff5182aecd3"
+    },
+    "matched_coverage": {
+      "density_half_margin_cap": {
+        "agreement": 0.918429003021148,
+        "answered": 662,
+        "answered_strong_high_risk": 174,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.5125925925925926,
+        "deferral_fraction_nonnegative": 0.5577689243027888,
+        "deferred_high_risk": 346,
+        "deferred_nonnegative": 420,
+        "missed_strong_high_risk": 2
+      },
+      "density_hard_revert": {
+        "agreement": 0.918429003021148,
+        "answered": 662,
+        "answered_strong_high_risk": 174,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.5125925925925926,
+        "deferral_fraction_nonnegative": 0.5577689243027888,
+        "deferred_high_risk": 346,
+        "deferred_nonnegative": 420,
+        "missed_strong_high_risk": 2
+      },
+      "raw_l2_cm5_alpha100": {
+        "agreement": 0.9003021148036254,
+        "answered": 662,
+        "answered_strong_high_risk": 175,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.49777777777777776,
+        "deferral_fraction_nonnegative": 0.5710491367861886,
+        "deferred_high_risk": 336,
+        "deferred_nonnegative": 430,
+        "missed_strong_high_risk": 2
+      },
+      "stack_l1_optimus_1_cm5": {
+        "agreement": 0.9123867069486404,
+        "answered": 662,
+        "answered_strong_high_risk": 179,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.5125925925925926,
+        "deferral_fraction_nonnegative": 0.5577689243027888,
+        "deferred_high_risk": 346,
+        "deferred_nonnegative": 420,
+        "missed_strong_high_risk": 1
+      },
+      "stack_l1_optimus_1_cm5_mitosis": {
+        "agreement": 0.918429003021148,
+        "answered": 662,
+        "answered_strong_high_risk": 174,
+        "coverage": 0.4635854341736695,
+        "deferral_fraction_high_risk": 0.5125925925925926,
+        "deferral_fraction_nonnegative": 0.5577689243027888,
+        "deferred_high_risk": 346,
+        "deferred_nonnegative": 420,
+        "missed_strong_high_risk": 2
+      }
+    },
+    "normalized_families": 1413,
+    "paired_family_bootstrap_draws": 2000,
+    "paired_family_bootstrap_seed": 20261206,
+    "passes_promotion": false,
+    "promotion_gates": {
+      "auroc_gain_and_positive_ci": false,
+      "lower_mae": true,
+      "matched_coverage_agreement_no_lower": true,
+      "matched_coverage_strong_high_risk_misses_no_higher": false,
+      "no_introduced_strong_high_risk_misses": true,
+      "no_lost_base_high_risk_calls": true
+    },
+    "scope": "original_training_grouped_oof",
+    "test_inputs": [],
+    "training_slides": 1428
+  },
+  "aggregate_sha256": "897506031523baa64af17fac9c50f0d42f56692be1dd33c2de5f18303fc76159",
+  "completion_timestamp_utc": "2026-12-07T12:39:11Z",
+  "creation_timestamp_utc": "2026-12-07T12:39:01Z",
+  "job": "mammaprint-e512-h1-mitosis-risk-cap-20261207",
+  "manifest_sha256": "f855168b6cc11d82f2dade25f6ba31c62d2114e206c92146e4b28fd35a8a0d3e",
+  "verified_kubas_job_uid": "12a6a255-111f-4352-a39d-6dd5b58db669"
+}
