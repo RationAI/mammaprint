@@ -1,0 +1,157 @@
+{
+  "experiment": "E519",
+  "manifest_sha256": "64b9c33a1d4dba5c7f44f75dd3cb5ede4c13de84d042923372ff48ce1e1d26cb",
+  "source_aggregate_file_sha256": "34bcae3fa8c39458a54b4cc3ee3d33b8d1b9011111b1f30b20f6af0a36c6afac",
+  "source_completion_receipt_file_sha256": "acae9ebb14d038a994ecfdebcc4fda6a806526372bafddf5594d9cfb7121e2f1",
+  "completion_receipt": {
+    "completion_time": "2026-12-07T15:34:25Z",
+    "context": "kubas-cluster",
+    "exit_code": 0,
+    "job_name": "mammaprint-e519-l2-cache-lightning-cpu-20261207",
+    "job_uid": "c7fa5934-d00c-4d0b-897e-97ab7d8626a6",
+    "namespace": "rationai-jobs-ns",
+    "pod_name": "mammaprint-e519-l2-cache-lightning-cpu-20261207-lhnjf",
+    "pod_phase": "Succeeded",
+    "reason": "Completed",
+    "start_time": "2026-12-07T15:26:12Z",
+    "status": "Complete"
+  },
+  "aggregate": {
+    "augmented_steps_by_epoch": [
+      44,
+      52
+    ],
+    "best_epoch_zero_based": 1,
+    "best_global_step": 192,
+    "cache_ancestor": "95df11e64bb3de878544b41194b5b40d9e9c2c80",
+    "epochs_per_arm": 2,
+    "experiment": "E519",
+    "fixture": false,
+    "inputs": {
+      "bags": 224,
+      "bytes": 18442700325,
+      "ordered_bag_hashes_sha256": "2b0613334c084c377585a4c3b24fee31dc12c1df60a854528dbe2f3a5ac108bb",
+      "staging_and_verification_seconds": 58.140689441002905
+    },
+    "max_absolute_deltas": {
+      "checkpoint_early_stopping": 0.0,
+      "checkpoint_model": 0.0,
+      "checkpoint_monitor": 0.0,
+      "checkpoint_optimizer": 0.0,
+      "checkpoint_scheduler": 0.0,
+      "final_early_stopping": 0.0,
+      "final_scheduler": 0.0,
+      "sanity_loss": 0.0,
+      "sanity_prediction": 0.0,
+      "train_loss": 0.0,
+      "train_prediction": 0.0,
+      "val_loss": 0.0,
+      "val_prediction": 0.0,
+      "validation_metrics": 0.0
+    },
+    "max_absolute_tolerance": 1e-06,
+    "optimizer_updates_per_arm": 192,
+    "resolved_configuration_parity": true,
+    "runtime": {
+      "lightning": "2.6.1",
+      "mlflow": "3.10.1",
+      "numpy": "2.4.4",
+      "python": "3.12.3",
+      "torch": "2.11.0+cu130"
+    },
+    "sanity_validation_steps_per_arm": 2,
+    "scheduled_validation_steps_per_arm": 64,
+    "seed": 0,
+    "slides": {
+      "train": 96,
+      "val": 32
+    },
+    "source_commit": "fd7175455c5aa068e267bbb4eb36e4c96277fd87",
+    "status": "passed",
+    "target_source": "generated",
+    "test_inputs": [],
+    "timings": {
+      "cached_mean": {
+        "cache_build_seconds_in_fit": {
+          "train": 105.31985042907763,
+          "val": 17.368074589059688
+        },
+        "embedding_reads": {
+          "train": 192,
+          "val": 32
+        },
+        "fit_process_seconds": 151.54770101199392,
+        "loops_seconds": {
+          "sanity": [
+            0.4039598579984158
+          ],
+          "train": [
+            1.5042568020289764,
+            1.4700248109875247
+          ],
+          "val": [
+            0.2313916670391336,
+            0.23003711795900017
+          ]
+        }
+      },
+      "full_bag": {
+        "cache_build_seconds_in_fit": {},
+        "embedding_reads": {
+          "train": 192,
+          "val": 66
+        },
+        "fit_process_seconds": 172.10436808806844,
+        "loops_seconds": {
+          "sanity": [
+            1.982875279034488
+          ],
+          "train": [
+            54.67998927296139,
+            53.211884302902035
+          ],
+          "val": [
+            17.429659240995534,
+            19.868259499082342
+          ]
+        }
+      }
+    }
+  },
+  "timing_summary": {
+    "full_bag": {
+      "scheduled_train_plus_validation_seconds_by_epoch": [
+        72.10964851395693,
+        73.08014380198438
+      ],
+      "scheduled_train_plus_validation_seconds": 145.1897923159413,
+      "loop_seconds_including_sanity": 147.1726675949758,
+      "cache_build_seconds_in_fit": 0.0,
+      "fit_process_seconds": 172.10436808806844,
+      "staging_plus_fit_process_seconds": 230.24505752907135
+    },
+    "cached_mean": {
+      "scheduled_train_plus_validation_seconds_by_epoch": [
+        1.73564846906811,
+        1.7000619289465249
+      ],
+      "scheduled_train_plus_validation_seconds": 3.435710398014635,
+      "loop_seconds_including_sanity": 3.8396702560130507,
+      "cache_build_seconds_in_fit": 122.68792501813732,
+      "fit_process_seconds": 151.54770101199392,
+      "staging_plus_fit_process_seconds": 209.68839045299683
+    },
+    "shared_staging_and_verification_seconds": 58.140689441002905,
+    "scheduled_loop_speedup": 42.2590310288786,
+    "fit_process_speedup": 1.1356448625667215,
+    "staging_plus_fit_process_speedup": 1.0980343596117328,
+    "seconds_saved_per_fit": 20.55666707607452,
+    "kubas_job_elapsed_seconds": 493.0,
+    "definitions": "Fit wall time includes cache construction and the ml.train process overhead. Charge the shared staging and verification time once to either fit. Bootstrap and Hydra preflight are outside these fit and staging intervals. Job elapsed time covers the paired run."
+  },
+  "verification": {
+    "scope": "The exact registered manifest reproduced offline. The successful receipt and aggregate match the registered Job, source ancestry, CPU scope, E517 bag inventory, generated target route and preregistered counts.",
+    "internal_gates": "The pinned harness writes its passing aggregate only after checking ordered slide, view and target traces, generated targets, held-fixed Hydra settings, CPU dtype, validation metrics, scheduler replay, callback counters and checkpoint selection. This settlement verifies the aggregate and gate code. Per-example traces and checkpoint tensors remain in Job-local scratch.",
+    "limits": "This was one raw-first CPU pair on generated targets. Filesystem warming may affect the timing. The result has no GPU, full-cohort throughput or model-effectiveness estimate."
+  }
+}
