@@ -1,0 +1,71 @@
+{
+  "observed_utc": "2026-12-07T22:01:53Z",
+  "scope": "One-time read-only check; provisional minimum logged clean validation loss, checkpoint file not verified",
+  "jobs": {
+    "clean": {
+      "uid": "831d141f-e6a4-421b-9b26-2ce9d19b690b",
+      "active": 1,
+      "name": "mp-l2-cm5-mil-aug-clean-20261207",
+      "ready": 1,
+      "owned_pod_phase": "Running",
+      "owned_pod_ready": true,
+      "owned_pod_restarts": 0
+    },
+    "stain_rotation": {
+      "uid": "67d930db-de91-49a4-9fe3-f9cf5d1f300b",
+      "active": 1,
+      "name": "mp-l2-cm5-mil-aug-stain-rotation-20261207",
+      "ready": 1,
+      "owned_pod_phase": "Running",
+      "owned_pod_ready": true,
+      "owned_pod_restarts": 0
+    }
+  },
+  "fits": [
+    {
+      "arm": "clean",
+      "seed": 0,
+      "run_id": "ee82fe9c2239452ea43d3d0c28558b5b",
+      "status": "RUNNING",
+      "best_logged_step": 45695,
+      "auroc": 0.8046301603317261,
+      "mae": 0.19104115664958954,
+      "mse": 0.05687369778752327
+    },
+    {
+      "arm": "clean",
+      "seed": 1,
+      "run_id": "4301e50396f44048a440dfdf19f3bb4c",
+      "status": "RUNNING",
+      "best_logged_step": 39983,
+      "auroc": 0.816140353679657,
+      "mae": 0.19093160331249237,
+      "mse": 0.05726098269224167
+    },
+    {
+      "arm": "stain_rotation",
+      "seed": 0,
+      "run_id": "4930339d1fef4e2c94b03c66a557c495",
+      "status": "RUNNING",
+      "best_logged_step": 35699,
+      "auroc": 0.7723146677017212,
+      "mae": 0.21834436058998108,
+      "mse": 0.07337973266839981
+    },
+    {
+      "arm": "stain_rotation",
+      "seed": 1,
+      "run_id": "441c5a1018594ca099ee431368a96ca8",
+      "status": "RUNNING",
+      "best_logged_step": 32843,
+      "auroc": 0.8071928024291992,
+      "mae": 0.18966856598854065,
+      "mse": 0.05770574137568474
+    }
+  ],
+  "seed_2": "No run observed for either batch",
+  "validation_note": "Archived clean validation reused for development and checkpoint selection; no held-out test evaluation.",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "pod_status_observed_at": "2026-12-07T22:00:47Z"
+}
