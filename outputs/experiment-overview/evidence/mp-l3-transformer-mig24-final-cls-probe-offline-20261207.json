@@ -1,0 +1,63 @@
+{
+  "scope": {
+    "manifest": "mp-l3-transformer-mig24-final-cls-probe-20261207.json",
+    "sha256": "162aa62d0997a3c6bb40f66b010acb6d877b7062405c8d82fe7cd6988e86eab3",
+    "bytes": 38904,
+    "source": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+    "candidate": "c765b909e943d04f5d9c814d32dd0a2d8eecfe92",
+    "model_overlay_sha256": "06c1a65552688310256062ea84d48827c9a45775911983f96069c8b75b0d7bea",
+    "worker_sha256": "7cbc0f6e2ac1ae19fd8b3c723e7c4f1331416a226eabb7c332bbf48ba2e055c9",
+    "target": "kubas-cluster/rationai-jobs-ns",
+    "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+    "resources": {
+      "requests": {
+        "cpu": "8",
+        "memory": "24Gi",
+        "ephemeral-storage": "40Gi",
+        "nvidia.com/mig-2g.24gb": "1"
+      },
+      "limits": {
+        "cpu": "8",
+        "memory": "24Gi",
+        "nvidia.com/mig-2g.24gb": "1"
+      }
+    },
+    "bounded_gpu_modes": 2,
+    "seconds_per_mode": 360,
+    "termination_grace_seconds_per_mode": 15,
+    "concurrent_gpu_processes": 1,
+    "active_deadline_seconds": 1800,
+    "project_mounts": 0,
+    "raw_bag_inputs": false,
+    "model_data_outputs": false,
+    "runtime_first_block_backend_profiled": false
+  },
+  "verification": {
+    "manifest_sha256": "162aa62d0997a3c6bb40f66b010acb6d877b7062405c8d82fe7cd6988e86eab3",
+    "worker_sha256": "7cbc0f6e2ac1ae19fd8b3c723e7c4f1331416a226eabb7c332bbf48ba2e055c9",
+    "decoded_overlay_matches_candidate_modules": true,
+    "worker_payload_matches": true,
+    "exact_single_gpu_request_no_project_mounts": true,
+    "shell_syntax_passed": true,
+    "fake_receipt_tests_passed": 14,
+    "shell_mock_pair_passed": true,
+    "shell_mock_dense_timeout_still_runs_candidate_and_fails_pair": true,
+    "real_cuda_or_nvml_execution": false,
+    "cluster_calls": false
+  },
+  "reviewed_manifest_sha256": "162aa62d0997a3c6bb40f66b010acb6d877b7062405c8d82fe7cd6988e86eab3",
+  "references": {
+    "worker": "scripts/ml/probe_l3_final_cls_gpu.py",
+    "offline_renderer": "scripts/ml/render_l3_final_cls_gpu_probe.py",
+    "mocked_gate_tests": "tests/test_l3_final_cls_gpu_probe.py",
+    "offline_manifest_tests": "tests/test_render_l3_final_cls_gpu_probe.py"
+  },
+  "runtime_checks": [
+    "Enforce one CUDA-visible H100 NVL MIG 2g.24gb and an exact NVML MIG identity.",
+    "Accept verified direct CUDA child identity. If CUDA reports the parent, require an explicit or uniquely listed profile-matched child and confirm its parent through NVML.",
+    "Require native CUDA allocator counters and independently plausible and stable CUDA and NVML totals.",
+    "Record pre/post training and evaluation samples and periodic per-instance NVML peaks.",
+    "Require two measured receipts with two completed updates, evaluation, finite values, matching runtime and valid telemetry. Apply the 80 percent visible CUDA cap to the candidate corrected allocator and per-instance NVML peaks.",
+    "Record enabled first-block SDPA backend settings. The actual runtime operator is unprofiled."
+  ]
+}
