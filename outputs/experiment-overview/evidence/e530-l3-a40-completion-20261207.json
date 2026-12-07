@@ -1,0 +1,158 @@
+{
+  "experiment": "E530",
+  "scope": "one-full-a40-two-serial-seed0-one-epoch-train-val-operational-only",
+  "status": "completed",
+  "result": "operational_gate_passed",
+  "job": "mammaprint-e530-l3-a40-operational-pilot-20261207",
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job_url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e530-l3-a40-operational-pilot-20261207",
+  "created_at": "2026-12-07T18:54:57Z",
+  "terminal_status_sha256": "f17f3340386fcfd59ddfeefe407be3bf94bff68af4de7bdd672dcafc922de441",
+  "terminal_status": {
+    "job": {
+      "completionTime": "2026-12-07T19:14:02Z",
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-07T19:14:02Z",
+          "reason": "CompletionsReached",
+          "status": "True",
+          "type": "SuccessCriteriaMet"
+        },
+        {
+          "lastTransitionTime": "2026-12-07T19:14:02Z",
+          "reason": "CompletionsReached",
+          "status": "True",
+          "type": "Complete"
+        }
+      ],
+      "succeeded": 1,
+      "uid": "5afe4693-33dd-45df-b999-6c783e4f4ab5"
+    },
+    "pod": {
+      "containers": {
+        "e530-stage": {
+          "exit_code": 0,
+          "finished_at": "2026-12-07T18:58:01Z",
+          "reason": "Completed",
+          "restart_count": 0
+        },
+        "e530-trainer": {
+          "exit_code": 0,
+          "finished_at": "2026-12-07T19:13:58Z",
+          "reason": "Completed",
+          "restart_count": 0
+        }
+      },
+      "empty_dirs": {
+        "scratch": {},
+        "shm": {
+          "medium": "Memory",
+          "sizeLimit": "8Gi"
+        }
+      },
+      "owner_uid": "5afe4693-33dd-45df-b999-6c783e4f4ab5",
+      "phase": "Succeeded",
+      "resources": {
+        "e530-stage": {
+          "limits": {
+            "cpu": "8",
+            "memory": "32Gi"
+          },
+          "requests": {
+            "cpu": "8",
+            "ephemeral-storage": "96Gi",
+            "memory": "32Gi"
+          }
+        },
+        "e530-trainer": {
+          "limits": {
+            "cpu": "8",
+            "memory": "48Gi",
+            "nvidia.com/gpu": "1"
+          },
+          "requests": {
+            "cpu": "8",
+            "ephemeral-storage": "96Gi",
+            "memory": "48Gi",
+            "nvidia.com/gpu": "1"
+          }
+        }
+      },
+      "uid": "d8c22ec2-aa43-4c4d-ba94-a0d53112a8a7"
+    }
+  },
+  "preregistration_commit": "509462439ec7e1f41aea06ab97b8422350240b42",
+  "approved_manifest_commit": "78e79dc2097a7afb1e9926f3f4836191bda54170",
+  "launch_record_commit": "8cdec10a3ff820e25e54b8a1623e8d7f0522e9cf",
+  "stage_record_commit": "38afde7c2364c92e3fff64b1d60e97a6f0490d5c",
+  "published_model_base": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+  "e524_cls_overlay_source": "c765b909e943d04f5d9c814d32dd0a2d8eecfe92",
+  "embedded_payload_sha256": "9303b4983b6c4cd5632a86ade955d420f5dfc50d5b3e9481143aba38d3310278",
+  "verified_artifacts": {
+    "preregistration": {
+      "file": "e530-l3-a40-pilot-preregistration.md",
+      "sha256": "91cdc7d30b5c532b1a8ebc4ce2f2b0c55390b0353b93ab801385b7c3cd528e8f"
+    },
+    "scope": {
+      "file": "e530-l3-a40-pilot-scope-20261207.json",
+      "sha256": "a0aa6ff447acd2d69cedf5a45fbd10531e76aa3982851d1cfd82fc60f35234af"
+    },
+    "manifest": {
+      "file": "e530-l3-a40-pilot.job.json",
+      "sha256": "f0800f360bfb32e826520cf8e986d17e2f4c3b7330c0adb2347a90557cb89e2d"
+    },
+    "launch": {
+      "file": "e530-l3-a40-launch-20261207.json",
+      "sha256": "c9ca7a0e1c2d058f379d3d37846adb9ea3fa7d822dd149355b07f673dbd69a33"
+    },
+    "stage": {
+      "file": "e530-l3-a40-stage-20261207.json",
+      "sha256": "87e284853b275e984727e759a2ac87dede0da47480563a938a970cf704f0b9a8"
+    }
+  },
+  "raw_stage_stdout_aggregate_sha256": "47d4b1c76b5098cc0d8991049d36a29c977bf1ff9d23ee77250f14dfab796731",
+  "arms_aggregate": {
+    "file": "e530-l3-a40-arms-20261207.json",
+    "sha256": "6c4deec2917950131c562d0969008439f8db029e27d98e8b165f62fea2af3d72",
+    "bytes": 3506
+  },
+  "cuda_visible_bytes": 47696969728,
+  "cuda_visible_gib": 44.4212646484375,
+  "memory_gate_max_percent": 80,
+  "staged_bytes": 48687409957,
+  "init_cgroup_memory_peak_gib": 32.00374221801758,
+  "serial_arm_measurements": {
+    "pe-point-one": {
+      "optimizer_steps_verified_by_worker": 1429,
+      "validation_batches": 305,
+      "training_epoch_seconds": 379.3179343499942,
+      "validation_epoch_seconds": 64.1866670739837,
+      "fit_process_seconds": 456.9584673339268,
+      "checkpoint_verification_seconds": 1.4677758800098673,
+      "cuda_corrected_reserved_peak_percent_of_visible": 21.63718504310262,
+      "sampled_nvml_peak_percent_of_visible": 23.058733329852515,
+      "sampled_host_memory_peak_gib": 40.65241241455078,
+      "sampled_host_peak_percent_of_configured_limit": 84.69252586364746
+    },
+    "pe-zero": {
+      "optimizer_steps_verified_by_worker": 1429,
+      "validation_batches": 305,
+      "training_epoch_seconds": 357.23544393095654,
+      "validation_epoch_seconds": 61.24928062106483,
+      "fit_process_seconds": 432.67895312502515,
+      "checkpoint_verification_seconds": 1.5727889169938862,
+      "cuda_corrected_reserved_peak_percent_of_visible": 21.63718504310262,
+      "sampled_nvml_peak_percent_of_visible": 23.058733329852515,
+      "sampled_host_memory_peak_gib": 23.425975799560547,
+      "sampled_host_peak_percent_of_configured_limit": 48.80411624908447
+    }
+  },
+  "checkpoint_verification": "Selected scratch checkpoint per arm, verified size and SHA-256 after fit. No checkpoint deserialization or replay was performed.",
+  "scope_limits": [
+    "Single seed and one epoch per arm on reused validation.",
+    "Host peaks are sampled, arm order was fixed, and staging used an unnormalized cgroup counter near the configured limit. These measurements do not establish host RAM margin.",
+    "GPU backend flags denote enabled settings. No selected attention operator was profiled.",
+    "The result establishes operational completion for the fixed pilot and does not establish a positional-encoding effect or a six-fit schedule."
+  ]
+}
