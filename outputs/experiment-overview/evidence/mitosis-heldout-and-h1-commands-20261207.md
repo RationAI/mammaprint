@@ -6,10 +6,12 @@ The H1 compact pooling Job runs the same four arms and three seeds on one MIG 1g
 
 After approval for the exact H1 manifest, use the existing digest-checked submitter from a shell configured for Kubas.
 
+The manifest omits explicit ephemeral-storage requests and limits and the Job deadline. Its pod-local scratch volume stages embeddings.
+
 ```bash
 python3 scripts/ml/submit_compact_transformer_mil_job.py --h1-cm5 \
   outputs/experiment-overview/evidence/mp-h1-l1-cm5-compact-transformer-20261207.json \
-  --approved-sha256 54ad579c63a47761d0a8b16b77ca9421818b5bd58bc815a3c07b93e2997e8c70
+  --approved-sha256 c00d8c697cbf2c82689be212c72cee4460a9f16cee6d748b7e8a3b7b9f3e9a9d
 ```
 
 ## Detector submissions

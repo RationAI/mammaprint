@@ -163,13 +163,13 @@ def render(source: str, *, h1_cm5: bool = False, mig10: bool = False) -> dict[st
         memory="48Gi",
         shm="8Gi",
         scratch_size="176Gi",
-        ephemeral_storage="192Gi",
+        ephemeral_storage=None if mig10 else "192Gi",
         output_root=H1_OUTPUT if h1_cm5 else OUTPUT,
         username="kissmi",
         experiment=EXPERIMENT,
         max_parallel=MAX_PARALLEL,
         threads_per_fit=2,
-        active_deadline_seconds=432000,
+        active_deadline_seconds=None if mig10 else 432000,
     )
     common = [
         f"data/embedded={card}",

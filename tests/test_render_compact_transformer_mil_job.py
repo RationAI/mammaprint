@@ -140,12 +140,17 @@ def test_renders_twelve_fits_and_only_train_validation_sources(committed_source)
         assert f'test "$(git hash-object {path})" = {digest}' in command
 
 
-def test_h1_uses_only_published_l1_train_and_validation(committed_source):
+@pytest.mark.parametrize("mig10", [False, True])
+def test_h1_uses_only_published_l1_train_and_validation(committed_source, mig10):
     _, _, source = committed_source
-    job = renderer.render(source, h1_cm5=True)
+    job = renderer.render(source, h1_cm5=True, mig10=mig10)
     assert job["metadata"]["name"] == renderer.H1_JOB_NAME
     container = job["spec"]["template"]["spec"]["containers"][0]
-    assert container["resources"]["limits"]["nvidia.com/mig-2g.24gb"] == 1
+    gpu = "mig-1g.10gb" if mig10 else "mig-2g.24gb"
+    assert container["resources"]["limits"][f"nvidia.com/{gpu}"] == 1
+    for resources in container["resources"].values():
+        assert ("ephemeral-storage" in resources) is not mig10
+    assert ("activeDeadlineSeconds" in job["spec"]) is not mig10
     assert container["args"][4] == renderer.H1_OUTPUT
     assert tuple(container["args"][7:]) == renderer.H1_SPLIT_URIS
     spec = json.loads(container["args"][3])
