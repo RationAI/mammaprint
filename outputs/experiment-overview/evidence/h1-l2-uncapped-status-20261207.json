@@ -1,0 +1,90 @@
+{
+  "experiment_id": "OPTIMUS-L2-TISSUE-UNCAPPED",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "observed_at": "2026-12-07T12:32:55Z",
+  "expected_slides": 2042,
+  "complete_slide_parquets_by_shard": [138, 138, 135, 134],
+  "completed_shard_receipts": 0,
+  "encoder_metadata": {
+    "dataset": "mlflow-artifacts:/3/c65f9ba257da4595837750ede54d4f25/artifacts/mou_2_224_tissue",
+    "encoder": "h_optimus_1",
+    "encoder_revision": "73eae5560d9850d978f7289a1585a91a90dd7cf1",
+    "feature_dim": 1536,
+    "precision": "fp32",
+    "sha256": "dd5fdd265b2cfe616ba427843a1cdbd05aa6735c08eb62c56935296ad125b066"
+  },
+  "runtime": {
+    "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+    "source_commit": "e7b1827ce5c8b2e52173baacdd161ba0c72ad6ba",
+    "worker_overlay_sha256": "f0f03029e243a3d5d617542732c6ba400f583bcf9d4379b464878b7492e3e955",
+    "gpu_per_job": "1 NVIDIA A40",
+    "cpu_per_job": 24
+  },
+  "shards": [
+    {
+      "shard": 0,
+      "job": "mammaprint-h1-l2-tissue-uncapped-a40-s0",
+      "job_uid": "0037866f-6cff-430b-920e-0ab554c96024",
+      "pod_uid": "daadfc0b-9f9f-4205-8843-dc4da96c157e",
+      "pod_phase": "Running",
+      "active": 1,
+      "ready": 1,
+      "mlflow_run_id": "12dcfbaa097b4683a216b85e3c766f3e",
+      "mlflow_status": "RUNNING"
+    },
+    {
+      "shard": 1,
+      "job": "mammaprint-h1-l2-tissue-uncapped-a40-s1",
+      "job_uid": "17155ca6-b641-470e-bc3a-65c8c6ee4462",
+      "pod_uid": "90b451cc-4476-41d5-be05-1bf1b021c10f",
+      "pod_phase": "Running",
+      "active": 1,
+      "ready": 1,
+      "mlflow_run_id": "333a35816d944786bc89bf5a3f9b2da0",
+      "mlflow_status": "RUNNING"
+    },
+    {
+      "shard": 2,
+      "job": "mammaprint-h1-l2-tissue-uncapped-a40-s2",
+      "job_uid": "1d0c3d8f-cd4c-4a89-aed8-f66addabd3db",
+      "pod_uid": "784c568a-8e95-4011-a7f3-b24288fdc287",
+      "pod_phase": "Running",
+      "active": 1,
+      "ready": 1,
+      "mlflow_run_id": "1ae743730ee44e2596c0576f28a193bd",
+      "mlflow_status": "RUNNING"
+    },
+    {
+      "shard": 3,
+      "job": "mammaprint-h1-l2-tissue-uncapped-a40-s3-r1",
+      "job_uid": "14e98dd1-bb22-44cb-be80-5ec63d37da3b",
+      "created_at": "2026-12-07T10:57:10Z",
+      "pod_uid": "a8eb8c22-a610-46ff-8211-fb3c7fa1f442",
+      "pod_phase": "Running",
+      "active": 1,
+      "ready": 1,
+      "memory": "96Gi",
+      "batch_size": 128,
+      "workers": 8,
+      "mlflow_run_id": "86e7d4fe87a845c2a83ada26a0e8e42c",
+      "mlflow_start_time": "2026-12-07T10:57:53.685Z",
+      "mlflow_observed_at": "2026-12-07T12:33:52Z",
+      "mlflow_status": "RUNNING"
+    }
+  ],
+  "superseded_shard_3": {
+    "job": "mammaprint-h1-l2-tissue-uncapped-a40-s3",
+    "job_uid": "c4a66e46-b5b6-41c9-ab8d-bff72f428307",
+    "job_failure_reason": "BackoffLimitExceeded",
+    "pod_uid": "bdf9bcc1-734f-4ec4-abcb-e1ded8578380",
+    "pod_reason": "OOMKilled",
+    "exit_code": 137,
+    "terminated_at": "2026-12-07T10:47:28Z",
+    "memory": "64Gi",
+    "batch_size": 256,
+    "workers": 16,
+    "mlflow_run_id": "a8a400205e444d82bf878e1bc7472790",
+    "mlflow_status": "RUNNING"
+  }
+}

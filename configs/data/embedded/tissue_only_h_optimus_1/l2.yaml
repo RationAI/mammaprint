@@ -1,0 +1,14 @@
+# @package dataset.levels.2
+# H-optimus-1 embeddings of every tile in the frozen L2 tissue selection.
+# Encoder revision 73eae5560d9850d978f7289a1585a91a90dd7cf1, FP32, 1,536 features.
+# Tile count is uncapped. The whole archive and split publications are pending.
+defaults:
+  - /data/levels/l2@_here_
+  - _self_
+
+name: l2_tissue_only_h_optimus_1_embed
+uris:
+  all: "mlflow-artifacts:/3/<run_id>/artifacts/embeddings"
+  train: "mlflow-artifacts:/3/<run_id>/artifacts/l2_tissue_only_h_optimus_1_embed_train"
+  val: "mlflow-artifacts:/3/<run_id>/artifacts/l2_tissue_only_h_optimus_1_embed_val"
+  test: "mlflow-artifacts:/3/<run_id>/artifacts/l2_tissue_only_h_optimus_1_embed_test"
