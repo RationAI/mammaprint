@@ -1,0 +1,12 @@
+{
+  "status": "verified_staged_metadata",
+  "staged_bytes": 48687409957,
+  "checkout_install_seconds": 24,
+  "listing_seconds": 1.4068417629459873,
+  "download_seconds": 156.30408866901416,
+  "projection_footer_seconds": 0.6346187649760395,
+  "stage_worker_seconds": 158.34554935700726,
+  "init_host_cpu_seconds": 162.356407,
+  "init_cgroup_memory_peak_bytes": 34363756544,
+  "whole_file_fingerprints_sha256": "ed267dc7a8a060b47aab713a179bcecb5a898a778b47603860375b63c1d0b41d"
+}
