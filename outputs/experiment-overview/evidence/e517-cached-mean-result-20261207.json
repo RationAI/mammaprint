@@ -1,0 +1,141 @@
+{
+  "job": "mammaprint-e517-l2-cached-mean-20261207",
+  "job_uid": "af00daa3-d7f9-4359-a4c7-e3d6bbc831df",
+  "pod": "mammaprint-e517-l2-cached-mean-20261207-r495l",
+  "pod_uid": "5b5ddb45-772a-4118-97d3-f1b2ec7c0123",
+  "namespace": "rationai-jobs-ns",
+  "completed_at_utc": "2026-12-07T14:50:13Z",
+  "kubas_condition": "Complete",
+  "container_exit_code": 0,
+  "manifest_sha256": "b79d4cbcbf92c102d5c75ab8e2961e0f76c7b515edf691bd8ff7e43492ed77e6",
+  "aggregate_stdout_line_sha256_without_newline": "6e64386abb89b6a028c8dd3df00a2bcc26bb0b5cf01c9e5db12c27343b2a7e41",
+  "paired_timing_summary": {
+    "clean": {
+      "median_full_bag_seconds": 67.6697517709108,
+      "median_cached_mean_seconds": 0.06210492399986833,
+      "ratio_of_medians": 1089.6036483524924,
+      "max_prediction_abs_delta": 0.0,
+      "max_loss_abs_delta": 0.0
+    },
+    "clean_or_augmented": {
+      "median_full_bag_seconds": 68.5587177699781,
+      "median_cached_mean_seconds": 0.06330432399408892,
+      "ratio_of_medians": 1083.0021307293293,
+      "max_prediction_abs_delta": 0.0,
+      "max_loss_abs_delta": 0.0
+    }
+  },
+  "aggregate": {
+    "epochs_per_fit": 1,
+    "experiment": "E517",
+    "ordered_bag_hashes_sha256": "2b0613334c084c377585a4c3b24fee31dc12c1df60a854528dbe2f3a5ac108bb",
+    "parity_max_abs_tolerance": 1e-06,
+    "scope": "paired_cpu_train_and_archived_validation_loop_pilot",
+    "shared_cache_build_seconds": 128.73270051099826,
+    "shared_cache_bytes": 2293760,
+    "slides": {
+      "train": 96,
+      "val": 32
+    },
+    "staged_bags": 224,
+    "staged_bytes": 18442700325,
+    "staging_and_coordinate_verification_seconds": 55.66197637107689,
+    "test_inputs": [],
+    "timings": {
+      "clean": [
+        {
+          "augmented_steps": 0,
+          "cached_mean": {
+            "data_seconds": 0.00018941424787044525,
+            "total_seconds": 0.06452084507327527,
+            "train_seconds": 0.06249168608337641,
+            "validation_seconds": 0.0020291589898988605
+          },
+          "full_bag": {
+            "data_seconds": 68.97182017704472,
+            "total_seconds": 69.13967658590991,
+            "train_seconds": 51.94323652097955,
+            "validation_seconds": 17.196440064930357
+          },
+          "max_loss_abs_delta": 0.0,
+          "max_prediction_abs_delta": 0.0,
+          "seed": 0,
+          "timing_order": [
+            "full_bag",
+            "cached_mean"
+          ]
+        },
+        {
+          "augmented_steps": 0,
+          "cached_mean": {
+            "data_seconds": 0.00012719433289021254,
+            "total_seconds": 0.0596890029264614,
+            "train_seconds": 0.057909259921871126,
+            "validation_seconds": 0.001779743004590273
+          },
+          "full_bag": {
+            "data_seconds": 66.07931691920385,
+            "total_seconds": 66.1998269559117,
+            "train_seconds": 49.10430650890339,
+            "validation_seconds": 17.09552044700831
+          },
+          "max_loss_abs_delta": 0.0,
+          "max_prediction_abs_delta": 0.0,
+          "seed": 1,
+          "timing_order": [
+            "cached_mean",
+            "full_bag"
+          ]
+        }
+      ],
+      "clean_or_augmented": [
+        {
+          "augmented_steps": 44,
+          "cached_mean": {
+            "data_seconds": 0.0004641972482204437,
+            "total_seconds": 0.06550780299585313,
+            "train_seconds": 0.06339137197937816,
+            "validation_seconds": 0.0021164310164749622
+          },
+          "full_bag": {
+            "data_seconds": 68.63883308763616,
+            "total_seconds": 68.75936357292812,
+            "train_seconds": 51.500650246976875,
+            "validation_seconds": 17.25871332595125
+          },
+          "max_loss_abs_delta": 0.0,
+          "max_prediction_abs_delta": 0.0,
+          "seed": 0,
+          "timing_order": [
+            "full_bag",
+            "cached_mean"
+          ]
+        },
+        {
+          "augmented_steps": 44,
+          "cached_mean": {
+            "data_seconds": 0.00015178823377937078,
+            "total_seconds": 0.06110084499232471,
+            "train_seconds": 0.059105720021761954,
+            "validation_seconds": 0.001995124970562756
+          },
+          "full_bag": {
+            "data_seconds": 68.23526024864987,
+            "total_seconds": 68.35807196702808,
+            "train_seconds": 51.13928726303857,
+            "validation_seconds": 17.218784703989513
+          },
+          "max_loss_abs_delta": 0.0,
+          "max_prediction_abs_delta": 0.0,
+          "seed": 1,
+          "timing_order": [
+            "cached_mean",
+            "full_bag"
+          ]
+        }
+      ]
+    },
+    "torch_threads": 2,
+    "torch_version": "2.11.0+cpu"
+  }
+}
