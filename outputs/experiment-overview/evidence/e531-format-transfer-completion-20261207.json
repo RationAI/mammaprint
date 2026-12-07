@@ -1,0 +1,101 @@
+{
+  "experiment": "E531",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e531-format-transfer-20261207",
+  "job_uid": "90006bde-e873-4673-b9c3-cccfb5cc53f4",
+  "pod": "mammaprint-e531-format-transfer-20261207-8v62v",
+  "pod_uid": "ea7d6fe2-5433-4c33-aeb0-3c9b7a173930",
+  "pod_controller_owner_uid": "90006bde-e873-4673-b9c3-cccfb5cc53f4",
+  "pod_ownership_source": "Terminal observer verified the pod controller owner against the exact submitted Job UID.",
+  "job_start_timestamp_utc": "2026-12-07T17:55:00Z",
+  "job_completion_timestamp_utc": "2026-12-07T17:55:20Z",
+  "job_elapsed_seconds": 20,
+  "job_state": "Complete",
+  "succeeded_pods": 1,
+  "pod_phase": "Succeeded",
+  "container_started_at_utc": "2026-12-07T17:55:02Z",
+  "container_finished_at_utc": "2026-12-07T17:55:16Z",
+  "container_elapsed_seconds": 14,
+  "container_exit_code": 0,
+  "container_restarts": 0,
+  "manifest_sha256": "d00586306cfe32425a4f48cf1a5a905a41544868ebaff02ba0f46100f2251dd6",
+  "source_payload_sha256": "04a1d5b5ada61f7e7921bd23a50ec68f00bcff3fd76c0fc93623a340c679cbc2",
+  "observer_terminal_status_sha256": "76d8b7c7db1ccd8f31caf94a3403432519263c0a7651fe8e7e9bed9d1fc89b3f",
+  "aggregate": {
+    "path": "e531-format-transfer-aggregate-20261207.json",
+    "sha256": "2c47f76769c664b8707c763ee2cd4c5958c02798d3622759f1d4b7140ef0ff3b",
+    "bytes": 12078,
+    "scope": "original_training_mrxs_family_purged_fit_to_all_tiff",
+    "fit_mrxs_rows": 1198,
+    "fit_mrxs_families": 1183,
+    "held_tiff_rows": 230,
+    "held_tiff_families": 230,
+    "matched_answers": 106,
+    "mrxs_and_tiff_ordered_index_sha256": {
+      "fit": "3ee8b39c0ce7e8b9aeec4a48ffb6b1a99d5ed8649f2d3190aaac5d06c0c39fe0",
+      "held": "dee71dd73fa942d76f3c9fa0485e5db401b80ee6d1a6a5109161a8a64b7e20a9"
+    },
+    "archive_feature_values_decoded": [],
+    "test_inputs": [],
+    "detector_inputs": [],
+    "raw_bag_inputs": [],
+    "source_witness_sha256": {
+      "e492_fit": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8",
+      "e492_lock": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005",
+      "e492_raw_l2": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f",
+      "e492_receipt": "4b6dfbe171eadf86f1527ab4cedbe8d0f283f197a5c6853805264dfb33714eae",
+      "e503_witness": "c5fdca2ae2c78365fb96fcc4032069cfc6994dd3c1fb8ca860eecfec8799c73b",
+      "e508_lock": "2a37e9abba75c59a791addc60dd5d9689ade364ea21bd800f8eb6ff5182aecd3"
+    },
+    "reference_parity": {
+      "e492_e503_grouped_rowwise": {
+        "atol": 1e-10,
+        "max_absolute_difference": {
+          "raw_h1_l1_cm5_normalized_alpha1": 9.50350909079134e-14,
+          "raw_l2_cm5_alpha100": 0.0
+        }
+      },
+      "e499_original_exclusive_correct": {
+        "high_risk": {
+          "h1_only": 29,
+          "virchow2_only": 31
+        },
+        "low_risk": {
+          "h1_only": 44,
+          "virchow2_only": 27
+        }
+      },
+      "e90_grouped_expected_metrics": {
+        "raw_h1_l1_cm5_normalized_alpha1": {
+          "auroc": 0.8579548472775564,
+          "index_mae": 0.16015360937128872,
+          "strong_false_highs": 24,
+          "strong_false_lows": 13,
+          "wrong_signs": 333
+        },
+        "virchow2_l1_cm5_normalized_alpha1": {
+          "auroc": 0.8417687275589002,
+          "index_mae": 0.16824353798128938,
+          "wrong_signs": 348
+        }
+      },
+      "e90_grouped_max_absolute_delta": {
+        "raw_h1_l1_cm5_normalized_alpha1": 2.7755575615628914e-17,
+        "virchow2_l1_cm5_normalized_alpha1": 0.0
+      }
+    },
+    "paired_family_bootstrap_draw_sha256": "6fcbcbc85554f72572ceaf77b50e9ca7798a80e87df392329274860e98d2bbba",
+    "internal_transport_gates": {
+      "auroc_gain_and_positive_paired_lower": false,
+      "nonworse_mae_paired_upper": false,
+      "zero_cutoff_no_net_strong_high_risk_increase": true,
+      "matched_coverage_no_net_strong_high_risk_increase": true
+    },
+    "passes_internal_transport_gates": false
+  },
+  "sanitized_source_provenance_note": {
+    "path": "e531-format-provenance.md",
+    "sha256": "826d7781216c7aa10b64d74d5b2580aa215ec57de097d8ef19ec7ef3eb6c704b"
+  }
+}
