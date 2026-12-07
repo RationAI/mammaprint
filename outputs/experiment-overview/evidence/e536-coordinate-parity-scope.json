@@ -1,0 +1,124 @@
+{
+  "experiment": "E536",
+  "status": "planned",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e536-coordinate-parity-20261207",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "manifest_sha256": "278af2df8507dd4997c53548f573080e933b2f0f21f6a75f7ff6163348a26592",
+  "manifest_bytes": 195900,
+  "payload_sha256": "ed272afcec5650d15b73cb967b4042420ea2a57678835e5b273d116bfb99bbca",
+  "worker_sha256": "5de1e10416cf1a1e7b530757a42feec8c22abd557fd586cce2e07165dcf3ebe5",
+  "compiler_commit": "63d31f59755197afd2f3bd650b97aab2bfbf6561",
+  "compiler_sha256": "45448033707f065d03db1f97f5f5404c075137b6cd1ab46a06afb5455768d11c",
+  "resources": {
+    "requests": {
+      "cpu": "2",
+      "memory": "4Gi",
+      "ephemeral-storage": "2Gi"
+    },
+    "limits": {
+      "cpu": "2",
+      "memory": "4Gi"
+    }
+  },
+  "active_deadline_seconds": 1200,
+  "backoff_limit": 0,
+  "mounts": [
+    {
+      "name": "results",
+      "mountPath": "/inputs/roster.csv",
+      "subPath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/data_mapping.csv",
+      "subPath": "mammaprint/data_mapping.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/membership/manifest.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e180-input/membership/manifest.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/inputs/membership/membership.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e180-input/membership/membership.npz",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/scratch"
+    }
+  ],
+  "volumes": [
+    {
+      "name": "results",
+      "persistentVolumeClaim": {
+        "claimName": "projects-rw",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "scratch",
+      "emptyDir": {}
+    }
+  ],
+  "aggregate_output": "/scratch/e536-coordinate-parity.json",
+  "protected_input_pins": {
+    "roster_sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+    "mapping_sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+    "e180_manifest_sha256": "7cc8a26d2711bb336caa1b1fe8eb5855dfb725d8b201d5b2391cf44acba43f2b",
+    "e180_membership_raw_sha256_and_bytes": "from the exact E180 manifest at runtime",
+    "e180_current_mountability_verified": false,
+    "owner_mode_checks_roles": [
+      "membership_manifest",
+      "membership_packet"
+    ]
+  },
+  "internal_tiler_transfer": {
+    "method": "GET",
+    "host": "mlflow-s3.rationai-mlflow",
+    "root": "/api/2.0/mlflow-artifacts/artifacts/3/698ec2dcda3a4b7aa57b250dbbbfaec0/artifacts/mou_2_224_cancer_mask",
+    "files": {
+      "slides.parquet": {
+        "bytes": 171598,
+        "sha256": "cf047512a9775b69d67c61b8b5256e5297fa855dfdb3adc9ac27f8a6534af46d"
+      },
+      "tiles.parquet": {
+        "bytes": 67490364,
+        "sha256": "7bd55001d46782e8a9e63c5a1eb430257bce7c1f60a29a1ce1f7aa74d5de1c02"
+      }
+    },
+    "complete_mixed_split_physical_objects": true,
+    "max_requests": 2,
+    "socket_inactivity_seconds": 15,
+    "monotonic_budget_checked_between_reads_seconds": 240,
+    "redirects_allowed": false,
+    "credential_sources": [],
+    "allowed_framing": [
+      "one exact Content-Length with no Transfer-Encoding",
+      "one Transfer-Encoding: chunked with no Content-Length"
+    ],
+    "max_verified_or_written_body_bytes": 67661962,
+    "chunked_eof_sentinel_decoded_bytes_per_object": 1,
+    "overrun_bytes_written": 0
+  },
+  "expected_parity": {
+    "original_training_bags": 1428,
+    "exact_per_bag_digests": 1428,
+    "training_coordinate_rows": 11436024
+  },
+  "h1_l2_inputs": [],
+  "embedding_inputs": [],
+  "image_or_mask_inputs": [],
+  "assay_values_decoded": [],
+  "nontraining_coordinates_materialized": [],
+  "project_writes": [],
+  "protected_prechecks_before_tiler_gets": true,
+  "standard_dependency_bootstrap_may_precede_prechecks": true,
+  "retain_packet_after_verified_success": false
+}
