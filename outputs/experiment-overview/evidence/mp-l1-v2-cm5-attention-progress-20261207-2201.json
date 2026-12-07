@@ -1,0 +1,66 @@
+{
+  "status_observed_at_utc": "2026-12-07T22:01:53Z",
+  "job": "mp-l1-queued-mig20-a-20261207",
+  "job_uid": "1533c817-67c9-4801-b8a9-7a895de82cd7",
+  "scope": "Virchow2 CM5 gated-attention validation, 304 reused validation bags. Seed 2 was still running.",
+  "selection": "Downloaded best checkpoint monitors valid/loss in min mode. Its best score equals the minimum logged validation loss and valid/mse at the selected metric step. Metric step is checkpoint global_step minus one.",
+  "fits": [
+    {
+      "seed": 0,
+      "status": "FINISHED",
+      "run_id": "303636a0de0b46d2a69ec3da8ce8c9a0",
+      "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/303636a0de0b46d2a69ec3da8ce8c9a0",
+      "checkpoint_verified": true,
+      "epoch": 22,
+      "metric_step": 32843,
+      "valid_auroc": 0.828649640083313,
+      "valid_mae": 0.18976128101348877,
+      "valid_mse": 0.055454153567552567
+    },
+    {
+      "seed": 1,
+      "status": "FINISHED",
+      "run_id": "45a872096ba34cd3b120bf2c3b7d0c26",
+      "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/45a872096ba34cd3b120bf2c3b7d0c26",
+      "checkpoint_verified": true,
+      "epoch": 29,
+      "metric_step": 42839,
+      "valid_auroc": 0.8364244699478149,
+      "valid_mae": 0.18828046321868896,
+      "valid_mse": 0.053886543959379196
+    },
+    {
+      "seed": 2,
+      "status": "RUNNING",
+      "run_id": "ff31174685294d6190014af20dd26829",
+      "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/ff31174685294d6190014af20dd26829",
+      "checkpoint_verified_at_snapshot": true,
+      "provisional": true,
+      "epoch": 7,
+      "metric_step": 11423,
+      "valid_auroc": 0.7669287323951721,
+      "valid_mae": 0.20616017282009125,
+      "valid_mse": 0.06718806177377701
+    }
+  ],
+  "completed_seed_mean": {
+    "seed_count": 2,
+    "valid_auroc": 0.832537055015564,
+    "valid_mae": 0.18902087211608887,
+    "valid_mse": 0.05467034876346588
+  },
+  "other_jobs": {
+    "tissue_attention": "Succeeded",
+    "tissue_mean": "Suspended"
+  },
+  "absent_fields": [],
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "pod_status_observed_at_utc": "2026-12-07T22:00:47Z",
+  "job_active": 1,
+  "job_ready": 1,
+  "owned_pod_phase": "Running",
+  "owned_pod_ready": true,
+  "owned_pod_restarts": 0,
+  "tissue_attention_job_finished_at_utc": "2026-12-07T16:02:26Z"
+}
