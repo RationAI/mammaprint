@@ -1,0 +1,132 @@
+{
+  "experiment": "E528",
+  "status": "planned",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e528-accession-attribution-20261207",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "manifest_sha256": "7bf1763fe0abb2fecda03c9fac659cdda14fa8704566c0415aa3f3f59456c5e1",
+  "manifest_bytes": 172849,
+  "payload_sha256": "00f00d64661c54e3e580e3695c607f859abd51f80d074867f3b20e7712e33b19",
+  "resources": {
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    },
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    }
+  },
+  "active_deadline_seconds": 3600,
+  "backoff_limit": 0,
+  "mounts": [
+    {
+      "name": "results",
+      "mountPath": "/fit-input/roster.csv",
+      "subPath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/fit-input/data_mapping.csv",
+      "subPath": "mammaprint/data_mapping.csv",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/fit-input/l2-pooled.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261204/l2/pooled.npz",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/fit-input/l1-pooled.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/pooled.npz",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/fit-input/l1-manifest.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/manifest.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/e492-fit/manifest.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/manifest.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/e492-fit/training-input-receipt.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/training-input-receipt.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/e492-fit/predictions.private.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/predictions.private.npz",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/witness/fit-lock.json",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-next-research/e508-fit/inputs/fit-lock.json",
+      "readOnly": true
+    },
+    {
+      "name": "results",
+      "mountPath": "/witness/e503-training.npz",
+      "subPath": "mammaprint/magnification-mask-screen/20261206-next-research/e508-fit/inputs/e503-training.npz",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/scratch"
+    }
+  ],
+  "volumes": [
+    {
+      "name": "results",
+      "persistentVolumeClaim": {
+        "claimName": "projects-rw",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "scratch",
+      "emptyDir": {
+        "sizeLimit": "4Gi"
+      }
+    }
+  ],
+  "aggregate_output": "/scratch/mammaprint-e528-accession-attribution-20261207.json",
+  "internal_mlflow_reads": [],
+  "detector_inputs": [],
+  "raw_bag_inputs": [],
+  "archive_feature_values_decoded": [],
+  "test_inputs": [],
+  "e526_reference_aggregate_sha256": "c2b0eef9618e9bc5c092ecf82c0d5c5eeec0e2991d89b7d6d8226309217fef2e",
+  "e492_source_lock_sha256": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005",
+  "e492_fit_sha256": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8",
+  "e492_training_receipt_sha256": "4b6dfbe171eadf86f1527ab4cedbe8d0f283f197a5c6853805264dfb33714eae",
+  "e492_predictions_sha256": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f",
+  "e508_fit_lock_sha256": "2a37e9abba75c59a791addc60dd5d9689ade364ea21bd800f8eb6ff5182aecd3",
+  "e503_witness_sha256": "c5fdca2ae2c78365fb96fcc4032069cfc6994dd3c1fb8ca860eecfec8799c73b",
+  "e526_split_sha256": "b2649bb479a53e777020b2e814c3f3264897abd40a6101da4ed964409c0312c5",
+  "original_grouped_replay_score_tolerance": 1e-10,
+  "per_replicate_telescoping_tolerance": 1e-14,
+  "decoded_forward_fit_years": [
+    2023,
+    2024
+  ],
+  "decoded_forward_assessment_years": [
+    2025
+  ],
+  "decoded_original_grouped_replay_only_years": [
+    2026
+  ]
+}
