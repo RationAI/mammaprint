@@ -1,0 +1,59 @@
+{
+  "experiment": "E526",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e526-accession-transfer-20261207",
+  "job_uid": "e1a80174-de76-4510-b804-27a84dd43017",
+  "pod": "mammaprint-e526-accession-transfer-20261207-xnthh",
+  "pod_uid": "a08c2e24-4b50-478c-9df5-076e1627f82d",
+  "pod_controller_owner_uid": "e1a80174-de76-4510-b804-27a84dd43017",
+  "job_creation_timestamp_utc": "2026-12-07T17:17:21Z",
+  "job_start_timestamp_utc": "2026-12-07T17:17:21Z",
+  "job_completion_timestamp_utc": "2026-12-07T17:17:35Z",
+  "job_elapsed_seconds": 14,
+  "job_state": "Complete",
+  "succeeded_pods": 1,
+  "pod_phase": "Succeeded",
+  "container_started_at_utc": "2026-12-07T17:17:22Z",
+  "container_finished_at_utc": "2026-12-07T17:17:32Z",
+  "container_elapsed_seconds": 10,
+  "container_exit_code": 0,
+  "container_restarts": 0,
+  "manifest_sha256": "7ec5081454277ee05e6a714241e0d0d8d3878dfa002429a8854cfb4a708da337",
+  "source_payload_sha256": "c7f6d742e50b20001aff792464337b8bb4bf2eed798df18f19ea9ea8586ef335",
+  "observer_terminal_status_sha256": "7895828e0877216db1932c6a1a2ff46e4189c37264c41ad56937fc0e67541187",
+  "aggregate": {
+    "path": "e526-accession-transfer-aggregate-20261207.json",
+    "sha256": "c2b0eef9618e9bc5c092ecf82c0d5c5eeec0e2991d89b7d6d8226309217fef2e",
+    "bytes": 9266,
+    "terra_native_capture_sha256": "9c153b41b1dfd4a25632a125fdba566afda4bb257c15ba91efa07359c45ef3d0",
+    "terra_native_capture_bytes": 9265,
+    "capture_difference": "The committed observer bytes retain the worker's final newline. The Terra capture omits that one byte.",
+    "scope": "original_training_accession_2023_24_to_2025",
+    "fit_rows": 751,
+    "fit_families": 740,
+    "assessment_rows": 581,
+    "assessment_families": 577,
+    "matched_answers": 269,
+    "full_train_replay_only_accession_years": [
+      2026
+    ],
+    "archive_inputs": [],
+    "test_inputs": [],
+    "original_grouped_oof_parity": {
+      "atol": 1e-10,
+      "max_absolute_difference": {
+        "raw_h1_l1_cm5_normalized_alpha1": 1.8478552021861105e-12,
+        "raw_l2_cm5_alpha100": 2.2246093855926574e-14
+      }
+    },
+    "primary_gates": {
+      "auroc_gain_and_positive_paired_lower": true,
+      "matched_coverage_no_net_strong_high_risk_increase": true,
+      "nonworse_mae_paired_upper": true,
+      "zero_cutoff_no_net_strong_high_risk_increase": true
+    },
+    "passes_primary": true,
+    "secondary_density_comparison": "measured"
+  }
+}
