@@ -1,0 +1,30 @@
+{
+  "experiment": "E520",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e520-h1-directional-loss-20261207",
+  "job_uid": "dbd53ee8-e18e-48d6-8ae2-cc71b7358f7f",
+  "job_start_timestamp_utc": "2026-12-07T15:51:03Z",
+  "job_completion_timestamp_utc": "2026-12-07T15:51:20Z",
+  "job_state": "Complete",
+  "pod_phase": "Succeeded",
+  "container_exit_code": 0,
+  "manifest_sha256": "7443805ff84a0cede1ab012b238da6164db036b3f87c9838fb2ca3e08c9d0622",
+  "source_payload_sha256": "cd2e4805901206f26c7255a535d71c91e54ef38e9f29d610f3ceb06522a2e7f5",
+  "terminal_status_receipt_sha256": "8ac7b7ae78159236bfe4311e6e1abca1a0cacc631b8a07e51e1d233bfbf50dbc",
+  "aggregate": {
+    "path": "e520-h1-directional-loss-aggregate-20261207.json",
+    "sha256": "a6908b9972871cfed43c27e5d91eb3dca4227e59496953e30bca1fddc04ac585",
+    "bytes": 27880,
+    "scope": "original_training_grouped_oof",
+    "training_slides": 1428,
+    "normalized_families": 1413,
+    "archive_inputs": [],
+    "test_inputs": [],
+    "max_e492_reference_absolute_score_difference": 2.051803171809752e-12,
+    "e492_exact_zero_calls_and_662_answer_masks_verified": true,
+    "promotion_gates_passed": 9,
+    "promotion_gates_total": 13,
+    "passes_promotion": false
+  }
+}
