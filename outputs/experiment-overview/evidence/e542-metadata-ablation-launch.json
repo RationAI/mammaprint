@@ -1,0 +1,42 @@
+{
+  "experiment": "E542",
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e542-metadata-ablation-20261207",
+  "job_uid": "c47d41f3-129b-4e15-b275-de426b96202b",
+  "creation_timestamp": "2026-12-07T22:55:18Z",
+  "manifest_sha256": "7a220aa21af6393bfd5365ceb47ebf7963b75c7958935656daae87bcf1929779",
+  "resources": {
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi"
+    },
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi"
+    }
+  },
+  "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e542-metadata-ablation-20261207",
+  "observation": {
+    "timestamp": "2026-12-07T22:55:39+00:00",
+    "job_status": {
+      "active": 1,
+      "ready": 1
+    },
+    "conditions": [],
+    "pods": [
+      {
+        "name": "mammaprint-e542-metadata-ablation-20261207-shjc7",
+        "phase": "Running",
+        "containers": [
+          {
+            "ready": true,
+            "restarts": 0,
+            "state": "running",
+            "reason": null
+          }
+        ]
+      }
+    ]
+  }
+}
