@@ -160,11 +160,12 @@ def run(args):
         l1 = Archive.open(TRAIN_ARCHIVE)
         verify_archive(l1, slides)
     else:
-        from scripts.ml.h1_l2_tile_budget_inputs import load_compact
+        from scripts.ml.h1_l2_tile_budget_e537_inputs import load_compact
         from scripts.ml.run_e516_cross_scale_density import verify_parity
 
         matrix, witness, offsets, keys, input_proof = load_compact(
             compact_inputs,
+            args.mapping,
             roster,
             slides,
             families,
