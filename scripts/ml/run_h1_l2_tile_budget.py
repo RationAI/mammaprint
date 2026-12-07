@@ -17,7 +17,7 @@ from preprocessing.slide_statistics import (
     write_json,
 )
 from scripts.ml.audit_e509_p1_pairing import SOURCES, verify_inventory
-from scripts.ml.export_h1_mil_validation import family_draws, paired
+from scripts.ml.export_h1_mil_validation import family_draws, paired, point
 from scripts.ml.fit_l1_cm5_encoder_fusion import E90_BASELINES, training_targets
 from scripts.ml.magnification_mask_policies import load_reference_roster
 from scripts.ml.pool_magnification_masks import Archive, coordinates
@@ -45,7 +45,10 @@ L2_STRIDE = 112
 
 
 def l2_means(tissue, cm5, slide):
-    cm5_xy = coordinates(cm5, L2_STRIDE, slide)
+    return l2_means_from_coordinates(tissue, coordinates(cm5, L2_STRIDE, slide), slide)
+
+
+def l2_means_from_coordinates(tissue, cm5_xy, slide):
     tissue_xy = coordinates(tissue, L2_STRIDE, slide)
     order = np.lexsort((cm5_xy[:, 1], cm5_xy[:, 0]))
     rows = pd.MultiIndex.from_arrays(tissue_xy.T).get_indexer(
@@ -115,6 +118,16 @@ def verify_shards(root, training):
     }
 
 
+def verify_e90_reference(metrics):
+    auc, mae, wrong = E90_BASELINES[0]
+    if (
+        abs(metrics["auroc"] - auc) > 1e-10
+        or abs(metrics["mae"] - mae) > 1e-10
+        or metrics["wrong_signs"] != wrong
+    ):
+        raise ValueError("The L1 reference failed exact E90 parity")
+
+
 def run(args):
     roster = load_reference_roster(
         {
@@ -138,41 +151,73 @@ def run(args):
     targets = training_targets(args.mapping, roster, slides)
     receipts = verify_shards(args.l2_tissue, slides)
     tissue = Archive.open(str(args.l2_tissue))
-    cm5 = Archive.open(SOURCES["cm5"]["uri"])
-    verify_inventory(cm5, SOURCES["cm5"], roster)
-    l1 = Archive.open(TRAIN_ARCHIVE)
-    verify_archive(l1, slides)
     means = np.empty((3, len(slides), WIDTH), dtype=np.float32)
+    compact_inputs = getattr(args, "compact_inputs", None)
     l1_count = l2_count = l2_capped_count = 0
-    for row, slide in enumerate(slides):
-        source = l1.files[slide]
-        with _staged_file(
-            l1.uri, l1.directory, source["name"], source["bytes"], args.scratch
-        ) as staged:
-            _, means[0, row], count = bag_means(staged, slide)
-        l1_count += count
-        means[1, row], means[2, row], count = l2_means(
-            tissue.table(slide, args.scratch, ["x", "y", "embedding"]),
-            cm5.table(slide, args.scratch, ["x", "y"]),
-            slide,
+    if compact_inputs is None:
+        cm5 = Archive.open(SOURCES["cm5"]["uri"])
+        verify_inventory(cm5, SOURCES["cm5"], roster)
+        l1 = Archive.open(TRAIN_ARCHIVE)
+        verify_archive(l1, slides)
+    else:
+        from scripts.ml.h1_l2_tile_budget_inputs import load_compact
+        from scripts.ml.run_e516_cross_scale_density import verify_parity
+
+        matrix, witness, offsets, keys, input_proof = load_compact(
+            compact_inputs,
+            roster,
+            slides,
+            families,
+            folds,
+            targets,
         )
+        means[0] = matrix
+        l1_count = TRAIN_TILES
+        l1_score = grouped_scores(means[0], targets, folds, families)
+        verify_e90_reference(point(targets, l1_score))
+        input_proof["e503_h1_oof_parity"] = verify_parity(
+            {"h1_l1": l1_score},
+            {"h1_l1": witness},
+            slides,
+        )
+    for row, slide in enumerate(slides):
+        if compact_inputs is None:
+            source = l1.files[slide]
+            with _staged_file(
+                l1.uri, l1.directory, source["name"], source["bytes"], args.scratch
+            ) as staged:
+                _, means[0, row], count = bag_means(staged, slide)
+            l1_count += count
+            means[1, row], means[2, row], count = l2_means(
+                tissue.table(slide, args.scratch, ["x", "y", "embedding"]),
+                cm5.table(slide, args.scratch, ["x", "y"]),
+                slide,
+            )
+        else:
+            bag = keys[offsets[row] : offsets[row + 1]]
+            cm5_xy = np.column_stack(
+                (bag >> np.uint64(32), bag & np.uint64(0xFFFFFFFF))
+            ).astype(np.int64)
+            means[1, row], means[2, row], count = l2_means_from_coordinates(
+                tissue.table(slide, args.scratch, ["x", "y", "embedding"]),
+                cm5_xy,
+                slide,
+            )
         l2_count += count
         l2_capped_count += min(MAX_TILES, count)
     if l1_count != TRAIN_TILES or l2_count != 11_436_024:
         raise ValueError("Original L1 or L2 CM5 tile total changed")
-    l1_score, capped_score, full_score = [
-        grouped_scores(matrix, targets, folds, families) for matrix in means
+    if compact_inputs is None:
+        l1_score = grouped_scores(means[0], targets, folds, families)
+    capped_score, full_score = [
+        grouped_scores(matrix, targets, folds, families) for matrix in means[1:]
     ]
     draws = family_draws(targets >= 0, families, 2000, 20261207)
     level = paired(targets, capped_score, l1_score, draws)
-    auc, mae, wrong = E90_BASELINES[0]
-    if (
-        abs(level["baseline_auroc"] - auc) > 1e-10
-        or abs(level["baseline_mae"] - mae) > 1e-10
-        or level["baseline_wrong_signs"] != wrong
-    ):
-        raise ValueError("The L1 reference failed exact E90 parity")
-    return {
+    verify_e90_reference(
+        {key: level[f"baseline_{key}"] for key in ("auroc", "mae", "wrong_signs")}
+    )
+    outcome = {
         "training_slides": len(slides),
         "training_families": len(set(families)),
         "l1_tiles": l1_count,
@@ -183,12 +228,16 @@ def run(args):
         "uncapped_vs_3000_at_l2": paired(targets, full_score, capped_score, draws),
         "uncapped_l2_vs_3000_l1": paired(targets, full_score, l1_score, draws),
     }
+    if compact_inputs is not None:
+        outcome["compact_inputs"] = input_proof
+    return outcome
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("roster", "mapping", "l2-tissue", "scratch", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--compact-inputs", type=Path)
     args = parser.parse_args()
     if (
         args.output.exists()
