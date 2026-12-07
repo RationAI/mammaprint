@@ -1,5 +1,5 @@
 {
-  "observed_at_utc": "2026-12-07T12:35:53Z",
+  "observed_at_utc": "2026-12-07T14:49:56Z",
   "context": "kubas-cluster",
   "namespace": "rationai-jobs-ns",
   "source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
@@ -9,6 +9,7 @@
   "jobs": [
     {
       "name": "mp-l1-v2-tissue-attention-20261207",
+      "uid": "aec8c0e6-a534-45a3-a249-16e1466317a6",
       "created_at_utc": "2026-12-07T11:21:15Z",
       "pod_phase": "Running",
       "gpu_request": "1 × nvidia.com/mig-1g.10gb",
@@ -22,15 +23,16 @@
           "pooling": "Gated attention",
           "card": "configs/data/embedded/tissue_only/l1.yaml",
           "seeds": [
-            {"seed": 0, "state": "running", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/71ca510965194bb9854f3c50443a1aea"},
-            {"seed": 1, "state": "running", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/64cf949cfcce49768d72ab5e6272435a"},
-            {"seed": 2, "state": "queued"}
+            {"seed": 0, "state": "finished", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/71ca510965194bb9854f3c50443a1aea"},
+            {"seed": 1, "state": "finished", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/64cf949cfcce49768d72ab5e6272435a"},
+            {"seed": 2, "state": "running", "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/1010cec5e57a4d2db910a94c488aeddd"}
           ]
         }
       ]
     },
     {
       "name": "mp-l1-queued-mig20-a-20261207",
+      "uid": "1533c817-67c9-4801-b8a9-7a895de82cd7",
       "created_at_utc": "2026-12-07T11:54:34Z",
       "pod_phase": "Pending",
       "scheduling_reason": "Unschedulable",
@@ -48,6 +50,7 @@
     },
     {
       "name": "mp-l1-v2-tissue-mean-20261207",
+      "uid": "bb7e8ff3-9f3f-4f8c-873f-5523e3938c68",
       "created_at_utc": "2026-12-07T11:21:15Z",
       "suspended_at_utc": "2026-12-07T11:54:13Z",
       "suspended": true,
