@@ -1,0 +1,212 @@
+{
+  "experiment": "MP-L3-SPATIAL-TRANSFORMER-MIL",
+  "status": "private_draft",
+  "job": "mammaprint-l3-a40-spatial-pe-comparison",
+  "target": "kubas-cluster/rationai-jobs-ns",
+  "manifest_sha256": "7d659e8ae7f51e5e6d4382462f12e9a8a235fab21b4c2853cc7d8b452405fa49",
+  "manifest_bytes": 54685,
+  "e530_manifest_sha256": "f0800f360bfb32e826520cf8e986d17e2f4c3b7330c0adb2347a90557cb89e2d",
+  "provenance": {
+    "mammaprint.rationai.org/target-context": "kubas-cluster",
+    "mammaprint.rationai.org/source-commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+    "mammaprint.rationai.org/cls-config-source": "c765b909e943d04f5d9c814d32dd0a2d8eecfe92",
+    "mammaprint.rationai.org/payload-sha256": "50abaec0fb24311e017acce7c4c46022fcd3d6e75e14133663c8fd55e0a14551",
+    "mammaprint.rationai.org/e529-mapping-receipt-sha256": "359466bfe5a0393a9d56d4302a6a0415b94024fe87b6837b60e2ceac5e933cdc",
+    "mammaprint.rationai.org/e529-footer-receipt-sha256": "1111351ae45120ec96cd627c24ddb8cce4e31e74cfcf9bf3cb479f25803fa88d",
+    "mammaprint.rationai.org/scope": "one-full-a40-six-serial-fits-three-paired-seeds-capped-at-30-train-val",
+    "mammaprint.rationai.org/e530-whole-file-sha256": "ed267dc7a8a060b47aab713a179bcecb5a898a778b47603860375b63c1d0b41d"
+  },
+  "embedded_files_sha256": {
+    "configs/ml/aggregator/spatial_transformer.yaml": "cb3423afb95bb8f44afa2801ef491ac19584ba0cc985d46fbc865792691fb0fa",
+    "ml/models/aggregators/spatial_transformer.py": "cefe33fd319474afdfc3c721f73cf9bdaa243fa12694cdd328dd34e28e489458",
+    "ml/models/aggregators/transformer.py": "95f75f78fb8e59c6985a2917e4aec7dc537021b934ff21309f63df6f453e15a4",
+    "outputs/experiment-overview/evidence/e529-l3-readiness-footer-20261207.json": "1111351ae45120ec96cd627c24ddb8cce4e31e74cfcf9bf3cb479f25803fa88d",
+    "outputs/experiment-overview/evidence/e529-l3-readiness-mapping-20261207.json": "359466bfe5a0393a9d56d4302a6a0415b94024fe87b6837b60e2ceac5e933cdc",
+    "scripts/ml/e529_l3_readiness.py": "9d59b167765d237e50e0d6940c81981397b81e7009d6e461f7f5de9252d0484d",
+    "scripts/ml/e529_l3_readiness_recovery.py": "1c71981de2463cbd85635d51f3a9b3b5500d943fe5e9b75ee799e3e65237b736",
+    "scripts/ml/l3_a40_pilot_configs.py": "1f970fd7a0dcb7f01fff029db2ceeb91b88e104ec9abca26c29f2e208147634e",
+    "scripts/ml/l3_a40_pilot_dataset.py": "6f1a9cf376855b075e26fc4e90a4621f0eb4661c4724348cdec2d6ee408d1faa",
+    "scripts/ml/l3_a40_pilot_inputs.py": "67c37f861d20552e893d4d8c39fe558932968c88ecac3c07a351891a988377c7",
+    "scripts/ml/l3_a40_pilot_run.py": "238997765774da8816534c7778a6c4066cd68d1c2b5ed255d7b609f5aaaf61b1",
+    "scripts/ml/l3_a40_pilot_stage.py": "91c34209639552c5b39051a621bd9e739aa439caab8eb8937651021712067000",
+    "scripts/ml/l3_a40_pilot_telemetry.py": "74455e0c19906c65ee852eb64ee8c41055cfc76091f13365df269c0b099c75c4",
+    "scripts/ml/probe_l3_final_cls_a40.py": "7a6110f49fe63cc3215bb9d9dc4c774e91f70d88e8f5ec78d8b6a7f6d43a25c5",
+    "scripts/ml/l3_a40_efficacy.py": "2a6db9ae86ae0f6d5e827b303497c4da2aba20a1bf123b98bbf0245b71dd3616"
+  },
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "node_selector": {
+    "nvidia.com/gpu.product": "NVIDIA-A40",
+    "kubernetes.io/arch": "amd64"
+  },
+  "init_resources": {
+    "requests": {
+      "cpu": "8",
+      "memory": "32Gi",
+      "ephemeral-storage": "96Gi"
+    },
+    "limits": {
+      "cpu": "8",
+      "memory": "32Gi"
+    }
+  },
+  "trainer_resources": {
+    "requests": {
+      "cpu": "8",
+      "memory": "48Gi",
+      "ephemeral-storage": "96Gi",
+      "nvidia.com/gpu": "1"
+    },
+    "limits": {
+      "cpu": "8",
+      "memory": "48Gi",
+      "nvidia.com/gpu": "1"
+    }
+  },
+  "volumes": [
+    {
+      "name": "mapping",
+      "persistentVolumeClaim": {
+        "claimName": "projects-rw",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "scratch",
+      "emptyDir": {}
+    },
+    {
+      "name": "shm",
+      "emptyDir": {
+        "medium": "Memory",
+        "sizeLimit": "8Gi"
+      }
+    }
+  ],
+  "init_mounts": [
+    {
+      "name": "scratch",
+      "mountPath": "/training-scratch"
+    },
+    {
+      "name": "mapping",
+      "mountPath": "/input/original-mapping.csv",
+      "subPath": "mammaprint/data_mapping.csv",
+      "readOnly": true
+    }
+  ],
+  "trainer_mounts": [
+    {
+      "name": "scratch",
+      "mountPath": "/training-scratch/repo",
+      "subPath": "repo",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/training-scratch/uv-cache",
+      "subPath": "uv-cache",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/training-scratch/uv-python",
+      "subPath": "uv-python",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/training-scratch/pilot-data",
+      "subPath": "pilot-data",
+      "readOnly": true
+    },
+    {
+      "name": "scratch",
+      "mountPath": "/training-scratch/pilot-work",
+      "subPath": "pilot-work",
+      "readOnly": false
+    },
+    {
+      "name": "shm",
+      "mountPath": "/dev/shm"
+    }
+  ],
+  "timeout_seconds": {
+    "init": 7200,
+    "per_fit": 17100,
+    "job": 115200,
+    "command_kill_grace": 30,
+    "pod_termination_grace": 60
+  },
+  "backoff_limit": 0,
+  "job_ttl_seconds": 604800,
+  "fit_order": [
+    {
+      "id": "seed-0-pe-zero",
+      "seed": 0,
+      "pe_scale": 0.0
+    },
+    {
+      "id": "seed-0-pe-point-one",
+      "seed": 0,
+      "pe_scale": 0.1
+    },
+    {
+      "id": "seed-1-pe-point-one",
+      "seed": 1,
+      "pe_scale": 0.1
+    },
+    {
+      "id": "seed-1-pe-zero",
+      "seed": 1,
+      "pe_scale": 0.0
+    },
+    {
+      "id": "seed-2-pe-zero",
+      "seed": 2,
+      "pe_scale": 0.0
+    },
+    {
+      "id": "seed-2-pe-point-one",
+      "seed": 2,
+      "pe_scale": 0.1
+    }
+  ],
+  "max_concurrent_fits": 1,
+  "max_epochs": 30,
+  "early_stopping_patience": 10,
+  "staged_files": 1734,
+  "staged_bytes": 48687409957,
+  "whole_file_fingerprints_sha256": "ed267dc7a8a060b47aab713a179bcecb5a898a778b47603860375b63c1d0b41d",
+  "optimizer_updates_per_epoch": 1429,
+  "validation_batches_per_epoch": 305,
+  "fp32_policy": {
+    "trainer_precision": "32-true",
+    "float32_matmul_precision": "highest",
+    "cuda_matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "default_dtype": "torch.float32",
+    "cuda_autocast": false,
+    "cpu_autocast": false,
+    "nvidia_tf32_override": "0",
+    "torch_cublas_tf32_override": null
+  },
+  "cuda_and_nvml_peak_ceiling_percent": 80,
+  "epoch_metrics": [
+    "valid/loss",
+    "valid/mse",
+    "valid/mae",
+    "valid/spearman"
+  ],
+  "checkpoint_rule": "first minimum valid/loss, one checkpoint per fit",
+  "primary_endpoint": "paired MAE differences at the selected checkpoint",
+  "tracker": "sqlite:////training-scratch/pilot-work/mlflow.sqlite",
+  "tracker_artifact_root": "file:///training-scratch/pilot-work/mlflow-artifacts",
+  "mlflow_usage_telemetry": false,
+  "checkpoint_custody": "Job-local scratch",
+  "external_output": "sanitized aggregate Kubernetes logs only",
+  "test_split": false,
+  "vcs_credential_container": "l3-stage",
+  "cluster_access": false,
+  "protected_input_reads_at_render": false,
+  "submitted": false
+}
