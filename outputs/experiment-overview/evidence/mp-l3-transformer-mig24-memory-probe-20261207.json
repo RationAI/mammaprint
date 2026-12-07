@@ -1,0 +1,187 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mp-l3-transformer-mig24-memory-probe-20261207",
+    "namespace": "rationai-jobs-ns",
+    "labels": {
+      "created_by": "kissmi"
+    },
+    "annotations": {
+      "mammaprint.rationai.org/target-context": "kubas-cluster",
+      "mammaprint.rationai.org/source-commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+      "mammaprint.rationai.org/batch-id": "mp-l3-transformer-mig24-memory-probe-20261207"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "ttlSecondsAfterFinished": 604800,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "mp-l3-transformer-mig24-memory-probe-20261207"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "terminationGracePeriodSeconds": 20,
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "runAsGroup": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "volumes": [
+          {
+            "name": "projects",
+            "persistentVolumeClaim": {
+              "claimName": "projects-rw"
+            }
+          },
+          {
+            "name": "scratch",
+            "emptyDir": {}
+          },
+          {
+            "name": "shm",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "8Gi"
+            }
+          }
+        ],
+        "containers": [
+          {
+            "name": "training-batch",
+            "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+            "imagePullPolicy": "Always",
+            "command": [
+              "/bin/bash",
+              "-c"
+            ],
+            "args": [
+              "set -euo pipefail\nWORK=/training-scratch/repo\nexport GIT_TERMINAL_PROMPT=0\nexport GIT_CONFIG_COUNT=1\nexport GIT_CONFIG_KEY_0=credential.https://gitlab.ics.muni.cz.helper\nexport GIT_CONFIG_VALUE_0='!f() { if [ \"$$1\" = get ]; then printf \"%s\\n\" \"username=$$VCS_USER\" \"password=$$VCS_PASSWORD\"; fi; }; f'\ngit clone --no-checkout https://github.com/RationAI/mammaprint.git \"$$WORK\"\ngit -C \"$$WORK\" checkout --detach \"$$1\"\ncd \"$$WORK\"\nif [ -n \"$$4\" ]; then\n    printf '%s' \"$$4\" | base64 --decode | gzip -dc | git apply\nfi\nprintf '%s\\n' \"$$2\" > /training-scratch/spec.json\nuv sync --frozen\nunset VCS_USER VCS_PASSWORD GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0\n.venv/bin/python -m scripts.ml.training_batch_resources --probe > /training-scratch/gpu.json\ncat /training-scratch/gpu.json\nexec .venv/bin/python -c 'import json\nimport sys\nfrom pathlib import Path\n\nfrom scripts.ml.run_training_batch import main\n\nlog_path = Path(sys.argv.pop(1))\ntry:\n    raise SystemExit(main())\nfinally:\n    receipt = {\"status\": \"summary_unavailable\"}\n    try:\n        with log_path.open(\"rb\") as log:\n            log.seek(max(0, log.seek(0, 2) - 65536))\n            console = log.read(65536).decode(\"utf-8\", errors=\"replace\")\n    except OSError:\n        console = \"\"\n    if \"NVML_SUCCESS == r INTERNAL ASSERT FAILED\" in console and \"CUDACachingAllocator.cpp\" in console:\n        receipt[\"status\"] = \"cuda_oom_nvml_assert\"\n    elif \"CUDA out of memory\" in console:\n        receipt[\"status\"] = \"cuda_oom\"\n    keys = (\"train_tiles\", \"val_tiles\", \"peak_bytes\", \"visible_bytes\")\n    for line in reversed(console.splitlines()):\n        if not line.startswith(\"{\"):\n            continue\n        try:\n            result = json.loads(line)\n        except ValueError:\n            continue\n        if not isinstance(result, dict) or any(type(result.get(key)) is not int for key in keys):\n            continue\n        headroom = result.get(\"sufficient_headroom\")\n        if type(headroom) is not bool:\n            continue\n        receipt.update({key: result[key] for key in keys}, sufficient_headroom=headroom)\n        receipt[\"status\"] = \"pass\" if headroom else \"insufficient_headroom\"\n        break\n    print(\"l3_full_bag_memory=\" + json.dumps(receipt), flush=True)\n' \"$$3/$$5/$$5/$$TRAIN_POD_UID/full-bag-memory/console.log\" --spec /training-scratch/spec.json \\\n    --output-root \"$$3\" --scratch-root /training-scratch/fits --attempt-id \"$$5\" \\\n    --execution-id \"$$TRAIN_POD_UID\" --gpu-info /training-scratch/gpu.json\n",
+              "training-batch",
+              "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+              "{\"version\": 1, \"batch_id\": \"mp-l3-transformer-mig24-memory-probe-20261207\", \"max_parallel\": 1, \"runs\": [{\"id\": \"full-bag-memory\", \"argv\": [\".venv/bin/python\", \"-c\", \"import json\\nimport torch\\nfrom torch import nn\\nfrom ml.models.aggregators.spatial_transformer import SpatialTransformerMIL\\n\\ntorch.manual_seed(0)\\ntorch.set_default_dtype(torch.float32)\\nfree, total = torch.cuda.mem_get_info()\\nreserved_before = torch.cuda.memory_reserved()\\npool = SpatialTransformerMIL(2560, 224, 1.94).cuda()\\nhead = nn.Linear(2560, 1).cuda()\\noptimizer = torch.optim.Adam([*pool.parameters(), *head.parameters()])\\ntrain = torch.randn(10766, 2562, device=\\\"cuda\\\")\\nfor _ in range(2):\\n    optimizer.zero_grad(set_to_none=True)\\n    prediction = head(pool(train)[0])\\n    prediction.square().mean().backward()\\n    optimizer.step()\\ndel train\\noptimizer.zero_grad(set_to_none=True)\\npool.eval()\\nwith torch.no_grad():\\n    head(pool(torch.randn(7617, 2562, device=\\\"cuda\\\"))[0])\\ntorch.cuda.synchronize()\\npeak = total - free - reserved_before + torch.cuda.max_memory_reserved()\\nprint(json.dumps({\\\"train_tiles\\\": 10766, \\\"val_tiles\\\": 7617, \\\"peak_bytes\\\": peak,\\n                  \\\"visible_bytes\\\": total, \\\"sufficient_headroom\\\": peak <= 0.8 * total}),\\n      flush=True)\\nraise SystemExit(0 if peak <= 0.8 * total else 1)\\n\"]}]}",
+              "/mnt/projects/mammaprint/training-batches",
+              "",
+              "mp-l3-transformer-mig24-memory-probe-20261207"
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "8",
+                "memory": "24Gi",
+                "ephemeral-storage": "40Gi",
+                "nvidia.com/mig-2g.24gb": "1"
+              },
+              "limits": {
+                "cpu": "8",
+                "memory": "24Gi",
+                "nvidia.com/mig-2g.24gb": "1"
+              }
+            },
+            "env": [
+              {
+                "name": "MLFLOW_TRACKING_URI",
+                "value": "http://mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "MLFLOW_TRACKING_USERNAME",
+                "value": "kissmi"
+              },
+              {
+                "name": "MLFLOW_HTTP_REQUEST_TIMEOUT",
+                "value": "600"
+              },
+              {
+                "name": "HYDRA_FULL_ERROR",
+                "value": "1"
+              },
+              {
+                "name": "HTTPS_PROXY",
+                "value": "http://proxy.ics.muni.cz:3128"
+              },
+              {
+                "name": "NO_PROXY",
+                "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "UV_CACHE_DIR",
+                "value": "/training-scratch/uv-cache"
+              },
+              {
+                "name": "MPLCONFIGDIR",
+                "value": "/training-scratch/matplotlib"
+              },
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "4"
+              },
+              {
+                "name": "MKL_NUM_THREADS",
+                "value": "4"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "4"
+              },
+              {
+                "name": "VCS_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "VCS_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "password"
+                  }
+                }
+              },
+              {
+                "name": "TRAIN_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/mnt/projects",
+                "name": "projects"
+              },
+              {
+                "name": "scratch",
+                "mountPath": "/training-scratch"
+              },
+              {
+                "name": "shm",
+                "mountPath": "/dev/shm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "activeDeadlineSeconds": 1800
+  }
+}
