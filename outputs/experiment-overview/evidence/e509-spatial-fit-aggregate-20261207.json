@@ -1,0 +1,227 @@
+{
+  "coordinate_audit_sha256": "490c5b8c5c42d6784ec040e02dc3091a507170d85222a33a4ca61319c1fb6608",
+  "decoded_parent_mean_parity_max_abs": 0.0,
+  "e492_baseline_parity_max_abs": 2.1149748619109232e-14,
+  "efficacy_fit_run": false,
+  "experiment": "E509",
+  "fit_protocol_version": 1,
+  "input_lock_sha256": "ebc80e089d9203cb873a872600c81451efe58fbaef66ef8db96508ad8afb3f1c",
+  "listed_source_bytes": 273307649690,
+  "original_families": 1413,
+  "original_rows": 1428,
+  "outer_folds": {
+    "1": {
+      "models": {
+        "context": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.0778149502877021
+        },
+        "context_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.007545517785425391
+        },
+        "heterogeneity": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.06864401614408915
+        },
+        "heterogeneity_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.07444430733512496
+        },
+        "hotspots": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.032163872734670675
+        },
+        "hotspots_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.0037688224558012446
+        },
+        "within_scale": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.12016837096430677
+        }
+      },
+      "screen": "inconclusive",
+      "selected": null
+    },
+    "2": {
+      "models": {
+        "context": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.0997464113584058
+        },
+        "context_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.004894557259565597
+        },
+        "heterogeneity": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.11196795239309691
+        },
+        "heterogeneity_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.1057311469233181
+        },
+        "hotspots": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.0439789722821661
+        },
+        "hotspots_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.02429090141791038
+        },
+        "within_scale": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.10922348202869944
+        }
+      },
+      "screen": "inconclusive",
+      "selected": null
+    },
+    "3": {
+      "models": {
+        "context": {
+          "alpha": 3.0,
+          "alpha_index": 4,
+          "rho": 0.15942214723190218
+        },
+        "context_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.022466004515041292
+        },
+        "heterogeneity": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.0639194063425623
+        },
+        "heterogeneity_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.04881931390543164
+        },
+        "hotspots": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.018234427017884688
+        },
+        "hotspots_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.013228422959934191
+        },
+        "within_scale": {
+          "alpha": 3.0,
+          "alpha_index": 4,
+          "rho": 0.14918989496329982
+        }
+      },
+      "screen": "inconclusive",
+      "selected": null
+    },
+    "4": {
+      "models": {
+        "context": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.0812961613084343
+        },
+        "context_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.00018372831988949586
+        },
+        "heterogeneity": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.06273585619807884
+        },
+        "heterogeneity_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.05427049932476247
+        },
+        "hotspots": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.018406366445446933
+        },
+        "hotspots_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": -0.014373086635452701
+        },
+        "within_scale": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.08449240565502958
+        }
+      },
+      "screen": "inconclusive",
+      "selected": null
+    },
+    "5": {
+      "models": {
+        "context": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.08228663425240872
+        },
+        "context_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.011576942312804994
+        },
+        "heterogeneity": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.07430764387465608
+        },
+        "heterogeneity_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.062173834121151086
+        },
+        "hotspots": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.033154394371820196
+        },
+        "hotspots_shuffle": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.02418017904775046
+        },
+        "within_scale": {
+          "alpha": 10.0,
+          "alpha_index": 5,
+          "rho": 0.11140769202992008
+        }
+      },
+      "screen": "inconclusive",
+      "selected": null
+    }
+  },
+  "passes_development_gate": false,
+  "scope": "train_only",
+  "scratch_cache_bytes": 181886527760,
+  "screen_outcome": "inconclusive",
+  "screen_pass_folds": 0,
+  "shuffle_seed": 5090412,
+  "stage": "nested_p1_spatial_fit",
+  "train_tiles": 11436024
+}

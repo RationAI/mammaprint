@@ -1,0 +1,24 @@
+{
+  "experiment_id": "E509",
+  "observed_at_utc": "2026-12-07T15:46:44Z",
+  "job": {
+    "name": "mammaprint-e509-spatial-fit-20261207",
+    "uid": "6e535926-5dfa-4977-a217-35a844ec78eb",
+    "context": "kubas-cluster",
+    "namespace": "rationai-jobs-ns",
+    "succeeded": 1,
+    "failed": 0,
+    "complete": true,
+    "completed_at_utc": "2026-12-07T15:44:15Z"
+  },
+  "aggregate": {
+    "sha256": "8f67543673da47f0a643bfbc1ab4c57596ed07b8079cb1c32c2afa977d412307",
+    "bytes": 5744,
+    "scope": "train_only",
+    "original_rows": 1428,
+    "screen_pass_folds": 0,
+    "efficacy_fit_run": false,
+    "screen_outcome": "inconclusive",
+    "passes_development_gate": false
+  }
+}
