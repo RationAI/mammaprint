@@ -1,0 +1,24 @@
+{
+  "experiment": "E517",
+  "target": "kubas-cluster/rationai-jobs-ns",
+  "job": "mammaprint-e517-l2-cached-mean-20261207",
+  "manifest_sha256": "b79d4cbcbf92c102d5c75ab8e2961e0f76c7b515edf691bd8ff7e43492ed77e6",
+  "resources": {"cpu": "4", "memory": "12Gi", "ephemeral-storage": "36Gi"},
+  "scratch_limit_gib": 32,
+  "staged_bag_limit_gib": 28,
+  "training_slides": 96,
+  "archived_validation_slides": 32,
+  "sample_rule": "Smallest SHA-256 digests of E517-cached-mean-pilot-v1 + NUL + frozen slide_id per split, with the original slide_id as tie-breaker.",
+  "paired_seeds": [0, 1],
+  "epochs_per_fit": 1,
+  "modes": ["clean", "clean_or_augmented"],
+  "parity_max_abs_tolerance": 0.000001,
+  "timing": "One fit at a time. Full bags and cached means use the same staged objects and the same sequence of samples and views in each pair. Seed 0 times full bags first and seed 1 times cached means first. Build the shared cache before the timers. Report staging and cache building separately. Compare the train and validation loop without Lightning logging, scheduling or checkpoint selection.",
+  "inputs": {
+    "clean_l2_card": "configs/data/embedded/cancer_mask_5/l2.yaml",
+    "stain_rotation_l2_card": "configs/data/embedded/cancer_mask_5/l2_stain_rotation.yaml",
+    "project_mount_mode": "readOnly",
+    "test": false
+  },
+  "output": "Aggregate parity and timings in pod-local scratch and one JSON stdout line."
+}
