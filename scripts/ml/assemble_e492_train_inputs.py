@@ -349,7 +349,7 @@ def detector_shard(item):
         connection.close()
 
 
-def detector(ids, lock, local_summary):
+def detector_measurements(ids, lock, local_summary):
     if local_summary is not None:
         measures = detector_values(
             sealed(local_summary, lock["detector_full_summary_sha256"]), ids
@@ -378,7 +378,11 @@ def detector(ids, lock, local_summary):
             measures[shard["shard"] :: 32] = values
     if array_digest(measures) != lock["detector_training_numeric_witness_sha256"]:
         raise ValueError("The full original training detector numeric witness changed")
-    return measures["density"].copy()
+    return measures
+
+
+def detector(ids, lock, local_summary):
+    return detector_measurements(ids, lock, local_summary)["density"].copy()
 
 
 def publish(root, arrays, lock):
