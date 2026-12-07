@@ -51,6 +51,14 @@ def committed_source(tmp_path, monkeypatch):
             for split, uri in zip(("train", "val"), renderer.SPLIT_URIS, strict=True)
         ),
     )
+    write(
+        f"configs/data/embedded/{renderer.H1_CARD}.yaml",
+        "uris:\n"
+        + "".join(
+            f'  {split}: "{uri}"\n'
+            for split, uri in zip(("train", "val"), renderer.H1_SPLIT_URIS, strict=True)
+        ),
+    )
     for path in renderer.batch.OVERLAY_PATHS:
         write(path, "# base worker\n")
     write(
@@ -130,6 +138,28 @@ def test_renders_twelve_fits_and_only_train_validation_sources(committed_source)
     for path, digest in expected_blobs.items():
         assert git(root, "hash-object", path, text=True).strip() == digest
         assert f'test "$(git hash-object {path})" = {digest}' in command
+
+
+def test_h1_uses_only_published_l1_train_and_validation(committed_source):
+    _, _, source = committed_source
+    job = renderer.render(source, h1_cm5=True)
+    assert job["metadata"]["name"] == renderer.H1_JOB_NAME
+    container = job["spec"]["template"]["spec"]["containers"][0]
+    assert container["resources"]["limits"]["nvidia.com/mig-2g.24gb"] == 1
+    assert container["args"][4] == renderer.H1_OUTPUT
+    assert tuple(container["args"][7:]) == renderer.H1_SPLIT_URIS
+    spec = json.loads(container["args"][3])
+    assert spec["max_parallel"] == 5
+    assert len(spec["runs"]) == 12
+    for run in spec["runs"]:
+        assert {
+            f"data/embedded={renderer.H1_CARD}",
+            "ml.encoder.in_dim=1536",
+            "test_after_fit=false",
+            "~datamodule.test",
+            "~dataset.levels.1.uris.test",
+        } <= set(run["argv"])
+        assert not any("dataset.levels.2" in value for value in run["argv"])
 
 
 def test_mapping_filters_held_out_rows_before_passing_index_to_trainer(tmp_path):

@@ -15,6 +15,8 @@ import statistics
 import sys
 from pathlib import Path
 
+from scripts.ml.submit_compact_transformer_mil_job import H1_JOB_NAME
+
 
 TRACKING_URI = "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz"
 EXPERIMENT_ID = "3"
@@ -27,6 +29,13 @@ HISTORICAL = {
     "paired": False,
     "valid/sign_auroc": 0.82943,
     "valid/mae": 0.18882,
+}
+H1_HISTORICAL = {
+    "id": "E503",
+    "cohort": "archived validation (ridge training excluded one overlapping family)",
+    "paired": False,
+    "valid/sign_auroc": 0.8514094601051123,
+    "valid/mae": 0.18558715074420337,
 }
 METRICS = (
     "valid/mae",
@@ -118,6 +127,7 @@ def summary(values: list[float]) -> dict[str, float]:
 
 def compare(client, receipt: dict) -> dict:
     tags = receipt_tags(receipt)
+    historical = H1_HISTORICAL if receipt["batch_id"] == H1_JOB_NAME else HISTORICAL
     status_items = receipt.get("runs")
     if not isinstance(status_items, list) or not all(
         isinstance(item, dict) for item in status_items
@@ -201,7 +211,7 @@ def compare(client, receipt: dict) -> dict:
         arms[arm] = {
             "metrics": metrics,
             "delta_vs_historical_unpaired": {
-                key: metrics[key]["mean"] - HISTORICAL[key]
+                key: metrics[key]["mean"] - historical[key]
                 for key in ("valid/mae", "valid/sign_auroc")
             },
         }
@@ -239,7 +249,7 @@ def compare(client, receipt: dict) -> dict:
         ],
         "selection": "first logged step at minimum finite validation MAE",
         "seeds": SEEDS,
-        "historical_reference": HISTORICAL,
+        "historical_reference": historical,
         "runs": list(rows.values()),
         "arm_summaries": arms,
         "seed_paired_deltas_candidate_minus_control": paired,

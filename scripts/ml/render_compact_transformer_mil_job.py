@@ -7,7 +7,12 @@ import subprocess
 from typing import Any
 
 from scripts.ml import render_training_batch_job as batch
-from scripts.ml.submit_compact_transformer_mil_job import CONTEXT, JOB_NAME, NAMESPACE
+from scripts.ml.submit_compact_transformer_mil_job import (
+    CONTEXT,
+    H1_JOB_NAME,
+    JOB_NAME,
+    NAMESPACE,
+)
 
 
 BASE = "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc"
@@ -19,6 +24,12 @@ SPLIT_URIS = (
     "mlflow-artifacts:/3/b88229631c214c8e8d1161ce5f2ef23b/artifacts/l2_cancer_mask_5_embed_train",
     "mlflow-artifacts:/3/d47d498ad0524ad2b14a140779a66e4f/artifacts/l2_cancer_mask_5_embed_val",
 )
+H1_CARD = "cancer_mask_5_h_optimus_1/l1"
+H1_SPLIT_URIS = (
+    "mlflow-artifacts:/3/859fac2062e84837b3c2cbe66d4c165a/artifacts/l1_cancer_mask_5_h_optimus_1_embed_train",
+    "mlflow-artifacts:/3/859fac2062e84837b3c2cbe66d4c165a/artifacts/l1_cancer_mask_5_h_optimus_1_embed_val",
+)
+H1_OUTPUT = "/mnt/projects/mammaprint/training-batches/h1-compact-transformer-20261207"
 MAPPING = "/mnt/projects/mammaprint/data_mapping.csv"
 MAPPING_SHA256 = "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286"
 TOPOLOGY_REFERENCE = "outputs/experiment-overview/evidence/mp-l3-transformer-mig24-memory-probe-20261207.json"
@@ -108,12 +119,12 @@ def reviewed_topology() -> batch.JobTopology:
     }
 
 
-def build_bootstrap(source: str) -> str:
-    card = git_output("show", f"{BASE}:configs/data/embedded/{CARD}.yaml")
-    for split, uri in zip(("train", "val"), SPLIT_URIS, strict=True):
+def build_bootstrap(source: str, card_path: str, split_uris: tuple[str, str]) -> str:
+    card = git_output("show", f"{BASE}:configs/data/embedded/{card_path}.yaml")
+    for split, uri in zip(("train", "val"), split_uris, strict=True):
         if f'  {split}: "{uri}"' not in card.splitlines():
             raise ValueError(
-                f"Published L2 CM5 {split} artifact differs from its reviewed pin"
+                f"Published {card_path} {split} artifact differs from its reviewed pin"
             )
 
     # Verify the checked-out runtime bytes after applying the committed overlay.
@@ -129,12 +140,17 @@ def build_bootstrap(source: str) -> str:
     ).replace(runner, STAGE_INPUTS + runner)
 
 
-def render(source: str) -> dict[str, Any]:
+def render(source: str, *, h1_cm5: bool = False) -> dict[str, Any]:
+    card = H1_CARD if h1_cm5 else CARD
+    split_uris = H1_SPLIT_URIS if h1_cm5 else SPLIT_URIS
+    job_name = H1_JOB_NAME if h1_cm5 else JOB_NAME
+    level = 1 if h1_cm5 else 2
+    uris_key = f"dataset.levels.{level}.uris"
     args = argparse.Namespace(
         context=CONTEXT,
         namespace=NAMESPACE,
-        job_name=JOB_NAME,
-        batch_id=JOB_NAME,
+        job_name=job_name,
+        batch_id=job_name,
         source_commit=source,
         overlay_base=BASE,
         overlay_embedding_loader=False,
@@ -145,7 +161,7 @@ def render(source: str) -> dict[str, Any]:
         shm="8Gi",
         scratch_size="176Gi",
         ephemeral_storage="192Gi",
-        output_root=OUTPUT,
+        output_root=H1_OUTPUT if h1_cm5 else OUTPUT,
         username="kissmi",
         experiment=EXPERIMENT,
         max_parallel=MAX_PARALLEL,
@@ -153,16 +169,23 @@ def render(source: str) -> dict[str, Any]:
         active_deadline_seconds=432000,
     )
     common = [
-        f"data/embedded={CARD}",
+        f"data/embedded={card}",
         f"dataset.data_mapping={TRAIN_VAL_MAPPING}",
-        f"dataset.levels.2.uris.train={STAGING}/train",
-        f"dataset.levels.2.uris.val={STAGING}/val",
-        "~dataset.levels.2.uris.all",
-        "~dataset.levels.2.uris.test",
+        f"{uris_key}.train={STAGING}/train",
+        f"{uris_key}.val={STAGING}/val",
+        f"~{uris_key}.all",
+        f"~{uris_key}.test",
         "~datamodule.test",
         "test_after_fit=false",
         f"+logger.tags.training_base_commit={BASE}",
     ]
+    if h1_cm5:
+        common.extend(
+            [
+                "ml.encoder.in_dim=1536",
+                "metadata.description='L1 H-optimus-1 CM5 index regression with matched pooling arms.'",
+            ]
+        )
     runs = []
     for seed in SEEDS:
         args.seeds = (seed,)
@@ -181,18 +204,20 @@ def render(source: str) -> dict[str, Any]:
         args,
         spec={
             "version": 1,
-            "batch_id": JOB_NAME,
+            "batch_id": job_name,
             "max_parallel": MAX_PARALLEL,
             "runs": runs,
         },
         overlay_paths=RUNTIME_OVERLAY,
-        bootstrap=build_bootstrap(source),
-        bootstrap_args=SPLIT_URIS,
+        bootstrap=build_bootstrap(source, card, split_uris),
+        bootstrap_args=split_uris,
         topology=reviewed_topology(),
     )
     job["metadata"]["annotations"].update(
         {
-            batch.ANNOTATION + "scope": "level-2-cm5-train,val",
+            batch.ANNOTATION + "scope": "level-1-h1-cm5-train,val"
+            if h1_cm5
+            else "level-2-cm5-train,val",
             batch.ANNOTATION + "mapping-sha256": MAPPING_SHA256,
         }
     )
@@ -202,9 +227,12 @@ def render(source: str) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-commit", required=True, type=batch.git_sha)
+    parser.add_argument(
+        "--h1-cm5", action="store_true", help="Use the published L1 H1 CM5 bags."
+    )
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(render(args.source_commit), indent=2))
+        print(json.dumps(render(args.source_commit, h1_cm5=args.h1_cm5), indent=2))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Could not render the compact transformer Job: {error}\n")
 
