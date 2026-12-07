@@ -14,6 +14,8 @@ ATTENTION_WIDTH = 512
 MLP_WIDTH = 256
 PROJECTOR_WIDTH = 256
 PROJECTED_ATTENTION_WIDTH = 128
+COMPACT_QUERIES = 8
+COMPACT_HEADS = 4
 RUNTIME_GIB = 1.0
 DEVICE_BUDGET_FRACTION = 0.8
 BAG_SIZES = Path(__file__).with_name("training_batch_bag_sizes.csv")
@@ -26,6 +28,7 @@ class Profile:
     train_floats_per_tile: int
     eval_floats_per_tile: int
     projected: bool = False
+    default_train_batch_size: int = 1
 
 
 def layer_parameters(in_width: int, out_width: int) -> int:
@@ -44,18 +47,35 @@ def profiles() -> dict[str, Profile]:
     projected_parameters = layer_parameters(width, projector) + layer_parameters(
         projector, 1
     )
+    compact_parameters = (
+        projected_parameters
+        + 4 * layer_parameters(projector, projector)
+        + (6 + COMPACT_QUERIES) * projector
+    )
+    contextual_parameters = compact_parameters + 8 * projector**2 + 11 * projector
+    # Allow for projections and normalization plus per-head query-to-tile
+    # scores. Mixing the fixed query set adds no per-tile activations.
+    scores_per_tile = COMPACT_HEADS * COMPACT_QUERIES
+    compact_train = width + 16 * projector + 4 * scores_per_tile
+    compact_eval = width + 8 * projector + 2 * scores_per_tile
     result = {
         "abmil-mean": Profile(
             projected_parameters,
             width + 8 * projector + 16,
             width + 3 * projector + 8,
             True,
+            4,
         ),
         "abmil-attention": Profile(
             projected_parameters + attention_parameters(projector, gate),
             width + 10 * projector + 8 * gate + 16,
             width + 4 * projector + 3 * gate + 8,
             True,
+            4,
+        ),
+        "compact-query": Profile(compact_parameters, compact_train, compact_eval, True),
+        "compact-contextual": Profile(
+            contextual_parameters, compact_train, compact_eval, True
         ),
     }
     heads = {
@@ -111,7 +131,7 @@ def bag_sizes(level: int, mask: str) -> dict[str, BagSize]:
 def estimate(args: argparse.Namespace) -> dict[str, object]:
     profile = PROFILES[args.architecture]
     sizes = bag_sizes(args.level, args.mask)
-    train_batch = args.train_batch_size or (4 if profile.projected else 1)
+    train_batch = args.train_batch_size or profile.default_train_batch_size
     eval_batch = args.eval_batch_size or (1 if profile.projected else train_batch)
     cap = (
         args.train_tile_cap

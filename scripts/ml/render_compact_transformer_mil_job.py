@@ -43,6 +43,7 @@ ARMS = {
     ),
 }
 SEEDS = (0, 1, 2)
+MAX_PARALLEL = 2
 STAGING = f"{batch.SCRATCH}/shared-embeddings"
 TRAIN_VAL_MAPPING = f"{batch.SCRATCH}/train-val-mapping.csv"
 MAPPING_PROJECTION = r"""import csv
@@ -146,7 +147,7 @@ def render(source: str) -> dict[str, Any]:
         output_root=OUTPUT,
         username="kissmi",
         experiment=EXPERIMENT,
-        max_parallel=1,
+        max_parallel=MAX_PARALLEL,
         threads_per_fit=2,
         active_deadline_seconds=432000,
     )
@@ -177,7 +178,12 @@ def render(source: str) -> dict[str, Any]:
             runs.append({"id": f"{arm}-{run['id']}", "argv": argv})
     job = batch.render_job(
         args,
-        spec={"version": 1, "batch_id": JOB_NAME, "max_parallel": 1, "runs": runs},
+        spec={
+            "version": 1,
+            "batch_id": JOB_NAME,
+            "max_parallel": MAX_PARALLEL,
+            "runs": runs,
+        },
         overlay_paths=RUNTIME_OVERLAY,
         bootstrap=build_bootstrap(source),
         bootstrap_args=SPLIT_URIS,

@@ -74,3 +74,26 @@ def test_l1_uses_a_cap_proxy_and_rejects_unknown_masks(capsys):
     with pytest.raises(SystemExit) as result:
         read_estimate(capsys, 1, "mean-linear", "--mask", "tissue_only")
     assert result.value.code == 2
+
+
+def test_compact_mil_pilot_estimates_largest_validation_bag(capsys):
+    profile = memory.PROFILES["compact-contextual"]
+    assert profile.parameters == 1_449_729
+    assert memory.PROFILES["compact-query"].parameters == 922_625
+    estimate = read_estimate(
+        capsys,
+        2,
+        "compact-contextual",
+        "--eval-batch-size",
+        "1",
+        "--no-include-test",
+        "--device-gib",
+        "9.50",
+    )
+    assert estimate["train_batch_size"] == 1
+    assert estimate["planning_gib_per_fit"] == 1.75
+    assert estimate["vram_fit_count_ceiling"] == 4
+    assert (
+        estimate["stages"]["val"]["largest_bag_gib"]
+        > estimate["stages"]["train"]["largest_bag_gib"]
+    )

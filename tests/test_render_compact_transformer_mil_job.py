@@ -94,7 +94,7 @@ def test_renders_twelve_fits_and_only_train_validation_sources(committed_source)
     subprocess.run(["bash", "-n"], input=command, text=True, check=True)
 
     spec = json.loads(batch_spec)
-    assert spec["max_parallel"] == 1
+    assert spec["max_parallel"] == 2
     expected_ids = [
         f"{arm}-seed-{seed}" for seed in renderer.SEEDS for arm in renderer.ARMS
     ]

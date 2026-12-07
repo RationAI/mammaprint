@@ -13,14 +13,16 @@ All arms use seeds 0, 1, and 2, the same 2,560-to-256 projection, scalar regress
 
 ## Approval
 
-The [renderer](../../scripts/ml/render_compact_transformer_mil_job.py) prepares one Job named `mp-l2-cm5-compact-transformer-20261207` for context `kubas-cluster` and namespace `rationai-jobs-ns`. One A100 MIG device runs the twelve fits sequentially, with all four arms for each seed together. The 120-hour deadline allows for the historical L2 training rate of about 16 minutes per epoch. The worker stages the train and validation embedding artifacts once and writes checkpoints, logs, and the runner receipt under `/mnt/projects/mammaprint/training-batches/compact-transformer-20261207`. The manifest identifies the exact image digest, GPU and host resources, and committed source.
+The [renderer](../../scripts/ml/render_compact_transformer_mil_job.py) prepares one Job named `mp-l2-cm5-compact-transformer-20261207` for context `kubas-cluster` and namespace `rationai-jobs-ns`. The twelve fits are queued by seed. Up to two run at once on one 10 GB A100 MIG slice. The worker stages the train and validation embedding artifacts once and writes checkpoints, logs, and the runner receipt under `/mnt/projects/mammaprint/training-batches/compact-transformer-20261207`. The manifest identifies the exact image digest, GPU and host resources, and committed source.
 
-The [reviewed manifest](evidence/mp-l2-cm5-compact-transformer-20261207.json) has SHA-256 `a22fed842d069079f12d1f1ee77396392fbaad85d0d7d29b8f3e9d650853b669`. Use the [submission script](../../scripts/ml/submit_compact_transformer_mil_job.py) only after approval for those exact bytes. From a shell with a configured Kubas context, run:
+The [memory estimator](../../scripts/ml/training_batch_memory.md) budgets 1.75 GiB per compact fit. Two fit within the estimated memory budget at 3.50 GiB combined. A prior projected mean pair peaked at 2.45 GiB combined. The 120-hour deadline allows for the historical L2 training rate of about 16 minutes per epoch and uncertainty in how shared I/O affects it.
+
+The [reviewed two-fit manifest](evidence/mp-l2-cm5-compact-transformer-20261207.json) has SHA-256 `b4b66e2749c443472c7cc93a91f6ff6d61926071391eff39be0d96742a2d4133` and supersedes the serial proposal. Use the [submission script](../../scripts/ml/submit_compact_transformer_mil_job.py) only after approval for those exact bytes. From a shell with a configured Kubas context, run:
 
 ```sh
 python3 scripts/ml/submit_compact_transformer_mil_job.py \
   outputs/experiment-overview/evidence/mp-l2-cm5-compact-transformer-20261207.json \
-  --approved-sha256 a22fed842d069079f12d1f1ee77396392fbaad85d0d7d29b8f3e9d650853b669
+  --approved-sha256 b4b66e2749c443472c7cc93a91f6ff6d61926071391eff39be0d96742a2d4133
 ```
 
 ## Read the results
