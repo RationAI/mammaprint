@@ -1,0 +1,42 @@
+{
+  "experiment_id": "MP-L3-SPATIAL-TRANSFORMER-MIL",
+  "job": {
+    "name": "mp-l3-transformer-mig10-memory-probe-20261207",
+    "context": "kubas-cluster",
+    "namespace": "rationai-jobs-ns",
+    "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mp-l3-transformer-mig10-memory-probe-20261207",
+    "started_at_utc": "2026-12-07T11:21:13Z",
+    "failure_recorded_at_utc": "2026-12-07T11:22:21Z",
+    "condition": "Failed",
+    "reason": "BackoffLimitExceeded",
+    "failed_pods": 1,
+    "restarts": 0,
+    "exit_code": 1,
+    "source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+    "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef"
+  },
+  "probe": {
+    "workload": "synthetic FP32 full-bag attention",
+    "train_tiles": 10766,
+    "validation_tiles": 7617,
+    "train_steps": 2,
+    "gpu_resource": "nvidia.com/mig-1g.10gb",
+    "device_visible_bytes": 10200547328,
+    "headroom_limit_fraction": 0.8,
+    "measured_peak_bytes": null,
+    "failed_allocation_bytes": null,
+    "sufficient_headroom": null
+  },
+  "diagnosis": {
+    "cause": "CUDA device allocation failed during attention softmax.",
+    "exception_class": "RuntimeError",
+    "innermost_function": "softmax",
+    "detail": "The PyTorch 2.11.0 CUDA allocator hit an NVML process-query assertion while formatting the out-of-memory error.",
+    "upstream_assertion": "https://github.com/pytorch/pytorch/blob/v2.11.0/c10/cuda/CUDACachingAllocator.cpp#L1155-L1165",
+    "upstream_oom_path": "https://github.com/pytorch/pytorch/blob/v2.11.0/c10/cuda/CUDACachingAllocator.cpp#L1479-L1494"
+  },
+  "gated_jobs": [
+    "mp-l3-transformer-mse-linear-plain-20261207",
+    "mp-l3-transformer-mse-linear-position-20261207"
+  ]
+}
