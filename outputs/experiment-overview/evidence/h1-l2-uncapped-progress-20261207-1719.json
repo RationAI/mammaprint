@@ -1,0 +1,20 @@
+{
+  "experiment_id": "OPTIMUS-L2-TISSUE-UNCAPPED",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "observed_at": "2026-12-07T17:19:57Z",
+  "expected_slides": 2042,
+  "slide_parquets_by_shard": [180, 180, 176, 177],
+  "slide_parquets_total": 713,
+  "completion_receipts": 0,
+  "jobs": [
+    {"shard": 0, "job": "mammaprint-h1-l2-tissue-uncapped-a40-s0", "uid": "0037866f-6cff-430b-920e-0ab554c96024", "active": 1, "ready": 1},
+    {"shard": 1, "job": "mammaprint-h1-l2-tissue-uncapped-a40-s1", "uid": "17155ca6-b641-470e-bc3a-65c8c6ee4462", "active": 1, "ready": 1},
+    {"shard": 2, "job": "mammaprint-h1-l2-tissue-uncapped-a40-s2", "uid": "1d0c3d8f-cd4c-4a89-aed8-f66addabd3db", "active": 1, "ready": 1},
+    {"shard": 3, "job": "mammaprint-h1-l2-tissue-uncapped-a40-s3-r1", "uid": "14e98dd1-bb22-44cb-be80-5ec63d37da3b", "active": 1, "ready": 1}
+  ],
+  "job_conditions": "No terminal conditions were reported for the four Jobs.",
+  "mlflow_observed_at": "2026-12-07T17:19:56Z",
+  "mlflow_status": "The four current runs linked from the production record reported RUNNING.",
+  "method": "Read-only Job status and the approved aggregate count from the existing shard 0 pod. Slide stems were assigned to shards with the production SHA-256 rule."
+}
