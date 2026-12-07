@@ -1,0 +1,64 @@
+{
+  "experiment": "E520",
+  "date": "2026-12-07",
+  "status": "prepared",
+  "job": "mammaprint-e520-h1-directional-loss-20261207",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "manifest_sha256": "7443805ff84a0cede1ab012b238da6164db036b3f87c9838fb2ca3e08c9d0622",
+  "payload_sha256": "cd2e4805901206f26c7255a535d71c91e54ef38e9f29d610f3ceb06522a2e7f5",
+  "render_command": ".venv/bin/python -m scripts.ml.render_e520_h1_directional_loss_job",
+  "requests": {
+    "cpu": "4",
+    "memory": "6Gi",
+    "ephemeral-storage": "4Gi"
+  },
+  "limits": {
+    "cpu": "4",
+    "memory": "6Gi"
+  },
+  "scratch_limit": "4Gi",
+  "active_deadline_seconds": 3600,
+  "backoff_limit": 0,
+  "training_slides": 1428,
+  "normalized_families": 1413,
+  "outer_folds": 5,
+  "inner_folds_per_outer_fit": 4,
+  "project_input_claim": "projects-rw",
+  "project_mount_mode": "readOnly",
+  "project_input_subpaths": [
+    "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+    "mammaprint/data_mapping.csv",
+    "mammaprint/magnification-mask-screen/20261204/l2/pooled.npz",
+    "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/pooled.npz",
+    "mammaprint/magnification-mask-screen/20261205-e90-l1-optimus-cm5-split-pool/manifest.json",
+    "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis"
+  ],
+  "e492_training_source_lock_sha256": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005",
+  "e492_fit_sha256": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8",
+  "e492_training_receipt_sha256": "4b6dfbe171eadf86f1527ab4cedbe8d0f283f197a5c6853805264dfb33714eae",
+  "e492_predictions_sha256": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f",
+  "e492_fit_read_only_mount": "/e492-fit",
+  "e492_fit_files_consumed": [
+    "manifest.json",
+    "training-input-receipt.json",
+    "predictions.private.npz"
+  ],
+  "mlflow_training_summary_gets": 32,
+  "mlflow_training_summary_bytes": 265746,
+  "archive_scoring": false,
+  "test_scoring": false,
+  "output": {
+    "project_writes": false,
+    "mlflow_writes": false,
+    "case_level_outputs": false,
+    "pod_local_aggregate": "/scratch/mammaprint-e520-h1-directional-loss-20261207.json",
+    "stdout": "One aggregate JSON line"
+  },
+  "verification": {
+    "synthetic_tests": "26 passed across E520, E516, E518, E492 and E511.",
+    "packaged_cli": "The packaged worker CLI started in an isolated local directory.",
+    "reference_replay": "Synthetic only. E516 and E518 completed using this project mount scope."
+  }
+}
