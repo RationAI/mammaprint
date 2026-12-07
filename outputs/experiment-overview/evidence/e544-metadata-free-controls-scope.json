@@ -1,0 +1,44 @@
+{
+  "experiment": "E544",
+  "status": "prepared",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e544-metadata-free-controls-20261207",
+  "manifest": "e544-metadata-free-controls.job.json",
+  "manifest_sha256": "496fa65718540de0f2ef84e45f32c1b03686933ed3453443784469d3df8880b4",
+  "manifest_bytes": 161237,
+  "payload_sha256": "e346fa0376d4427b75e6896a6a65212172e6fd255673531521db0205a41b5bc9",
+  "input_custody_receipt": "e531-format-transfer-scope-20261207.json",
+  "source_lock": "e492-training-source-lock-20261206.json",
+  "source_lock_sha256": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005",
+  "inputs_read_only": {
+    "mammaprint/magnification-mask-screen/20261204/report/roster.csv": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+    "mammaprint/data_mapping.csv": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+    "mammaprint/magnification-mask-screen/20261204/l2/pooled.npz": "c31671815c2c1367b75be3a7fb581c323504ef7e6d527021f621d9a17884a387",
+    "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/predictions.private.npz": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f"
+  },
+  "aggregate_output": "/scratch/mammaprint-e544-metadata-free-controls-20261207.json",
+  "scope": {
+    "original_training_rows": 1428,
+    "normalized_families": 1413,
+    "original_grouped_folds": 5,
+    "raw_bag_inputs": [],
+    "archived_validation_feature_values_decoded": [],
+    "held_test_inputs": [],
+    "sender_crosswalk_inputs": [],
+    "grade_inputs": [],
+    "detector_inputs": [],
+    "internal_mlflow_reads": []
+  },
+  "local_verification": {
+    "mode": "synthetic_only",
+    "checks": [
+      "Original-family purge and independent E492 raw solver agreement",
+      "Fail-closed witness checks for changed membership and scores",
+      "Manifest mount and resource scope, payload checksum and isolated worker import",
+      "Deterministic rerender and shell syntax"
+    ],
+    "test_file": "tests/test_e544_metadata_free_controls.py"
+  },
+  "submitted": false
+}
