@@ -1,0 +1,42 @@
+{
+  "experiment": "E544",
+  "context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e544-metadata-free-controls-20261207",
+  "job_uid": "201c9ee8-92c5-44a6-8c83-e9d2335cfc8d",
+  "creation_timestamp": "2026-12-07T22:55:18Z",
+  "manifest_sha256": "496fa65718540de0f2ef84e45f32c1b03686933ed3453443784469d3df8880b4",
+  "resources": {
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi"
+    },
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi"
+    }
+  },
+  "url": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e544-metadata-free-controls-20261207",
+  "observation": {
+    "timestamp": "2026-12-07T22:55:39+00:00",
+    "job_status": {
+      "active": 1,
+      "ready": 0
+    },
+    "conditions": [],
+    "pods": [
+      {
+        "name": "mammaprint-e544-metadata-free-controls-20261207-vff66",
+        "phase": "Succeeded",
+        "containers": [
+          {
+            "ready": false,
+            "restarts": 0,
+            "state": "terminated",
+            "reason": "Completed"
+          }
+        ]
+      }
+    ]
+  }
+}
