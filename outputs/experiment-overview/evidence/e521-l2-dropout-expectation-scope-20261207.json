@@ -1,0 +1,124 @@
+{
+  "experiment": "E521",
+  "status": "planned",
+  "cluster_context": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "job": "mammaprint-e521-l2-dropout-expectation-20261207",
+  "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+  "manifest_sha256": "760ec129ec1753c655464b5b074a05761a60fa90b1e6220568b6320fe5bee4ba",
+  "manifest_bytes": 136807,
+  "payload_sha256": "099ff34d68db76be8d36470f960266cf6f1503d9a05221383c509bb0ced4b41f",
+  "resources": {
+    "requests": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    },
+    "limits": {
+      "cpu": "4",
+      "memory": "6Gi",
+      "ephemeral-storage": "4Gi"
+    }
+  },
+  "active_deadline_seconds": 3600,
+  "backoff_limit": 0,
+  "input_mounts": {
+    "roster": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+      "sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
+    },
+    "pool_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/manifest.json",
+      "sha256": "4355734b9298a0d8fd3789882b14858501624ada92e101ba2072ddff5bd066fd"
+    },
+    "fit_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-ridge-fit/manifest.json",
+      "sha256": "599d568ad17617d62779c718109f909e864a9ef1a561a3244dbd2c5215489e50"
+    },
+    "clean_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/clean/manifest.json",
+      "sha256": "0cac89a44a28fd950d63ae0d44339088d9acd52b4e0c05e9f50a88e8c006728d"
+    },
+    "augmented_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/augmentations/manifest.json",
+      "sha256": "9e433ee93738d7d51d9d372c00aca73ae738092baa9ed4d797b780f74029c633"
+    },
+    "clean": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/clean/clean.npz",
+      "sha256": "65f8ad24c26b82d8f680b19905565814827de62515872d61cffdc9145ea3e484"
+    },
+    "combined": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e87-l2-augmentation-pool/augmentations/stain-rotation.npz",
+      "sha256": "6fa8e110874d988e765becefb0e5c6d2510bc0a287721c4b214af541c716a101"
+    },
+    "e492_manifest": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/manifest.json",
+      "sha256": "69d01ad0e2eaee5adce89f0586f08262a7e0ac3a2c1a954ecbddf671b80a4db8"
+    },
+    "e492_receipt": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/training-input-receipt.json",
+      "sha256": "4b6dfbe171eadf86f1527ab4cedbe8d0f283f197a5c6853805264dfb33714eae"
+    },
+    "e492_scores": {
+      "project_subpath": "mammaprint/magnification-mask-screen/20261206-e492-nested-optimus-mitosis/predictions.private.npz",
+      "sha256": "28d6474b13b96ff4cdf6abfd18615f6d42443720c944dd7bc1d9eee7b2f8af2f"
+    }
+  },
+  "repository_lock_sha256": "d38b1a557b5cf27c5ba555e8456228bb39718efdf4a418abb4d6650c13d2a005",
+  "clean_archive_members_decoded": [],
+  "test_inputs": [],
+  "detector_inputs": [],
+  "raw_bag_inputs": [],
+  "project_writes": false,
+  "gpu_devices": 0,
+  "tracking_service": false,
+  "pooled_input_bytes": {
+    "clean_container": 16555344,
+    "combined_train_only": 13645214
+  },
+  "clean_members_decoded": [
+    "train_slide_ids",
+    "train_features",
+    "train_counts",
+    "train_indices"
+  ],
+  "combined_members_decoded": [
+    "slide_ids",
+    "features",
+    "counts"
+  ],
+  "e492_scores_members_decoded": [
+    "ids",
+    "folds",
+    "raw_l2_cm5_alpha100"
+  ],
+  "training_slides": 1428,
+  "normalized_families": 1413,
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "coupled_decay": 0.001,
+  "reference_parity_atol": 1e-10,
+  "paired_bootstrap": {
+    "draws": 2000,
+    "seed": 20261206,
+    "unit": "normalized family stratified by target sign pattern"
+  },
+  "output": {
+    "pod_local_aggregate": "/scratch/mammaprint-e521-l2-dropout-expectation-20261207.json",
+    "stdout": "Aggregate metrics and provenance JSON only"
+  },
+  "offline_verification": [
+    "Deterministic manifest render",
+    "Detached packaged CLI startup",
+    "Enumerated dropout gradients",
+    "Original-fold family exclusion on synthetic data",
+    "Arbitrary bad clean bytes stop before fitting",
+    "Synthetic archived members never decoded",
+    "Synthetic directional advancement safeguard"
+  ]
+}
