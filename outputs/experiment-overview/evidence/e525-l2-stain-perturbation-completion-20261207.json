@@ -1,0 +1,66 @@
+{
+  "cluster_context": "kubas-cluster",
+  "completion_receipt": {
+    "completionTime": "2026-12-07T16:17:32Z",
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-07T16:17:32Z",
+        "reason": "CompletionsReached",
+        "status": "True",
+        "type": "SuccessCriteriaMet"
+      },
+      {
+        "lastTransitionTime": "2026-12-07T16:17:32Z",
+        "reason": "CompletionsReached",
+        "status": "True",
+        "type": "Complete"
+      }
+    ],
+    "failed": 0,
+    "job_name": "mammaprint-e525-l2-stain-perturbation-20261207",
+    "job_uid": "d046ab69-897f-4fcd-bdf5-cbbd0debd1b1",
+    "pod_phase": "Succeeded",
+    "pod_uid": "05228535-2637-43bf-a9f6-142d17c872cc",
+    "startTime": "2026-12-07T16:16:54Z",
+    "succeeded": 1
+  },
+  "experiment": "E525",
+  "job_elapsed_seconds": 38,
+  "job_link": "https://rancher.cloud.trusted.e-infra.cz/k8s/clusters/c-m-lr2wzbk8/apis/batch/v1/namespaces/rationai-jobs-ns/jobs/mammaprint-e525-l2-stain-perturbation-20261207",
+  "manifest_sha256": "09bade5c16651f7163487f1d745f9b14aee8faa0343da8871d85bc55820ebede",
+  "namespace": "rationai-jobs-ns",
+  "payload_sha256": "9207b438f5150e6920c9c1680c8983228b6dd5802fd114efbce2fb06ef59b35f",
+  "preregistered_scope_sha256": "982974ce584eb2733cc67670cda76e6e85f95372fc0cb86765756e32a5a8c463",
+  "published_aggregate": "e525-l2-stain-perturbation-aggregate-20261207.json",
+  "published_aggregate_sha256": "ae0db2f8f43372e0ec802d13b27770deb0136a7e4a6feb903e770b9ba4a339c7",
+  "source_aggregate_stdout_sha256": "477863638c21730d9bbd0e772d0eb6333f6bec34a71c29052de70697b95835f9",
+  "source_job_status_sha256": "1566a69fd5fb0e18a5930c56ff4d9e01ee0a10a04cbb688e107ae05a2c65898b",
+  "status": "completed",
+  "verification": {
+    "direction": "Each stain-versus-combined directional comparison uses the same fixed head and original family-held-out rows. The primary metric compares each view’s absolute displacement from the clean scores.",
+    "draw_proof": {
+      "combined_operation_order": [
+        "stain_adjustment",
+        "cardinal_rotation"
+      ],
+      "identical_rotation_draws": 1428,
+      "identical_stain_draws": 1428,
+      "producer_commit": "1b97b83d50456693f17fbf032109c9967187ed63",
+      "producer_recipe_sha256": "15452f11dbe89ecf8f922e3bfcca20da46e0da13be4a859d5b83ec943447338b",
+      "recipe": "he-od-residual-0.90-1.10-cardinal-v1",
+      "seed": 42
+    },
+    "e492_raw_l2_alpha100_oof_max_abs_score_delta": 0.0,
+    "e521_dropout_clean_both_view_max_abs_aggregate_delta": 0.0,
+    "gate_arithmetic": {
+      "at_least_one_fewer_strong_high_risk_miss_at_zero": true,
+      "drift_delta_95_upper_below_zero": true,
+      "drift_relative_reduction_at_least_20_percent": true,
+      "no_introduced_strong_high_risk_misses": true,
+      "no_introduced_strong_low_risk_misses": false
+    },
+    "input_scope": "The aggregate input pins exactly match the preregistered read-only mounts, E492 lock, E521 aggregate, and producer recipe. The aggregate contains only original training fold summaries.",
+    "limits": "The result applies to the released embeddings and their fixed stain-then-rotation order. It estimates the fixed head’s sensitivity and provides no outcome for augmentation-training efficacy or the live stochastic MIL comparison.",
+    "reference_scope": "E492 supplies the raw L2 α100 rowwise witness, including identical signs and 662-answer membership. E521 supplies fixed clean and combined score metrics and directional aggregates. Both replayed with zero maximum difference and exact directional counts."
+  }
+}
