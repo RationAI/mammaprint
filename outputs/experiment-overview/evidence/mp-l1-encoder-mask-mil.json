@@ -1,5 +1,5 @@
 {
-  "observed_at_utc": "2026-12-07T16:09:58Z",
+  "observed_at_utc": "2026-12-07T18:34:42Z",
   "context": "kubas-cluster",
   "namespace": "rationai-jobs-ns",
   "source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
@@ -49,15 +49,23 @@
         {"encoder": "H-optimus-0", "mask": "CM5", "pooling": "Gated attention", "card": "configs/data/embedded/cancer_mask_5_h_optimus_0/l1.yaml", "seeds": [0, 1, 2]},
         {"encoder": "H-optimus-0", "mask": "CM5", "pooling": "Mean", "card": "configs/data/embedded/cancer_mask_5_h_optimus_0/l1.yaml", "seeds": [0, 1, 2]}
       ],
-      "observed_fit": {
+      "observed_fits": [{
         "training_run_id": "v2-cm5-attention-seed-0",
-        "state": "running",
+        "state": "finished",
         "run_id": "303636a0de0b46d2a69ec3da8ce8c9a0",
         "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/303636a0de0b46d2a69ec3da8ce8c9a0",
         "training_batch_id": "mp-l1-queued-mig20-a-20261207",
         "training_source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
         "training_recipe_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc"
-      }
+      }, {
+        "training_run_id": "v2-cm5-attention-seed-1",
+        "state": "running",
+        "run_id": "45a872096ba34cd3b120bf2c3b7d0c26",
+        "url": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz/#/experiments/3/runs/45a872096ba34cd3b120bf2c3b7d0c26",
+        "training_batch_id": "mp-l1-queued-mig20-a-20261207",
+        "training_source_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc",
+        "training_recipe_commit": "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc"
+      }]
     },
     {
       "name": "mp-l1-v2-tissue-mean-20261207",
