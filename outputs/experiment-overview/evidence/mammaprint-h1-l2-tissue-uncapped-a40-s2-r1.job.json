@@ -1,0 +1,207 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mammaprint-h1-l2-tissue-uncapped-a40-s2-r1",
+    "namespace": "rationai-jobs-ns",
+    "annotations": {
+      "mammaprint/cluster-context": "kubas-cluster",
+      "mammaprint/embedding": "l2/tissue_only/h_optimus_1@73eae5560d9850d978f7289a1585a91a90dd7cf1/uncapped",
+      "mammaprint/overlay-sha256": "f0f03029e243a3d5d617542732c6ba400f583bcf9d4379b464878b7492e3e955",
+      "mammaprint/shard": "2/4",
+      "mammaprint/source-commit": "e7b1827ce5c8b2e52173baacdd161ba0c72ad6ba",
+      "mammaprint.rationai.org/retry-of": "1d0c3d8f-cd4c-4a89-aed8-f66addabd3db"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "completionMode": "NonIndexed",
+    "completions": 1,
+    "parallelism": 1,
+    "podReplacementPolicy": "TerminatingOrFailed",
+    "suspend": false,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "mammaprint-h1-l2-tissue-uncapped-a40-s2-r1"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "command": [
+              "/bin/bash",
+              "-c",
+              "set +x\nset -euo pipefail\ngit config --global --replace-all url.\"https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/\".insteadOf \"ssh://git@gitlab.ics.muni.cz/\"\ngit config --global --add url.\"https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/\".insteadOf \"https://gitlab.ics.muni.cz/\"\ngit clone https://github.com/RationAI/mammaprint.git /scratch/mammaprint\ncd /scratch/mammaprint\ngit checkout --detach e7b1827ce5c8b2e52173baacdd161ba0c72ad6ba\nprintf '%s' H4sIAAAAAAACE61W32/bNhB+919xUDFMgmXWdtK0VesiQX9gD11XtFtfgsChxZPDThZVkkriZfnfdySlSk68FsMqP5g8frw73n08npBFAZPJWlrgD2uNtVY5GiOr9UPcrFAIGhlWb2H1rdWRrARew1Eh+PxIMDYXOJ/OEGbT6dHh4WgymXxb+2g8Hn/HwvExTGbpAYxn6SEcH4/GclMrbeGCm4tSrkbQzj8bVY2g0GoDNbduqVt5T9N2xW5r0tstnFTbFHJurDdy8CQ9gvHB03Q2JzsgsIAloZeqsXVjY4HGZl5XClJgZaXdZiBkbk+N1alTdpbA5AW8UxVmIxh+V1paXDoPY4PWuqP1SpIR0G/s7JE1c8G1iE1Jq8uKbzADr93HOaM/Sx6rprJ+7O2tlCqz0djZiaLohGK4roCDVwFWAbkDqoDzc7/v/By8CQOrrUNZvirRB9OBpDUkwg0jTUGlkGs6OCy6eDPaPX90NPCQYZUrgXGSsACOk7BVo2105fxkLvjL1daiiQPmNHtylkK0kusogZ/CkWCxCOccjennE2D4JS57PsQhrMG2lSWawWJGh9X5BfsdK6N0eh96fRfhsv740GX9ySydzbqse5VLwS2nZMW5qgq5zuAVZfqlH6dQqvUadQa/vn1Tqqu3fnY3955vm5I5PaxVZjrmfXRuvQpCl34f6RBnx7DWKAvUWwqp25D61BGoXV+Tf5GXURSVhpvbAWzZBtUlIPaSgPfiKIVZMlS6DDf5HtqLCT3t0LLYUf8cZs5ypSxM4fliR9nzIbKlqCcGlwbhEy8bfK210nH0Ab80UuNABdtRwYLTSRepS5kj+RrSGaZ0sEbwyPkXxG7KpFnySy5Lx/I4ASzJcJTXTafKMWMZCEz5/CRpo7qaw9/wy2+1lZvGOOZvheasIaghr+jG0LXlFrskDVXs0ercHEyZVXFwOPH8e3qQPqbaNn2Uzg5+LAHd12hpFqeto61C5srjWdqDrOaVKZTemMUJe6mIoQbj0xP2jkS8lH9hvEFeLUyNOXOjlEqECFMaJGdJq2s/QV7AbJD6B/AxVB8HwVCbPMmp0GjMKXPbZ4A8vwhBMFSihDSfFbGyrWimWblD9Cq7Y/lll69dAStkaVHH/Qb3lXyzEm2RzPq66y+fF55GLkzRWcJcPUyHvE6H50t6vW3yC6Jbo70np2dhNRQpFEHU3vcH8D68eeG83urPxpOFwoM110SycgtGQV/k6LmqYIW+MAqoUU/8vtYyXUTPtTYCdC6wX8Qm7iKyxgqd1g5g4iR1dSdfRL4imSjJwoM7nbuyOJtPiZ0/jJU95WQxONPSRZrhtTTOoTtPZ61dQSqi130I3DEDF276V+gWeKmRiy14RZSjP2XtHnvGWJTsJr9LB+N1jdXwtU12jdMh6bFucOi61ds2Rodzd2fHsyNqT6Y//u523/AJ26b31+8E8g7ivxy934nXOdYWXvs/qaifIJbe8a3j+Xej+DWFrtZD3+jtSWIGN3gbfXUlhIrR35JrKwueE0OoH/LNGDyEaIOWu1hHxOMO4aOwGCyNJt/VdX97H9Vof12jZmVY2P63evc07RTKP+pScQcBe4GhXoq+Sob+Ai+RhqEruFJNSYCmLmVOdxx4JeilzfHZUCntVoS1FzKUYEEVpy2cDl83q1JSK+gs9qZURa8tL8uucyxkRaBBCSYgytr1Gl1iAjKiYRHGk5tBBb2dqKIT+GjeMtccR73GQce8S+DWVLorvdmd+l54YC/Kdur3v4JDl5EN87wP3LdlkW/P2xzvQXbXzeGo70MRd5K98O5K9fBOchd+mw7fnW+x0JOwjdp9HrZ5am8sUbwzOLjsoV37QMGQm7ZhK6I3hCM+2vZxgpsSq97b20Cq2CR0oztpuNj/AFG5G1N5DgAA | base64 --decode | gzip -dc | git apply\nuv sync --frozen\nnvidia-smi --query-gpu=name,memory.total --format=csv\nuv run --frozen python -c 'import torch; assert torch.cuda.is_available(), \"PyTorch CUDA is unavailable\"; assert '\"'\"'A40'\"'\"' in torch.cuda.get_device_name(0), \"Expected A40\"'\nuv run --frozen python -m preprocessing.embeddings +experiment=preprocessing/embeddings/tissue_only/l2 preprocessing/tile_encoder=h_optimus_1 tile_encoder.revision=73eae5560d9850d978f7289a1585a91a90dd7cf1 dataloader.batch_size=128 dataloader.num_workers=8 'metadata.run_name=Mammaprint Embeddings l2_tissue_only h_optimus_1 uncapped shard 2/4' +shard.index=2 +shard.count=4"
+            ],
+            "env": [
+              {
+                "name": "MLFLOW_TRACKING_URI",
+                "value": "http://mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "MLFLOW_TRACKING_USERNAME",
+                "value": "kissmi"
+              },
+              {
+                "name": "MLFLOW_HTTP_REQUEST_TIMEOUT",
+                "value": "600"
+              },
+              {
+                "name": "HTTPS_PROXY",
+                "value": "http://proxy.ics.muni.cz:3128"
+              },
+              {
+                "name": "NO_PROXY",
+                "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "TMPDIR",
+                "value": "/scratch"
+              },
+              {
+                "name": "HF_HOME",
+                "value": "/scratch/huggingface"
+              },
+              {
+                "name": "UV_CACHE_DIR",
+                "value": "/scratch/uv-cache"
+              },
+              {
+                "name": "GIT_CONFIG_GLOBAL",
+                "value": "/scratch/gitconfig"
+              },
+              {
+                "name": "HYDRA_FULL_ERROR",
+                "value": "1"
+              },
+              {
+                "name": "HF_TOKEN",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "token",
+                    "name": "mammaprint-h1-l2-tissue-uncapped-a40-s2-hf"
+                  }
+                }
+              },
+              {
+                "name": "VCS_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "username",
+                    "name": "gitlab-deploy-token"
+                  }
+                }
+              },
+              {
+                "name": "VCS_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "password",
+                    "name": "gitlab-deploy-token"
+                  }
+                }
+              }
+            ],
+            "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+            "imagePullPolicy": "Always",
+            "name": "mammaprint-h1-l2-tissue-uncapped-a40-s2",
+            "resources": {
+              "limits": {
+                "cpu": "24",
+                "memory": "96Gi",
+                "nvidia.com/gpu": "1"
+              },
+              "requests": {
+                "cpu": "24",
+                "memory": "96Gi",
+                "nvidia.com/gpu": "1"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "mountPath": "/mnt/data",
+                "name": "data",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/mnt/data/Public",
+                "name": "public-data",
+                "readOnly": true
+              },
+              {
+                "mountPath": "/mnt/projects",
+                "name": "projects"
+              },
+              {
+                "mountPath": "/dev/shm",
+                "name": "shm"
+              },
+              {
+                "mountPath": "/scratch",
+                "name": "scratch"
+              }
+            ]
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "nodeSelector": {
+          "nvidia.com/gpu.product": "NVIDIA-A40"
+        },
+        "restartPolicy": "Never",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "runAsGroup": 1000,
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "terminationGracePeriodSeconds": 30,
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "data-ro"
+            }
+          },
+          {
+            "name": "public-data",
+            "persistentVolumeClaim": {
+              "claimName": "rationai-data-ro-pvc-jobs"
+            }
+          },
+          {
+            "name": "projects",
+            "persistentVolumeClaim": {
+              "claimName": "projects-rw"
+            }
+          },
+          {
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "16Gi"
+            },
+            "name": "shm"
+          },
+          {
+            "emptyDir": {},
+            "name": "scratch"
+          }
+        ]
+      }
+    },
+    "ttlSecondsAfterFinished": 604800
+  }
+}
