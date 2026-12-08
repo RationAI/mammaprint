@@ -24,6 +24,10 @@ BASE = "e86923d6223a5b88ad9efcc9bd3da9db31fbbfd2"
 IMAGE = "cerit.io/rationai/base:2.0.6"
 TILING = "mlflow-artifacts:/3/7651a68400f6484db36d3626b1d64e83/artifacts/mou_1_224_cancer_mask"
 REVISION = "3158645804b69e3f3bc4439d4116edddf0840a72"
+# transformers is not in uv.lock; Midnight Jobs add it as an exact ephemeral
+# requirement on top of the frozen environment (SPECTRA's card tests this pin).
+MIDNIGHT_ENCODERS = ("midnight_12k", "midnight_12k_spectra")
+TRANSFORMERS_REQUIREMENT = "transformers==4.57.6"
 COMMON_FILES = (
     "preprocessing/embedding_selection.py",
     "preprocessing/embeddings.py",
@@ -122,6 +126,7 @@ def _script(
         "uv",
         "run",
         "--frozen",
+        *(("--with", TRANSFORMERS_REQUIREMENT) if encoder in MIDNIGHT_ENCODERS else ()),
         "python",
         "-m",
         f"preprocessing.{worker}",
@@ -179,6 +184,8 @@ def job(args: argparse.Namespace) -> dict[str, Any]:
         raise ValueError("--selection-digest must be a SHA-256 digest")
     if args.batch_size < 1 or args.workers < 0:
         raise ValueError("Use a positive batch size and nonnegative worker count")
+    if getattr(args, "memory", None) and not re.fullmatch(r"\d+Gi", args.memory):
+        raise ValueError("--memory must look like 96Gi")
     gpu_type = getattr(args, "gpu", "A40")
     gpu = resolve_gpu(gpu_type)
     mounts, volumes = resolve_storage(
@@ -193,16 +200,19 @@ def job(args: argparse.Namespace) -> dict[str, Any]:
         ]
     )
     volume_specs = [serialize(volume) for volume in volumes]
+    # New Midnight Jobs omit ephemeral-storage and scratch size limits; the
+    # historical Virchow2 and H-optimus manifests keep their original sizing.
+    unbounded = args.encoder in MIDNIGHT_ENCODERS
     volume_specs.extend(
         [
             {"name": "shm", "emptyDir": {"medium": "Memory", "sizeLimit": "12Gi"}},
-            {"name": "scratch", "emptyDir": {"sizeLimit": "32Gi"}},
+            {"name": "scratch", "emptyDir": {} if unbounded else {"sizeLimit": "32Gi"}},
         ]
     )
     resources = {
         "cpu": "24",
-        "memory": "64Gi",
-        "ephemeral-storage": "40Gi",
+        "memory": getattr(args, "memory", None) or "64Gi",
+        **({} if unbounded else {"ephemeral-storage": "40Gi"}),
         **gpu.limits,
     }
     return {
@@ -294,7 +304,7 @@ def main() -> None:
     parser.add_argument("--run-id", help="Resume a stopped job from its MLflow run ID")
     parser.add_argument(
         "--encoder",
-        choices=("virchow2", "h_optimus_0", "h_optimus_1"),
+        choices=("virchow2", "h_optimus_0", "h_optimus_1", *MIDNIGHT_ENCODERS),
         default="virchow2",
     )
     parser.add_argument(
@@ -312,6 +322,9 @@ def main() -> None:
     )
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument(
+        "--memory", help="Memory request and limit (default 64Gi), e.g. 96Gi"
+    )
+    parser.add_argument(
         "--image", default=IMAGE, help="Prefer a pinned registry digest"
     )
     parser.add_argument(
@@ -324,7 +337,9 @@ def main() -> None:
     args = parser.parse_args()
     if args.encoder_revision is None:
         if args.encoder != "virchow2":
-            parser.error("Optimus requires an explicit --encoder-revision")
+            parser.error(
+                "Frozen-selection encoders require an explicit --encoder-revision"
+            )
         args.encoder_revision = REVISION
     if args.batch_size is None:
         args.batch_size = 1024 if args.encoder == "virchow2" else 64

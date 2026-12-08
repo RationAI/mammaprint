@@ -16,6 +16,7 @@ import pyarrow.parquet as pq
 
 from preprocessing.embedding_selection import selection_digest
 from preprocessing.resolution_embeddings import load_selection_manifest
+from preprocessing.tile_encoders import ENCODERS
 
 
 if TYPE_CHECKING:
@@ -204,7 +205,9 @@ def main() -> int:
     parser.add_argument("--selection-run-id", required=True)
     parser.add_argument("--selection-digest", required=True)
     parser.add_argument(
-        "--encoder", choices=("h_optimus_0", "h_optimus_1"), required=True
+        "--encoder",
+        choices=tuple(name for name in ENCODERS if name != "virchow2"),
+        required=True,
     )
     parser.add_argument("--encoder-revision", required=True)
     parser.add_argument("--runtime-id", required=True)

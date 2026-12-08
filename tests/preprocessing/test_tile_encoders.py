@@ -1,11 +1,19 @@
+import sys
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 import pytest
 import torch
 from hydra import compose, initialize_config_dir
 
-from preprocessing.tile_encoders import HOptimus, Virchow2, create_encoder, encoder_spec
+from preprocessing.tile_encoders import (
+    HOptimus,
+    Midnight,
+    Virchow2,
+    create_encoder,
+    encoder_spec,
+)
 
 
 @pytest.mark.parametrize("version", [0, 1])
@@ -83,3 +91,60 @@ def test_hydra_selects_optimus_and_separate_output(version):
     assert config.tile_encoder.revision == "a" * 40
     assert config.output_dir.endswith(f"/h_optimus_{version}/{'a' * 40}")
     assert config.dataset.path == config.dataset.levels["1"].raw_uris.all
+
+
+class _FakeDinov2(torch.nn.Module):
+    def forward(self, images):
+        tokens = torch.full((images.shape[0], 257, 1536), 2.0)
+        tokens[:, 0] = 1
+        return SimpleNamespace(last_hidden_state=tokens)
+
+
+@pytest.mark.parametrize(
+    ("name", "model_id"),
+    [
+        ("midnight_12k", "kaiko-ai/midnight"),
+        ("midnight_12k_spectra", "medarc/Midnight-12k-SPECTRA"),
+    ],
+)
+def test_midnight_uses_pinned_weights_and_cls_plus_mean_patch(name, model_id):
+    revision = "a" * 40
+    loader = MagicMock(return_value=_FakeDinov2())
+    transformers = SimpleNamespace(AutoModel=SimpleNamespace(from_pretrained=loader))
+    with patch.dict(sys.modules, {"transformers": transformers}):
+        encoder = create_encoder(name, revision=revision)
+    loader.assert_called_once_with(model_id, revision=revision)
+    assert not encoder.module.training
+    assert encoder.revision == revision
+    assert encoder.spec.model_id == model_id
+    assert encoder.spec.feature_dim == encoder.embed_dim == 3072
+    assert encoder.spec.mean == encoder.spec.std == (0.5, 0.5, 0.5)
+    images = torch.zeros(2, 3, 224, 224, requires_grad=True)
+    features = encoder(images)
+    assert features.shape == (2, 3072)
+    assert not features.requires_grad
+    torch.testing.assert_close(features[:, :1536], torch.ones(2, 1536))
+    torch.testing.assert_close(features[:, 1536:], torch.full((2, 1536), 2.0))
+    with pytest.raises(ValueError, match="224"):
+        encoder(torch.zeros(2, 3, 112, 112))
+    with (
+        patch.object(
+            encoder.module,
+            "forward",
+            return_value=SimpleNamespace(last_hidden_state=torch.zeros(2, 261, 1536)),
+        ),
+        pytest.raises(ValueError, match="token shape"),
+    ):
+        encoder(images)
+
+
+def test_midnight_requires_a_pinned_revision_before_loading_weights():
+    loader = MagicMock()
+    transformers = SimpleNamespace(AutoModel=SimpleNamespace(from_pretrained=loader))
+    with patch.dict(sys.modules, {"transformers": transformers}):
+        for revision in (None, "main", "../other"):
+            with pytest.raises(ValueError, match="commit SHA"):
+                Midnight(revision=revision)
+        with pytest.raises(ValueError, match="Midnight name"):
+            Midnight("other", revision="a" * 40)
+    loader.assert_not_called()

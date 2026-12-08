@@ -39,6 +39,22 @@ ENCODERS = {
         )
         for version in (0, 1)
     },
+    "midnight_12k": EncoderSpec(
+        "midnight_12k",
+        "kaiko-ai/midnight",
+        3072,
+        (0.5, 0.5, 0.5),
+        (0.5, 0.5, 0.5),
+        "midnight-rgb-fp32-v1",
+    ),
+    "midnight_12k_spectra": EncoderSpec(
+        "midnight_12k_spectra",
+        "medarc/Midnight-12k-SPECTRA",
+        3072,
+        (0.5, 0.5, 0.5),
+        (0.5, 0.5, 0.5),
+        "midnight-rgb-fp32-v1",
+    ),
 }
 
 
@@ -114,8 +130,52 @@ class HOptimus(nn.Module):
         return features
 
 
-def create_encoder(name: str, revision: str | None = None) -> Virchow2 | HOptimus:
+class Midnight(nn.Module):
+    """Midnight-12k and its SPECTRA-merged variant through transformers.
+
+    Both checkpoints are Hugging Face ``Dinov2Model`` weights (hidden size 1536,
+    no register tokens, final layer norm applied by the model). The embedding is
+    the model card's classification recipe: CLS concatenated with the mean of
+    the 256 patch tokens of a 224 x 224 tile (3,072 features).
+    """
+
+    def __init__(self, name: str = "midnight_12k", revision: str | None = None) -> None:
+        super().__init__()
+        if name not in MIDNIGHT_ENCODERS:
+            raise ValueError(f"Midnight name must be one of {MIDNIGHT_ENCODERS}")
+        if revision is None or not re.fullmatch(r"[a-fA-F0-9]{40}", revision):
+            raise ValueError(
+                "Midnight requires a pinned 40-character Hugging Face commit SHA"
+            )
+        # transformers is not a locked project dependency; import it lazily.
+        from transformers import AutoModel
+
+        self.spec = ENCODERS[name]
+        self.embed_dim = self.spec.feature_dim
+        self.revision = revision
+        self.module = AutoModel.from_pretrained(
+            self.spec.model_id, revision=revision
+        ).eval()
+
+    @torch.inference_mode()
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if x.ndim != 4 or x.shape[1:] != (3, 224, 224):
+            raise ValueError("Midnight requires RGB tiles of shape (N, 3, 224, 224)")
+        tokens = self.module(x).last_hidden_state
+        if tokens.shape != (x.shape[0], 257, self.embed_dim // 2):
+            raise ValueError(f"Unexpected Midnight token shape {tuple(tokens.shape)}")
+        return torch.cat([tokens[:, 0], tokens[:, 1:].mean(dim=1)], dim=-1)
+
+
+MIDNIGHT_ENCODERS = ("midnight_12k", "midnight_12k_spectra")
+
+
+def create_encoder(
+    name: str, revision: str | None = None
+) -> Virchow2 | HOptimus | Midnight:
     spec = encoder_spec(name)
     if spec.name == "virchow2":
         return Virchow2(revision=revision)
+    if spec.name in MIDNIGHT_ENCODERS:
+        return Midnight(spec.name, revision=revision)
     return HOptimus(version=int(spec.name[-1]), revision=revision)

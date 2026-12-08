@@ -200,3 +200,49 @@ def test_cli_local_token_mode_never_uses_legacy_submission(submit, capsys):
         ]["name"]
         == "local-token-test-hf"
     )
+
+
+@pytest.mark.parametrize("encoder", ["midnight_12k", "midnight_12k_spectra"])
+def test_midnight_job_adds_transformers_and_omits_storage_limits(encoder):
+    args = arguments(encoder, "cancer_mask_5")
+    args.memory = "96Gi"
+    patch_bytes = b"diff --git a/preprocessing/reembed_l1_dataset.py b/preprocessing/reembed_l1_dataset.py\n"
+    with patch.object(renderer.subprocess, "check_output", return_value=patch_bytes):
+        manifest = renderer.job(args)
+    spec = manifest["spec"]
+    assert "activeDeadlineSeconds" not in spec
+    pod = spec["template"]["spec"]
+    (container,) = pod["containers"]
+    assert container["resources"]["requests"] == container["resources"]["limits"]
+    assert container["resources"]["limits"] == {
+        "cpu": "24",
+        "memory": "96Gi",
+        "nvidia.com/gpu": 1,
+    }
+    volumes = {volume["name"]: volume for volume in pod["volumes"]}
+    assert volumes["scratch"]["emptyDir"] == {}
+    script = container["command"][2]
+    assert (
+        "--with transformers==4.57.6 python -m preprocessing.reembed_l1_dataset"
+        in script
+    )
+    assert f"--encoder {encoder}" in script
+    subprocess.run(["bash", "-n"], input=script, text=True, check=True)
+
+
+def test_optimus_job_keeps_historical_resources_and_has_no_transformers():
+    args = arguments("h_optimus_1", "cancer_mask_5")
+    patch_bytes = b"diff --git a/preprocessing/reembed_l1_dataset.py b/preprocessing/reembed_l1_dataset.py\n"
+    with patch.object(renderer.subprocess, "check_output", return_value=patch_bytes):
+        manifest = renderer.job(args)
+    pod = manifest["spec"]["template"]["spec"]
+    volumes = {volume["name"]: volume for volume in pod["volumes"]}
+    assert volumes["scratch"]["emptyDir"] == {"sizeLimit": "32Gi"}
+    assert "transformers" not in pod["containers"][0]["command"][2]
+
+
+def test_memory_option_is_validated():
+    args = arguments("midnight_12k", "cancer_mask_5")
+    args.memory = "lots"
+    with pytest.raises(ValueError, match="--memory"):
+        renderer.job(args)
