@@ -1,0 +1,92 @@
+# PARSE gene subset for E552 (predicted expression on L1 CM5 tiles). Version 1, 2026-12-08.
+# Columns: symbol (current HGNC symbol in PARSE's 15,032-gene vocabulary), group, entrez_id, legacy_symbol, source_probes.
+# group: mammaprint70 = genes of the van 't Veer 2002 70-gene profile; proliferation = added proliferation genes;
+#        both = a profile gene that is also in the proliferation set.
+#
+# mammaprint70 source: Bioconductor genefu (bhklab/genefu commit 9c9b66d1ef22cbfda1df75b626d2dbc68fb9b25c),
+#   inst/extdata/veer2002_sig_gene70.csv, SHA-256 9ce8e12d9ace36287a14ba129d58e7731736b7bf57e5436fa0c03e94e5e2b3ec.
+#   It lists the 70 Agilent probes of van 't Veer et al., Nature 415:530-536 (2002). Probe-to-gene mapping:
+#   - 56 of the 70 probes carry an Entrez ID in the file (52 distinct genes).
+#   - Five probes without Entrez ID were resolved from their NCBI nucleotide accession on 2026-12-08:
+#     NM_007036 = ESM1, NM_002019 = FLT1, NM_007203 = PALM2AKAP2 (former PALM2/AKAP2),
+#     AB037863 = KIAA1442 = EBF4 (uncertain), AF073519 = SERF1 (NCBI maps it to SERF1A; SERF1A and SERF1B are
+#     near-identical copies, so this gene is ambiguous).
+#   - Nine probes cannot be resolved (Rosetta contigs/ESTs): Contig32125_RC, Contig2399_RC, Contig20217_RC,
+#     Contig24252_RC, Contig51464_RC, Contig40831_RC, Contig35251_RC, AA555029_RC, Contig63649_RC.
+#   - Old symbols were mapped to current symbols through the Entrez Gene ID (NCBI Gene, 2026-12-08).
+#   - Not in PARSE's vocabulary and therefore not stored: MTDH (Entrez 92140, probe AK000745).
+#   Caveat: this is the 2002 research profile. The commercial MammaPrint test (Glas et al., BMC Genomics 7:278, 2006)
+#   uses a related but not identical 70-gene list that was not available in machine-readable form.
+#
+# proliferation source: the eleven-gene PAM50 proliferation signature (Nielsen et al., Clin Cancer Res 16:5222-5232, 2010;
+#   genes from Parker et al., J Clin Oncol 27:1160-1167, 2009): BIRC5, CCNB1, CDC20, CEP55, MKI67, NDC80 (KNTC2),
+#   NUF2 (CDCA1), PTTG1, RRM2, TYMS, UBE2C. The gene list was entered from the published signature and was not
+#   machine-checked against the supplement; NDC80 is already in the 70-gene profile. Entrez IDs are left blank for the added genes.
+#   Metagene definition (applied by the scorer, not stored): mean over these eleven genes of each slide's mean_<SYMBOL>.
+symbol	group	entrez_id	legacy_symbol	source_probes
+ADGRG6	mammaprint70	57211	GPR126	AL080079
+ALDH4A1	mammaprint70	8659	ALDH4A1	NM_003748
+AP2B1	mammaprint70	163	AP2B1	NM_001282
+BBC3	mammaprint70	27113	BBC3	U82987
+BIRC5	proliferation	-	-	-
+CCN4	mammaprint70	8840	WISP1	NM_003882
+CCNB1	proliferation	-	-	-
+CCNE2	mammaprint70	9134	CCNE2	NM_004702
+CDC20	proliferation	-	-	-
+CDC42BPA	mammaprint70	8476	CDC42BPA	NM_003607
+CDCA7	mammaprint70	83879	CDCA7	Contig55725_RC
+CENPA	mammaprint70	1058	CENPA	NM_001809
+CEP55	proliferation	-	-	-
+CMC2	mammaprint70	56942	C16orf61	NM_020188
+COL4A2	mammaprint70	1284	COL4A2	X05610
+DCK	mammaprint70	1633	DCK	NM_000788
+DHX58	mammaprint70	79132	LGP2	Contig63102_RC
+DIAPH3	mammaprint70	81624	DIAPH3	AL137718|Contig28552_RC|Contig46218_RC
+DTL	mammaprint70	51514	DTL	NM_016448
+EBF4	mammaprint70	57593	KIAA1442	AB037863
+ECI2	mammaprint70	10455	PECI	NM_006117|AF257175
+ECT2	mammaprint70	1894	ECT2	Contig25991
+ESM1	mammaprint70	11082	ESM1	NM_007036
+EXT1	mammaprint70	2131	EXT1	NM_000127
+FGF18	mammaprint70	8817	FGF18	NM_003862
+FLT1	mammaprint70	2321	FLT1	NM_002019
+GMPS	mammaprint70	8833	GMPS	NM_003875
+GNAZ	mammaprint70	2781	GNAZ	NM_002073
+GPR180	mammaprint70	160897	GPR180	Contig32185_RC
+GSTM3	mammaprint70	2947	GSTM3	NM_000849
+IGFBP5	mammaprint70	3488	IGFBP5	AF055033|NM_000599
+LPCAT1	mammaprint70	79888	AYTL2	AF052162
+MCM6	mammaprint70	4175	MCM6	NM_005915
+MELK	mammaprint70	9833	MELK	NM_014791
+MKI67	proliferation	-	-	-
+MMP9	mammaprint70	4318	MMP9	NM_004994
+MS4A7	mammaprint70	58475	MS4A7	AF201951
+MSANTD3	mammaprint70	91283	C9orf30	Contig56457_RC
+NDC80	both	10403	KNTC2	NM_006101
+NMU	mammaprint70	10874	NMU	NM_006681
+NUF2	proliferation	-	-	-
+NUSAP1	mammaprint70	51203	NUSAP1	NM_016359
+ORC6	mammaprint70	23594	ORC6L	NM_014321
+OXCT1	mammaprint70	5019	OXCT1	NM_000436
+PALM2AKAP2	mammaprint70	445815	PALM2	NM_007203
+PITRM1	mammaprint70	10531	PITRM1	NM_014889
+PLAAT1	mammaprint70	57110	HRASLS	NM_020386
+PRC1	mammaprint70	9055	PRC1	NM_003981
+PTTG1	proliferation	-	-	-
+QSOX2	mammaprint70	169714	QSCN6L1	Contig38288_RC
+RAB6B	mammaprint70	51560	RAB6B	NM_016577
+RFC4	mammaprint70	5984	RFC4	NM_002916
+RRM2	proliferation	-	-	-
+RTN4RL1	mammaprint70	146760	RTN4RL1	Contig46223_RC
+RUNDC1	mammaprint70	146923	RUNDC1	Contig55377_RC
+SCUBE2	mammaprint70	57758	SCUBE2	NM_020974
+SERF1A	mammaprint70	8293	SERF1	AF073519
+SLC2A3	mammaprint70	6515	SLC2A3	NM_006931
+STK32B	mammaprint70	55351	STK32B	NM_018401
+TGFB3	mammaprint70	7043	TGFB3	NM_003239
+TMEM74B	mammaprint70	55321	C20orf46	NM_018354
+TSPYL5	mammaprint70	85453	TSPYL5	AL080059
+TYMS	proliferation	-	-	-
+UBE2C	proliferation	-	-	-
+UCHL5	mammaprint70	51377	UCHL5	NM_015984
+ZNF385B	mammaprint70	151126	ZNF533	Contig48328_RC
