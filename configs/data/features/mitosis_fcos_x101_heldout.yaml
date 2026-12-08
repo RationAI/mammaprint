@@ -13,6 +13,6 @@ source:
   heatmap_run_id: 70b1c915966d43e3b5be46668075bd93
   expected_slides: {val: 304, test: 308}
 uris:
-  val: "mlflow-artifacts:/3/<run_id>/artifacts/val-summary.parquet"
-  test: "mlflow-artifacts:/3/<run_id>/artifacts/test-summary.parquet"
+  val: "mlflow-artifacts:/3/2bac62f47e094d08872806075c6f7074/artifacts/summary.parquet"
+  test: "mlflow-artifacts:/3/3a6ae288a51a4a438e0c0b524074d594/artifacts/summary.parquet"
 primary_feature: density_per_mm2
