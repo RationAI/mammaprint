@@ -1,0 +1,611 @@
+"""Swap H-optimus-1 for Midnight-12k encoders in the frozen E503 CM5 L1 mean ridge.
+
+Every arm uses the E503 recipe: mean pooling over the exact published L1 CM5 tile
+set, fit-only centered-feature-energy normalization and ridge alpha 1. Midnight
+means are pooled here from the published train and validation embeddings. The
+H-optimus-1 baseline reads the pinned E90 pool. The test split is never opened.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import re
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+from threadpoolctl import threadpool_limits
+
+from preprocessing.slide_statistics import (
+    _matrix,
+    _staged_file,
+    digest,
+    file_digest,
+    load_membership,
+    write_json,
+)
+from scripts.ml.fit_magnification_mask_screen import (
+    auc_draws,
+    stratified_record_draws,
+)
+from scripts.ml.fit_optimus_l1_benchmark import cross_validation, dual_predictions
+from scripts.ml.fit_tiling_values_mask_pools import point_estimates
+from scripts.ml.magnification_mask_policies import load_reference_roster
+from scripts.ml.pool_magnification_masks import Archive, coordinates
+from scripts.ml.record_families import canonical_family
+from scripts.ml.run_l1_mask_pool_ridge import check_file
+from scripts.ml.run_l2_cm5_soft_sign import purged_indices
+
+
+EXPERIMENT = "E551"
+BASELINE = "h_optimus_1"
+ARMS = ("midnight_12k", "midnight_12k_spectra")
+COHORTS = (
+    "grouped_oof_1428",
+    "validation_304",
+    "mrxs_fit_tiff_230",
+    "accession_2025_581",
+)
+ALPHA = (1.0,)
+DRAWS = 2000
+SEED = 20261206
+STRIDE = 224
+BLOCK_ROWS = 512
+POOL_WORKERS = 4
+SPLIT_COUNTS = {"train": 1428, "val": 304}
+H1_WIDTH = 1536
+MIN_AUROC_GAIN = 0.005
+STRONG = 0.30
+ROSTER_SHA256 = "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
+POOL_KEYS = {"slide_ids", "splits", "records", "folds", "counts", "virchow2", "h_optimus_0", "h_optimus_1"}
+ARCHIVE_URI = re.compile(
+    r"mlflow-artifacts:/3/[a-f0-9]{32}/artifacts/(?:[a-zA-Z0-9_-]+/)*([a-zA-Z0-9_-]+)"
+)
+# Recorded witnesses (E503, E531, E526, E492 locks) that the H1 replay must match.
+FORMAT_SHA = "baa15ae845c9d20b6891d317655100330a974c605a447522e71fee57ac52aea3"
+FIT_SHA = "3ee8b39c0ce7e8b9aeec4a48ffb6b1a99d5ed8649f2d3190aaac5d06c0c39fe0"
+HELD_SHA = "dee71dd73fa942d76f3c9fa0485e5db401b80ee6d1a6a5109161a8a64b7e20a9"
+YEAR_SHA = "0cfdc29f01ff8da97725503b850e146d2b71bd8488d8e48b1b01ff5f08b67949"
+YEAR_COUNTS = {2023: 266, 2024: 485, 2025: 581, 2026: 96}
+LOCKED_ROWS = {"mrxs_fit": 1198, "tiff_held": 230, "accession_fit": 751, "accession_held": 581}
+REPLAY = {
+    "grouped_oof_1428": ((0.8579548472775564, 0.16015360937131612), 1e-9),
+    "validation_304": ((0.8514094601051123, 0.18558715074420337), 1e-9),
+    "mrxs_fit_tiff_230": ((0.82365, 0.18424), 5.1e-6),
+    "accession_2025_581": ((0.85460, 0.17680), 5.1e-6),
+}
+
+
+# ------------------------------------------------------------------ small helpers
+
+
+def array_digest(array) -> str:
+    return hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest()
+
+
+def years_from_families(families) -> np.ndarray:
+    """Accession year is the numeric prefix of the canonical family, as in E492."""
+    return np.asarray([int(f.partition("/")[0]) for f in families], dtype="<i8")
+
+
+def training_formats(mapping_path: Path, ids) -> np.ndarray:
+    known = set(ids)
+    observed = {}
+    with Path(mapping_path).open(newline="", encoding="utf-8-sig") as stream:
+        for row in csv.DictReader(stream):
+            if row["split"] != "train":
+                continue
+            path = Path(row["path"])
+            if path.stem not in known:
+                continue
+            if path.stem in observed:
+                raise ValueError("Duplicate training format record")
+            observed[path.stem] = path.suffix.casefold()[1:]
+    if set(observed) != known:
+        raise ValueError("Missing training format record")
+    return np.asarray([observed[i] for i in ids], dtype="<U4")
+
+
+def cohort_partitions(families, formats, years, *, production=True):
+    """Return (fit, held) row positions for the two transport cohorts.
+
+    Rows are positions in the sorted training order. Fit rows exclude every family
+    that appears in the assessed rows.
+    """
+    held_tiff = np.flatnonzero(formats == "tiff")
+    mrxs = np.flatnonzero(formats == "mrxs")
+    fit_mrxs = mrxs[~np.isin(families[mrxs], families[held_tiff])]
+    held_2025 = np.flatnonzero(years == 2025)
+    earlier = np.flatnonzero(np.isin(years, (2023, 2024)))
+    fit_early = earlier[~np.isin(families[earlier], families[held_2025])]
+    for fit, held in ((fit_mrxs, held_tiff), (fit_early, held_2025)):
+        if (
+            not len(fit)
+            or not len(held)
+            or np.intersect1d(families[fit], families[held]).size
+        ):
+            raise ValueError("Empty or overlapping transport partitions")
+    partitions = {
+        "mrxs_fit_tiff_230": (fit_mrxs, held_tiff),
+        "accession_2025_581": (fit_early, held_2025),
+    }
+    if production:
+        counts = dict(zip(*np.unique(years, return_counts=True), strict=True))
+        locked = {
+            "format": array_digest(formats) == FORMAT_SHA,
+            "fit": array_digest(fit_mrxs.astype("<i8")) == FIT_SHA,
+            "held": array_digest(held_tiff.astype("<i8")) == HELD_SHA,
+            "year": array_digest(years) == YEAR_SHA,
+            "year_counts": {int(k): int(v) for k, v in counts.items()} == YEAR_COUNTS,
+            "rows": (len(fit_mrxs), len(held_tiff), len(fit_early), len(held_2025))
+            == tuple(LOCKED_ROWS.values()),
+        }
+        if not all(locked.values()):
+            raise ValueError(f"Locked transport partitions changed: {locked}")
+    return partitions
+
+
+def fold_partitions(families, folds, target):
+    """Original five folds with accession-family purge; no family spans a fit and its assessment."""
+    rows = np.arange(len(target))
+    plan = cross_validation(rows, folds, families, target)
+    seen = np.sort(np.concatenate([held for _, _, held in plan]))
+    if not np.array_equal(seen, rows):
+        raise ValueError("Assessment folds must partition the roster")
+    return plan
+
+
+# ------------------------------------------------------------------ scoring
+
+
+def ridge_scores(gram, target, fit, held):
+    """Normalized alpha-1 dual ridge, the E503 recipe."""
+    scores, *_ = dual_predictions(gram, target, fit, held, ALPHA)
+    return scores[:, 0]
+
+
+def grouped_oof(gram, target, families, folds):
+    scores = np.full(len(target), np.nan)
+    for _, fit, held in fold_partitions(families, folds, target):
+        scores[held] = ridge_scores(gram, target, fit, held)
+    if not np.isfinite(scores).all():
+        raise ValueError("OOF scoring omitted training rows")
+    return scores
+
+
+def score_cohorts(gram, target_all, families_all, folds_all, train, val, partitions):
+    """Score all four cohorts for one encoder from its all-slide Gram matrix.
+
+    `gram` and the *_all arrays cover every development slide in sorted order. `train`
+    and `val` index them; partitions are positions inside the training rows.
+    """
+    ty, tf, tfo = target_all[train], families_all[train], folds_all[train]
+    tgram = gram[np.ix_(train, train)]
+    out = {"grouped_oof_1428": grouped_oof(tgram, ty, tf, tfo)}
+    final_fit = purged_indices(families_all, train, val)
+    out["validation_304"] = ridge_scores(gram, target_all, final_fit, val)
+    for name, (fit, held) in partitions.items():
+        out[name] = ridge_scores(tgram, ty, fit, held)
+    return out
+
+
+# ------------------------------------------------------------------ paired statistics
+
+
+def paired_contrast(target, candidate, baseline, draws):
+    """Paired family-bootstrap differences with directional miss counts at the zero cutoff."""
+    labels = target >= 0
+    n = len(target)
+    c_err, b_err = np.abs(candidate - target), np.abs(baseline - target)
+    d_auc = auc_draws(labels, candidate, draws) - auc_draws(labels, baseline, draws)
+    d_mae = np.array([c_err[d].mean() - b_err[d].mean() for d in draws])
+    c, b = point_estimates(target, candidate), point_estimates(target, baseline)
+    high = target <= -STRONG
+    low = target >= STRONG
+    c_miss_h, b_miss_h = high & (candidate >= 0), high & (baseline >= 0)
+    c_miss_l, b_miss_l = low & (candidate < 0), low & (baseline < 0)
+    return {
+        "slides": n,
+        "candidate_auroc": c["auroc"],
+        "baseline_auroc": b["auroc"],
+        "delta_auroc": c["auroc"] - b["auroc"],
+        "delta_auroc_ci": [float(q) for q in np.quantile(d_auc, (0.025, 0.975))],
+        "candidate_index_mae": c["index_mae"],
+        "baseline_index_mae": b["index_mae"],
+        "delta_index_mae": c["index_mae"] - b["index_mae"],
+        "delta_index_mae_ci": [float(q) for q in np.quantile(d_mae, (0.025, 0.975))],
+        "strong_high_risk_eligible": int(high.sum()),
+        "strong_high_risk_misses_baseline": int(b_miss_h.sum()),
+        "strong_high_risk_misses_candidate": int(c_miss_h.sum()),
+        "strong_high_risk_introduced": int((c_miss_h & ~b_miss_h).sum()),
+        "strong_high_risk_corrected": int((b_miss_h & ~c_miss_h).sum()),
+        "strong_low_risk_eligible": int(low.sum()),
+        "strong_low_risk_misses_baseline": int(b_miss_l.sum()),
+        "strong_low_risk_misses_candidate": int(c_miss_l.sum()),
+        "wrong_signs_baseline": b["wrong_signs"],
+        "wrong_signs_candidate": c["wrong_signs"],
+    }
+
+
+def advancement(contrast):
+    """Register rule: dAUROC >= +0.005 with paired lower bound > 0, MAE paired upper <= 0."""
+    gates = {
+        "auroc_gain_and_positive_paired_lower": contrast["delta_auroc"]
+        >= MIN_AUROC_GAIN
+        and contrast["delta_auroc_ci"][0] > 0,
+        "nonworse_mae_paired_upper": contrast["delta_index_mae_ci"][1] <= 0,
+    }
+    return {
+        "gates": gates,
+        "passes": all(gates.values()),
+        "strong_high_risk_net_increase_flag": contrast[
+            "strong_high_risk_misses_candidate"
+        ]
+        > contrast["strong_high_risk_misses_baseline"],
+    }
+
+
+def report_cohort(cohort, target, families, scores, *, primary_arms):
+    """scores: arm -> score vector over the cohort rows; BASELINE must be present."""
+    draws = stratified_record_draws(target >= 0, families, DRAWS, SEED)
+    digest_ = hashlib.sha256()
+    for draw in draws:
+        digest_.update(np.asarray((len(draw),), dtype="<i8").tobytes())
+        digest_.update(draw.astype("<i8").tobytes())
+    result = {
+        "cohort": cohort,
+        "slides": len(target),
+        "families": len(set(families)),
+        "bootstrap_draw_sha256": digest_.hexdigest(),
+        "arm_metrics": {arm: point_estimates(target, s) for arm, s in scores.items()},
+        "contrasts": {},
+    }
+    for arm, score in scores.items():
+        if arm == BASELINE:
+            continue
+        row = paired_contrast(target, score, scores[BASELINE], draws)
+        row["exploratory"] = arm not in primary_arms
+        if cohort == "grouped_oof_1428" and not row["exploratory"]:
+            row["advancement"] = advancement(row)
+        result["contrasts"][f"{arm}_vs_{BASELINE}"] = row
+    return result
+
+
+def verify_replay(cohort, target, score):
+    (auroc, mae), tolerance = REPLAY[cohort]
+    points = point_estimates(target, score)
+    delta = (abs(points["auroc"] - auroc), abs(points["index_mae"] - mae))
+    if max(delta) > tolerance:
+        raise ValueError(f"The H1 replay failed the recorded {cohort} witness: {delta}")
+    return {"expected": [auroc, mae], "max_abs_difference": max(delta)}
+
+
+# ------------------------------------------------------------------ pooled inputs
+
+
+def load_h1_pool(pool_spec, roster, roster_sha):
+    """Read only the H-optimus-1 means and counts from the pinned E90 pool."""
+    path = check_file(pool_spec["pool"])
+    receipt = json.loads(check_file(pool_spec["manifest"]).read_bytes())
+    if (
+        receipt["pooled_sha256"] != pool_spec["pool"]["sha256"]
+        or receipt["roster_sha256"] != roster_sha
+        or receipt["group"] != "cm5"
+        or receipt["coordinate_match"] != "exact_set"
+        or receipt["split_counts"] != SPLIT_COUNTS
+        or receipt["dimensions"].get("h_optimus_1") != H1_WIDTH
+    ):
+        raise ValueError("The E90 pool receipt does not bind the exact CM5 inputs")
+    with np.load(path, allow_pickle=False) as arrays:
+        if set(arrays.files) != POOL_KEYS:
+            raise ValueError("Unexpected E90 pool arrays")
+        ids, splits = arrays["slide_ids"], arrays["splits"]
+        records, folds = arrays["records"], arrays["folds"]
+        counts, features = arrays["counts"], arrays["h_optimus_1"]
+    if (
+        ids.ndim != 1
+        or len(ids) != len(roster)
+        or set(ids) != set(roster)
+        or features.shape != (len(ids), H1_WIDTH)
+        or features.dtype != np.float32
+        or not np.isfinite(features).all()
+        or (counts <= 0).any()
+    ):
+        raise ValueError("The E90 pool does not cover the exact roster")
+    for slide, split, record, fold in zip(ids, splits, records, folds, strict=True):
+        row = roster[slide]
+        if (split, record, fold) != (row["split"], row["record_num"], row["fold"]):
+            raise ValueError("E90 pool split, accession or fold differs from roster")
+    return {
+        "order": [str(s) for s in ids],
+        "features": features,
+        "counts": counts,
+        "coordinate_set_sha256": receipt["coordinate_set_sha256"],
+    }
+
+
+def check_embedding_schema(schema, width):
+    """Column contract for a published Midnight tile bag."""
+    if any(schema.names.count(name) != 1 for name in ("x", "y", "embedding")):
+        raise ValueError("Missing or ambiguous x, y or embedding field")
+    embedding = schema.field("embedding").type
+    if (
+        not (
+            pa.types.is_list(embedding)
+            or pa.types.is_large_list(embedding)
+            or pa.types.is_fixed_size_list(embedding)
+        )
+        or embedding.value_type != pa.float32()
+        or (pa.types.is_fixed_size_list(embedding) and embedding.list_size != width)
+    ):
+        raise ValueError(f"Expected float32 embeddings with width {width}")
+
+
+def bag_mean(path, width):
+    """Mean embedding and the tile coordinates of one staged bag."""
+    total = np.zeros(width, dtype=np.float64)
+    chunks = []
+    with pq.ParquetFile(path) as source:
+        check_embedding_schema(source.schema_arrow, width)
+        for batch in source.iter_batches(
+            batch_size=BLOCK_ROWS, columns=["x", "y", "embedding"], use_threads=False
+        ):
+            total += _matrix(batch["embedding"], width).sum(axis=0, dtype=np.float64)
+            chunks.append(batch.select(["x", "y"]))
+    if not chunks:
+        raise ValueError("Empty embedding bag")
+    xy = coordinates(pa.Table.from_batches(chunks), STRIDE, "midnight bag")
+    return xy, (total / len(xy)).astype(np.float32)
+
+
+class CoordinateDigest:
+    """Same digest as the E90 pool manifest: ordered coordinate sets in roster order."""
+
+    def __init__(self):
+        self._hash = hashlib.sha256()
+
+    def update(self, slide, xy):
+        ordered = xy[np.lexsort((xy[:, 1], xy[:, 0]))]
+        self._hash.update(
+            json.dumps([slide, len(xy)], separators=(",", ":")).encode()
+        )
+        self._hash.update(ordered.astype("<i8", copy=False).tobytes())
+
+    def hexdigest(self):
+        return self._hash.hexdigest()
+
+
+def open_archives(spec, roster):
+    """List the train and validation archives; the test archive is never named."""
+    archives, receipts = {}, {}
+    for scope in SPLIT_COUNTS:
+        uri = spec["uris"][scope]
+        match = ARCHIVE_URI.fullmatch(uri)
+        if (
+            not match
+            or "<" in uri
+            or any(part.lower() == "test" for part in uri.split("/"))
+            or not (match[1] == scope or match[1].endswith((f"_{scope}", f"-{scope}")))
+        ):
+            raise ValueError(f"Unpublished or unexpected {scope} archive URI")
+        listing = Archive.open(uri)
+        expected = {s for s, row in roster.items() if row["split"] == scope}
+        wrong = (listing.files.keys() & roster.keys()) - expected
+        if expected - listing.files.keys() or wrong:
+            raise ValueError(f"{scope} archive does not match the development roster")
+        allowed = {name: listing.files[name] for name in sorted(expected)}
+        inventory = {
+            n: {"name": e["name"], "bytes": e["bytes"]} for n, e in allowed.items()
+        }
+        if any(type(e["bytes"]) is not int or e["bytes"] <= 0 for e in inventory.values()):
+            raise ValueError("Invalid archive member size")
+        inventory_sha = digest(inventory)
+        pinned = spec.get("inventory_sha256", {}).get(scope)
+        if pinned is not None and pinned != inventory_sha:
+            raise ValueError(f"{scope} inventory differs from its pinned digest")
+        archives[scope] = Archive(listing.uri, listing.directory, allowed)
+        receipts[scope] = {
+            "uri": uri,
+            "members": len(inventory),
+            "listed_bytes": sum(e["bytes"] for e in inventory.values()),
+            "inventory_sha256": inventory_sha,
+        }
+    return archives, receipts
+
+
+def pool_arm(spec, order, roster, expected_counts, expected_coordinate_sha, scratch):
+    """Mean-pool one Midnight encoder in roster order and verify the exact tile set."""
+    width = spec["width"]
+    archives, receipts = open_archives(spec, roster)
+
+    def one(slide):
+        archive = archives[roster[slide]["split"]]
+        info = archive.files[slide]
+        with _staged_file(
+            archive.uri, archive.directory, info["name"], info["bytes"], scratch
+        ) as staged:
+            return bag_mean(staged, width)
+
+    means = np.empty((len(order), width), dtype=np.float32)
+    counts = np.empty(len(order), dtype=np.int64)
+    coordinates_hash = CoordinateDigest()
+    with ThreadPoolExecutor(max_workers=POOL_WORKERS) as pool:
+        for position, (slide, (xy, mean)) in enumerate(
+            zip(order, pool.map(one, order), strict=True)
+        ):
+            means[position], counts[position] = mean, len(xy)
+            coordinates_hash.update(slide, xy)
+            if (position + 1) % 100 == 0 or position + 1 == len(order):
+                print(f"Pooled {position + 1}/{len(order)} slides.", flush=True)
+    if not np.isfinite(means).all():
+        raise ValueError("Nonfinite pooled Midnight means")
+    if not np.array_equal(counts, expected_counts):
+        raise ValueError("Midnight tile counts differ from the E90 CM5 selection")
+    if coordinates_hash.hexdigest() != expected_coordinate_sha:
+        raise ValueError("Midnight tile coordinates differ from the E90 CM5 selection")
+    return means, receipts
+
+
+# ------------------------------------------------------------------ run
+
+
+def run(config, output, scratch, threads):
+    if output.exists() or not output.parent.is_dir() or not scratch.is_dir():
+        raise ValueError("Use a new output and an existing parent and scratch directory")
+    started = perf_counter()
+    if set(config["arms"]) != set(ARMS):
+        raise ValueError("Expected exactly the Midnight-12k and SPECTRA arms")
+    roster = load_reference_roster(config)
+    if roster is None or config["reference_roster"]["sha256"] != ROSTER_SHA256:
+        raise ValueError("Supply the pinned development roster")
+    pool = load_h1_pool(config["e90_pool"], roster, ROSTER_SHA256)
+    mapping = load_membership(check_file(config["data_mapping"]), labels="dev")
+    # Sorted slide order matches the E503 and E492 training order.
+    ids = np.array(sorted(roster))
+    splits = np.array([roster[s]["split"] for s in ids])
+    records = np.array([roster[s]["record_num"] for s in ids])
+    folds = np.array([roster[s]["fold"] for s in ids])
+    families = np.array([canonical_family(r) for r in records])
+    if any(
+        mapping[s].split != sp or mapping[s].record_num != r or mapping[s].target is None
+        for s, sp, r in zip(ids, splits, records, strict=True)
+    ):
+        raise ValueError("Development mapping differs from the frozen roster")
+    target = np.array([mapping[s].target for s in ids], dtype=np.float64)
+    train, val = (np.flatnonzero(splits == name) for name in SPLIT_COUNTS)
+    if (len(train), len(val)) != tuple(SPLIT_COUNTS.values()) or not np.isfinite(
+        target
+    ).all():
+        raise ValueError("Unexpected development coverage")
+    train_formats = training_formats(Path(config["data_mapping"]["path"]), ids[train])
+    train_years = years_from_families(families[train])
+    partitions = cohort_partitions(families[train], train_formats, train_years)
+
+    by_roster = np.argsort(np.array(pool["order"]), kind="stable")
+    h1 = pool["features"][by_roster].astype(np.float64)
+    if not np.array_equal(np.array(pool["order"])[by_roster], ids):
+        raise ValueError("E90 pool slide order differs from the sorted roster")
+
+    with threadpool_limits(limits=threads, user_api="blas"):
+        cohorts = {
+            BASELINE: score_cohorts(
+                h1 @ h1.T, target, families, folds, train, val, partitions
+            )
+        }
+        replay = {
+            name: verify_replay(
+                name,
+                cohort_context(name, target, families, train, val, partitions)[0],
+                cohorts[BASELINE][name],
+            )
+            for name in COHORTS
+        }
+        print("H1 replay matched the recorded E503, E531 and E526 witnesses.", flush=True)
+        pooled, receipts = {}, {}
+        for arm in ARMS:
+            means, receipts[arm] = pool_arm(
+                config["arms"][arm],
+                pool["order"],
+                roster,
+                pool["counts"],
+                pool["coordinate_set_sha256"],
+                scratch,
+            )
+            pooled[arm] = means[by_roster].astype(np.float64)
+            cohorts[arm] = score_cohorts(
+                pooled[arm] @ pooled[arm].T,
+                target,
+                families,
+                folds,
+                train,
+                val,
+                partitions,
+            )
+    results = {}
+    for name in COHORTS:
+        y, fam = cohort_context(name, target, families, train, val, partitions)
+        scores = {arm: cohorts[arm][name] for arm in (BASELINE, *ARMS)}
+        for arm in ARMS:
+            scores[f"exploratory_mean_of_h1_and_{arm}"] = (
+                scores[BASELINE] + scores[arm]
+            ) / 2
+        results[name] = report_cohort(name, y, fam, scores, primary_arms=ARMS)
+    aggregate = {
+        "experiment": EXPERIMENT,
+        "baseline": BASELINE,
+        "arms": list(ARMS),
+        "recipe": "mean pooling, fit-only centered-feature-energy normalization, ridge alpha 1",
+        "paired_family_bootstrap_draws": DRAWS,
+        "paired_family_bootstrap_seed": SEED,
+        "archive_inputs": receipts,
+        "test_inputs": [],
+        "h1_replay": replay,
+        "primary_cohort": "grouped_oof_1428",
+        "cohorts": results,
+        "elapsed_seconds": perf_counter() - started,
+    }
+    ids_train, ids_val = ids[train], ids[val]
+    with TemporaryDirectory(prefix=".e551-", dir=output.parent) as temp:
+        stage = Path(temp) / "result"
+        stage.mkdir(mode=0o700)
+        np.savez_compressed(
+            stage / "pooled-midnight.private.npz",
+            slide_ids=ids,
+            **{arm: pooled[arm].astype(np.float32) for arm in ARMS},
+        )
+        np.savez_compressed(
+            stage / "predictions.private.npz",
+            train_ids=ids_train,
+            val_ids=ids_val,
+            **{
+                f"{arm}__{name}": scores
+                for arm, per in cohorts.items()
+                for name, scores in per.items()
+            },
+        )
+        write_json(stage / "aggregate.json", aggregate)
+        write_json(
+            stage / "manifest.json",
+            {
+                "experiment": EXPERIMENT,
+                "artifacts": {p.name: file_digest(p) for p in sorted(stage.iterdir())},
+            },
+        )
+        stage.rename(output)
+    return aggregate
+
+
+def cohort_context(name, target, families, train, val, partitions):
+    """Target and family vectors for the rows each cohort scores."""
+    if name == "grouped_oof_1428":
+        return target[train], families[train]
+    if name == "validation_304":
+        return target[val], families[val]
+    held = partitions[name][1]
+    return target[train][held], families[train][held]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--scratch", type=Path, required=True)
+    parser.add_argument("--threads", type=int, default=4, choices=range(1, 5))
+    args = parser.parse_args()
+    os.umask(0o077)
+    aggregate = run(
+        json.loads(args.config.read_bytes()), args.output, args.scratch, args.threads
+    )
+    print(json.dumps(aggregate, allow_nan=False, sort_keys=True), flush=True)
+
+
+if __name__ == "__main__":
+    main()
