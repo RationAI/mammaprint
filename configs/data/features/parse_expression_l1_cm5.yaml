@@ -1,0 +1,50 @@
+# @package dataset.features.parse_expression
+# Predicted gene expression from PARSE (xusinuo/PARSE) on the frozen L1 CM5 tile selection (E552).
+# Same 5,929,095 tiles over 2,040 slides as the H-optimus-1 CM5 embeddings; the test split is produced
+# only for card parity and must not be scored, fitted on or used to select anything (E507 reserves it).
+#
+# Model: xusinuo/PARSE (MIT, ungated) at revision 9597738d37bda77c615034ce8873b4332be4aa3c.
+#   model.safetensors  sha256 8413ba5f4441efcb8d065c40dc0ec52260f1aebd7b70a10f9426c23b842f5d45 (1,243,358,668 bytes)
+#   gene_embeddings.pt sha256 f578c83417bb6a0a90b65a5a368c8419aa27a48c507c41f9324aa5e8e66d695c (46,410,372 bytes)
+#   The repository's remote code is reviewed but not executed (no trust_remote_code); the architecture is rebuilt
+#   from its model.py (git blob 61b28c095627bfc64a44051c23a742a5e6254ba3) and loaded strictly.
+# Input: uint8 RGB 224 x 224 L1 tiles (0.485 µm/px), no resize or crop, ImageNet mean/std, fp16 autocast.
+#   PARSE does not document its training µm/px; L1 matches the common 20x (~0.5 µm/px) convention (unverified).
+# Output scale: PARSE's processed target scale (QC-normalised log1p counts), not raw counts.
+# Gene subset: configs/data/features/parse_gene_subset.tsv (66 genes: 56 of the van 't Veer 2002 70-gene
+#   profile that are in PARSE's vocabulary, plus the PAM50 proliferation genes). Source and mapping are in its header.
+# Pooling per slide, over all of the slide's selected tiles: mean_<SYMBOL> is the arithmetic mean and
+#   q90_<SYMBOL> the linear-interpolation 90th percentile (numpy default) of the float32 per-tile predictions,
+#   computed in float64. Per-tile files store the same predictions rounded to float16.
+# Pre-registration: outputs/experiment-overview/evidence/e552-parse-expression-preregistration.md
+name: parse_expression_cm5_l1
+level: 1
+splits: [train, val, test]   # test is stored for parity only; never score it
+model:
+  repo: xusinuo/PARSE
+  revision: 9597738d37bda77c615034ce8873b4332be4aa3c
+  model_safetensors_sha256: 8413ba5f4441efcb8d065c40dc0ec52260f1aebd7b70a10f9426c23b842f5d45
+  gene_embeddings_sha256: f578c83417bb6a0a90b65a5a368c8419aa27a48c507c41f9324aa5e8e66d695c
+  precision: fp16-autocast
+  normalization: imagenet-rgb-uint8-gpu-v1
+source:
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518   # CM5 frozen L1 selection, cap 3,000, seed 42
+  selection_digest: aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
+  tiles: 5929095
+  slides: 2040
+genes:
+  subset_file: configs/data/features/parse_gene_subset.tsv
+  count: 66
+  proliferation_metagene: [BIRC5, CCNB1, CDC20, CEP55, MKI67, NDC80, NUF2, PTTG1, RRM2, TYMS, UBE2C]
+pooled:
+  columns: [slide_id, n_tiles, "mean_<SYMBOL>", "q90_<SYMBOL>"]   # one mean_ and one q90_ column per gene
+  quantile: 0.9
+# Output MLflow run (experiment 3, tag workflow=l1-parse-expression). Artifacts:
+#   expression/<slide_id>.parquet  slide_id, x, y, one float16 column per gene
+#   pooled/slide_expression.parquet  the per-slide table above (2,040 rows)
+#   pooled/slide_splits.parquet  slide_id, split, n_tiles
+#   complete/<slide_id>.json, metadata/{run.json,inventory.json,parse_gene_subset.tsv}, selection/manifest.json
+uris:
+  all: "mlflow-artifacts:/3/<run_id>/artifacts/expression"
+  pooled: "mlflow-artifacts:/3/<run_id>/artifacts/pooled/slide_expression.parquet"
+  splits: "mlflow-artifacts:/3/<run_id>/artifacts/pooled/slide_splits.parquet"
