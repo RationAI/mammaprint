@@ -50,7 +50,11 @@ TILE_CAP = re.compile(r"cap of ([0-9][0-9,]*) tiles", re.IGNORECASE)
 ENCODERS = (
     (re.compile(r"h[_-]?optimus[_-]?1", re.IGNORECASE), "H-optimus-1"),
     (re.compile(r"h[_-]?optimus[_-]?0", re.IGNORECASE), "H-optimus-0"),
+    (re.compile(r"midnight[_-]?12k[_-]?spectra", re.IGNORECASE), "Midnight-12k-SPECTRA"),
+    (re.compile(r"midnight[_-]?12k", re.IGNORECASE), "Midnight-12k"),
 )
+# Family suffixes that name a non-Virchow2 encoder rather than a mask.
+ENCODER_SUFFIX = re.compile(r"_(h_optimus_[01]|midnight_12k(_spectra)?)$")
 # Labels the register uses for mask families in prose (weak, label-level matches only).
 MASK_LABELS = {
     "cancer_mask_5": [r"\bCM5\b"],
@@ -303,7 +307,7 @@ def parse_card(path, text, levels):
     if encoder is None and kind == "embedded":
         encoder = "Virchow2"
     mask = (
-        re.sub(r"_h_optimus_[01]$", "", family.split("/")[0]) if family != "-" else "-"
+        ENCODER_SUFFIX.sub("", family.split("/")[0]) if family != "-" else "-"
     )
 
     uri_key, uris = uri_map(data)
@@ -418,6 +422,8 @@ def join_register(cards, records):
         )
         if labels and level_tag and card["kind"] == "embedded":
             needs_optimus = card["encoder"].startswith("H-optimus")
+            needs_midnight = card["encoder"].startswith("Midnight")
+            needs_spectra = card["encoder"].endswith("SPECTRA")
             variant = re.sub(r"^l\d+_?", "", Path(card["path"]).stem)
             variant_words = [
                 re.compile(rf"\b{re.escape(w)}", re.IGNORECASE)
@@ -441,6 +447,12 @@ def join_register(cards, records):
                 if variant_words and not all(w.search(text) for w in variant_words):
                     continue
                 if needs_optimus != bool(re.search(r"H-optimus", text, re.IGNORECASE)):
+                    continue
+                if needs_midnight != bool(re.search(r"Midnight", text, re.IGNORECASE)):
+                    continue
+                if needs_midnight and needs_spectra != bool(
+                    re.search(r"SPECTRA", text, re.IGNORECASE)
+                ):
                     continue
                 if (
                     card["encoder"] == "H-optimus-1"

@@ -97,6 +97,17 @@ class ParseCardTest(unittest.TestCase):
         self.assertEqual(card["encoder"], "H-optimus-1")
         self.assertEqual(card["mask"], "cancer_mask_5")
 
+    def test_midnight_encoder_and_mask_from_family(self) -> None:
+        for family, encoder in (
+            ("cancer_mask_5_midnight_12k", "Midnight-12k"),
+            ("cancer_mask_5_midnight_12k_spectra", "Midnight-12k-SPECTRA"),
+        ):
+            card = catalog.parse_card(
+                f"configs/data/embedded/{family}/l1.yaml", SPLIT_CARD, LEVELS
+            )
+            self.assertEqual(card["encoder"], encoder)
+            self.assertEqual(card["mask"], "cancer_mask_5")
+
     def test_unparseable_card_is_reported(self) -> None:
         card = catalog.parse_card(
             "configs/data/embedded/x/l2.yaml", "name: [unclosed", LEVELS

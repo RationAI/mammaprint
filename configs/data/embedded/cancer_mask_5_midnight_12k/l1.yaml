@@ -1,0 +1,23 @@
+# @package dataset.levels.1
+# Midnight-12k embeddings of the frozen L1 cancer > 0.5 sample (3072 features).
+# Selection: the same frozen L1 CM5 selection embedded with H-optimus-1 (source run
+# 6d2c5bc4b2de4f2b9ef5987a163f2518, digest
+# aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d): 5,929,095
+# tiles across 2,040 slides, a cap of 3,000 tiles per slide, seed 42, same coordinates.
+# Encoder: kaiko-ai/midnight (Midnight-12k, MIT), revision adc6b15679c981cce6f9b018bbad09d16eeeda9f.
+# Embedding: CLS token (features 0-1535) concatenated with the mean of the 256 patch
+# tokens (features 1536-3071) of the final-layer-normed output, per the model card.
+# Input: 224 x 224 RGB, mean/std 0.5, FP32, no resizing. The test split is embedded for
+# card parity only; E507 reserves it.
+# Experiment: E549. Placeholders below stay until the output and split runs are verified.
+defaults:
+  - /data/levels/l1@_here_
+  - _self_
+
+name: l1_cancer_mask_5_midnight_12k_embed
+stride: 224
+uris:
+  all: "mlflow-artifacts:/3/<run_id>/artifacts/embeddings"
+  train: "mlflow-artifacts:/3/<run_id>/artifacts/l1_cancer_mask_5_midnight_12k_embed_train"
+  val: "mlflow-artifacts:/3/<run_id>/artifacts/l1_cancer_mask_5_midnight_12k_embed_val"
+  test: "mlflow-artifacts:/3/<run_id>/artifacts/l1_cancer_mask_5_midnight_12k_embed_test"
