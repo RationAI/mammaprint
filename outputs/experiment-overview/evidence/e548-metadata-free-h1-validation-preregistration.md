@@ -1,0 +1,13 @@
+# E548 Frozen H1 and FCOS on the reused validation archive
+
+Compare two frozen metadata-free H1 L1 CM5 α=1 heads. Both use the same normalized H1 score and ordinary least squares calibration. The second adds log1p of the locked FCOS density. Neither uses file format or year. E542 found a training OOF AUROC gain alongside additional strong high-risk misses. This comparison checks the same trade-off on the original reused validation set. [E542](../index.html#E542) · [E547](../index.html#E547)
+
+Repeat E547’s two-pass training compiler in private scratch. Require the exact E547 packet SHA-256 `0f0998402d55e6b9925d21f50dd8c571989b847dc5c2d0ae65342b285ea25128` before binding validation labels or scoring. Use the sealed E90 L1 pooled archive, original roster and canonical mapping. Verify exact FCOS validation coverage against all 304 original validation slides and require the detector summary to match SHA-256 `db2eba4ab2d6af0a02d6280bbca3c059523faae18acf0d45e88ad689f6f36410` and 21,848 bytes from MLflow run `2bac62f47e094d08872806075c6f7074`. Exclude validation slides with a normalized family in the full training fit from both arms. Report the exclusion count. [Verified held-out card](https://github.com/RationAI/MammaPrint/blob/fa42a12256d63d5145647bbe5e0cea5acf5d07ea/configs/data/features/mitosis_fcos_x101_heldout.yaml)
+
+Report paired AUROC and MAE with 2,000 family-level bootstrap draws, and strong misses for both sign directions at zero and at coverage floor(n × 662/1,428). Rank by absolute margins using the fixed opaque-ID hash for ties. Summarize gross additions and removals, including changes due to deferral at matched coverage. The matched coverage is a descriptive replay of the archived operating budget. Validation does not tune a threshold or a head. The direction of the paired metrics and any newly introduced strong high-risk misses determine whether FCOS merits independent assessment. The Job does not access the FCOS test artifact, test labels or test feature arrays. It emits aggregate JSON only and retains neither heads nor individual scores.
+
+## Submission scope
+
+`mammaprint-e548-metadata-free-h1-validation-20261208` targets `kubas-cluster/rationai-jobs-ns`. One CPU Job, 4 CPUs and 6 GiB RAM, zero retries, the ten read-only E547 input files, and owner-only pod scratch. It repeats E547’s 34 pinned internal MLflow data requests and adds one pinned validation FCOS summary request. No writable PVC, ephemeral-storage requests or limits, disk-backed scratch size cap, Job deadline, or pod execution deadline. [Exact Job manifest](e548-metadata-free-h1-validation.job.json)
+
+Manifest SHA-256 `6c3341d6dcefc63ec8bbfeec4d1f90325806b5380aeb285b9abdc579fd603132`.

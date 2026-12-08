@@ -20,7 +20,7 @@ JOB = "mammaprint-e547-metadata-free-h1-compiler-20261207"
 ENTRY = "scripts.ml.run_e547_metadata_free_h1_compiler"
 
 
-def render():
+def render_job(job_name, entry, scope, container_name):
     e492.verify_pin(ROOT / e526.LOCK, e526.LOCK_SHA)
     config = {
         "binder": {
@@ -42,7 +42,8 @@ def render():
         "scripts/ml/run_e526_accession_transfer.py",
         "scripts/ml/run_e533_training_head_compiler.py",
         e526.LOCK,
-        ENTRY.replace(".", "/") + ".py",
+        "scripts/ml/run_e547_metadata_free_h1_compiler.py",
+        *((entry.replace(".", "/") + ".py",) if entry != ENTRY else ()),
     )
     parts, digest = e492.package_payload(
         files, json.dumps(config, sort_keys=True), preserve_newlines=True
@@ -51,11 +52,12 @@ def render():
     for requirement in e492.REQUIREMENTS:
         command.extend(("--with", requirement))
     command.extend(
-        ("python", "-m", ENTRY, "--config", CONFIG_NAME, "--scratch", "/scratch/e547")
+        ("python", "-m", entry, "--config", CONFIG_NAME, "--scratch", "/scratch/e547")
     )
-    protected = (
-        'if ! "$@" 2>/scratch/worker/e547.private.stderr; then '
+    protected = 'if ! "$@" 2>/scratch/worker/e547.private.stderr; then ' + (
         "printf '%s\\n' 'E547 original-training compiler check failed.' >&2; exit 1; fi"
+        if entry == ENTRY
+        else "printf '%s\\n' 'E548 validation comparison failed.' >&2; exit 1; fi"
     )
     settings = _cpu_settings("4", "", mlflow=True)
     settings.pop(PAYLOAD_ENV)
@@ -69,10 +71,10 @@ def render():
     )
     prefix = "mammaprint.rationai.org/"
     job = _cpu_manifest(
-        JOB,
+        job_name,
         {
             prefix + "target-context": CONTEXT,
-            prefix + "scope": SCOPE,
+            prefix + "scope": scope,
             prefix + "source-payload-sha256": digest,
             prefix + "e492-source-lock-sha256": e526.LOCK_SHA,
             prefix + "e503-published-manifest-sha256": e533.MANIFEST_PIN[1],
@@ -87,7 +89,7 @@ def render():
             digest,
         ),
         None,
-        "e547-metadata-free-h1-compiler",
+        container_name,
     )
     pod = job["spec"]["template"]["spec"]
     pod["nodeSelector"] = {"kubernetes.io/arch": "amd64"}
@@ -112,6 +114,10 @@ def render():
         for target, source in mounts
     ] + [{"name": "scratch", "mountPath": "/scratch"}]
     return job
+
+
+def render():
+    return render_job(JOB, ENTRY, SCOPE, "e547-metadata-free-h1-compiler")
 
 
 if __name__ == "__main__":
