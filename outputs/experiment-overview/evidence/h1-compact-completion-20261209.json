@@ -1,0 +1,153 @@
+{
+  "selection": "first minimum logged validation loss; checkpoint file custody not reverified",
+  "jobs": {
+    "mp-h1-l1-cm5-compact-transformer-a40-20261208": {
+      "uid": "53ca5ba8-e1bb-4171-902f-ce6140c1d5eb",
+      "completed": "2026-12-08T10:02:18Z",
+      "runs": [
+        {
+          "id": "67241cf785144531978387d302248e04",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-contextual-seed-2",
+          "status": "FINISHED",
+          "step": 1070,
+          "loss": 0.05133211985230446,
+          "sign_auroc": 0.8334274291992188,
+          "mae": 0.18291445076465607,
+          "mse": 0.05133211985230446
+        },
+        {
+          "id": "81989035705e464e8ac443ca22bbec3e",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-query-seed-2",
+          "status": "FINISHED",
+          "step": 7853,
+          "loss": 0.051893092691898346,
+          "sign_auroc": 0.8522781729698181,
+          "mae": 0.1785384863615036,
+          "mse": 0.051893092691898346
+        },
+        {
+          "id": "57fb3d63d9f94390beb2a8165a2b0934",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-gated-seed-2",
+          "status": "FINISHED",
+          "step": 1427,
+          "loss": 0.05052119493484497,
+          "sign_auroc": 0.8435477614402771,
+          "mae": 0.18062713742256165,
+          "mse": 0.05052119493484497
+        },
+        {
+          "id": "11a77d5e24de42569d7c4b635fe55798",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-mean-seed-2",
+          "status": "FINISHED",
+          "step": 4283,
+          "loss": 0.052827686071395874,
+          "sign_auroc": 0.8443730473518372,
+          "mae": 0.18608473241329193,
+          "mse": 0.052827686071395874
+        },
+        {
+          "id": "f0c0d204a3c54910a12506ccc8a074c7",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-contextual-seed-1",
+          "status": "FINISHED",
+          "step": 7496,
+          "loss": 0.0511709488928318,
+          "sign_auroc": 0.8488467931747437,
+          "mae": 0.177590474486351,
+          "mse": 0.0511709488928318
+        },
+        {
+          "id": "8977589d28f940efae4e123a8d94e0cd",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-contextual-seed-0",
+          "status": "FINISHED",
+          "step": 3212,
+          "loss": 0.05177941918373108,
+          "sign_auroc": 0.8341224193572998,
+          "mae": 0.17909374833106995,
+          "mse": 0.05177941918373108
+        },
+        {
+          "id": "ccb318b03aaf40a0be89874c1958f90a",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-query-seed-0",
+          "status": "FINISHED",
+          "step": 3212,
+          "loss": 0.0504116415977478,
+          "sign_auroc": 0.8359031677246094,
+          "mae": 0.1774107664823532,
+          "mse": 0.0504116415977478
+        },
+        {
+          "id": "ffcc6a8cf3914386a9b0456ca71d905c",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-gated-seed-1",
+          "status": "FINISHED",
+          "step": 2498,
+          "loss": 0.04909391328692436,
+          "sign_auroc": 0.8428528308868408,
+          "mae": 0.17568382620811462,
+          "mse": 0.04909391328692436
+        },
+        {
+          "id": "1d10212d0e8d4eff9eaff07b72380e20",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-mean-seed-0",
+          "status": "FINISHED",
+          "step": 2498,
+          "loss": 0.051578909158706665,
+          "sign_auroc": 0.840985119342804,
+          "mae": 0.18483415246009827,
+          "mse": 0.051578909158706665
+        },
+        {
+          "id": "764acf94abd641dd89270f0a3ff6a060",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-gated-seed-0",
+          "status": "FINISHED",
+          "step": 3212,
+          "loss": 0.04822300747036934,
+          "sign_auroc": 0.8482387065887451,
+          "mae": 0.1748858392238617,
+          "mse": 0.04822300747036934
+        },
+        {
+          "id": "8582928ed2c5426aaf4ba24ced621505",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-mean-seed-1",
+          "status": "FINISHED",
+          "step": 2498,
+          "loss": 0.051485802978277206,
+          "sign_auroc": 0.8439386487007141,
+          "mae": 0.1842595934867859,
+          "mse": 0.051485802978277206
+        },
+        {
+          "id": "2a56536d4de44b64a513fc5a511fcff0",
+          "name": "mp-h1-l1-cm5-compact-transformer-a40-20261208-query-seed-1",
+          "status": "FINISHED",
+          "step": 2498,
+          "loss": 0.05185456573963165,
+          "sign_auroc": 0.8398993015289307,
+          "mae": 0.1786116361618042,
+          "mse": 0.05185456573963165
+        }
+      ],
+      "means": {
+        "contextual": {
+          "sign_auroc": 0.8387988805770874,
+          "mae": 0.179866224527359,
+          "mse": 0.051427495976289116
+        },
+        "query": {
+          "sign_auroc": 0.842693547407786,
+          "mae": 0.178186963001887,
+          "mse": 0.0513864333430926
+        },
+        "gated": {
+          "sign_auroc": 0.8448797663052877,
+          "mae": 0.17706560095151266,
+          "mse": 0.049279371897379555
+        },
+        "mean": {
+          "sign_auroc": 0.8430989384651184,
+          "mae": 0.18505949278672537,
+          "mse": 0.05196413273612658
+        }
+      }
+    }
+  }
+}
