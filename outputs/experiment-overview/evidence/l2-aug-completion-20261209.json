@@ -1,0 +1,91 @@
+{
+  "selection": "first minimum logged validation loss; checkpoint file custody not reverified",
+  "jobs": {
+    "mp-l2-cm5-mil-aug-clean-20261207": {
+      "uid": "831d141f-e6a4-421b-9b26-2ce9d19b690b",
+      "completed": "2026-12-08T16:27:27Z",
+      "runs": [
+        {
+          "id": "70754faeeb404749832e16615d6a2996",
+          "name": "mp-l2-cm5-mil-aug-clean-20261207-seed-2",
+          "status": "FINISHED",
+          "step": 45695,
+          "loss": 0.05416131764650345,
+          "sign_auroc": 0.8187030553817749,
+          "mae": 0.18773531913757324,
+          "mse": 0.05416131764650345
+        },
+        {
+          "id": "4301e50396f44048a440dfdf19f3bb4c",
+          "name": "mp-l2-cm5-mil-aug-clean-20261207-seed-1",
+          "status": "FINISHED",
+          "step": 58547,
+          "loss": 0.05380826070904732,
+          "sign_auroc": 0.8277375102043152,
+          "mae": 0.1864870935678482,
+          "mse": 0.05380826070904732
+        },
+        {
+          "id": "ee82fe9c2239452ea43d3d0c28558b5b",
+          "name": "mp-l2-cm5-mil-aug-clean-20261207-seed-0",
+          "status": "FINISHED",
+          "step": 78539,
+          "loss": 0.05467136204242706,
+          "sign_auroc": 0.8254789113998413,
+          "mae": 0.18765245378017426,
+          "mse": 0.05467136204242706
+        }
+      ],
+      "means": {
+        "all": {
+          "sign_auroc": 0.8239731589953104,
+          "mae": 0.18729162216186523,
+          "mse": 0.05421364679932594
+        }
+      }
+    },
+    "mp-l2-cm5-mil-aug-stain-rotation-20261207": {
+      "uid": "67d930db-de91-49a4-9fe3-f9cf5d1f300b",
+      "completed": "2026-12-08T19:14:35Z",
+      "runs": [
+        {
+          "id": "a23b5e23c9da46eca5765deea919cc53",
+          "name": "mp-l2-cm5-mil-aug-stain-rotation-20261207-seed-2",
+          "status": "FINISHED",
+          "step": 45695,
+          "loss": 0.053964871913194656,
+          "sign_auroc": 0.8187030553817749,
+          "mae": 0.1878328025341034,
+          "mse": 0.053964871913194656
+        },
+        {
+          "id": "441c5a1018594ca099ee431368a96ca8",
+          "name": "mp-l2-cm5-mil-aug-stain-rotation-20261207-seed-1",
+          "status": "FINISHED",
+          "step": 39983,
+          "loss": 0.05412081629037857,
+          "sign_auroc": 0.8301698565483093,
+          "mae": 0.18778251111507416,
+          "mse": 0.05412081629037857
+        },
+        {
+          "id": "4930339d1fef4e2c94b03c66a557c495",
+          "name": "mp-l2-cm5-mil-aug-stain-rotation-20261207-seed-0",
+          "status": "FINISHED",
+          "step": 74255,
+          "loss": 0.05398055911064148,
+          "sign_auroc": 0.8283021450042725,
+          "mae": 0.1867530643939972,
+          "mse": 0.05398055911064148
+        }
+      ],
+      "means": {
+        "all": {
+          "sign_auroc": 0.8257250189781189,
+          "mae": 0.18745612601439157,
+          "mse": 0.05402208243807157
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "selection": "first minimum logged validation loss; checkpoint file custody not reverified",
+  "jobs": {
+    "mp-l1-queued-mig20-a-20261207": {
+      "uid": "1533c817-67c9-4801-b8a9-7a895de82cd7",
+      "completed": "2026-12-09T02:01:45Z",
+      "runs": [
+        {
+          "id": "435f8934793741c5a5c3897efac9fb30",
+          "name": "mp-l1-queued-mig20-a-20261207-h0-cm5-mean-seed-2",
+          "status": "FINISHED",
+          "step": 78539,
+          "loss": 0.05208417773246765,
+          "sign_auroc": 0.8404638767242432,
+          "mae": 0.18655703961849213,
+          "mse": 0.05208417773246765
+        },
+        {
+          "id": "c8c89e38f55842b8b5e0fade021ccc16",
+          "name": "mp-l1-queued-mig20-a-20261207-h0-cm5-mean-seed-1",
+          "status": "FINISHED",
+          "step": 49979,
+          "loss": 0.052480362355709076,
+          "sign_auroc": 0.8359466791152954,
+          "mae": 0.18731911480426788,
+          "mse": 0.052480362355709076
+        },
+        {
+          "id": "3ef88e2c8e9942e882fdd5e86e6fa078",
+          "name": "mp-l1-queued-mig20-a-20261207-h0-cm5-mean-seed-0",
+          "status": "FINISHED",
+          "step": 48551,
+          "loss": 0.0528416633605957,
+          "sign_auroc": 0.8382052779197693,
+          "mae": 0.18774433434009552,
+          "mse": 0.0528416633605957
+        },
+        {
+          "id": "a0b81a4b1d0b410cab343256e41878e4",
+          "name": "mp-l1-queued-mig20-a-20261207-h0-cm5-attention-seed-2",
+          "status": "FINISHED",
+          "step": 37127,
+          "loss": 0.05443665385246277,
+          "sign_auroc": 0.8284324407577515,
+          "mae": 0.18862277269363403,
+          "mse": 0.05443665385246277
+        },
+        {
+          "id": "ccf728f514f14159bb85f414c3eb4509",
+          "name": "mp-l1-queued-mig20-a-20261207-h0-cm5-attention-seed-1",
+          "status": "FINISHED",
+          "step": 38555,
+          "loss": 0.052621208131313324,
+          "sign_auroc": 0.8351648449897766,
+          "mae": 0.18552950024604797,
+          "mse": 0.052621208131313324
+        },
+        {
+          "id": "ac1606402e0b4b608dac67e2a081c104",
+          "name": "mp-l1-queued-mig20-a-20261207-h0-cm5-attention-seed-0",
+          "status": "FINISHED",
+          "step": 35699,
+          "loss": 0.05361635982990265,
+          "sign_auroc": 0.828345537185669,
+          "mae": 0.18701572716236115,
+          "mse": 0.05361635982990265
+        },
+        {
+          "id": "973e933ea7e8411faa6ef7ecb56cf4ff",
+          "name": "mp-l1-queued-mig20-a-20261207-v2-cm5-mean-seed-2",
+          "status": "FINISHED",
+          "step": 78539,
+          "loss": 0.05636192485690117,
+          "sign_auroc": 0.8270859718322754,
+          "mae": 0.1906272917985916,
+          "mse": 0.05636192485690117
+        },
+        {
+          "id": "f686fc6834bb483fa09492e83b279ed1",
+          "name": "mp-l1-queued-mig20-a-20261207-v2-cm5-mean-seed-1",
+          "status": "FINISHED",
+          "step": 77111,
+          "loss": 0.055488221347332,
+          "sign_auroc": 0.824740469455719,
+          "mae": 0.190967857837677,
+          "mse": 0.055488221347332
+        },
+        {
+          "id": "93944aaed1c7492c85f82fc6c87f6177",
+          "name": "mp-l1-queued-mig20-a-20261207-v2-cm5-mean-seed-0",
+          "status": "FINISHED",
+          "step": 45695,
+          "loss": 0.05648520216345787,
+          "sign_auroc": 0.8202667236328125,
+          "mae": 0.1942937821149826,
+          "mse": 0.05648520216345787
+        },
+        {
+          "id": "ff31174685294d6190014af20dd26829",
+          "name": "mp-l1-queued-mig20-a-20261207-v2-cm5-attention-seed-2",
+          "status": "FINISHED",
+          "step": 48551,
+          "loss": 0.055503323674201965,
+          "sign_auroc": 0.8288233876228333,
+          "mae": 0.18994668126106262,
+          "mse": 0.055503323674201965
+        },
+        {
+          "id": "45a872096ba34cd3b120bf2c3b7d0c26",
+          "name": "mp-l1-queued-mig20-a-20261207-v2-cm5-attention-seed-1",
+          "status": "FINISHED",
+          "step": 42839,
+          "loss": 0.053886543959379196,
+          "sign_auroc": 0.8364244699478149,
+          "mae": 0.18828046321868896,
+          "mse": 0.053886543959379196
+        },
+        {
+          "id": "303636a0de0b46d2a69ec3da8ce8c9a0",
+          "name": "mp-l1-queued-mig20-a-20261207-v2-cm5-attention-seed-0",
+          "status": "FINISHED",
+          "step": 32843,
+          "loss": 0.055454153567552567,
+          "sign_auroc": 0.828649640083313,
+          "mae": 0.18976128101348877,
+          "mse": 0.055454153567552567
+        }
+      ],
+      "means": {
+        "h0-cm5-mean": {
+          "sign_auroc": 0.8382052779197693,
+          "mae": 0.1872068295876185,
+          "mse": 0.05246873448292414
+        },
+        "h0-cm5-attention": {
+          "sign_auroc": 0.830647607644399,
+          "mae": 0.18705600003401437,
+          "mse": 0.053558073937892914
+        },
+        "v2-cm5-mean": {
+          "sign_auroc": 0.8240310549736023,
+          "mae": 0.19196297725041708,
+          "mse": 0.05611178278923035
+        },
+        "v2-cm5-attention": {
+          "sign_auroc": 0.8312991658846537,
+          "mae": 0.18932947516441345,
+          "mse": 0.05494800706704458
+        }
+      }
+    }
+  }
+}
