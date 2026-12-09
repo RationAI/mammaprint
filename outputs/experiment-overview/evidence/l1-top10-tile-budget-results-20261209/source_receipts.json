@@ -1,0 +1,302 @@
+[
+  {
+    "artifacts": {
+      "curve.csv": "459748fbe947ff1f96c2757f4699a00343b7a1c0941da64cbdccc7f2a6726743",
+      "family_bootstrap.npz": "e76c201200b7b6750ea7bff4e9e151d65392e56cd3889b2d621d5bea4ff7346b",
+      "per_seed.csv": "069179eaa8bb4017511c0233d7ddd1cd9ac916417c4bfeca37a76237d014f34c",
+      "tile_budget_curves.png": "e4764eb935951f2e9c6045e1e9ded39eedc7db303c4f4382c17ec26348c9b387"
+    },
+    "candidate_rank": 1,
+    "config_sha256": "6816d3048bccab188bb5819c9c4feeb6b9126141266d2315648e3976b46899e5",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 591,
+        "val": 129
+      },
+      "minimum": 256,
+      "status": "scored"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.95_c0.85": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "adaee658de1afc9af5ca300f24b437bb8f1448f306fdfd43b10b0a8449a8f51a",
+      "family_bootstrap.npz": "a069de8c3ef27ac7f7c10f552c1f4a3544a48963de9719fb5b37d5c1c7bac922",
+      "per_seed.csv": "e36cf334c281d10f62a97d9156f69d8d1b01d57d074b050b0b61665d3e54c764",
+      "tile_budget_curves.png": "5120713bb871ae53b4f393a1b7a44a10a1dab166e5a2d1a6d714402375aca573"
+    },
+    "candidate_rank": 2,
+    "config_sha256": "a89b03190a72ba8e2bb5ab06edfe6b6f8e6a95dc5247c783609199ad5ba92f74",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 876,
+        "val": 190
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.90_c0.80": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "8e4d34dab6eaf993cf191d70f279cf4439a8673d1551ab6325b9e858625f725f",
+      "family_bootstrap.npz": "8badfd7ec073f419e71be52465aebaeae65896ce6ba3865a2deabb5a112c31c2",
+      "per_seed.csv": "03a4bdb5cb68b7c629231797294f728fb809d4579c49b7f05db6a5d45d17f55e",
+      "tile_budget_curves.png": "ccea5f52757b37a6e2b97cec7e7d83e142d9d008a63c523e54eac1e936f56e3b"
+    },
+    "candidate_rank": 3,
+    "config_sha256": "1ce828077bb6a3334eefa45aa9ca42c9310dd46f0acc3e450308d65b320d8f6d",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 649,
+        "val": 140
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.95_c0.40": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "4c9faf54b542e3203b0dd864100cabca8b0aa78949b9d3078284f274cce91bfc",
+      "family_bootstrap.npz": "c57d8bd08db606eda55ccf1cf67d562855a7e24a92b4b19f774560719ba98cfd",
+      "per_seed.csv": "1c651323e495025c49dcb966403703c3ec386e4334672c0e2e4726caae2bc8bf",
+      "tile_budget_curves.png": "b36c7ad11b6061874f6bee621acd354a0fed8f23fc298e474b06d4895a24cd3c"
+    },
+    "candidate_rank": 4,
+    "config_sha256": "e7208b6cd777f89321bd6b279a224e7d797db9816256fdccbc4beb12418535bc",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 647,
+        "val": 139
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.95_c0.50": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "6cc91ac6c7243d18312d2fec09a64947a4a7b13ee057832e5ab0c3322d94214a",
+      "family_bootstrap.npz": "312f02821410e3e303c5a58f63ecd86a814143d38f395bff6ab22da2e2ed763a",
+      "per_seed.csv": "74dce39333f17a939ff63f8b7647a24aa37e03bded080b41ec1b24a70d2de0bb",
+      "tile_budget_curves.png": "9e63cf6859d6fdffa89713ff1a3d76bf9f11ad00d4edc4ced4828b3a59f56f99"
+    },
+    "candidate_rank": 5,
+    "config_sha256": "fb1de17a01904cc215a7d049729842a622befae3d6ea49f1e5e01a705149cd15",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 605,
+        "val": 131
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.95_c0.80": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "f1541e9b2faca6c40391da682e4fff557ae8bb30e87c1a3374f4e4775ff7a503",
+      "family_bootstrap.npz": "a78d470b5dc392a328bebd7211db52016614475b101c263869008fc19a3ecef3",
+      "per_seed.csv": "59821a58b8b92534c366eeb306f7662d35cce26497e62d04cc94fb5def060413",
+      "tile_budget_curves.png": "08d0e6e5801008ec03dadf8fc3b49bfdc4fdc34ad2d5c3d43160c166687f2149"
+    },
+    "candidate_rank": 6,
+    "config_sha256": "77754c71f133451ad57558060f18cbeeccf7a1f46515ac3f170cdd23f13400d9",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 647,
+        "val": 140
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.95_c0.45": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "3edb881be443a19ec5c76171f26d77b4aba22ea96057971fb24551cd63cc3d0a",
+      "family_bootstrap.npz": "9aa8f2150f5f244e6fcbab3a4aafd1d24473fc123604e819204865fe314ea9c4",
+      "per_seed.csv": "1d07b1d1bf7cc5825f20a2c8b6cfa7ad3edfebf369cbf2f959db56a7da84e219",
+      "tile_budget_curves.png": "8f32fc21931f21262c26bd14d200db558b86fc62843edc41e9f246b7c1b60934"
+    },
+    "candidate_rank": 7,
+    "config_sha256": "772347106d582fa3fe9ae8d4e7276c94af009a4e35b411e207e2c034d3befdf6",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 853,
+        "val": 182
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.90_c0.85": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "e10df6c38435542fa4e329c3d3ccfb562ae9a49d7ffe5ffacdc884b8cf743e7f",
+      "family_bootstrap.npz": "aa01af515d037fb7538d9523125f58d01bf2a1c9bfe56082b5334fe5723ef438",
+      "per_seed.csv": "e65adac976a016f6d775a4afab1f99cdd05c809ec848bde27360d1c86947be5c",
+      "tile_budget_curves.png": "c477c296c6db8185e6ed07f66e709ec769677ebedaca18b5bb577513b44d3594"
+    },
+    "candidate_rank": 8,
+    "config_sha256": "1a69723468af447cb5ff54d08a9b0d1d06a365eca5635667b0a398f6a65fab02",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 642,
+        "val": 139
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 9.159339953157541e-16,
+        "and_e0.95_c0.60": 6.661338147750939e-15
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "879f41e2cda6d9e43330bdae37e38c25c953e6d9e6163e181abc99d6cc96a546",
+      "family_bootstrap.npz": "0cb868f3fd06936f629cf6cdfe1e438ca5af4ff5c4482745ede27e24b5a4ff7b",
+      "per_seed.csv": "7eadf1526e4ae3bd0e36485bcf6d6c75ca878c5d8c2a85173d3383a8215bedfd",
+      "tile_budget_curves.png": "47e08ad4e415c5f50b5c247c28b55067851c997b906858f498cbd6509bd0d979"
+    },
+    "candidate_rank": 9,
+    "config_sha256": "063a98ad14845a402be65dace99bd17d6468389dfba80e17f23f30c7ce98256c",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 886,
+        "val": 191
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.90_c0.75": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  },
+  {
+    "artifacts": {
+      "curve.csv": "bdd7d050c1a0ad39cacf3077d1adb8b6b87d82c9f46c898d3f3f40eb1c0f700e",
+      "family_bootstrap.npz": "a257e41aaff53a10a64dc9b64b50c3f1fa3144b0f065572c44b56c49fbf9100a",
+      "per_seed.csv": "8c3d3155deeb44f325f85875ce4f4f6987b2ed725aaa43d9bb44e2872629e7cd",
+      "tile_budget_curves.png": "b4768c6d4631b2cf741a33267498acf9491b14d2be161b275821ecdf8f1b598b"
+    },
+    "candidate_rank": 10,
+    "config_sha256": "e8e233375eab4de30667de7d5b42db103abb1d1849a58884f6fced202808882f",
+    "embedding_inventories": {
+      "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+      "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+    },
+    "exact_cohort": {
+      "counts": {
+        "train": 646,
+        "val": 139
+      },
+      "minimum": 256,
+      "status": "outside scope"
+    },
+    "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+    "replay_parity": {
+      "max_absolute_weight_difference": {
+        "all_tiles": 0.0,
+        "and_e0.95_c0.55": 0.0
+      },
+      "reference_weights_sha256": "d09800367122a9d68fc7cd3ed8f313c72262983614eaf3b4ca9a0546a3355053"
+    }
+  }
+]
