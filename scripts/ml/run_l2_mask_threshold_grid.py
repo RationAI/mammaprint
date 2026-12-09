@@ -8,8 +8,10 @@ import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
+from itertools import batched, product
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
 
 import numpy as np
 from sklearn.linear_model import Ridge
@@ -27,51 +29,95 @@ from scripts.ml.pool_magnification_masks import Archive, coordinates, load_score
 from scripts.ml.record_families import canonical_family
 
 
-MASKS = ("tissue", "epithelium", "cancer", "and", "or")
-SCORE_COLUMNS = tuple(f"{name}_overlap" for name in MASKS[:3])
+SINGLE_MASKS = ("tissue", "epithelium", "cancer")
+COMBINED_MASKS = ("and", "or")
+SCORE_COLUMNS = tuple(f"{name}_overlap" for name in SINGLE_MASKS)
 SPLITS = ("train", "val")
 
 
+def bucket_totals(vectors, bins, size):
+    """Reduce each disjoint bucket once, accumulating in float64."""
+    counts = np.bincount(bins, minlength=size)
+    offsets = np.r_[0, counts.cumsum()]
+    order = np.argsort(bins, kind="stable")
+    sums = np.zeros((size, vectors.shape[1]), dtype=np.float64)
+    for i in np.flatnonzero(counts):
+        sums[i] = vectors[order[offsets[i] : offsets[i + 1]]].sum(
+            axis=0, dtype=np.float64
+        )
+    return sums, counts
+
+
+def suffix_grid(values):
+    return values[::-1, ::-1].cumsum(axis=0).cumsum(axis=1)[::-1, ::-1]
+
+
+def arm_keys(thresholds):
+    levels = thresholds.tolist()
+    return [
+        ("all_tiles", None, None, None),
+        *(
+            (
+                mask,
+                t,
+                t if mask == "epithelium" else None,
+                t if mask == "cancer" else None,
+            )
+            for mask in SINGLE_MASKS
+            for t in levels
+        ),
+        *(
+            (mask, None, e, c)
+            for mask in COMBINED_MASKS
+            for e, c in product(levels, repeat=2)
+        ),
+    ]
+
+
 def pooled_thresholds(vectors, scores, thresholds):
-    """Pool each nested filter in one pass over its disjoint score buckets."""
+    """Pool the three individual masks and both full two-cutoff grids."""
     if (
         not len(vectors)
         or not np.isfinite(scores).all()
         or ((scores < -1e-8) | (scores > 1 + 1e-8)).any()
     ):
         raise ValueError("Expected a nonempty bag and finite mask scores in [0, 1]")
-    tissue, epithelium, cancer = np.clip(scores, 0, 1).T
-    gate_scores = (
-        tissue,
-        epithelium,
-        cancer,
-        np.minimum(epithelium, cancer),
-        np.maximum(epithelium, cancer),
+    # Equal scores belong to the lower bucket for a strict > cutoff.
+    tissue, epithelium, cancer = np.searchsorted(
+        thresholds, np.clip(scores, 0, 1), side="left"
+    ).T
+    size = len(thresholds) + 1
+    width = vectors.shape[1]
+    tissue_sums, tissue_counts = bucket_totals(vectors, tissue, size)
+    joint_sums, joint_counts = bucket_totals(
+        vectors, epithelium * size + cancer, size * size
     )
-    means = [vectors.mean(axis=0, dtype=np.float64)]
-    counts = [len(vectors)]
-    for score in gate_scores:
-        # A score equal to a cutoff belongs to the lower bucket (strict >).
-        bins = np.searchsorted(thresholds, score, side="left")
-        order = np.argsort(bins, kind="stable")
-        bin_sizes = np.bincount(bins, minlength=len(thresholds) + 1)
-        boundaries = np.r_[0, bin_sizes.cumsum()]
-        tail_count = 0
-        tail_sum = np.zeros(vectors.shape[1], dtype=np.float64)
-        gate_means = np.zeros((len(thresholds), vectors.shape[1]), dtype=np.float32)
-        gate_counts = np.zeros(len(thresholds), dtype=np.int64)
-        for i in reversed(range(len(thresholds))):
-            if bin_sizes[i + 1]:
-                tail_count += bin_sizes[i + 1]
-                tail_sum += vectors[order[boundaries[i + 1] : boundaries[i + 2]]].sum(
-                    axis=0, dtype=np.float64
-                )
-            gate_counts[i] = tail_count
-            if tail_count:
-                gate_means[i] = tail_sum / tail_count
-        means.extend(gate_means)
-        counts.extend(gate_counts)
-    return np.asarray(means, dtype=np.float32), np.asarray(counts, dtype=np.int64)
+
+    def assemble(tissue_bins, joint_bins):
+        joint = suffix_grid(joint_bins)
+        epi, ca, both = joint[1:, 0], joint[0, 1:], joint[1:, 1:]
+        either = epi[:, None] + ca[None, :] - both
+        shape = tissue_bins.shape[1:]
+        return np.concatenate(
+            (
+                joint[0, :1],
+                tissue_bins[::-1].cumsum(axis=0)[::-1][1:],
+                epi,
+                ca,
+                both.reshape(-1, *shape),
+                either.reshape(-1, *shape),
+            )
+        )
+
+    counts = assemble(tissue_counts, joint_counts.reshape(size, size))
+    sums = assemble(tissue_sums, joint_sums.reshape(size, size, width))
+    means = np.divide(
+        sums,
+        counts[:, None],
+        out=np.zeros_like(sums, dtype=np.float32),
+        where=counts[:, None] > 0,
+    )
+    return means, counts
 
 
 def pool_slide(item, *, archives, scan, stride, width, thresholds, scratch):
@@ -125,7 +171,7 @@ def paired_results(features, counts, target, splits, folds, families, arm_keys, 
 
     reference, reference_oof = None, None
     rows, weights = [], {}
-    for i, ((mask, threshold), x, n) in enumerate(
+    for i, ((mask, threshold, epithelial_cutoff, cancer_cutoff), x, n) in enumerate(
         zip(arm_keys, features, counts, strict=True)
     ):
         predicted, weight = fit_arm(x, n, target, fit, val, alpha, reference)
@@ -142,7 +188,10 @@ def paired_results(features, counts, target, splits, folds, families, arm_keys, 
             reference, reference_oof = predicted, oof
         val_covered = n[val] > 0
         has_score = weight is not None and val_covered.any()
-        name = "all_tiles" if threshold is None else f"{mask}_{threshold:.2f}"
+        if mask in COMBINED_MASKS:
+            name = f"{mask}_e{epithelial_cutoff:.2f}_c{cancer_cutoff:.2f}"
+        else:
+            name = "all_tiles" if threshold is None else f"{mask}_{threshold:.2f}"
         status = "scored"
         if weight is not None:
             weights[name] = weight
@@ -153,6 +202,8 @@ def paired_results(features, counts, target, splits, folds, families, arm_keys, 
         row = {
             "mask": mask,
             "threshold": threshold,
+            "epithelium_threshold": epithelial_cutoff,
+            "cancer_threshold": cancer_cutoff,
             "status": status,
             "train_nonempty": int(np.count_nonzero(n[train])),
             "validation_fit_slides": int(np.count_nonzero(n[fit])),
@@ -187,10 +238,12 @@ def paired_results(features, counts, target, splits, folds, families, arm_keys, 
                 else metrics(np.array([]), np.array([]), prefix)
             )
         rows.append(row)
+        if (i + 1) % 50 == 0 or i + 1 == len(arm_keys):
+            print(f"Evaluated {i + 1}/{len(arm_keys)} settings", flush=True)
     return rows, weights, len(fit), [len(eligible) for eligible, _ in groups]
 
 
-def plot(rows, path, tissue_floor):
+def plot(rows, directory, thresholds, tissue_floor):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -204,25 +257,18 @@ def plot(rows, path, tissue_floor):
         ("val_coverage", "Validation slides with retained tiles"),
         ("val_tile_fraction", "Validation tiles retained"),
     )
-    labels = (
-        "Tissue",
-        "Epithelium",
-        "Cancer",
-        "Epithelium AND cancer",
-        "Epithelium OR cancer",
-    )
     for (column, title), axis in zip(panels, grid.flat, strict=True):
         axis.set(title=title, xlabel="Minimum mask score (strict >)")
         axis.axhline(rows[0][column], color="0.5", linestyle="--", linewidth=1)
         axis.axvline(tissue_floor, color="0.7", linestyle=":", linewidth=1)
-        for mask, label in zip(MASKS, labels, strict=True):
+        for mask in SINGLE_MASKS:
             points = [row for row in rows if row["mask"] == mask]
             axis.plot(
                 [row["threshold"] for row in points],
                 [row[column] if row[column] is not None else np.nan for row in points],
                 marker=".",
                 linewidth=1.5,
-                label=label,
+                label=mask.capitalize(),
             )
         axis.grid(alpha=0.25)
         if column in ("val_coverage", "val_tile_fraction"):
@@ -232,7 +278,56 @@ def plot(rows, path, tissue_floor):
         "L2 mask thresholds and validation performance\n"
         "Dashed line = all tiles · dotted line = source tissue floor · empty bags use the baseline score"
     )
-    fig.savefig(path, dpi=165)
+    fig.savefig(directory / "validation_curves.png", dpi=165)
+    plt.close(fig)
+
+    fig, grid = plt.subplots(2, 4, figsize=(18, 8), layout="constrained")
+    ticks = thresholds[[0, 4, 9, 14, 19]]
+    half_step = (thresholds[1] - thresholds[0]) / 2
+    bounds = (thresholds[0] - half_step, thresholds[-1] + half_step)
+    for j, (column, title) in enumerate(panels):
+        grids = [
+            np.asarray(
+                [row[column] for row in rows if row["mask"] == mask], dtype=float
+            )
+            .reshape(len(thresholds), len(thresholds))
+            .T
+            for mask in COMBINED_MASKS
+        ]
+        finite = np.concatenate([matrix[np.isfinite(matrix)] for matrix in grids])
+        is_fraction = column in ("val_coverage", "val_tile_fraction")
+        low, high = (0, 1)
+        if not is_fraction and finite.size:
+            low, high = (finite.min(), finite.max())
+            if low == high:
+                low, high = low - 0.001, high + 0.001
+        for i, (mask, values) in enumerate(zip(COMBINED_MASKS, grids, strict=True)):
+            axis = grid[i, j]
+            dim = axis.imshow(
+                np.ma.masked_invalid(values),
+                origin="lower",
+                extent=(*bounds, *bounds),
+                interpolation="nearest",
+                vmin=low,
+                vmax=high,
+                cmap="viridis_r" if column.endswith("_mae") else "viridis",
+            )
+            axis.set(
+                title=f"{mask.upper()} · {title}",
+                xlabel="Epithelium cutoff",
+                ylabel="Cancer cutoff",
+                xticks=ticks,
+                yticks=ticks,
+                facecolor="#e8e8e8",
+            )
+        bar = fig.colorbar(dim, ax=grid[:, j], shrink=0.85)
+        if is_fraction:
+            bar.ax.yaxis.set_major_formatter(PercentFormatter(1))
+    fig.suptitle(
+        "Independent L2 epithelium and cancer cutoffs\n"
+        "Empty bags use the all-tile model · Gray cells have no scored comparison"
+    )
+    fig.savefig(directory / "combined_mask_heatmaps.png", dpi=165)
     plt.close(fig)
 
 
@@ -245,6 +340,9 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
     thresholds = np.asarray(config["thresholds"], dtype=np.float64)
     if not np.array_equal(thresholds, np.arange(5, 101, 5) / 100):
         raise ValueError("Expected the locked 0.05 threshold grid")
+    if config["combined_grid"] != "cartesian":
+        raise ValueError("Expected independent combined-mask cutoffs")
+    started = perf_counter()
     roster = load_reference_roster(config)
     mapping = Path(config["mapping_path"])
     if file_digest(mapping) != config["mapping_sha256"]:
@@ -278,11 +376,8 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
         scratch,
         score_columns=SCORE_COLUMNS,
     )
-    arm_keys = [
-        ("all_tiles", None),
-        *((mask, float(t)) for mask in MASKS for t in thresholds),
-    ]
-    features = np.empty((len(arm_keys), len(slides), config["width"]), dtype=np.float32)
+    arms = arm_keys(thresholds)
+    features = np.empty((len(arms), len(slides), config["width"]), dtype=np.float32)
     counts = np.empty(features.shape[:2], dtype=np.int64)
     process = partial(
         pool_slide,
@@ -295,16 +390,22 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
     )
     tasks = [(i, slide.slide_id, slide.split) for i, slide in enumerate(slides)]
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for i, (means, sizes) in enumerate(pool.map(process, tasks)):
-            features[:, i], counts[:, i] = means, sizes
-            if (i + 1) % 100 == 0 or i + 1 == len(slides):
-                print(f"Pooled {i + 1}/{len(slides)} development bags", flush=True)
+        for batch in batched(tasks, 4 * workers):
+            batch_indices = (item[0] for item in batch)
+            for i, (means, sizes) in zip(
+                batch_indices, pool.map(process, batch), strict=True
+            ):
+                features[:, i], counts[:, i] = means, sizes
+                if (i + 1) % 100 == 0 or i + 1 == len(slides):
+                    print(f"Pooled {i + 1}/{len(slides)} development bags", flush=True)
     del scan, process
+    fit_started = perf_counter()
     folds = np.array([roster[slide.slide_id]["fold"] for slide in slides])
     families = np.array([canonical_family(slide.record_num) for slide in slides])
     rows, weights, fit_count, fold_counts = paired_results(
-        features, counts, target, splits, folds, families, arm_keys, config["alpha"]
+        features, counts, target, splits, folds, families, arms, config["alpha"]
     )
+    fit_seconds = perf_counter() - fit_started
     output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=f".{output.name}-", dir=output.parent) as temp:
         stage = Path(temp)
@@ -313,7 +414,7 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
             writer.writeheader()
             writer.writerows(rows)
         np.savez_compressed(stage / "ridge_weights.npz", **weights)
-        plot(rows, stage / "validation_curves.png", config["tissue_floor"])
+        plot(rows, stage, thresholds, config["tissue_floor"])
         write_json(
             stage / "receipt.json",
             {
@@ -325,7 +426,9 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
                 "roster_counts": config["counts"],
                 "validation_fit_slides": fit_count,
                 "oof_fold_fit_slides": fold_counts,
-                "planned_threshold_arms": len(arm_keys) - 1,
+                "planned_threshold_arms": len(arms) - 1,
+                "input_and_pool_seconds": fit_started - started,
+                "fit_and_score_seconds": fit_seconds,
                 "fitted_models_including_baseline": len(weights),
                 "scored_arms_including_baseline": sum(
                     row["status"] == "scored" for row in rows

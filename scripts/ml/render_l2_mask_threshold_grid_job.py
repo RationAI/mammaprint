@@ -17,8 +17,8 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 )
 
 
-JOB_NAME = "mammaprint-l2-mask-threshold-grid-20261209"
-OUTPUT = "/results/l2-threshold-grid-20261209"
+JOB_NAME = "mammaprint-l2-mask-threshold-cartesian-20261209"
+OUTPUT = "/results/l2-threshold-cartesian-20261209"
 CONFIG = "configs/sweeps/l2_mask_thresholds.json"
 ENTRY = "scripts.ml.run_l2_mask_threshold_grid"
 PROJECT = "mammaprint/magnification-mask-screen"
