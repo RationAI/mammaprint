@@ -15,15 +15,13 @@ OUTPUT = "/results/l1-residual90-and-tile-budget-20261209"
 ENTRY = "scripts.ml.run_l1_residual90_and_tile_budget"
 
 
-def render():
-    config, cpus = replay_config()
-    config.update(json.loads((ROOT / CONFIG).read_text()))
+def render_budget_job(config, name, output, cpus, memory):
     job = render_threshold_job(
         json.dumps(config, sort_keys=True),
-        JOB_NAME,
-        OUTPUT,
+        name,
+        output,
         cpus,
-        "24Gi",
+        memory,
         entry=ENTRY,
         extra_paths=(
             ENTRY.replace(".", "/") + ".py",
@@ -33,6 +31,12 @@ def render():
         ),
     )
     return mount_sweep_weights(job, config)
+
+
+def render():
+    config, cpus = replay_config()
+    config.update(json.loads((ROOT / CONFIG).read_text()))
+    return render_budget_job(config, JOB_NAME, OUTPUT, cpus, "24Gi")
 
 
 if __name__ == "__main__":

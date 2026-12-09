@@ -10,6 +10,7 @@ from preprocessing.slide_statistics import file_digest
 from scripts.ml.run_l1_residual90_and_tile_budget import budget_means
 from scripts.ml.run_l1_residual90_and_tile_budget import run as run_tile_budget
 from scripts.ml.run_l2_mask_threshold_grid import fit_arm, run
+from scripts.ml.summarize_l1_residual90_top10_tile_budget import aggregate
 
 
 def write_rows(path, rows):
@@ -171,6 +172,7 @@ def test_residual90_grid_filters_before_all_thresholds(tmp_path, level, mode, st
             exact_cohort_minimum=2,
             bootstrap_draws=12,
             bootstrap_seed=99,
+            export_bootstrap=True,
         )
         config["fixed_and_replay"].update(
             epithelium=0.5,
@@ -199,6 +201,12 @@ def test_residual90_grid_filters_before_all_thresholds(tmp_path, level, mode, st
         )
         assert ("exact_count", "validation", "4") not in curve
         assert (budget_output / "tile_budget_curves.png").is_file()
+        with np.load(
+            budget_output / "family_bootstrap.npz", allow_pickle=False
+        ) as bootstrap:
+            assert bootstrap["train_oof_auroc"].shape == (4, 12)
+            assert bootstrap["validation_mae"].shape == (4, 12)
+            assert len(bootstrap["validation_draws_sha256"].item()) == 64
 
 
 def test_empty_base_bag_uses_fitted_train_mean():
@@ -222,3 +230,58 @@ def test_tile_budget_prefixes_are_nested_and_use_full_small_bags():
         support.sum(axis=-1), np.repeat([[1], [2], [4], [8], [8]], 3, axis=1)
     )
     np.testing.assert_array_equal(means[-1], np.tile(full, (3, 1)))
+
+
+def test_top_masks_average_paired_differences_by_draw():
+    study = {"tile_budgets": [8], "bootstrap_draws": 2, "configs": []}
+    reports = []
+    for rank, (baseline, change) in enumerate(((0.8, -0.02), (0.9, -0.04)), 1):
+        expected, report = {}, {"rank": rank, "rows": [], "bootstrap": {}}
+        for split, prefix in (("train_oof", "train_oof"), ("validation", "val")):
+            for budget, delta in (("8", change), ("full", 0.0)):
+                report["rows"].append(
+                    {
+                        "budget": budget,
+                        "split": split,
+                        "auroc": baseline + delta,
+                        "mae": 0.2,
+                        "mean_tiles_nonempty": 8,
+                    }
+                )
+            sign = 1 if rank == 1 else -1
+            report["bootstrap"].update(
+                {
+                    f"{split}_draws_sha256": np.asarray("shared"),
+                    f"{split}_auroc": np.array(
+                        [
+                            [
+                                baseline + change + 0.01 * sign,
+                                baseline + change - 0.01 * sign,
+                            ],
+                            [baseline, baseline],
+                        ]
+                    ),
+                    f"{split}_mae": np.full((2, 2), 0.2),
+                }
+            )
+            expected[f"{prefix}_with_fallback_auroc"] = baseline
+            expected[f"{prefix}_with_fallback_mae"] = 0.2
+        study["configs"].append({"rank": rank, "expected": expected})
+        reports.append(report)
+    summary, individual = aggregate(reports, study)
+    assert len(individual) == 16
+    auc = next(
+        r
+        for r in summary
+        if (r["split"], r["metric"], r["budget"]) == ("validation", "auroc", "8")
+    )
+    assert auc["mean_score"] == pytest.approx(0.82)
+    for key in (
+        "mean_delta_from_full",
+        "paired_family_ci_low",
+        "paired_family_ci_high",
+    ):
+        assert auc[key] == pytest.approx(-0.03)
+    reports[1]["bootstrap"]["validation_draws_sha256"] = np.asarray("different")
+    with pytest.raises(ValueError, match="paired family draws"):
+        aggregate(reports, study)

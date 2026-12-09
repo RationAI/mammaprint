@@ -160,7 +160,7 @@ def score_curve(
         or any(len(a) < 2 or not len(b) for a, b in groups)
         or any(len(np.unique(target[m] >= 0)) != 2 for m in (train, val))
     ):
-        return [], []
+        return [], [], {}
     fallback = predict(
         features[0], counts[0], target, fit, val, groups, config["alpha"]
     )
@@ -216,8 +216,20 @@ def score_curve(
             results[name].append((row, boot))
         print(f"{cohort}: scored budget {budget}", flush=True)
 
-    summary = []
-    for scored in results.values():
+    summary, shared_draws = [], {}
+    for split, scored in results.items():
+        if cohort == "full_roster" and config.get("export_bootstrap"):
+            members, draws = tasks[split]
+            fingerprint = hashlib.sha256(np.asarray(members, dtype="<i8").tobytes())
+            for draw in draws:
+                fingerprint.update(
+                    np.asarray([len(draw), *draw], dtype="<i8").tobytes()
+                )
+            shared_draws[f"{split}_draws_sha256"] = np.asarray(fingerprint.hexdigest())
+            for metric in ("auroc", "mae"):
+                shared_draws[f"{split}_{metric}"] = np.stack(
+                    [boot[metric] for _, boot in scored]
+                )
         full_row, full_boot = scored[-1]
         previous = None
         for row, boot in scored:
@@ -241,7 +253,7 @@ def score_curve(
                     row[f"delta_{name}_vs_{label}_ci_high"] = high
             summary.append(row)
             previous = row, boot
-    return summary, seed_rows
+    return summary, seed_rows, shared_draws
 
 
 def plot(rows, path):
@@ -366,7 +378,7 @@ def run(config_path, output, scratch, workers):
         source_counts,
     )
     parity = verify_replay(lock, reference, weights)
-    rows, seed_rows = score_curve(
+    rows, seed_rows, shared_draws = score_curve(
         full,
         counts,
         samples,
@@ -381,20 +393,23 @@ def run(config_path, output, scratch, workers):
     if not rows:
         raise ValueError("The sealed full roster is ineligible for the planned curve")
     exact = counts[1] >= config["exact_cohort_minimum"]
-    exact_rows, exact_seeds = score_curve(
-        full,
-        counts,
-        samples,
-        splits,
-        folds,
-        families,
-        target,
-        config,
-        exact,
-        "exact_count",
-    )
-    rows.extend(exact_rows)
-    seed_rows.extend(exact_seeds)
+    exact_status = "outside scope"
+    if config.get("run_exact_cohort", True):
+        exact_rows, exact_seeds, _ = score_curve(
+            full,
+            counts,
+            samples,
+            splits,
+            folds,
+            families,
+            target,
+            config,
+            exact,
+            "exact_count",
+        )
+        rows.extend(exact_rows)
+        seed_rows.extend(exact_seeds)
+        exact_status = "scored" if exact_rows else "insufficient fold or class coverage"
 
     output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=f".{output.name}-", dir=output.parent) as temp:
@@ -404,6 +419,8 @@ def run(config_path, output, scratch, workers):
                 writer = csv.DictWriter(stream, fieldnames=list(records[0]))
                 writer.writeheader()
                 writer.writerows(records)
+        if shared_draws:
+            np.savez_compressed(stage / "family_bootstrap.npz", **shared_draws)
         plot(rows, stage / "tile_budget_curves.png")
         write_json(
             stage / "receipt.json",
@@ -412,15 +429,14 @@ def run(config_path, output, scratch, workers):
                 "config_sha256": file_digest(config_path),
                 "embedding_inventories": inventories,
                 "replay_parity": parity,
+                "candidate_rank": config.get("candidate_rank"),
                 "exact_cohort": {
                     "minimum": config["exact_cohort_minimum"],
                     "counts": {
                         split: int(np.count_nonzero(exact & (splits == split)))
                         for split in ("train", "val")
                     },
-                    "status": "scored"
-                    if exact_rows
-                    else "insufficient fold or class coverage",
+                    "status": exact_status,
                 },
                 "artifacts": {
                     file.name: file_digest(file) for file in sorted(stage.iterdir())

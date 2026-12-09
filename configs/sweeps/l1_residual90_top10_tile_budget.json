@@ -1,0 +1,198 @@
+{
+  "experiment": "MP-L1-RESIDUAL90-TOP10-TILE-BUDGET",
+  "source_metrics_sha256": {
+    "1": "c1cb3bbbf14eeca00707a0ddfc81f1c4c9552bd1ec80c787434dedcf7ed5b172",
+    "2": "846bb3ab4037d98c2486f55a0b998ec5e31be8dc8c4b88c5b02ea441615a9e31",
+    "3": "e237919e82df75443da52a07e40202e6bdbc3a1124a418cdfa7ff4042f270895",
+    "4": "ddcecc97c7155acf156d2fe641d80da08506d64f2adaa9c587b802f0c60ea091",
+    "5": "6483d6b919240c4f7770dc3d3b69358b46c1b9e0a359612654e04cad03a3b6ef"
+  },
+  "source_ranking": "val_with_fallback_auroc",
+  "tile_budgets": [
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024
+  ],
+  "seed_start": 100,
+  "seed_count": 100,
+  "exact_cohort_minimum": 256,
+  "bootstrap_draws": 500,
+  "bootstrap_seed": 20261209,
+  "configs": [
+    {
+      "rank": 1,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.95,
+        "cancer_threshold": 0.85,
+        "train_nonempty": 1398,
+        "validation_fit_slides": 1397,
+        "val_nonempty": 297,
+        "val_tile_fraction": 0.10766684136867846,
+        "val_with_fallback_auroc": 0.8429831038526691,
+        "val_with_fallback_mae": 0.19296397025918308,
+        "train_oof_with_fallback_auroc": 0.8159716688800354,
+        "train_oof_with_fallback_mae": 0.17827700804328128
+      }
+    },
+    {
+      "rank": 2,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.9,
+        "cancer_threshold": 0.8,
+        "train_nonempty": 1419,
+        "validation_fit_slides": 1418,
+        "val_nonempty": 302,
+        "val_tile_fraction": 0.17650208676058132,
+        "val_with_fallback_auroc": 0.8408547973765366,
+        "val_with_fallback_mae": 0.18895622864103756,
+        "train_oof_with_fallback_auroc": 0.829759480596134,
+        "train_oof_with_fallback_mae": 0.17279935218446862
+      }
+    },
+    {
+      "rank": 3,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.95,
+        "cancer_threshold": 0.4,
+        "train_nonempty": 1405,
+        "validation_fit_slides": 1404,
+        "val_nonempty": 302,
+        "val_tile_fraction": 0.12461331547658974,
+        "val_with_fallback_auroc": 0.839551752595231,
+        "val_with_fallback_mae": 0.19218418952747265,
+        "train_oof_with_fallback_auroc": 0.8228990211991539,
+        "train_oof_with_fallback_mae": 0.1772856277985871
+      }
+    },
+    {
+      "rank": 4,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.95,
+        "cancer_threshold": 0.5,
+        "train_nonempty": 1405,
+        "validation_fit_slides": 1404,
+        "val_nonempty": 301,
+        "val_tile_fraction": 0.12270106742550248,
+        "val_with_fallback_auroc": 0.8385527515962298,
+        "val_with_fallback_mae": 0.19237299332644864,
+        "train_oof_with_fallback_auroc": 0.821639860311839,
+        "train_oof_with_fallback_mae": 0.17786831589856592
+      }
+    },
+    {
+      "rank": 5,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.95,
+        "cancer_threshold": 0.8,
+        "train_nonempty": 1398,
+        "validation_fit_slides": 1397,
+        "val_nonempty": 298,
+        "val_tile_fraction": 0.11159252063170125,
+        "val_with_fallback_auroc": 0.8381184033357947,
+        "val_with_fallback_mae": 0.19447449139000952,
+        "train_oof_with_fallback_auroc": 0.8183444001770694,
+        "train_oof_with_fallback_mae": 0.17838620403892788
+      }
+    },
+    {
+      "rank": 6,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.95,
+        "cancer_threshold": 0.45,
+        "train_nonempty": 1405,
+        "validation_fit_slides": 1404,
+        "val_nonempty": 301,
+        "val_tile_fraction": 0.12377883862195356,
+        "val_with_fallback_auroc": 0.838074968509751,
+        "val_with_fallback_mae": 0.19254217435868368,
+        "train_oof_with_fallback_auroc": 0.8216142836063154,
+        "train_oof_with_fallback_mae": 0.17767065635497858
+      }
+    },
+    {
+      "rank": 7,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.9,
+        "cancer_threshold": 0.85,
+        "train_nonempty": 1417,
+        "validation_fit_slides": 1416,
+        "val_nonempty": 302,
+        "val_tile_fraction": 0.17046406690367022,
+        "val_with_fallback_auroc": 0.8373800112930548,
+        "val_with_fallback_mae": 0.19046195308902752,
+        "train_oof_with_fallback_auroc": 0.8279907530372337,
+        "train_oof_with_fallback_mae": 0.17292918374764799
+      }
+    },
+    {
+      "rank": 8,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.95,
+        "cancer_threshold": 0.6,
+        "train_nonempty": 1402,
+        "validation_fit_slides": 1401,
+        "val_nonempty": 301,
+        "val_tile_fraction": 0.12009531681129795,
+        "val_with_fallback_auroc": 0.8364678799461408,
+        "val_with_fallback_mae": 0.19441169602416236,
+        "train_oof_with_fallback_auroc": 0.8211283262013674,
+        "train_oof_with_fallback_mae": 0.1775137427741858
+      }
+    },
+    {
+      "rank": 9,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.9,
+        "cancer_threshold": 0.75,
+        "train_nonempty": 1420,
+        "validation_fit_slides": 1419,
+        "val_nonempty": 302,
+        "val_tile_fraction": 0.1809791574057547,
+        "val_with_fallback_auroc": 0.8363810102940539,
+        "val_with_fallback_mae": 0.18872560007197037,
+        "train_oof_with_fallback_auroc": 0.8327755644090307,
+        "train_oof_with_fallback_mae": 0.17189001339435098
+      }
+    },
+    {
+      "rank": 10,
+      "level": 1,
+      "expected": {
+        "mask": "and",
+        "epithelium_threshold": 0.95,
+        "cancer_threshold": 0.55,
+        "train_nonempty": 1404,
+        "validation_fit_slides": 1403,
+        "val_nonempty": 301,
+        "val_tile_fraction": 0.12146754237471194,
+        "val_with_fallback_auroc": 0.8359032272075752,
+        "val_with_fallback_mae": 0.19334285563253145,
+        "train_oof_with_fallback_auroc": 0.8198927745806894,
+        "train_oof_with_fallback_mae": 0.1784035187552053
+      }
+    }
+  ]
+}
