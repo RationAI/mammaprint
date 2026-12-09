@@ -21,7 +21,7 @@ OUTPUT = "/results/residual90-mask-grid"
 DATE = "20261209"
 
 
-def render(level: int | None = None):
+def level_config(level: int):
     base = json.loads((ROOT / DEFAULTS).read_text())
     settings = json.loads((ROOT / CONFIG).read_text())
     shared = {
@@ -38,20 +38,25 @@ def render(level: int | None = None):
             "thresholds",
         )
     }
+    spec = dict(settings["levels"][str(level)])
+    cpus, memory = spec.pop("cpu"), spec.pop("memory")
+    card = ROOT / f"configs/data/embedded/tissue_only/l{level}.yaml"
+    uris = yaml.safe_load(card.read_text())["uris"]
+    config = {
+        **shared,
+        **spec,
+        "experiment": settings["experiment"],
+        "residual_cutoff": settings["residual_cutoff"],
+        "level": level,
+        "embeddings": {split: uris[split] for split in ("train", "val")},
+    }
+    return config, cpus, memory
+
+
+def render(level: int | None = None):
     jobs = []
     for selected in LEVELS if level is None else (level,):
-        spec = dict(settings["levels"][str(selected)])
-        cpus, memory = spec.pop("cpu"), spec.pop("memory")
-        card = ROOT / f"configs/data/embedded/tissue_only/l{selected}.yaml"
-        uris = yaml.safe_load(card.read_text())["uris"]
-        config = {
-            **shared,
-            **spec,
-            "experiment": settings["experiment"],
-            "residual_cutoff": settings["residual_cutoff"],
-            "level": selected,
-            "embeddings": {split: uris[split] for split in ("train", "val")},
-        }
+        config, cpus, memory = level_config(selected)
         jobs.append(
             render_threshold_job(
                 json.dumps(config, sort_keys=True),

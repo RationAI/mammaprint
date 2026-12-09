@@ -130,6 +130,39 @@ def test_residual90_grid_filters_before_all_thresholds(tmp_path, level, mode, st
     }
     assert "combined_mask_heatmaps.png" in receipt["artifacts"]
 
+    if mode == "embedded":
+        reference = fixture["result"] / "ridge_weights.npz"
+        selected = by_cutoffs["and", "0.8", "0.3"]
+        config["fixed_and_replay"] = {
+            "epithelium": 0.8,
+            "cancer": 0.3,
+            "reference_weights": {
+                "path": str(reference),
+                "sha256": file_digest(reference),
+            },
+            "expected": [
+                {
+                    "mask": row["mask"],
+                    "val_nonempty": int(row["val_nonempty"]),
+                    "val_with_fallback_auroc": float(row["val_with_fallback_auroc"]),
+                    "train_oof_with_fallback_mae": float(
+                        row["train_oof_with_fallback_mae"]
+                    ),
+                }
+                for row in (rows[0], selected)
+            ],
+        }
+        config_path.write_text(json.dumps(config))
+        replay_output = tmp_path / "replay"
+        run(config_path, replay_output, fixture["scratch"], workers=2)
+        with (replay_output / "metrics.csv").open() as stream:
+            assert list(csv.DictReader(stream)) == [rows[0], selected]
+        parity = json.loads((replay_output / "sweep_parity.json").read_text())
+        assert parity["max_absolute_weight_difference"] == {
+            "all_tiles": 0.0,
+            "and_e0.80_c0.30": 0.0,
+        }
+
 
 def test_empty_base_bag_uses_fitted_train_mean():
     features = np.array([[0.5], [2.0], [np.nan], [np.nan]])

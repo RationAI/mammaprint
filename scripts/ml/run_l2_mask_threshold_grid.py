@@ -74,8 +74,8 @@ def arm_keys(thresholds):
     ]
 
 
-def pooled_thresholds(vectors, scores, thresholds):
-    """Pool the three individual masks and both full two-cutoff grids."""
+def pooled_thresholds(vectors, scores, thresholds, *, fixed_and=None):
+    """Pool the full threshold grid or a single locked AND rule with its baseline."""
     if (
         not len(vectors)
         or not np.isfinite(scores).all()
@@ -88,13 +88,13 @@ def pooled_thresholds(vectors, scores, thresholds):
     ).T
     size = len(thresholds) + 1
     width = vectors.shape[1]
-    tissue_sums, tissue_counts = bucket_totals(vectors, tissue, size)
     joint_sums, joint_counts = bucket_totals(
         vectors, epithelium * size + cancer, size * size
     )
+    joint_sums = suffix_grid(joint_sums.reshape(size, size, width))
+    joint_counts = suffix_grid(joint_counts.reshape(size, size))
 
-    def assemble(tissue_bins, joint_bins):
-        joint = suffix_grid(joint_bins)
+    def assemble(tissue_bins, joint):
         epi, ca, both = joint[1:, 0], joint[0, 1:], joint[1:, 1:]
         either = epi[:, None] + ca[None, :] - both
         shape = tissue_bins.shape[1:]
@@ -109,8 +109,14 @@ def pooled_thresholds(vectors, scores, thresholds):
             )
         )
 
-    counts = assemble(tissue_counts, joint_counts.reshape(size, size))
-    sums = assemble(tissue_sums, joint_sums.reshape(size, size, width))
+    if fixed_and is None:
+        tissue_sums, tissue_counts = bucket_totals(vectors, tissue, size)
+        counts = assemble(tissue_counts, joint_counts)
+        sums = assemble(tissue_sums, joint_sums)
+    else:
+        e, c = np.searchsorted(thresholds, fixed_and) + 1
+        counts = joint_counts[[0, e], [0, c]]
+        sums = joint_sums[[0, e], [0, c]]
     means = np.divide(
         sums,
         counts[:, None],
@@ -121,7 +127,16 @@ def pooled_thresholds(vectors, scores, thresholds):
 
 
 def pool_slide(
-    item, *, archives, scan, stride, width, thresholds, scratch, residual_cutoff=None
+    item,
+    *,
+    archives,
+    scan,
+    stride,
+    width,
+    thresholds,
+    scratch,
+    residual_cutoff=None,
+    fixed_and=None,
 ):
     i, slide_id, split = item
     columns = ["x", "y", "embedding"]
@@ -151,14 +166,18 @@ def pool_slide(
             raise ValueError(f"{split} bag {i} has invalid residual scores")
         keep = residual > residual_cutoff
         if not keep.any():
-            arms = 1 + 3 * len(thresholds) + 2 * len(thresholds) ** 2
+            arms = (
+                2
+                if fixed_and is not None
+                else 1 + 3 * len(thresholds) + 2 * len(thresholds) ** 2
+            )
             return (
                 np.zeros((arms, width), dtype=np.float32),
                 np.zeros(arms, dtype=np.int64),
                 source_count,
             )
         vectors, scores = vectors[keep], scores[keep, :-1]
-    means, counts = pooled_thresholds(vectors, scores, thresholds)
+    means, counts = pooled_thresholds(vectors, scores, thresholds, fixed_and=fixed_and)
     return means, counts, source_count
 
 
@@ -298,6 +317,45 @@ def paired_results(
     return rows, weights, len(fit), [len(eligible) for eligible, _ in groups]
 
 
+def verify_replay(lock, rows, weights):
+    """Check selected run metrics and heads against the sealed sweep result."""
+    expected = lock["expected"]
+    if len(rows) != len(expected) or len(weights) != len(expected):
+        raise ValueError("The fixed replay did not fit and score both heads")
+    for row, fields in zip(rows, expected, strict=True):
+        for field, value in fields.items():
+            actual = row[field]
+            if isinstance(value, float):
+                matches = actual is not None and abs(actual - value) <= 1e-9
+            else:
+                matches = actual == value
+            if not matches:
+                raise ValueError(
+                    f"Sweep parity failed for {row['mask']} {field}: {actual} vs {value}"
+                )
+
+    reference = lock["reference_weights"]
+    path = Path(reference["path"])
+    if file_digest(path) != reference["sha256"]:
+        raise ValueError("The archived sweep weights differ from their lock")
+    differences = {}
+    with np.load(path, allow_pickle=False) as archive:
+        for name, current in weights.items():
+            original = archive[name]
+            if original.shape != current.shape or not np.isfinite(original).all():
+                raise ValueError(f"Invalid archived ridge vector for {name}")
+            error = float(np.max(np.abs(original - current)))
+            if not np.isfinite(error) or error > 1e-8:
+                raise ValueError(
+                    f"Sweep weight parity failed for {name}: max absolute difference {error}"
+                )
+            differences[name] = error
+    return {
+        "reference_weights_sha256": reference["sha256"],
+        "max_absolute_weight_difference": differences,
+    }
+
+
 def plot(rows, directory, thresholds, tissue_floor, *, level=2, residual90=False):
     import matplotlib
 
@@ -408,6 +466,12 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
         )
     if residual_cutoff is not None and residual_cutoff != 0.90:
         raise ValueError("Expected the locked Residual90 rule")
+    replay = config.get("fixed_and_replay")
+    fixed_and = None
+    if replay is not None:
+        fixed_and = (replay["epithelium"], replay["cancer"])
+        if not all(cutoff in thresholds for cutoff in fixed_and):
+            raise ValueError("Expected cutoffs from the original sweep grid")
     started = perf_counter()
     roster = load_reference_roster(config)
     mapping = Path(config["mapping_path"])
@@ -450,7 +514,14 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
             scratch,
             score_columns=score_columns,
         )
-    arms = arm_keys(thresholds)
+    arms = (
+        arm_keys(thresholds)
+        if fixed_and is None
+        else [
+            ("all_tiles", None, None, None),
+            ("and", None, *fixed_and),
+        ]
+    )
     features = np.empty((len(arms), len(slides), config["width"]), dtype=np.float32)
     counts = np.empty(features.shape[:2], dtype=np.int64)
     source_counts = np.empty(len(slides), dtype=np.int64)
@@ -463,6 +534,7 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
         thresholds=thresholds,
         scratch=scratch,
         residual_cutoff=residual_cutoff,
+        fixed_and=fixed_and,
     )
     tasks = [(i, slide.slide_id, slide.split) for i, slide in enumerate(slides)]
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -490,6 +562,7 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
         config["alpha"],
         source_counts,
     )
+    parity = verify_replay(replay, rows, weights) if replay is not None else None
     fit_seconds = perf_counter() - fit_started
     output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=f".{output.name}-", dir=output.parent) as temp:
@@ -499,14 +572,17 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
             writer.writeheader()
             writer.writerows(rows)
         np.savez_compressed(stage / "ridge_weights.npz", **weights)
-        plot(
-            rows,
-            stage,
-            thresholds,
-            config["tissue_floor"],
-            level=level,
-            residual90=residual_cutoff is not None,
-        )
+        if replay is None:
+            plot(
+                rows,
+                stage,
+                thresholds,
+                config["tissue_floor"],
+                level=level,
+                residual90=residual_cutoff is not None,
+            )
+        else:
+            write_json(stage / "sweep_parity.json", parity)
         write_json(
             stage / "receipt.json",
             {
