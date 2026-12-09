@@ -1,5 +1,34 @@
 # Sweep dashboard and comparison figures
 
+## Validation sweep
+
+Run the validation exporter from the repository root. It joins the published
+October snapshot to `mlflow/checkpoint-aligned-validation.csv` in the same
+snapshot directory.
+
+```sh
+uv run python -m scripts.ml.export_validation_sweep
+```
+
+Open `outputs/sweep-dashboard/validation-20261209/index.html` offline. The output
+directory also contains a run CSV with `validation_f1`, the three-seed ranking,
+and the one-factor comparisons. The ranking averages the F1 at each seed's
+first minimum logged validation loss. The matched group view averages scores
+across shared configurations. Mask and level variants can have different
+validation membership.
+
+Pass `--predictions PATH` to add paired patient-bootstrap intervals for eligible
+neighbors. The private input CSV needs `run_id`, `split` (`validation`),
+`checkpoint_step` (the MLflow logging step), `slide_id`, `patient_id`, and
+binary `target` and `prediction` columns. Use each run's original decision rule.
+The exporter checks the run and checkpoint IDs and replays its logged F1. For
+each pair with all six runs available, it restricts to slides shared across all
+six, checks patient and target agreement, and resamples patients together in
+2,000 replicates. The output contains aggregate scores and sample counts only.
+The reused validation set makes the comparisons exploratory.
+
+## Original test dashboard
+
 `charts.js` owns the comparison calculations, labels, palette, distribution plots
 and interaction heatmaps. The interactive dashboard and report exporter both call
 this module. Report generation does not reimplement the statistics or chart marks.

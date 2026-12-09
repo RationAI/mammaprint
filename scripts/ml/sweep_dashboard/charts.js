@@ -12,7 +12,7 @@
     tissue: 'Tissue only', cm5: 'Cancer > 0.5', cm9: 'Cancer > 0.9', e025: 'Epithelium > 0.25',
     eor5: 'Epithelium > 0.25 OR cancer > 0.5', ean5: 'Epithelium > 0.25 AND cancer > 0.5',
     mlp: 'MLP', linear: 'Linear', mean: 'Mean', max: 'Max', attention: 'Attention', transformer: 'Transformer',
-    bce: 'BCE', regression: 'Regression', joint: 'Joint', f1: 'Test F1', precision: 'Test precision',
+    bce: 'BCE', regression: 'Regression', joint: 'Joint', f1: 'Test F1', validation_f1: 'Validation F1', precision: 'Test precision',
     recall: 'Test recall', specificity: 'Test specificity', accuracy: 'Test accuracy', auroc: 'Test AUROC',
     mse: 'Test MSE', mae: 'Test MAE'
   };

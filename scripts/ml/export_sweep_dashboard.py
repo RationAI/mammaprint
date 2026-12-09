@@ -39,9 +39,14 @@ def render_dashboard(output: Path, payload: dict) -> None:
     html = html.replace("/* DASHBOARD_CSS */", (TEMPLATE_DIR / "dashboard.css").read_text())
     html = html.replace("/* CHARTS_JS */", (TEMPLATE_DIR / "charts.js").read_text())
     html = html.replace("/* DASHBOARD_JS */", (TEMPLATE_DIR / "dashboard.js").read_text())
+    validation = payload.get("validation")
+    html = html.replace("<!-- VALIDATION_PANEL -->", (TEMPLATE_DIR / "validation.html").read_text() if validation else "")
+    html = html.replace("/* VALIDATION_JS */", (TEMPLATE_DIR / "validation.js").read_text() if validation else "")
     # Store column names once so the portable report stays small.
     embedded = {"meta": payload["meta"], "columns": list(payload["rows"][0]),
                 "values": [list(row.values()) for row in payload["rows"]]}
+    if validation:
+        embedded["validation"] = validation
     html = html.replace("__SWEEP_DATA__", json.dumps(embedded, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c"))
     (output / "index.html").write_text(html)
 

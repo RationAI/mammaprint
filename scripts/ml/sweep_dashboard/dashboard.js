@@ -7,6 +7,7 @@
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const charts = globalThis.SweepCharts;
   const {fields, titles, labels, colors} = charts;
+  const validation = Boolean(data.validation);
   const higher = () => !['mse','mae'].includes(state.metric);
   const display = (value, digits=2) => value === null || !Number.isFinite(value) ? '—' : higher() ? `${(100*value).toFixed(digits)}%` : value.toFixed(4);
   const difference = value => value === null ? '—' : `${value >= 0 ? '+' : '−'}${Math.abs(value * (higher()?100:1)).toFixed(higher()?2:4)}${higher()?' pp':''}`;
@@ -21,13 +22,14 @@
     masks:() => meta.dimensions.mask.map(x => group(labels[x],{mask:[x]})),
     objectives:() => meta.dimensions.objective.map(x => group(labels[x],{objective:[x]}))
   };
-  let state = {metric:'f1', basis:'matched', seeds:[0,1,2], groups:presets.levels(), heatmapRows:'aggregation', heatmapColumns:'objective'};
+  const defaults = () => ({metric:validation?'validation_f1':'f1', basis:'matched', seeds:[0,1,2], groups:presets.levels(), heatmapRows:'aggregation', heatmapColumns:'objective'});
+  let state = defaults();
   let current = [], pairs = [], page = 0, contextFields = [];
   function restore(saved) {
     if(!saved || !Array.isArray(saved.groups) || saved.groups.length < 2 || saved.groups.length > 6) return;
-    if(!['f1','precision','recall','specificity','accuracy','auroc','mse','mae'].includes(saved.metric)) return;
+    if(!(validation?['validation_f1']:['f1','precision','recall','specificity','accuracy','auroc','mse','mae']).includes(saved.metric)) return;
     if(!['matched','available'].includes(saved.basis)) return;
-    if(!Array.isArray(saved.seeds) || saved.seeds.some(s => !meta.seeds.includes(s))) return;
+    if(!Array.isArray(saved.seeds) || saved.seeds.some(s => !meta.seeds.includes(s)) || (validation&&new Set(saved.seeds).size!==3)) return;
     const groups = saved.groups.map(g => {
       if(typeof g.name !== 'string' || !g.selections) throw new Error('Invalid group');
       for(const f of fields) if(!Array.isArray(g.selections[f]) || g.selections[f].some(v => !meta.dimensions[f].includes(v))) throw new Error('Invalid selection');
@@ -131,7 +133,11 @@
   }
   function csv(data) {
     if(!data.length)return '';
-    const columns=Object.keys(data[0]),cell=x=>`"${String(x??'').replaceAll('"','""')}"`;
+    const columns=Object.keys(data[0]);
+    const cell=x=>{
+      const value=typeof x==='string'&&/^[\s]*[=+@-]/.test(x)?`'${x}`:String(x??'');
+      return `"${value.replaceAll('"','""')}"`;
+    };
     return [columns.map(cell).join(','),...data.map(row=>columns.map(c=>cell(row[c])).join(','))].join('\r\n');
   }
   function download(content,name,type) {
@@ -160,7 +166,7 @@
   $('basis').addEventListener('change',()=>{state.basis=$('basis').value;renderResults();});
   document.querySelector('.seeds').addEventListener('change',()=>{state.seeds=[...document.querySelectorAll('.seeds input:checked')].map(x=>Number(x.value));renderResults();});
   document.querySelector('.presets').addEventListener('click',event=>{const key=event.target.dataset.preset;if(presets[key]){state.groups=presets[key]();renderGroups();renderResults();}});
-  $('reset').addEventListener('click',()=>{state={metric:'f1',basis:'matched',seeds:[0,1,2],groups:presets.levels(),heatmapRows:'aggregation',heatmapColumns:'objective'};renderGroups();renderResults();});
+  $('reset').addEventListener('click',()=>{state=defaults();renderGroups();renderResults();});
   $('add-group').addEventListener('click',()=>{if(state.groups.length<6){state.groups.push(group(`Group ${letter(state.groups.length)}`));renderGroups();renderResults();}});
   $('table-search').addEventListener('input',()=>{page=0;renderTable();});
   $('table-sort').addEventListener('change',()=>{page=0;renderTable();});
@@ -185,6 +191,30 @@
   $('snapshot-date').textContent=`Snapshot · ${new Date(meta.generated_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}`;
   $('scope-count').textContent=`${meta.run_count.toLocaleString()} runs / ${meta.configuration_count} configurations`;
   $('provenance').textContent=`Snapshot ${meta.generated_at} · MLflow experiment ${meta.experiment_id} · One canonical scored attempt per configuration and seed. Exclusions are based on level and aggregation, not hardware allocation. CSV SHA-256: ${meta.csv_sha256}`;
+  if(validation){
+    document.title='MammaPrint · Validation sweep';
+    document.querySelector('.intro h1').textContent='MammaPrint validation sweep';
+    document.querySelector('.intro .eyebrow').hidden=true;
+    document.querySelector('.intro .lede').textContent='Rank configurations by validation F1 or compare groups across the sweep.';
+    document.querySelector('.seeds').hidden=true;
+    $('metric').replaceChildren(new Option('Validation F1','validation_f1'));
+    $('chart-method').textContent='SD shows variation among configurations. Masks and levels can change which slides enter validation.';
+    $('evidence-method').textContent='Group differences and win counts refer to matched configurations. Patient-bootstrap intervals appear under one-factor comparisons when all six runs have verified predictions.';
+    const label=document.createElement('label');
+    label.textContent='Group by ';
+    const selector=document.createElement('select');
+    selector.append(new Option('Choose a setting',''));
+    fields.forEach(field=>selector.append(new Option(titles[field],field)));
+    selector.addEventListener('change',()=>{
+      const field=selector.value;
+      if(!field)return;
+      state.groups=meta.dimensions[field].map(value=>group(labels[value]||`Level ${value}`,{[field]:[value]}));
+      selector.value='';
+      renderGroups();renderResults();
+    });
+    label.append(selector);
+    document.querySelector('.toolbar:has(#metric)').append(label);
+  }
   renderGroups();renderResults();
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{drawChart();drawHeatmap();}).observe($('performance-chart'));
 })();

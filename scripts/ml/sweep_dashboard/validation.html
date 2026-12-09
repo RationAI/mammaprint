@@ -1,0 +1,30 @@
+<nav class="validation-nav" aria-label="Sweep views">
+  <a href="#validation-heading">Validation ranking</a>
+  <a href="#one-factor">One-factor comparisons</a>
+  <a href="#group-comparison">Group comparison</a>
+</nav>
+
+<section class="workspace" aria-labelledby="validation-heading">
+  <div class="section-heading"><h2 id="validation-heading">Validation ranking</h2><button id="download-ranking">Export ranking · CSV</button></div>
+  <p class="fine-print">Each configuration is ranked by the mean F1 of seeds 0–2 at their best-validation-loss checkpoints. The validation split was also used for checkpoint selection.</p>
+  <div id="ranking-filters" class="toolbar validation-filters"></div>
+  <div class="table-scroll validation-ranking"><table>
+    <thead><tr><th>Rank</th><th>Level</th><th>Head</th><th>Aggregation</th><th>Mask</th><th>Objective</th><th>Mean F1</th><th>Seed scores</th><th>Compare</th></tr></thead>
+    <tbody id="validation-ranking"></tbody>
+  </table></div>
+  <p class="fine-print" id="ranking-count" aria-live="polite"></p>
+</section>
+
+<section class="workspace" id="one-factor" aria-labelledby="one-factor-heading">
+  <div class="section-heading"><h2 id="one-factor-heading">One-factor comparisons</h2><button id="download-neighbors">Export neighbors · CSV</button></div>
+  <div class="toolbar validation-filters">
+    <label>Baseline configuration<select id="validation-baseline"></select></label>
+    <label>Changed setting<select id="validation-factor"><option value="">All settings</option></select></label>
+  </div>
+  <p class="fine-print" id="paired-coverage" aria-live="polite"></p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Changed setting</th><th>Neighbor</th><th>Neighbor F1</th><th>Logged Δ</th><th>Shared-slide Δ</th><th>Paired 95% CI</th><th>Pairing evidence</th></tr></thead>
+    <tbody id="validation-neighbors"></tbody>
+  </table></div>
+  <p class="fine-print">Logged Δ is mean neighbor F1 minus mean baseline F1. Masks and levels can change which slides enter validation. Shared-slide Δ and its interval require predictions from all six checkpoints. The bootstrap resamples patients, keeps their slides together, and uses the same draw for both configurations and all three seeds.</p>
+</section>
