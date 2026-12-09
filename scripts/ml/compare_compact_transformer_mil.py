@@ -1,4 +1,4 @@
-"""Summarize the compact L2 CM5 MIL batch using train and validation metrics.
+"""Summarize a compact CM5 MIL batch using train and validation metrics.
 
 Pass the generic batch runner's status.json or the JSON from its final
 training_batch_result line. The MLflow status alone cannot confirm a child exited
@@ -37,6 +37,7 @@ H1_HISTORICAL = {
     "valid/sign_auroc": 0.8514094601051123,
     "valid/mae": 0.18558715074420337,
 }
+H1_BATCH_IDS = {H1_JOB_NAME, "mp-h1-l1-cm5-compact-transformer-a40-20261208"}
 METRICS = (
     "valid/mae",
     "valid/sign_auroc",
@@ -127,7 +128,7 @@ def summary(values: list[float]) -> dict[str, float]:
 
 def compare(client, receipt: dict) -> dict:
     tags = receipt_tags(receipt)
-    historical = H1_HISTORICAL if receipt["batch_id"] == H1_JOB_NAME else HISTORICAL
+    historical = H1_HISTORICAL if receipt["batch_id"] in H1_BATCH_IDS else HISTORICAL
     status_items = receipt.get("runs")
     if not isinstance(status_items, list) or not all(
         isinstance(item, dict) for item in status_items

@@ -1,0 +1,117 @@
+{
+  "batch_id": "mp-h1-l1-cm5-compact-transformer-a40-20261208",
+  "attempt_id": "mp-h1-l1-cm5-compact-transformer-a40-20261208",
+  "execution_id": "d69c6112-75ee-45a1-be6b-77c1c60b7261",
+  "started_at": "2026-12-08T08:16:54.106378+00:00",
+  "ended_at": "2026-12-08T10:02:15.824001+00:00",
+  "runs": [
+    {
+      "id": "mean-seed-0",
+      "state": "succeeded",
+      "log_path": "mean-seed-0/console.log",
+      "started_at": "2026-12-08T08:16:54.153354+00:00",
+      "ended_at": "2026-12-08T08:55:22.177499+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "gated-seed-0",
+      "state": "succeeded",
+      "log_path": "gated-seed-0/console.log",
+      "started_at": "2026-12-08T08:16:54.163404+00:00",
+      "ended_at": "2026-12-08T08:53:32.545102+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "query-seed-0",
+      "state": "succeeded",
+      "log_path": "query-seed-0/console.log",
+      "started_at": "2026-12-08T08:16:54.171605+00:00",
+      "ended_at": "2026-12-08T08:57:58.118709+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "contextual-seed-0",
+      "state": "succeeded",
+      "log_path": "contextual-seed-0/console.log",
+      "started_at": "2026-12-08T08:16:54.181962+00:00",
+      "ended_at": "2026-12-08T08:56:51.228625+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "mean-seed-1",
+      "state": "succeeded",
+      "log_path": "mean-seed-1/console.log",
+      "started_at": "2026-12-08T08:16:54.189731+00:00",
+      "ended_at": "2026-12-08T08:50:18.978214+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "gated-seed-1",
+      "state": "succeeded",
+      "log_path": "gated-seed-1/console.log",
+      "started_at": "2026-12-08T08:16:54.198523+00:00",
+      "ended_at": "2026-12-08T08:50:48.669721+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "query-seed-1",
+      "state": "succeeded",
+      "log_path": "query-seed-1/console.log",
+      "started_at": "2026-12-08T08:16:54.206956+00:00",
+      "ended_at": "2026-12-08T08:51:11.232577+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "contextual-seed-1",
+      "state": "succeeded",
+      "log_path": "contextual-seed-1/console.log",
+      "started_at": "2026-12-08T08:16:54.217394+00:00",
+      "ended_at": "2026-12-08T09:15:32.007438+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "mean-seed-2",
+      "state": "succeeded",
+      "log_path": "mean-seed-2/console.log",
+      "started_at": "2026-12-08T08:50:18.989994+00:00",
+      "ended_at": "2026-12-08T09:35:18.735275+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "gated-seed-2",
+      "state": "succeeded",
+      "log_path": "gated-seed-2/console.log",
+      "started_at": "2026-12-08T08:50:48.679150+00:00",
+      "ended_at": "2026-12-08T09:15:21.155584+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "query-seed-2",
+      "state": "succeeded",
+      "log_path": "query-seed-2/console.log",
+      "started_at": "2026-12-08T08:51:11.242808+00:00",
+      "ended_at": "2026-12-08T10:02:15.816176+00:00",
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "id": "contextual-seed-2",
+      "state": "succeeded",
+      "log_path": "contextual-seed-2/console.log",
+      "started_at": "2026-12-08T08:53:32.556561+00:00",
+      "ended_at": "2026-12-08T09:20:42.040081+00:00",
+      "exit_code": 0,
+      "error": null
+    }
+  ]
+}

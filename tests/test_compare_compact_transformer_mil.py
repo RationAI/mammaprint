@@ -102,6 +102,14 @@ class ComparisonTest(unittest.TestCase):
         self.assertIn("successful exit", result["runs"][0]["issue"])
         self.assertIn("found 2", result["runs"][-1]["issue"])
 
+    def test_a40_replacement_uses_h1_reference(self):
+        self.receipt["batch_id"] = "mp-h1-l1-cm5-compact-transformer-a40-20261208"
+
+        result = compare(FakeClient(self.receipt), self.receipt)
+
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["historical_reference"]["id"], "E503")
+
     def test_rejects_missing_metric_at_selected_step(self):
         history = self.client.histories["mean-seed-0"]["train/mae"]
         history.pop(2)

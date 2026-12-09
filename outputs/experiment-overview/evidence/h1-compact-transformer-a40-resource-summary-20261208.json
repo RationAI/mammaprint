@@ -1,0 +1,14 @@
+{
+  "samples": 3148,
+  "cuda_samples": 3148,
+  "cuda_uuid": "GPU-e13799db-3b6b-657a-770c-642dcc989554",
+  "cuda_error": null,
+  "peaks": {
+    "cuda_used_bytes": 4131520512,
+    "cuda_total_bytes": 48305799168,
+    "host_memory_bytes": 52099190784,
+    "shm_used_bytes": 0
+  },
+  "peak_cpu_cores": 8.38,
+  "minimum_scratch_filesystem_free_bytes": 7000510099456
+}
