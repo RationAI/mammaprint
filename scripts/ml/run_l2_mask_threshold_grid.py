@@ -1,4 +1,4 @@
-"""Fit L2 mean-pooled ridge models under independently applied tile filters."""
+"""Fit mean-pooled ridge models under independently applied tile filters."""
 
 from __future__ import annotations
 
@@ -120,15 +120,46 @@ def pooled_thresholds(vectors, scores, thresholds):
     return means, counts
 
 
-def pool_slide(item, *, archives, scan, stride, width, thresholds, scratch):
+def pool_slide(
+    item, *, archives, scan, stride, width, thresholds, scratch, residual_cutoff=None
+):
     i, slide_id, split = item
-    table = archives[split].table(slide_id, scratch, ["x", "y", "embedding"])
+    columns = ["x", "y", "embedding"]
+    score_columns = SCORE_COLUMNS
+    if residual_cutoff is not None:
+        score_columns = (*score_columns, "residual_overlap")
+    if scan is None:
+        columns.extend(score_columns)
+    table = archives[split].table(slide_id, scratch, columns)
     xy = coordinates(table, stride, f"{split} bag {i}")
-    scores, issue = scan.align(slide_id, xy)
-    if issue is not None:
-        raise ValueError(f"{split} bag {i} failed coordinate alignment: {issue}")
+    if scan is None:
+        scores = np.column_stack(
+            [table[column].combine_chunks().to_numpy() for column in score_columns]
+        )
+    else:
+        scores, issue = scan.align(slide_id, xy)
+        if issue is not None:
+            raise ValueError(f"{split} bag {i} failed coordinate alignment: {issue}")
     vectors = _matrix(table["embedding"].combine_chunks(), width)
-    return pooled_thresholds(vectors, scores, thresholds)
+    source_count = len(vectors)
+    if residual_cutoff is not None:
+        residual = scores[:, -1]
+        if (
+            not np.isfinite(residual).all()
+            or ((residual < -1e-8) | (residual > 1 + 1e-8)).any()
+        ):
+            raise ValueError(f"{split} bag {i} has invalid residual scores")
+        keep = residual > residual_cutoff
+        if not keep.any():
+            arms = 1 + 3 * len(thresholds) + 2 * len(thresholds) ** 2
+            return (
+                np.zeros((arms, width), dtype=np.float32),
+                np.zeros(arms, dtype=np.int64),
+                source_count,
+            )
+        vectors, scores = vectors[keep], scores[keep, :-1]
+    means, counts = pooled_thresholds(vectors, scores, thresholds)
+    return means, counts, source_count
 
 
 def metrics(target, predictions, prefix):
@@ -151,7 +182,11 @@ def fit_arm(features, counts, target, fit, assess, alpha, fallback=None):
     model = Ridge(alpha=alpha, solver="cholesky").fit(
         features[trained].astype(np.float64), target[trained]
     )
-    predictions = np.full(len(assess), np.nan) if fallback is None else fallback.copy()
+    predictions = (
+        np.full(len(assess), target[trained].mean())
+        if fallback is None
+        else fallback.copy()
+    )
     if covered.any():
         predictions[covered] = model.predict(
             features[assess[covered]].astype(np.float64)
@@ -159,9 +194,27 @@ def fit_arm(features, counts, target, fit, assess, alpha, fallback=None):
     return predictions, np.r_[model.intercept_, model.coef_]
 
 
-def paired_results(features, counts, target, splits, folds, families, arm_keys, alpha):
+def paired_results(
+    features,
+    counts,
+    target,
+    splits,
+    folds,
+    families,
+    arm_keys,
+    alpha,
+    source_counts=None,
+):
     train = np.flatnonzero(splits == "train")
     val = np.flatnonzero(splits == "val")
+    if counts[0, val].sum() == 0:
+        raise ValueError("No validation tiles pass the base filter")
+    if source_counts is None:
+        source_counts = counts[0]
+    train_source_tiles, val_source_tiles = (
+        source_counts[train].sum(),
+        source_counts[val].sum(),
+    )
     fit = train[~np.isin(families[train], families[val])]
     groups = []
     for fold in sorted(set(folds[train])):
@@ -217,6 +270,8 @@ def paired_results(features, counts, target, splits, folds, families, arm_keys, 
             "val_coverage": float(val_covered.mean()),
             "train_tile_fraction": float(n[train].sum() / counts[0, train].sum()),
             "val_tile_fraction": float(n[val].sum() / counts[0, val].sum()),
+            "train_tile_fraction_of_source": float(n[train].sum() / train_source_tiles),
+            "val_tile_fraction_of_source": float(n[val].sum() / val_source_tiles),
         }
         for prefix, cohort, scores in (
             ("val_with_fallback", target[val], predicted),
@@ -243,7 +298,7 @@ def paired_results(features, counts, target, splits, folds, families, arm_keys, 
     return rows, weights, len(fit), [len(eligible) for eligible, _ in groups]
 
 
-def plot(rows, directory, thresholds, tissue_floor):
+def plot(rows, directory, thresholds, tissue_floor, *, level=2, residual90=False):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -255,7 +310,7 @@ def plot(rows, directory, thresholds, tissue_floor):
         ("val_with_fallback_mae", "Validation index MAE"),
         ("val_with_fallback_auroc", "Validation AUROC"),
         ("val_coverage", "Validation slides with retained tiles"),
-        ("val_tile_fraction", "Validation tiles retained"),
+        ("val_tile_fraction", "Fraction of base validation tiles retained"),
     )
     for (column, title), axis in zip(panels, grid.flat, strict=True):
         axis.set(title=title, xlabel="Minimum mask score (strict >)")
@@ -274,9 +329,10 @@ def plot(rows, directory, thresholds, tissue_floor):
         if column in ("val_coverage", "val_tile_fraction"):
             axis.yaxis.set_major_formatter(PercentFormatter(1))
     grid[0, 0].legend(fontsize=8, loc="best")
+    base_label = "Residual90" if residual90 else "all tiles"
     fig.suptitle(
-        "L2 mask thresholds and validation performance\n"
-        "Dashed line = all tiles · dotted line = source tissue floor · empty bags use the baseline score"
+        f"L{level} mask thresholds and validation performance\n"
+        f"Dashed line = {base_label} baseline · dotted line = source tissue floor"
     )
     fig.savefig(directory / "validation_curves.png", dpi=165)
     plt.close(fig)
@@ -324,8 +380,8 @@ def plot(rows, directory, thresholds, tissue_floor):
         if is_fraction:
             bar.ax.yaxis.set_major_formatter(PercentFormatter(1))
     fig.suptitle(
-        "Independent L2 epithelium and cancer cutoffs\n"
-        "Empty bags use the all-tile model · Gray cells have no scored comparison"
+        f"Independent L{level} epithelium and cancer cutoffs\n"
+        f"Base = {base_label} · Gray cells have no scored comparison"
     )
     fig.savefig(directory / "combined_mask_heatmaps.png", dpi=165)
     plt.close(fig)
@@ -342,6 +398,16 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
         raise ValueError("Expected the locked 0.05 threshold grid")
     if config["combined_grid"] != "cartesian":
         raise ValueError("Expected independent combined-mask cutoffs")
+    level = config.get("level", 2)
+    residual_cutoff = config.get("residual_cutoff")
+    scores = config["scores"]
+    score_mode = scores.get("mode", "scan")
+    if score_mode not in ("scan", "embedded") or level not in range(1, 6):
+        raise ValueError(
+            "Expected a recognized mask score source for levels 1 through 5"
+        )
+    if residual_cutoff is not None and residual_cutoff != 0.90:
+        raise ValueError("Expected the locked Residual90 rule")
     started = perf_counter()
     roster = load_reference_roster(config)
     mapping = Path(config["mapping_path"])
@@ -366,19 +432,28 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
         raise ValueError("Only train and validation embedding artifacts are allowed")
     scratch.mkdir(mode=0o700, parents=True, exist_ok=True)
     archives = {split: Archive.open(config["embeddings"][split]) for split in SPLITS}
+    inventories = {split: digest(archive.files) for split, archive in archives.items()}
+    if config.get("embedding_inventories", inventories) != inventories:
+        raise ValueError("The embedding archive inventories differ from the lock")
     if any(slide.slide_id not in archives[slide.split].files for slide in slides):
         raise ValueError("An embedding archive is missing a sealed development bag")
-    scan = load_scores(
-        config["scores"],
-        set(roster),
-        2,
-        config["stride"],
-        scratch,
-        score_columns=SCORE_COLUMNS,
-    )
+    score_columns = SCORE_COLUMNS
+    if residual_cutoff is not None:
+        score_columns = (*score_columns, "residual_overlap")
+    scan = None
+    if score_mode == "scan":
+        scan = load_scores(
+            scores,
+            set(roster),
+            level,
+            config["stride"],
+            scratch,
+            score_columns=score_columns,
+        )
     arms = arm_keys(thresholds)
     features = np.empty((len(arms), len(slides), config["width"]), dtype=np.float32)
     counts = np.empty(features.shape[:2], dtype=np.int64)
+    source_counts = np.empty(len(slides), dtype=np.int64)
     process = partial(
         pool_slide,
         archives=archives,
@@ -387,15 +462,17 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
         width=config["width"],
         thresholds=thresholds,
         scratch=scratch,
+        residual_cutoff=residual_cutoff,
     )
     tasks = [(i, slide.slide_id, slide.split) for i, slide in enumerate(slides)]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for batch in batched(tasks, 4 * workers):
             batch_indices = (item[0] for item in batch)
-            for i, (means, sizes) in zip(
+            for i, (means, sizes, source_size) in zip(
                 batch_indices, pool.map(process, batch), strict=True
             ):
                 features[:, i], counts[:, i] = means, sizes
+                source_counts[i] = source_size
                 if (i + 1) % 100 == 0 or i + 1 == len(slides):
                     print(f"Pooled {i + 1}/{len(slides)} development bags", flush=True)
     del scan, process
@@ -403,7 +480,15 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
     folds = np.array([roster[slide.slide_id]["fold"] for slide in slides])
     families = np.array([canonical_family(slide.record_num) for slide in slides])
     rows, weights, fit_count, fold_counts = paired_results(
-        features, counts, target, splits, folds, families, arms, config["alpha"]
+        features,
+        counts,
+        target,
+        splits,
+        folds,
+        families,
+        arms,
+        config["alpha"],
+        source_counts,
     )
     fit_seconds = perf_counter() - fit_started
     output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -414,16 +499,33 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
             writer.writeheader()
             writer.writerows(rows)
         np.savez_compressed(stage / "ridge_weights.npz", **weights)
-        plot(rows, stage, thresholds, config["tissue_floor"])
+        plot(
+            rows,
+            stage,
+            thresholds,
+            config["tissue_floor"],
+            level=level,
+            residual90=residual_cutoff is not None,
+        )
         write_json(
             stage / "receipt.json",
             {
                 "experiment": config["experiment"],
+                "level": level,
+                "residual_cutoff": residual_cutoff,
                 "config_sha256": file_digest(config_path),
-                "embedding_inventories": {
-                    split: digest(archive.files) for split, archive in archives.items()
-                },
+                "embedding_inventories": inventories,
                 "roster_counts": config["counts"],
+                "base_counts": {
+                    split: {
+                        "source_tiles": int(source_counts[splits == split].sum()),
+                        "retained_tiles": int(counts[0, splits == split].sum()),
+                        "empty_bags": int(
+                            np.count_nonzero(counts[0, splits == split] == 0)
+                        ),
+                    }
+                    for split in SPLITS
+                },
                 "validation_fit_slides": fit_count,
                 "oof_fold_fit_slides": fold_counts,
                 "planned_threshold_arms": len(arms) - 1,

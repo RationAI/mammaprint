@@ -25,8 +25,14 @@ PROJECT = "mammaprint/magnification-mask-screen"
 
 
 def render():
-    raw = (ROOT / CONFIG).read_text(encoding="utf-8")
+    return render_threshold_job(
+        (ROOT / CONFIG).read_text(encoding="utf-8"), JOB_NAME, OUTPUT, 8, "32Gi"
+    )
+
+
+def render_threshold_job(raw: str, name: str, output: str, cpus: int, memory: str):
     config = json.loads(raw)
+    level = config.get("level", 2)
     paths = (
         *COMMON,
         "scripts/ml/pool_magnification_masks.py",
@@ -45,14 +51,14 @@ def render():
             "--config",
             CONFIG_NAME,
             "--output",
-            OUTPUT,
+            output,
             "--scratch",
             "/scratch/artifacts",
             "--workers",
-            "8",
+            str(cpus),
         )
     )
-    settings = _cpu_settings("8", payload, mlflow=True)
+    settings = _cpu_settings(str(cpus), payload, mlflow=True)
     settings.update(
         XDG_CACHE_HOME="/scratch/.cache",
         MPLCONFIGDIR="/scratch/matplotlib",
@@ -61,17 +67,17 @@ def render():
     )
     prefix = "mammaprint.rationai.org/"
     job = _cpu_manifest(
-        JOB_NAME,
+        name,
         {
             prefix + "target-context": CONTEXT,
             prefix + "experiment": config["experiment"],
-            prefix + "scope": "original-l2-train-and-archived-validation-only",
+            prefix + "scope": f"original-l{level}-train-and-archived-validation-only",
             prefix + "source-payload-sha256": archive_sha,
             prefix + "input-config-sha256": hashlib.sha256(raw.encode()).hexdigest(),
             prefix
-            + "output-root": f"/mnt/projects/{PROJECT}/{OUTPUT.rsplit('/', 1)[-1]}",
+            + "output-root": f"/mnt/projects/{PROJECT}/{output.rsplit('/', 1)[-1]}",
         },
-        {"cpu": "8", "memory": "32Gi"},
+        {"cpu": str(cpus), "memory": memory},
         settings,
         _worker_bootstrap(command, archive_sha, "/scratch/artifacts"),
         None,

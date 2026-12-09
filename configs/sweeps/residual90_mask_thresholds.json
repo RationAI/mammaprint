@@ -1,0 +1,84 @@
+{
+  "experiment": "MP-L15-RESIDUAL90-MASK-THRESHOLD-GRID",
+  "residual_cutoff": 0.90,
+  "levels": {
+    "1": {
+      "cpu": 12,
+      "memory": "40Gi",
+      "stride": 224,
+      "embedding_inventories": {
+        "train": "8e04826e8db79db470a91c11dd86160dde2f4c58a773546417da323d43ea653b",
+        "val": "f13ec706bbe9cc9bd5a9d1424651fd71f9c6b10da0d7ccf59a3225ef54af1099"
+      },
+      "scores": {"mode": "embedded"}
+    },
+    "2": {
+      "cpu": 16,
+      "memory": "48Gi",
+      "stride": 112,
+      "embedding_inventories": {
+        "train": "a29b17b999c7fee06a8c0cb59395725e72d4405ad0816f9ce2b88b51809e9d2e",
+        "val": "c0b38fc2afb63e107abacededa0d3381ec63bff2a8e0c33f9dd7ebb9c41f091c"
+      },
+      "scores": {
+        "mode": "scan",
+        "uri": "mlflow-artifacts:/3/b1bbbdccf7d44de7814fe7a0dae95507/artifacts/mou_2_224_all_masks_threshold_scan",
+        "sha256": {
+          "slides.parquet": "c44ee28288123bcb80946db9c1b96aacc2932458cf730d5c23564ccee265a1ab",
+          "tiles.parquet": "e0414be9a72fc2850807c32824aa294962a4608b7e2c64921d759a6fa14ea5d7"
+        }
+      }
+    },
+    "3": {
+      "cpu": 12,
+      "memory": "40Gi",
+      "stride": 112,
+      "embedding_inventories": {
+        "train": "b3690b37c66e2ef8107c7dd939f326810c154f7c0bbad336a52909f92bd75019",
+        "val": "91cb4455b6add1c6a11a66d8918325fd1e05e9764a9fa3c8b187618272b64231"
+      },
+      "scores": {
+        "mode": "scan",
+        "uri": "mlflow-artifacts:/3/c935b95981834081b7b9aeb2858e9b02/artifacts/mou_3_224_all_masks_threshold_scan",
+        "sha256": {
+          "slides.parquet": "256c8bb171614554d6caabcb134a4390e295b206cd2ad7b9e06827f78d2fe145",
+          "tiles.parquet": "b33de591dbacf00527279b97a7969352990f37ac9c458c8b9f7b686925ea29a0"
+        }
+      }
+    },
+    "4": {
+      "cpu": 8,
+      "memory": "32Gi",
+      "stride": 112,
+      "embedding_inventories": {
+        "train": "50ba3a9dce64586c157f90a8f87fd707889d8088c49229e2cda14b9e2745d350",
+        "val": "fa195652622461bf47ef0aad7e7870ff70665b475a5eae7f2c1d75ef0a6a03cd"
+      },
+      "scores": {
+        "mode": "scan",
+        "uri": "mlflow-artifacts:/3/7b42bd32da7044eb89d88a3be3a29511/artifacts/mou_4_224_all_masks_threshold_scan",
+        "sha256": {
+          "slides.parquet": "f237d4f424bacd492177a5e6a7eb322e798e95046e5d0c2adc54e54ce721316b",
+          "tiles.parquet": "47b3a7ef6d65984c1b142a6836bf626d2c8f36e963a544b1fdc827376f299c06"
+        }
+      }
+    },
+    "5": {
+      "cpu": 8,
+      "memory": "32Gi",
+      "stride": 112,
+      "embedding_inventories": {
+        "train": "dfc6d615bfeb273302eda5bb472870e8cd716fbe6bf271e6531220cad5e968e9",
+        "val": "107e61d52fc275a70c37f232c2a7f0151f1872729df26449967483464c82f7fb"
+      },
+      "scores": {
+        "mode": "scan",
+        "uri": "mlflow-artifacts:/3/3629790ec06847abb5c77115fd0c96c3/artifacts/mou_5_224_all_masks_threshold_scan",
+        "sha256": {
+          "slides.parquet": "217026e23aeb672f1bde17e9b79a89d7754548344c5da2d85c7661b8447a0abd",
+          "tiles.parquet": "1cf9da421ce3d920d47d8324e9b1f282ccacf5d4c1c13e47e68df149ba386a92"
+        }
+      }
+    }
+  }
+}

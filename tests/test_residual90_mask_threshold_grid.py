@@ -1,0 +1,139 @@
+import csv
+import json
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+
+from preprocessing.slide_statistics import file_digest
+from scripts.ml.run_l2_mask_threshold_grid import fit_arm, run
+
+
+def write_rows(path, rows):
+    with path.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+@pytest.mark.parametrize(
+    ("level", "mode", "stride"), [(1, "embedded", 224), (5, "scan", 112)]
+)
+def test_residual90_grid_filters_before_all_thresholds(tmp_path, level, mode, stride):
+    fixture = {
+        name: tmp_path / name for name in ("train", "val", "scan", "result", "scratch")
+    }
+    for folder in ("train", "val", "scan"):
+        fixture[folder].mkdir()
+    roster, mapping, slide_rows, tile_rows = [], [], [], []
+
+    for i in range(14):
+        split = "train" if i < 10 else "val"
+        stem = f"slide-{i}"
+        record = {0: "2024/001-1", 10: "2024/1-2"}.get(i, f"2024/{100 + i}")
+        path = f"{stem}.svs"
+        roster.append(
+            {
+                "slide_id": stem,
+                "split": split,
+                "record_num": record,
+                "fold": i % 5 + 1 if i < 10 else 0,
+            }
+        )
+        mapping.append(
+            {
+                "path": path,
+                "record_num": record,
+                "split": split,
+                "mammaprint_index": (i % 2 - 0.5) * 0.8,
+            }
+        )
+        slide_rows.append(
+            {
+                "id": i,
+                "path": path,
+                "level": level,
+                "stride_x": stride,
+                "stride_y": stride,
+                "tile_extent_x": 224,
+                "tile_extent_y": 224,
+            }
+        )
+        scores = {
+            "tissue_overlap": [0.4, 0.8, 0.99],
+            "epithelium_overlap": [0.99, 0.55, 0.85],
+            "cancer_overlap": [0.99, 0.25, 0.65],
+            "residual_overlap": [0.9, 0.94, 0.98] if i != 10 else [0.89, 0.90, 0.85],
+        }
+        coordinates = {"x": [0, stride, 2 * stride], "y": [0, 0, 0]}
+        table = pa.table(
+            dict(
+                coordinates,
+                embedding=[[100.0, 100.0], [1.0, float(i)], [4.0, float(i)]],
+            )
+        )
+        if mode == "embedded":
+            for name, values in scores.items():
+                table = table.append_column(name, pa.array(values))
+        pq.write_table(table, fixture[split] / f"{stem}.parquet")
+        for j in (2, 1, 0):
+            tile_rows.append(
+                {"slide_id": i, **{k: v[j] for k, v in (coordinates | scores).items()}}
+            )
+
+    for filename, rows in (("roster.csv", roster), ("mapping.csv", mapping)):
+        write_rows(tmp_path / filename, rows)
+    pq.write_table(pa.Table.from_pylist(slide_rows), fixture["scan"] / "slides.parquet")
+    pq.write_table(pa.Table.from_pylist(tile_rows), fixture["scan"] / "tiles.parquet")
+    config = {
+        "experiment": "fixture",
+        "level": level,
+        "residual_cutoff": 0.9,
+        "mapping_path": str(tmp_path / "mapping.csv"),
+        "mapping_sha256": file_digest(tmp_path / "mapping.csv"),
+        "reference_roster": {
+            "path": str(tmp_path / "roster.csv"),
+            "sha256": file_digest(tmp_path / "roster.csv"),
+        },
+        "counts": {"train": 10, "val": 4},
+        "embeddings": {split: str(fixture[split]) for split in ("train", "val")},
+        "scores": {"mode": mode, "uri": str(fixture["scan"])},
+        "stride": stride,
+        "width": 2,
+        "alpha": 100,
+        "tissue_floor": 0.25,
+        "combined_grid": "cartesian",
+        "thresholds": (np.arange(5, 101, 5) / 100).tolist(),
+    }
+    config_path = tmp_path / "config.json"
+    config_path.write_text(json.dumps(config))
+    run(config_path, fixture["result"], fixture["scratch"], workers=2)
+
+    with (fixture["result"] / "metrics.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 861
+    assert rows[0]["validation_fit_slides"] == "9"
+    assert rows[0]["val_nonempty"] == "3"
+    assert rows[0]["val_tile_fraction_of_source"] == "0.5"
+
+    by_cutoffs = {
+        (r["mask"], r["epithelium_threshold"], r["cancer_threshold"]): r for r in rows
+    }
+    assert by_cutoffs["and", "0.8", "0.3"]["val_nonempty"] == "3"
+    assert by_cutoffs["and", "0.3", "0.8"]["val_nonempty"] == "0"
+    receipt = json.loads((fixture["result"] / "receipt.json").read_text())
+    assert receipt["base_counts"]["val"] == {
+        "source_tiles": 12,
+        "retained_tiles": 6,
+        "empty_bags": 1,
+    }
+    assert "combined_mask_heatmaps.png" in receipt["artifacts"]
+
+
+def test_empty_base_bag_uses_fitted_train_mean():
+    features = np.array([[0.5], [2.0], [np.nan], [np.nan]])
+    counts = np.array([4, 3, 0, 0])
+    target = np.array([-0.5, 0.25, 9.0, -9.0])
+    predicted, _ = fit_arm(features, counts, target, np.arange(3), np.array([3]), 100)
+    assert predicted.tolist() == [-0.125]
