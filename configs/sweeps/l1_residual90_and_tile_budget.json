@@ -1,0 +1,8 @@
+{
+  "experiment": "MP-L1-RESIDUAL90-AND-TILE-BUDGET",
+  "tile_budgets": [8, 16, 32, 64, 128, 256, 512, 1024],
+  "seeds": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109],
+  "exact_cohort_minimum": 256,
+  "bootstrap_draws": 500,
+  "bootstrap_seed": 20261209
+}

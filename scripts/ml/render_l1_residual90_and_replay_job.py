@@ -16,7 +16,7 @@ JOB_NAME = "mammaprint-l1-residual90-and095085-replay-20261209"
 OUTPUT = "/results/l1-residual90-and095085-replay-20261209"
 
 
-def render():
+def replay_config():
     lock = json.loads((ROOT / CONFIG).read_text())
     config, cpus, _ = level_config(1)
     if (
@@ -27,19 +27,28 @@ def render():
             "The L1 source configuration no longer matches the completed sweep"
         )
     config.update(lock)
-    job = render_threshold_job(
-        json.dumps(config, sort_keys=True), JOB_NAME, OUTPUT, cpus, "24Gi"
-    )
+    return config, cpus
+
+
+def mount_sweep_weights(job, config):
     (container,) = job["spec"]["template"]["spec"]["containers"]
     container["volumeMounts"].append(
         {
             "name": "results",
-            "mountPath": lock["fixed_and_replay"]["reference_weights"]["path"],
+            "mountPath": config["fixed_and_replay"]["reference_weights"]["path"],
             "subPath": f"{PROJECT}/residual90-mask-grid-l1-20261209/ridge_weights.npz",
             "readOnly": True,
         }
     )
     return job
+
+
+def render():
+    config, cpus = replay_config()
+    job = render_threshold_job(
+        json.dumps(config, sort_keys=True), JOB_NAME, OUTPUT, cpus, "24Gi"
+    )
+    return mount_sweep_weights(job, config)
 
 
 if __name__ == "__main__":

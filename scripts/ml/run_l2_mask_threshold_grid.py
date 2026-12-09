@@ -126,22 +126,11 @@ def pooled_thresholds(vectors, scores, thresholds, *, fixed_and=None):
     return means, counts
 
 
-def pool_slide(
-    item,
-    *,
-    archives,
-    scan,
-    stride,
-    width,
-    thresholds,
-    scratch,
-    residual_cutoff=None,
-    fixed_and=None,
-):
+def read_scored_tiles(item, *, archives, scan, stride, width, scratch, with_residual):
     i, slide_id, split = item
     columns = ["x", "y", "embedding"]
     score_columns = SCORE_COLUMNS
-    if residual_cutoff is not None:
+    if with_residual:
         score_columns = (*score_columns, "residual_overlap")
     if scan is None:
         columns.extend(score_columns)
@@ -155,16 +144,43 @@ def pool_slide(
         scores, issue = scan.align(slide_id, xy)
         if issue is not None:
             raise ValueError(f"{split} bag {i} failed coordinate alignment: {issue}")
-    vectors = _matrix(table["embedding"].combine_chunks(), width)
+    return _matrix(table["embedding"].combine_chunks(), width), scores, xy
+
+
+def residual_keep(scores, cutoff):
+    residual = scores[:, -1]
+    if (
+        not np.isfinite(residual).all()
+        or ((residual < -1e-8) | (residual > 1 + 1e-8)).any()
+    ):
+        raise ValueError("Invalid residual scores")
+    return residual > cutoff
+
+
+def pool_slide(
+    item,
+    *,
+    archives,
+    scan,
+    stride,
+    width,
+    thresholds,
+    scratch,
+    residual_cutoff=None,
+    fixed_and=None,
+):
+    vectors, scores, _ = read_scored_tiles(
+        item,
+        archives=archives,
+        scan=scan,
+        stride=stride,
+        width=width,
+        scratch=scratch,
+        with_residual=residual_cutoff is not None,
+    )
     source_count = len(vectors)
     if residual_cutoff is not None:
-        residual = scores[:, -1]
-        if (
-            not np.isfinite(residual).all()
-            or ((residual < -1e-8) | (residual > 1 + 1e-8)).any()
-        ):
-            raise ValueError(f"{split} bag {i} has invalid residual scores")
-        keep = residual > residual_cutoff
+        keep = residual_keep(scores, residual_cutoff)
         if not keep.any():
             arms = (
                 2
@@ -213,6 +229,18 @@ def fit_arm(features, counts, target, fit, assess, alpha, fallback=None):
     return predictions, np.r_[model.intercept_, model.coef_]
 
 
+def fit_plan(splits, folds, families):
+    train = np.flatnonzero(splits == "train")
+    val = np.flatnonzero(splits == "val")
+    fit = train[~np.isin(families[train], families[val])]
+    groups = []
+    for fold in sorted(set(folds[train])):
+        held = train[folds[train] == fold]
+        eligible = train[~np.isin(families[train], families[held])]
+        groups.append((eligible, held))
+    return train, val, fit, groups
+
+
 def paired_results(
     features,
     counts,
@@ -224,8 +252,7 @@ def paired_results(
     alpha,
     source_counts=None,
 ):
-    train = np.flatnonzero(splits == "train")
-    val = np.flatnonzero(splits == "val")
+    train, val, fit, groups = fit_plan(splits, folds, families)
     if counts[0, val].sum() == 0:
         raise ValueError("No validation tiles pass the base filter")
     if source_counts is None:
@@ -234,12 +261,6 @@ def paired_results(
         source_counts[train].sum(),
         source_counts[val].sum(),
     )
-    fit = train[~np.isin(families[train], families[val])]
-    groups = []
-    for fold in sorted(set(folds[train])):
-        held = train[folds[train] == fold]
-        eligible = train[~np.isin(families[train], families[held])]
-        groups.append((eligible, held))
 
     reference, reference_oof = None, None
     rows, weights = [], {}
@@ -445,34 +466,7 @@ def plot(rows, directory, thresholds, tissue_floor, *, level=2, residual90=False
     plt.close(fig)
 
 
-def run(config_path: Path, output: Path, scratch: Path, workers: int):
-    if output.exists():
-        raise FileExistsError(output)
-    if workers < 1:
-        raise ValueError("Expected at least one pool worker")
-    config = json.loads(config_path.read_text())
-    thresholds = np.asarray(config["thresholds"], dtype=np.float64)
-    if not np.array_equal(thresholds, np.arange(5, 101, 5) / 100):
-        raise ValueError("Expected the locked 0.05 threshold grid")
-    if config["combined_grid"] != "cartesian":
-        raise ValueError("Expected independent combined-mask cutoffs")
-    level = config.get("level", 2)
-    residual_cutoff = config.get("residual_cutoff")
-    scores = config["scores"]
-    score_mode = scores.get("mode", "scan")
-    if score_mode not in ("scan", "embedded") or level not in range(1, 6):
-        raise ValueError(
-            "Expected a recognized mask score source for levels 1 through 5"
-        )
-    if residual_cutoff is not None and residual_cutoff != 0.90:
-        raise ValueError("Expected the locked Residual90 rule")
-    replay = config.get("fixed_and_replay")
-    fixed_and = None
-    if replay is not None:
-        fixed_and = (replay["epithelium"], replay["cancer"])
-        if not all(cutoff in thresholds for cutoff in fixed_and):
-            raise ValueError("Expected cutoffs from the original sweep grid")
-    started = perf_counter()
+def load_development_data(config, scratch):
     roster = load_reference_roster(config)
     mapping = Path(config["mapping_path"])
     if file_digest(mapping) != config["mapping_sha256"]:
@@ -501,6 +495,42 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
         raise ValueError("The embedding archive inventories differ from the lock")
     if any(slide.slide_id not in archives[slide.split].files for slide in slides):
         raise ValueError("An embedding archive is missing a sealed development bag")
+    folds = np.array([roster[slide.slide_id]["fold"] for slide in slides])
+    families = np.array([canonical_family(slide.record_num) for slide in slides])
+    return slides, splits, target, folds, families, archives, inventories
+
+
+def run(config_path: Path, output: Path, scratch: Path, workers: int):
+    if output.exists():
+        raise FileExistsError(output)
+    if workers < 1:
+        raise ValueError("Expected at least one pool worker")
+    config = json.loads(config_path.read_text())
+    thresholds = np.asarray(config["thresholds"], dtype=np.float64)
+    if not np.array_equal(thresholds, np.arange(5, 101, 5) / 100):
+        raise ValueError("Expected the locked 0.05 threshold grid")
+    if config["combined_grid"] != "cartesian":
+        raise ValueError("Expected independent combined-mask cutoffs")
+    level = config.get("level", 2)
+    residual_cutoff = config.get("residual_cutoff")
+    scores = config["scores"]
+    score_mode = scores.get("mode", "scan")
+    if score_mode not in ("scan", "embedded") or level not in range(1, 6):
+        raise ValueError(
+            "Expected a recognized mask score source for levels 1 through 5"
+        )
+    if residual_cutoff is not None and residual_cutoff != 0.90:
+        raise ValueError("Expected the locked Residual90 rule")
+    replay = config.get("fixed_and_replay")
+    fixed_and = None
+    if replay is not None:
+        fixed_and = (replay["epithelium"], replay["cancer"])
+        if not all(cutoff in thresholds for cutoff in fixed_and):
+            raise ValueError("Expected cutoffs from the original sweep grid")
+    started = perf_counter()
+    slides, splits, target, folds, families, archives, inventories = (
+        load_development_data(config, scratch)
+    )
     score_columns = SCORE_COLUMNS
     if residual_cutoff is not None:
         score_columns = (*score_columns, "residual_overlap")
@@ -508,7 +538,7 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
     if score_mode == "scan":
         scan = load_scores(
             scores,
-            set(roster),
+            {slide.slide_id for slide in slides},
             level,
             config["stride"],
             scratch,
@@ -549,8 +579,6 @@ def run(config_path: Path, output: Path, scratch: Path, workers: int):
                     print(f"Pooled {i + 1}/{len(slides)} development bags", flush=True)
     del scan, process
     fit_started = perf_counter()
-    folds = np.array([roster[slide.slide_id]["fold"] for slide in slides])
-    families = np.array([canonical_family(slide.record_num) for slide in slides])
     rows, weights, fit_count, fold_counts = paired_results(
         features,
         counts,

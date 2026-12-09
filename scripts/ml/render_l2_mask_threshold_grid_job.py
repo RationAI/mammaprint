@@ -30,7 +30,16 @@ def render():
     )
 
 
-def render_threshold_job(raw: str, name: str, output: str, cpus: int, memory: str):
+def render_threshold_job(
+    raw: str,
+    name: str,
+    output: str,
+    cpus: int,
+    memory: str,
+    *,
+    entry: str = ENTRY,
+    extra_paths: tuple[str, ...] = (),
+):
     config = json.loads(raw)
     level = config.get("level", 2)
     paths = (
@@ -38,6 +47,7 @@ def render_threshold_job(raw: str, name: str, output: str, cpus: int, memory: st
         "scripts/ml/pool_magnification_masks.py",
         "scripts/ml/record_families.py",
         ENTRY.replace(".", "/") + ".py",
+        *extra_paths,
     )
     payload, archive_sha = _package_payload(paths, raw)
     command = ["uv", "run", "--no-project", "--python", "3.12"]
@@ -47,7 +57,7 @@ def render_threshold_job(raw: str, name: str, output: str, cpus: int, memory: st
         (
             "python",
             "-m",
-            ENTRY,
+            entry,
             "--config",
             CONFIG_NAME,
             "--output",

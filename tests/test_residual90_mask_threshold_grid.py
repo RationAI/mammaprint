@@ -7,6 +7,8 @@ import pyarrow.parquet as pq
 import pytest
 
 from preprocessing.slide_statistics import file_digest
+from scripts.ml.run_l1_residual90_and_tile_budget import budget_means
+from scripts.ml.run_l1_residual90_and_tile_budget import run as run_tile_budget
 from scripts.ml.run_l2_mask_threshold_grid import fit_arm, run
 
 
@@ -163,6 +165,41 @@ def test_residual90_grid_filters_before_all_thresholds(tmp_path, level, mode, st
             "and_e0.80_c0.30": 0.0,
         }
 
+        config.update(
+            tile_budgets=[1, 2, 4],
+            seeds=[100, 101],
+            exact_cohort_minimum=2,
+            bootstrap_draws=12,
+            bootstrap_seed=99,
+        )
+        config["fixed_and_replay"].update(
+            epithelium=0.5,
+            cancer=0.2,
+            expected=[{"val_nonempty": 3}, {"val_nonempty": 3}],
+        )
+        config_path.write_text(json.dumps(config))
+        budget_output = tmp_path / "budget"
+        run_tile_budget(config_path, budget_output, fixture["scratch"], workers=2)
+        with (budget_output / "curve.csv").open() as stream:
+            curve = {
+                (row["cohort"], row["split"], row["budget"]): row
+                for row in csv.DictReader(stream)
+            }
+        assert curve["full_roster", "validation", "1"]["tiles_used"] == "3"
+        assert curve["full_roster", "validation", "4"]["tiles_used"] == "6"
+        assert (
+            curve["full_roster", "validation", "4"]["pct_slides_reaching_budget"]
+            == "0.0"
+        )
+        assert curve["full_roster", "validation", "2"]["delta_auroc_vs_full"] == "0.0"
+        assert curve["exact_count", "validation", "2"]["slides"] == "3"
+        assert (
+            curve["exact_count", "validation", "2"]["pct_slides_reaching_budget"]
+            == "100.0"
+        )
+        assert ("exact_count", "validation", "4") not in curve
+        assert (budget_output / "tile_budget_curves.png").is_file()
+
 
 def test_empty_base_bag_uses_fitted_train_mean():
     features = np.array([[0.5], [2.0], [np.nan], [np.nan]])
@@ -170,3 +207,18 @@ def test_empty_base_bag_uses_fitted_train_mean():
     target = np.array([-0.5, 0.25, 9.0, -9.0])
     predicted, _ = fit_arm(features, counts, target, np.arange(3), np.array([3]), 100)
     assert predicted.tolist() == [-0.125]
+
+
+def test_tile_budget_prefixes_are_nested_and_use_full_small_bags():
+    vectors = np.eye(8, dtype=np.float32)
+    full = vectors.mean(axis=0)
+    means = budget_means(vectors, full, "fixture", [100, 101, 102], [1, 2, 4, 8, 16])
+    assert np.array_equal(
+        means, budget_means(vectors, full, "fixture", [100, 101, 102], [1, 2, 4, 8, 16])
+    )
+    support = means > 0
+    assert np.all(support[:-1] <= support[1:])
+    np.testing.assert_array_equal(
+        support.sum(axis=-1), np.repeat([[1], [2], [4], [8], [8]], 3, axis=1)
+    )
+    np.testing.assert_array_equal(means[-1], np.tile(full, (3, 1)))
