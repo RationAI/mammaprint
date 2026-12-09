@@ -45,6 +45,6 @@ pooled:
 #   pooled/slide_splits.parquet  slide_id, split, n_tiles
 #   complete/<slide_id>.json, metadata/{run.json,inventory.json,parse_gene_subset.tsv}, selection/manifest.json
 uris:
-  all: "mlflow-artifacts:/3/<run_id>/artifacts/expression"
-  pooled: "mlflow-artifacts:/3/<run_id>/artifacts/pooled/slide_expression.parquet"
-  splits: "mlflow-artifacts:/3/<run_id>/artifacts/pooled/slide_splits.parquet"
+  all: "mlflow-artifacts:/3/27fade765606433e962ec55cf8bff80d/artifacts/expression"
+  pooled: "mlflow-artifacts:/3/27fade765606433e962ec55cf8bff80d/artifacts/pooled/slide_expression.parquet"
+  splits: "mlflow-artifacts:/3/27fade765606433e962ec55cf8bff80d/artifacts/pooled/slide_splits.parquet"

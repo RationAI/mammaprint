@@ -1,0 +1,27 @@
+{
+  "run_id": "27fade765606433e962ec55cf8bff80d",
+  "split_slides": {
+    "train": 1428,
+    "test": 308,
+    "val": 304
+  },
+  "split_tiles": {
+    "train": 4156719,
+    "test": 897840,
+    "val": 874536
+  },
+  "listed_expression_files": 2040,
+  "listed_receipts": 2040,
+  "pooled_finite": true,
+  "sampled_non_test_tile_files": 16,
+  "sample_max_absolute_pooling_error": 0.0,
+  "pooled_sha256": "7a8f012ffe04b9fa1c2e78284ce004ba2b1f62e538b20865e1f51ea2f3984a5a",
+  "splits_sha256": "2bf2b480ac15e1d13a2bb5fd464429980a8e4b3c3be129fc87c04a3066b57af6",
+  "source_manifest_sha256": "5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b",
+  "h1_inventory_sha256": "f9c328c178e7cf95d0f94ab53761fc2b0e0a273f04ff3ca889596a7585c250b0",
+  "pooled_columns": 132,
+  "archive_bytes": 837413365,
+  "scope": "Exact frozen roster and H1 tile counts, full pooled table and object listing, sixteen non-test per-tile samples",
+  "pending": "Independent CPU AutoModel replay and exhaustive per-tile value scan",
+  "test_use": "Archive roster, schema, and integrity verification only"
+}
