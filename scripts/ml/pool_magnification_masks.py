@@ -81,6 +81,7 @@ class ScoreTable:
     index: dict
     ids: dict
     checksums: dict
+    score_columns: tuple[str, ...] = SCORE_COLUMNS
 
     def align(
         self, slide_id: str, xy: np.ndarray
@@ -94,11 +95,19 @@ class ScoreTable:
         order = scored.index.get_indexer(keys)
         if (order < 0).any():
             return None, "missing_score_coordinates"
-        return scored.iloc[order][list(SCORE_COLUMNS)].to_numpy(dtype=np.float64), None
+        return scored.iloc[order][list(self.score_columns)].to_numpy(
+            dtype=np.float64
+        ), None
 
 
 def load_scores(
-    config: dict, roster: set[str], level: int, stride: int, scratch: Path
+    config: dict,
+    roster: set[str],
+    level: int,
+    stride: int,
+    scratch: Path,
+    *,
+    score_columns: tuple[str, ...] = SCORE_COLUMNS,
 ) -> ScoreTable:
     uri = config["uri"]
     directory = _local_dir(uri)
@@ -130,13 +139,17 @@ def load_scores(
         checksums["tiles.parquet"] = file_digest(source)
         scores = pd.read_parquet(
             source,
-            columns=["slide_id", "x", "y", *SCORE_COLUMNS],
+            columns=["slide_id", "x", "y", *score_columns],
             filters=[("slide_id", "in", list(ids.values()))],
         )
     if expected_checksums is not None and checksums != expected_checksums:
         raise ValueError("Mask score artifact does not match the pinned SHA-256 values")
     return ScoreTable(
-        scores, scores.groupby("slide_id", sort=False).indices, ids, checksums
+        scores,
+        scores.groupby("slide_id", sort=False).indices,
+        ids,
+        checksums,
+        score_columns,
     )
 
 

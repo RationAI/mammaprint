@@ -1,0 +1,29 @@
+{
+  "experiment": "MP-L2-MASK-THRESHOLD-GRID",
+  "mapping_path": "/inputs/data_mapping.csv",
+  "mapping_sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+  "reference_roster": {
+    "path": "/inputs/roster.csv",
+    "sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
+  },
+  "counts": {"train": 1428, "val": 304},
+  "embeddings": {
+    "train": "mlflow-artifacts:/3/b11db2e5ec074e1da3c172ea41880c5c/artifacts/l2_tissue_only_mask_embed_train",
+    "val": "mlflow-artifacts:/3/8134ea19af804e8aaf51680157575cf2/artifacts/l2_tissue_only_mask_embed_val"
+  },
+  "scores": {
+    "uri": "mlflow-artifacts:/3/b1bbbdccf7d44de7814fe7a0dae95507/artifacts/mou_2_224_all_masks_threshold_scan",
+    "sha256": {
+      "slides.parquet": "c44ee28288123bcb80946db9c1b96aacc2932458cf730d5c23564ccee265a1ab",
+      "tiles.parquet": "e0414be9a72fc2850807c32824aa294962a4608b7e2c64921d759a6fa14ea5d7"
+    }
+  },
+  "stride": 112,
+  "width": 2560,
+  "alpha": 100,
+  "tissue_floor": 0.25,
+  "thresholds": [
+    0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50,
+    0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00
+  ]
+}
