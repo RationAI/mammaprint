@@ -1,0 +1,22 @@
+{
+  "slides": 2042,
+  "shard_counts": [
+    491,
+    509,
+    532,
+    510
+  ],
+  "shard_receipt_sha256": [
+    "73622a90213aa80dcff02843aca28b3c612616c7e9a70e98e15ff187353b1495",
+    "6b8f27ca05f27cadca945eafd8108ae4a2050b82bbef3dfa08afb0918d2677d5",
+    "d5a73bb78cc9ce750401c82cf7ca48274f5209e60da50cafc263c9aa70167b3d",
+    "06233f6edda921f99fe61a5630219e7ed7c1d0c8e827548cb67522d5aed043de"
+  ],
+  "encoder_metadata_sha256": "dd5fdd265b2cfe616ba427843a1cdbd05aa6735c08eb62c56935296ad125b066",
+  "source_slides_sha256": "190498ef7a7a9a856ac758988e7ebe89bc84e7bf14f4d715722833488a73761e",
+  "source_roster_sha256": "196bde795e55d8531414f51444c1303fd9a21fcf9c44128c8ca3e37e9bdbf8da",
+  "largest_parquet_bytes": 254397191,
+  "output_dir": "/mnt/projects/mammaprint/embeddings/l2_tissue_embed/h_optimus_1/73eae5560d9850d978f7289a1585a91a90dd7cf1",
+  "source_roster_matches_shared_files_and_receipts": true,
+  "nonempty_regular_files": 2042
+}
