@@ -1,0 +1,96 @@
+{
+    "training_slides": 1428,
+    "training_families": 1413,
+    "l1_tiles": 4156719,
+    "l2_capped_tiles": 4169303,
+    "l2_full_tiles": 11436024,
+    "l2_source": {
+        "encoder_metadata_sha256": "dd5fdd265b2cfe616ba427843a1cdbd05aa6735c08eb62c56935296ad125b066",
+        "shard_receipt_sha256": [
+            "73622a90213aa80dcff02843aca28b3c612616c7e9a70e98e15ff187353b1495",
+            "6b8f27ca05f27cadca945eafd8108ae4a2050b82bbef3dfa08afb0918d2677d5",
+            "d5a73bb78cc9ce750401c82cf7ca48274f5209e60da50cafc263c9aa70167b3d",
+            "06233f6edda921f99fe61a5630219e7ed7c1d0c8e827548cb67522d5aed043de"
+        ]
+    },
+    "l2_vs_l1_at_3000": {
+        "candidate_auroc": 0.8510471693473022,
+        "candidate_mae": 0.16388184453499985,
+        "candidate_wrong_signs": 340,
+        "candidate_strong_high_risk_missed": 21,
+        "candidate_strong_low_risk_flagged": 15,
+        "baseline_auroc": 0.8579548472775564,
+        "baseline_mae": 0.16015360937128875,
+        "baseline_wrong_signs": 333,
+        "baseline_strong_high_risk_missed": 24,
+        "baseline_strong_low_risk_flagged": 13,
+        "delta_auroc": -0.0069076779302542635,
+        "delta_auroc_ci_low": -0.01338339917725877,
+        "delta_auroc_ci_high": -0.000790638397158966,
+        "share_delta_auroc_le_0": 0.9875,
+        "delta_mae": 0.0037282351637110966,
+        "delta_mae_ci_low": 0.0015103490241266681,
+        "delta_mae_ci_high": 0.00630576704297297,
+        "candidate_only_strong_high_risk_missed": 0,
+        "baseline_only_strong_high_risk_missed": 3
+    },
+    "uncapped_vs_3000_at_l2": {
+        "candidate_auroc": 0.8511770203138065,
+        "candidate_mae": 0.1638327856688577,
+        "candidate_wrong_signs": 345,
+        "candidate_strong_high_risk_missed": 21,
+        "candidate_strong_low_risk_flagged": 15,
+        "baseline_auroc": 0.8510471693473022,
+        "baseline_mae": 0.16388184453499985,
+        "baseline_wrong_signs": 340,
+        "baseline_strong_high_risk_missed": 21,
+        "baseline_strong_low_risk_flagged": 15,
+        "delta_auroc": 0.00012985096650430794,
+        "delta_auroc_ci_low": -0.0005323624801002513,
+        "delta_auroc_ci_high": 0.0007649578468773255,
+        "share_delta_auroc_le_0": 0.353,
+        "delta_mae": -4.9058866142148716e-05,
+        "delta_mae_ci_low": -0.00025411265320917324,
+        "delta_mae_ci_high": 0.00015402503477276512,
+        "candidate_only_strong_high_risk_missed": 0,
+        "baseline_only_strong_high_risk_missed": 0
+    },
+    "uncapped_l2_vs_3000_l1": {
+        "candidate_auroc": 0.8511770203138065,
+        "candidate_mae": 0.1638327856688577,
+        "candidate_wrong_signs": 345,
+        "candidate_strong_high_risk_missed": 21,
+        "candidate_strong_low_risk_flagged": 15,
+        "baseline_auroc": 0.8579548472775564,
+        "baseline_mae": 0.16015360937128875,
+        "baseline_wrong_signs": 333,
+        "baseline_strong_high_risk_missed": 24,
+        "baseline_strong_low_risk_flagged": 13,
+        "delta_auroc": -0.0067778269637499555,
+        "delta_auroc_ci_low": -0.013468454007574187,
+        "delta_auroc_ci_high": -0.0006848755673007285,
+        "share_delta_auroc_le_0": 0.986,
+        "delta_mae": 0.003679176297568948,
+        "delta_mae_ci_low": 0.001435268844239617,
+        "delta_mae_ci_high": 0.006237624898237517,
+        "candidate_only_strong_high_risk_missed": 0,
+        "baseline_only_strong_high_risk_missed": 3
+    },
+    "compact_inputs": {
+        "e90_pool_sha256": "d7590898e865635d6031d0f670cb04cc354d9373b8e46edc51bff7159b80cfb2",
+        "e492_training_receipt_sha256": "4b6dfbe171eadf86f1527ab4cedbe8d0f283f197a5c6853805264dfb33714eae",
+        "e537_aggregate_sha256": "ac498d810252ec9d7f841a4ab3c40f4dcf2baaeb40b33b90d49ac0c7ad28892c",
+        "e537_canonical_offsets_sha256": "42adda4ce609e076b153ba7b4d121f3f6f3c4699dc485682a7e2eb06c1bba907",
+        "e537_canonical_native_keys_sha256": "93737b3a2e08fe7e6ab5000a4726e657f527119f0fb041c5355c7bcc31c95649",
+        "original_training_tiler_sha256": {
+            "slides": "cf047512a9775b69d67c61b8b5256e5297fa855dfdb3adc9ac27f8a6534af46d",
+            "tiles": "7bd55001d46782e8a9e63c5a1eb430257bce7c1f60a29a1ce1f7aa74d5de1c02"
+        },
+        "e503_h1_oof_parity": {
+            "atol": 1e-10,
+            "max_absolute_difference": {
+                "h1_l1": 9.50350909079134e-14
+            }
+        }
+    }
+}
