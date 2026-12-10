@@ -18,6 +18,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 import torch
+from numpy.typing import ArrayLike, NDArray
 from torch.utils.data import Dataset, get_worker_info
 
 from ml.data.datasets._sources import (
@@ -31,6 +32,9 @@ from ml.typing import LevelSpec, MILSample, SlideMetadata
 
 
 logger = logging.getLogger(__name__)
+
+SPATIAL_GRID_SIZE = 4
+MIN_TILES_PER_REGION = 4
 
 
 def _empty_embedding_slides(directory: Path, slide_ids: set[str]) -> tuple[str, ...]:
@@ -60,6 +64,62 @@ def _embedding_coordinates(path: Path) -> pa.Table:
     return coordinates.cast(pa.schema([("x", pa.int64()), ("y", pa.int64())]))
 
 
+def spatial_tile_indices(
+    coordinates: ArrayLike, cap: int, rng: np.random.Generator
+) -> NDArray[np.intp]:
+    """Draw tiles across the occupied cells of a 4 by 4 bounding-box grid.
+
+    Reserve up to four tiles per occupied cell, as occupancy and budget permit.
+    Allocate the remaining draws proportionally to each cell's remaining tiles.
+    If the cap cannot cover every cell, draw one tile from each of a random
+    subset of occupied cells.
+    """
+    coords = np.asarray(coordinates, dtype=np.float64)
+    if cap < 1:
+        raise ValueError("The spatial tile cap must be positive.")
+    if coords.ndim != 2 or coords.shape[1] != 2 or not np.isfinite(coords).all():
+        raise ValueError("Spatial tile sampling requires finite (x, y) coordinates.")
+    if len(coords) <= cap:
+        return np.arange(len(coords), dtype=np.intp)
+
+    minimum = coords.min(axis=0)
+    extent = coords.max(axis=0) - minimum
+    offsets = np.divide(
+        coords - minimum, extent, out=np.zeros_like(coords), where=extent > 0
+    )
+    cells = np.minimum(
+        (offsets * SPATIAL_GRID_SIZE).astype(np.intp), SPATIAL_GRID_SIZE - 1
+    )
+    _, groups, counts = np.unique(
+        cells[:, 0] * SPATIAL_GRID_SIZE + cells[:, 1],
+        return_inverse=True,
+        return_counts=True,
+    )
+    if len(counts) == 1:
+        return rng.choice(len(coords), size=cap, replace=False)
+
+    if cap < len(counts):
+        quota = np.zeros_like(counts)
+        quota[rng.choice(len(counts), size=cap, replace=False)] = 1
+    else:
+        quota = np.minimum(counts, min(MIN_TILES_PER_REGION, cap // len(counts)))
+        remaining = cap - quota.sum()
+        available = counts - quota
+        extra, remainder = np.divmod(remaining * available, available.sum())
+        quota += extra
+        # Stable ordering resolves ties by cell index.
+        quota[np.argsort(-remainder, kind="stable")[: cap - quota.sum()]] += 1
+
+    selected = np.concatenate(
+        [
+            rng.choice(np.flatnonzero(groups == group), size=count, replace=False)
+            for group, count in enumerate(quota)
+            if count > 0
+        ]
+    )
+    return rng.permutation(selected)
+
+
 class SingleScaleDataset(Dataset[MILSample]):
     """Per-slide flat bags of precomputed tile embeddings (one level).
 
@@ -74,6 +134,7 @@ class SingleScaleDataset(Dataset[MILSample]):
         tile_seed: Seed for the training tile sampler.
         validate_index_split: Verify the eligible index labels and mapped split.
         view_seed: Seed for the independent training view sampler.
+        tile_sampling: How to select capped training tiles, "uniform" or "spatial".
     """
 
     embedding_columns: tuple[str, ...] = ("embedding",)
@@ -88,6 +149,7 @@ class SingleScaleDataset(Dataset[MILSample]):
         tile_seed: int = 0,
         validate_index_split: bool = False,
         view_seed: int = 0,
+        tile_sampling: str = "uniform",
     ) -> None:
         if len(levels) != 1:
             raise ValueError(
@@ -97,7 +159,10 @@ class SingleScaleDataset(Dataset[MILSample]):
         self.label_mode = LabelMode(label_mode)
         if train_tile_cap is not None and train_tile_cap < 1:
             raise ValueError("train_tile_cap must be positive.")
+        if tile_sampling not in ("uniform", "spatial"):
+            raise ValueError("tile_sampling must be 'uniform' or 'spatial'.")
         self.train_tile_cap = train_tile_cap if split == "train" else None
+        self.tile_sampling = tile_sampling
         self.tile_seed = tile_seed
         self._tile_rng: np.random.Generator | None = None
         self._tile_worker_seed: int | None = None
@@ -246,9 +311,8 @@ class SingleScaleDataset(Dataset[MILSample]):
             self._choose_embedding_directory() if rng is None else self.embeddings_dir
         )
         slide_id = row["name"]
-        frame = pd.read_parquet(
-            directory / f"{slide_id}.parquet", columns=list(self.embedding_columns)
-        )
+        path = directory / f"{slide_id}.parquet"
+        frame = pd.read_parquet(path, columns=list(self.embedding_columns))
         if self.train_tile_cap is not None and len(frame) > self.train_tile_cap:
             if rng is None:
                 worker = get_worker_info()
@@ -262,7 +326,13 @@ class SingleScaleDataset(Dataset[MILSample]):
                     self._tile_rng = np.random.default_rng(seed)
                     self._tile_worker_seed = worker_seed
                 rng = self._tile_rng
-            indices = rng.choice(len(frame), size=self.train_tile_cap, replace=False)
+            if self.tile_sampling == "spatial":
+                coords = _embedding_coordinates(path).to_pandas().to_numpy()
+                indices = spatial_tile_indices(coords, self.train_tile_cap, rng)
+            else:
+                indices = rng.choice(
+                    len(frame), size=self.train_tile_cap, replace=False
+                )
             frame = frame.iloc[indices]
         bag = self._make_bag(frame, slide_id)
         label = get_label(row, self.label_mode)
@@ -273,4 +343,4 @@ class SingleScaleDataset(Dataset[MILSample]):
         return torch.from_numpy(np.stack(frame["embedding"].tolist(), dtype=np.float32))
 
 
-__all__ = ["SingleScaleDataset"]
+__all__ = ["SingleScaleDataset", "spatial_tile_indices"]

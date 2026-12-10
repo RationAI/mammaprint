@@ -1,0 +1,4 @@
+_target_: ml.models.encoders.CountedTileProjector
+in_dim: 1536
+out_dim: 256
+dropout: 0.20
