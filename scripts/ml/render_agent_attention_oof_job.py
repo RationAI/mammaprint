@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
 
 JOB_NAME = "mp-l2-tissue-residual90-agent-oof-20261210"
+RETRY_JOB_NAME = f"{JOB_NAME}-r1"
 SEED = 0
 FOLDS = (1, 2, 3, 4, 5)
 ARMS = {
@@ -84,7 +85,7 @@ output_root, attempt, execution = sys.argv[1:4]
 status = main(sys.argv[4:])
 if status:
     raise SystemExit(status)
-run_root = Path(output_root) / attempt / attempt / execution
+run_root = Path(output_root) / "{JOB_NAME}" / attempt / execution
 subprocess.run(
     [sys.executable, "-m", "{EVALUATE}", "--folds", "{FOLD_ROOT}", "--runs", str(run_root),
      "--output", str(run_root / "aggregate.json")],
@@ -147,7 +148,7 @@ def fold_run(args: argparse.Namespace, fold: int, arm: str) -> "RunSpec":
         "metadata.description='L2 tissue residual90 original-training family-held folds.'",
         f"+logger.tags.training_base_commit={compact.BASE}",
         f"+logger.tags.training_arm={arm}",
-        f"+logger.tags.training_outer_fold={fold}",
+        f"+logger.tags.training_outer_fold=fold-{fold}",
         *ARMS[arm],
     ]
     (run,) = batch.seed_spec(args)["runs"]
@@ -164,11 +165,11 @@ def fold_run(args: argparse.Namespace, fold: int, arm: str) -> "RunSpec":
     return {"id": f"{arm}-fold-{fold}", "argv": argv}
 
 
-def render(source: str) -> dict[str, Any]:
+def render(source: str, *, retry: bool = False) -> dict[str, Any]:
     args = argparse.Namespace(
         context=compact.CONTEXT,
         namespace=compact.NAMESPACE,
-        job_name=JOB_NAME,
+        job_name=RETRY_JOB_NAME if retry else JOB_NAME,
         batch_id=JOB_NAME,
         source_commit=batch.git_sha(source),
         overlay_base=compact.BASE,
@@ -221,9 +222,12 @@ def render(source: str) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-commit", required=True, type=batch.git_sha)
+    parser.add_argument(
+        "--retry", action="store_true", help="Render the retry attempt."
+    )
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(render(args.source_commit), indent=2))
+        print(json.dumps(render(args.source_commit, retry=args.retry), indent=2))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Could not render the grouped agent-attention Job: {error}\n")
 

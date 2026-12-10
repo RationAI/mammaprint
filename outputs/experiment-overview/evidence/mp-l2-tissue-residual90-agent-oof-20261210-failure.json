@@ -1,0 +1,320 @@
+{
+  "job": "mp-l2-tissue-residual90-agent-oof-20261210",
+  "job_uid": "8037bd88-8e8d-4e22-a55c-d8466756f43d",
+  "pod_uid": "8b741def-4a48-4f5b-ab4d-b83c2a75565b",
+  "terminated": {
+    "exitCode": 1,
+    "finishedAt": "2026-12-10T14:11:06Z",
+    "reason": "Error",
+    "startedAt": "2026-12-10T14:05:31Z"
+  },
+  "staged_embeddings": {
+    "uri": "mlflow-artifacts:/3/8a79b450d8244f888ae86b67af6c4d2c/artifacts/embeddings_train",
+    "directory": "/training-scratch/shared-embeddings/train",
+    "files": 1429,
+    "nonempty_slides": 1429,
+    "parquet_bytes": 152345343557
+  },
+  "fold_contract": {
+    "e492_digests": {
+      "family_order": "ff6b5fffc097cba92cffb0dcdd284592b5943746686b5d12efc6b308b9d0a11f",
+      "fold_array": "8f371569809edb8c9bbccc09296c8c2d77ccc21c10884c2abb12c20e852d7de1",
+      "mapping": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+      "roster": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+      "slide_order": "6555e91d56805c1e6280ec274058a110503302991cb6f18300b7330557ae6309"
+    },
+    "folds": [
+      {
+        "checkpoint_fold": 2,
+        "families": {
+          "held": 283,
+          "train": 848,
+          "val": 282
+        },
+        "fold": 1,
+        "outer_family_purged_rows": 2,
+        "rows": {
+          "held": 286,
+          "train": 855,
+          "val": 285
+        }
+      },
+      {
+        "checkpoint_fold": 3,
+        "families": {
+          "held": 283,
+          "train": 848,
+          "val": 282
+        },
+        "fold": 2,
+        "outer_family_purged_rows": 1,
+        "rows": {
+          "held": 286,
+          "train": 856,
+          "val": 285
+        }
+      },
+      {
+        "checkpoint_fold": 4,
+        "families": {
+          "held": 282,
+          "train": 848,
+          "val": 283
+        },
+        "fold": 3,
+        "outer_family_purged_rows": 0,
+        "rows": {
+          "held": 285,
+          "train": 858,
+          "val": 285
+        }
+      },
+      {
+        "checkpoint_fold": 5,
+        "families": {
+          "held": 283,
+          "train": 846,
+          "val": 284
+        },
+        "fold": 4,
+        "outer_family_purged_rows": 0,
+        "rows": {
+          "held": 285,
+          "train": 856,
+          "val": 287
+        }
+      },
+      {
+        "checkpoint_fold": 1,
+        "families": {
+          "held": 284,
+          "train": 847,
+          "val": 282
+        },
+        "fold": 5,
+        "outer_family_purged_rows": 1,
+        "rows": {
+          "held": 286,
+          "train": 855,
+          "val": 286
+        }
+      }
+    ],
+    "normalized_families": 1413,
+    "roster_rows": 1428,
+    "scope": "original_training_only",
+    "staged_non_roster_bags_ignored": 1,
+    "staged_roster_bags": 1428,
+    "version": 1
+  },
+  "runner": {
+    "batch_id": "mp-l2-tissue-residual90-agent-oof-20261210",
+    "attempt_id": "mp-l2-tissue-residual90-agent-oof-20261210",
+    "execution_id": "8b741def-4a48-4f5b-ab4d-b83c2a75565b",
+    "started_at": "2026-12-10T14:10:01.893188+00:00",
+    "ended_at": "2026-12-10T14:11:06.869658+00:00",
+    "runs": [
+      {
+        "id": "agent-fold-1",
+        "state": "failed",
+        "log_path": "agent-fold-1/console.log",
+        "started_at": "2026-12-10T14:10:01.932605+00:00",
+        "ended_at": "2026-12-10T14:10:14.440819+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "query-fold-1",
+        "state": "failed",
+        "log_path": "query-fold-1/console.log",
+        "started_at": "2026-12-10T14:10:01.941927+00:00",
+        "ended_at": "2026-12-10T14:10:14.470643+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "gated-fold-1",
+        "state": "failed",
+        "log_path": "gated-fold-1/console.log",
+        "started_at": "2026-12-10T14:10:14.483947+00:00",
+        "ended_at": "2026-12-10T14:10:20.325525+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "mean-fold-1",
+        "state": "failed",
+        "log_path": "mean-fold-1/console.log",
+        "started_at": "2026-12-10T14:10:14.495109+00:00",
+        "ended_at": "2026-12-10T14:10:20.394899+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "agent-fold-2",
+        "state": "failed",
+        "log_path": "agent-fold-2/console.log",
+        "started_at": "2026-12-10T14:10:20.336946+00:00",
+        "ended_at": "2026-12-10T14:10:26.137446+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "query-fold-2",
+        "state": "failed",
+        "log_path": "query-fold-2/console.log",
+        "started_at": "2026-12-10T14:10:20.409541+00:00",
+        "ended_at": "2026-12-10T14:10:26.203193+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "gated-fold-2",
+        "state": "failed",
+        "log_path": "gated-fold-2/console.log",
+        "started_at": "2026-12-10T14:10:26.147569+00:00",
+        "ended_at": "2026-12-10T14:10:32.077512+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "mean-fold-2",
+        "state": "failed",
+        "log_path": "mean-fold-2/console.log",
+        "started_at": "2026-12-10T14:10:26.212061+00:00",
+        "ended_at": "2026-12-10T14:10:31.986724+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "agent-fold-3",
+        "state": "failed",
+        "log_path": "agent-fold-3/console.log",
+        "started_at": "2026-12-10T14:10:32.019598+00:00",
+        "ended_at": "2026-12-10T14:10:37.781200+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "query-fold-3",
+        "state": "failed",
+        "log_path": "query-fold-3/console.log",
+        "started_at": "2026-12-10T14:10:32.089380+00:00",
+        "ended_at": "2026-12-10T14:10:37.849495+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "gated-fold-3",
+        "state": "failed",
+        "log_path": "gated-fold-3/console.log",
+        "started_at": "2026-12-10T14:10:37.792328+00:00",
+        "ended_at": "2026-12-10T14:10:43.494292+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "mean-fold-3",
+        "state": "failed",
+        "log_path": "mean-fold-3/console.log",
+        "started_at": "2026-12-10T14:10:37.864004+00:00",
+        "ended_at": "2026-12-10T14:10:43.611155+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "agent-fold-4",
+        "state": "failed",
+        "log_path": "agent-fold-4/console.log",
+        "started_at": "2026-12-10T14:10:43.505502+00:00",
+        "ended_at": "2026-12-10T14:10:49.378233+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "query-fold-4",
+        "state": "failed",
+        "log_path": "query-fold-4/console.log",
+        "started_at": "2026-12-10T14:10:43.625162+00:00",
+        "ended_at": "2026-12-10T14:10:49.308166+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "gated-fold-4",
+        "state": "failed",
+        "log_path": "gated-fold-4/console.log",
+        "started_at": "2026-12-10T14:10:49.320519+00:00",
+        "ended_at": "2026-12-10T14:10:55.124357+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "mean-fold-4",
+        "state": "failed",
+        "log_path": "mean-fold-4/console.log",
+        "started_at": "2026-12-10T14:10:49.388440+00:00",
+        "ended_at": "2026-12-10T14:10:55.132798+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "agent-fold-5",
+        "state": "failed",
+        "log_path": "agent-fold-5/console.log",
+        "started_at": "2026-12-10T14:10:55.142849+00:00",
+        "ended_at": "2026-12-10T14:11:01.078646+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "query-fold-5",
+        "state": "failed",
+        "log_path": "query-fold-5/console.log",
+        "started_at": "2026-12-10T14:10:55.154581+00:00",
+        "ended_at": "2026-12-10T14:11:00.994119+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "gated-fold-5",
+        "state": "failed",
+        "log_path": "gated-fold-5/console.log",
+        "started_at": "2026-12-10T14:11:01.014788+00:00",
+        "ended_at": "2026-12-10T14:11:06.863116+00:00",
+        "exit_code": 1,
+        "error": null
+      },
+      {
+        "id": "mean-fold-5",
+        "state": "failed",
+        "log_path": "mean-fold-5/console.log",
+        "started_at": "2026-12-10T14:11:01.105474+00:00",
+        "ended_at": "2026-12-10T14:11:06.757196+00:00",
+        "exit_code": 1,
+        "error": null
+      }
+    ]
+  },
+  "resource_summary": {
+    "samples": 34,
+    "cuda_samples": 34,
+    "cuda_uuid": "GPU-3ed7a0c1-a2d3-3b60-bf29-fbfc4a08273d",
+    "cuda_error": null,
+    "peaks": {
+      "cuda_used_bytes": 608829440,
+      "cuda_total_bytes": 48305799168,
+      "host_memory_bytes": 85883248640,
+      "shm_used_bytes": 0
+    },
+    "peak_cpu_cores": 2.19,
+    "minimum_scratch_filesystem_free_bytes": 6225863122944
+  },
+  "diagnosis": {
+    "phase": "MLflow run creation before training",
+    "exception": "TypeError: bad argument type for built-in operation",
+    "location": "mlflow.entities.run_tag.RunTag.to_proto",
+    "cause": "Hydra parsed the numeric training_outer_fold tag as an integer. MLflow RunTag has a string-valued protobuf field.",
+    "matching_fit_logs": 20
+  }
+}
