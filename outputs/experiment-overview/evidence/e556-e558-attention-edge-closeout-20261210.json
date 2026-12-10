@@ -1,0 +1,540 @@
+{
+  "experiments": {
+    "E556": {
+      "arms": {
+        "baseline": {
+          "edge_gate_bags_mean_of_seed_metrics": {
+            "f1_at_zero": 0.7819404446856456,
+            "mae": 0.18713584481667023,
+            "mse": 0.05418284069993672,
+            "sensitivity_at_zero": 0.8240165631469979,
+            "sign_auroc": 0.833818355557486,
+            "specificity_at_zero": 0.6806526806526807
+          },
+          "full_bag_edge_attribution": {
+            "edge_abs_loo_share": 0.10526182192833962,
+            "edge_tile_share": 0.088994145081381,
+            "mean_edge_signed_loo_sum": -0.007780647858438412,
+            "top1pct_lowering_at_edge": 0.25820515621256696,
+            "top1pct_raising_at_edge": 0.018741641491427
+          },
+          "seed_metrics": [
+            {
+              "edge_gate_bags": {
+                "f1_at_zero": 0.7777777777777778,
+                "mae": 0.18765179812869878,
+                "mse": 0.054745214820044706,
+                "sensitivity_at_zero": 0.8260869565217391,
+                "sign_auroc": 0.8339486600356165,
+                "specificity_at_zero": 0.6643356643356644
+              },
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10591009748874869,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.0077481110239443485,
+                "top1pct_lowering_at_edge": 0.27003205128205127,
+                "top1pct_raising_at_edge": 0.01779500158177792
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7833827893175074,
+                "mae": 0.18720014780525449,
+                "mse": 0.05467141585839309,
+                "sensitivity_at_zero": 0.8198757763975155,
+                "sign_auroc": 0.8365981844242714,
+                "specificity_at_zero": 0.6923076923076923
+              },
+              "seed": 0
+            },
+            {
+              "edge_gate_bags": {
+                "f1_at_zero": 0.7833827893175074,
+                "mae": 0.1867234768785573,
+                "mse": 0.053917375827891315,
+                "sensitivity_at_zero": 0.8198757763975155,
+                "sign_auroc": 0.8360335316857056,
+                "specificity_at_zero": 0.6923076923076923
+              },
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10548411292994819,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.007078478588319182,
+                "top1pct_lowering_at_edge": 0.24106002554278416,
+                "top1pct_raising_at_edge": 0.022233201581027668
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7771084337349398,
+                "mae": 0.18684894576366978,
+                "mse": 0.05399584048043626,
+                "sensitivity_at_zero": 0.8012422360248447,
+                "sign_auroc": 0.838726490900404,
+                "specificity_at_zero": 0.7062937062937062
+              },
+              "seed": 1
+            },
+            {
+              "edge_gate_bags": {
+                "f1_at_zero": 0.7846607669616519,
+                "mae": 0.18703225944275464,
+                "mse": 0.053885931451874154,
+                "sensitivity_at_zero": 0.8260869565217391,
+                "sign_auroc": 0.8314728749511359,
+                "specificity_at_zero": 0.6853146853146853
+              },
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.104391255366322,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.00851535396305171,
+                "top1pct_lowering_at_edge": 0.2635233918128655,
+                "top1pct_raising_at_edge": 0.016196721311475412
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7771084337349398,
+                "mae": 0.18691825116701166,
+                "mse": 0.0538490158374258,
+                "sensitivity_at_zero": 0.8012422360248447,
+                "sign_auroc": 0.8364678799461408,
+                "specificity_at_zero": 0.7062937062937062
+              },
+              "seed": 2
+            }
+          ],
+          "summary": {
+            "edge_abs_loo_share": 0.10526182192833962,
+            "mean_of_seed_metrics": {
+              "f1_at_zero": 0.7791998855957956,
+              "mae": 0.18698911491197864,
+              "mse": 0.05417209072541838,
+              "sensitivity_at_zero": 0.8074534161490683,
+              "sign_auroc": 0.8372641850902721,
+              "specificity_at_zero": 0.7016317016317016
+            },
+            "seed_mean_prediction_metrics": {
+              "f1_at_zero": 0.7794561933534743,
+              "mae": 0.18670900733010506,
+              "mse": 0.053989691423650364,
+              "sensitivity_at_zero": 0.8012422360248447,
+              "sign_auroc": 0.8387699257264475,
+              "specificity_at_zero": 0.7132867132867133
+            },
+            "top1pct_lowering_at_edge": 0.25820515621256696
+          }
+        },
+        "edge_gate": {
+          "advance_rule": {
+            "full_bag_edge_abs_loo_share_delta": -0.00024027754713232263,
+            "lower_full_bag_edge_abs_loo_share": true,
+            "noninferior_at_0_002": true
+          },
+          "baseline_bags_mean_of_seed_metrics": {
+            "f1_at_zero": 0.7773091380235161,
+            "mae": 0.18722585879897866,
+            "mse": 0.05427790226474128,
+            "sensitivity_at_zero": 0.7950310559006212,
+            "sign_auroc": 0.8380604902344032,
+            "specificity_at_zero": 0.7179487179487181
+          },
+          "full_bag_edge_attribution": {
+            "edge_abs_loo_share": 0.1050215443812073,
+            "edge_tile_share": 0.088994145081381,
+            "mean_edge_signed_loo_sum": -0.006840734909887326,
+            "top1pct_lowering_at_edge": 0.25032867758226524,
+            "top1pct_raising_at_edge": 0.022280191112762974
+          },
+          "seed_metrics": [
+            {
+              "baseline_bags": {
+                "f1_at_zero": 0.7831325301204819,
+                "mae": 0.1865408766496234,
+                "mse": 0.053997619832628324,
+                "sensitivity_at_zero": 0.8074534161490683,
+                "sign_auroc": 0.8374668809451418,
+                "specificity_at_zero": 0.7132867132867133
+              },
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10534857199204298,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.006483813964055879,
+                "top1pct_lowering_at_edge": 0.2298334634400208,
+                "top1pct_raising_at_edge": 0.019803921568627453
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7869822485207101,
+                "mae": 0.1864670678344402,
+                "mse": 0.05386750230293269,
+                "sensitivity_at_zero": 0.8260869565217391,
+                "sign_auroc": 0.834817356556487,
+                "specificity_at_zero": 0.6923076923076923
+              },
+              "seed": 0
+            },
+            {
+              "baseline_bags": {
+                "f1_at_zero": 0.7720364741641338,
+                "mae": 0.18793134969669872,
+                "mse": 0.054761507798933906,
+                "sensitivity_at_zero": 0.7888198757763976,
+                "sign_auroc": 0.8383355774660123,
+                "specificity_at_zero": 0.7132867132867133
+              },
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10595673051201483,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.006379437325771459,
+                "top1pct_lowering_at_edge": 0.2608411214953271,
+                "top1pct_raising_at_edge": 0.02884882108183079
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7761194029850746,
+                "mae": 0.18699584956745016,
+                "mse": 0.05421403566210235,
+                "sensitivity_at_zero": 0.8074534161490683,
+                "sign_auroc": 0.836989097858663,
+                "specificity_at_zero": 0.6923076923076923
+              },
+              "seed": 1
+            },
+            {
+              "baseline_bags": {
+                "f1_at_zero": 0.7767584097859327,
+                "mae": 0.18720535005061384,
+                "mse": 0.05407457916266161,
+                "sensitivity_at_zero": 0.7888198757763976,
+                "sign_auroc": 0.8383790122920558,
+                "specificity_at_zero": 0.7272727272727273
+              },
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10375933063956402,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.007658953439834641,
+                "top1pct_lowering_at_edge": 0.26031144781144777,
+                "top1pct_raising_at_edge": 0.018187830687830687
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7854984894259819,
+                "mae": 0.18690871039832832,
+                "mse": 0.05372539318473119,
+                "sensitivity_at_zero": 0.8074534161490683,
+                "sign_auroc": 0.8354688789471398,
+                "specificity_at_zero": 0.7202797202797203
+              },
+              "seed": 2
+            }
+          ],
+          "summary": {
+            "edge_abs_loo_share": 0.1050215443812073,
+            "mean_of_seed_metrics": {
+              "f1_at_zero": 0.7828667136439221,
+              "mae": 0.18679054260007288,
+              "mse": 0.053935643716588745,
+              "sensitivity_at_zero": 0.8136645962732919,
+              "sign_auroc": 0.8357584444540965,
+              "specificity_at_zero": 0.7016317016317016
+            },
+            "seed_mean_prediction_metrics": {
+              "f1_at_zero": 0.7867867867867868,
+              "mae": 0.18643737227817805,
+              "mse": 0.05372383530464919,
+              "sensitivity_at_zero": 0.8136645962732919,
+              "sign_auroc": 0.8369456630326195,
+              "specificity_at_zero": 0.7132867132867133
+            },
+            "top1pct_lowering_at_edge": 0.25032867758226524,
+            "versus_baseline_seed_mean": {
+              "delta_mae": -0.00027163505192701054,
+              "delta_mae_ci95": [
+                -0.002202345852562929,
+                0.001463354888702494
+              ],
+              "delta_mse": -0.00026585611900117184,
+              "delta_mse_ci95": [
+                -0.0010943143615833601,
+                0.0004839568916962499
+              ],
+              "delta_sign_auroc": -0.0018242626938279605,
+              "delta_sign_auroc_ci95": [
+                -0.007366003726331227,
+                0.003641585945511643
+              ]
+            }
+          }
+        }
+      }
+    },
+    "E557": {
+      "arms": {
+        "bounded": {
+          "advance_rule": {
+            "full_bag_edge_abs_loo_share_delta": -0.0036803330905140347,
+            "lower_full_bag_edge_abs_loo_share": true,
+            "noninferior_at_0_002": true
+          },
+          "full_bag_edge_attribution": {
+            "edge_abs_loo_share": 0.10158148883782558,
+            "edge_tile_share": 0.088994145081381,
+            "mean_edge_signed_loo_sum": -0.005623264459042466,
+            "top1pct_lowering_at_edge": 0.17398981862980456,
+            "top1pct_raising_at_edge": 0.004877048449508728
+          },
+          "seed_metrics": [
+            {
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10218949321696062,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.006470477373294797,
+                "top1pct_lowering_at_edge": 0.1789874551971326,
+                "top1pct_raising_at_edge": 0.0
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7791411042944786,
+                "mae": 0.18805588857541902,
+                "mse": 0.05407353561243135,
+                "sensitivity_at_zero": 0.7888198757763976,
+                "sign_auroc": 0.8395083177691873,
+                "specificity_at_zero": 0.7342657342657343
+              },
+              "seed": 0
+            },
+            {
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10225030681889591,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.006323645767899078,
+                "top1pct_lowering_at_edge": 0.25925925925925924,
+                "top1pct_raising_at_edge": 0.014631145348526185
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7787610619469026,
+                "mae": 0.18710585251583803,
+                "mse": 0.05461195041830701,
+                "sensitivity_at_zero": 0.8198757763975155,
+                "sign_auroc": 0.834643617252313,
+                "specificity_at_zero": 0.6783216783216783
+              },
+              "seed": 1
+            },
+            {
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10030466647762024,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.004075670235933524,
+                "top1pct_lowering_at_edge": 0.0837227414330218,
+                "top1pct_raising_at_edge": 0.0
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7823529411764706,
+                "mae": 0.18581799721160727,
+                "mse": 0.05340830893091255,
+                "sensitivity_at_zero": 0.8260869565217391,
+                "sign_auroc": 0.8398557963775355,
+                "specificity_at_zero": 0.6783216783216783
+              },
+              "seed": 2
+            }
+          ],
+          "summary": {
+            "edge_abs_loo_share": 0.10158148883782558,
+            "mean_of_seed_metrics": {
+              "f1_at_zero": 0.7800850358059507,
+              "mae": 0.18699324610095477,
+              "mse": 0.05403126498721697,
+              "sensitivity_at_zero": 0.8115942028985508,
+              "sign_auroc": 0.838002577133012,
+              "specificity_at_zero": 0.6969696969696969
+            },
+            "seed_mean_prediction_metrics": {
+              "f1_at_zero": 0.7820895522388059,
+              "mae": 0.18655915254171226,
+              "mse": 0.05377368778733088,
+              "sensitivity_at_zero": 0.8136645962732919,
+              "sign_auroc": 0.8396386222473179,
+              "specificity_at_zero": 0.6993006993006993
+            },
+            "top1pct_lowering_at_edge": 0.17398981862980456,
+            "versus_baseline_seed_mean": {
+              "delta_mae": -0.0001498547883928003,
+              "delta_mae_ci95": [
+                -0.00167111824699979,
+                0.0014262005309878356
+              ],
+              "delta_mse": -0.00021600363631948255,
+              "delta_mse_ci95": [
+                -0.0009414797945355233,
+                0.0004538165669574785
+              ],
+              "delta_sign_auroc": 0.0008686965208704045,
+              "delta_sign_auroc_ci95": [
+                -0.004248516936430233,
+                0.006120492100637655
+              ]
+            }
+          }
+        }
+      }
+    },
+    "E558": {
+      "arms": {
+        "erased": {
+          "advance_rule": {
+            "edge_probe_auroc_at_most_0_60": true,
+            "full_bag_edge_abs_loo_share_delta": -0.005174925513661416,
+            "lower_full_bag_edge_abs_loo_share": true,
+            "noninferior_at_0_002": true
+          },
+          "full_bag_edge_attribution": {
+            "edge_abs_loo_share": 0.1000868964146782,
+            "edge_tile_share": 0.088994145081381,
+            "mean_edge_signed_loo_sum": -0.0006534367815729552,
+            "top1pct_lowering_at_edge": 0.12658851466991003,
+            "top1pct_raising_at_edge": 0.05687488343382876
+          },
+          "seed_metrics": [
+            {
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10017972571078593,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.0006785893102428047,
+                "top1pct_lowering_at_edge": 0.1259920634920635,
+                "top1pct_raising_at_edge": 0.05217785843920145
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7797619047619048,
+                "mae": 0.1869221521004587,
+                "mse": 0.05384362743847219,
+                "sensitivity_at_zero": 0.8136645962732919,
+                "sign_auroc": 0.833818355557486,
+                "specificity_at_zero": 0.6923076923076923
+              },
+              "seed": 0
+            },
+            {
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.10068605749659375,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.0006754747623043347,
+                "top1pct_lowering_at_edge": 0.13502788502788504,
+                "top1pct_raising_at_edge": 0.05594679186228482
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7784431137724551,
+                "mae": 0.18738604888992422,
+                "mse": 0.053904558405210926,
+                "sensitivity_at_zero": 0.8074534161490683,
+                "sign_auroc": 0.832819354558485,
+                "specificity_at_zero": 0.6993006993006993
+              },
+              "seed": 1
+            },
+            {
+              "full_bag_edge_attribution": {
+                "edge_abs_loo_share": 0.0993949060366549,
+                "edge_tile_share": 0.08899414508138101,
+                "mean_edge_signed_loo_sum": -0.0006062462721717263,
+                "top1pct_lowering_at_edge": 0.11874559548978153,
+                "top1pct_raising_at_edge": 0.0625
+              },
+              "own_bags": {
+                "f1_at_zero": 0.7625,
+                "mae": 0.18831339214988188,
+                "mse": 0.054225083292469646,
+                "sensitivity_at_zero": 0.7577639751552795,
+                "sign_auroc": 0.8324718759501368,
+                "specificity_at_zero": 0.7412587412587412
+              },
+              "seed": 2
+            }
+          ],
+          "summary": {
+            "edge_abs_loo_share": 0.1000868964146782,
+            "mean_of_seed_metrics": {
+              "f1_at_zero": 0.7735683395114533,
+              "mae": 0.18754053104675494,
+              "mse": 0.05399108971205092,
+              "sensitivity_at_zero": 0.7929606625258798,
+              "sign_auroc": 0.8330365286887026,
+              "specificity_at_zero": 0.710955710955711
+            },
+            "seed_mean_prediction_metrics": {
+              "f1_at_zero": 0.7807807807807807,
+              "mae": 0.1872367863406748,
+              "mse": 0.053761683673273365,
+              "sensitivity_at_zero": 0.8074534161490683,
+              "sign_auroc": 0.8338617903835295,
+              "specificity_at_zero": 0.7062937062937062
+            },
+            "top1pct_lowering_at_edge": 0.12658851466991003,
+            "versus_baseline_seed_mean": {
+              "delta_mae": 0.0005277790105697455,
+              "delta_mae_ci95": [
+                -0.001140801917828948,
+                0.0023956492377404837
+              ],
+              "delta_mse": -0.00022800775037699894,
+              "delta_mse_ci95": [
+                -0.0009421438399860746,
+                0.0005307151269657966
+              ],
+              "delta_sign_auroc": -0.0049081353429180075,
+              "delta_sign_auroc_ci95": [
+                -0.010528366881019555,
+                0.00022492015936642967
+              ]
+            }
+          }
+        }
+      },
+      "concept_probes": {
+        "after": {
+          "edge": 0.5704041646139534,
+          "residual_dirty": 0.49720342426407743
+        },
+        "before": {
+          "edge": 0.9058414477791917,
+          "residual_dirty": 0.9340689056085635
+        }
+      }
+    }
+  },
+  "verification": {
+    "all_numeric_inputs_finite": true,
+    "archived_aggregate_metrics_reproduced": true,
+    "bootstrap_draws": 2000,
+    "bootstrap_seed": 20261208,
+    "bootstrap_unit": "validation slide",
+    "counts": {
+      "train": 1428,
+      "val": 304
+    },
+    "each_seed_metric_reproduced": true,
+    "edge_um": 200.0,
+    "manifest_config_and_worker_verified": true,
+    "ordered_validation_rosters_and_targets_equal": true,
+    "seed_coverage_per_arm": [
+      0,
+      1,
+      2
+    ],
+    "train_and_validation_source_inventories_equal": true
+  },
+  "terminal_jobs": {
+    "E556": {
+      "name": "mammaprint-e556-edge-gate-20261208",
+      "completed_at_utc": "2026-12-10T04:44:06Z",
+      "succeeded": 1,
+      "source_summary_sha256": "a3b7c3e5cefc4aece1a59467c4e2be933d0363423f86f2a3dc5cd55e31bf4bd9"
+    },
+    "E557": {
+      "name": "mammaprint-e557-bounded-leverage-20261208",
+      "completed_at_utc": "2026-12-09T22:10:16Z",
+      "succeeded": 1,
+      "source_summary_sha256": "59a5bacdf6bf6dc3f7a2853e8ec8f1a1dd5ec74efbe61b7b30ee74376325b3c2"
+    },
+    "E558": {
+      "name": "mammaprint-e558-edge-erasure-20261208",
+      "completed_at_utc": "2026-12-10T03:15:54Z",
+      "succeeded": 1,
+      "source_summary_sha256": "b1af1efbfc2f0f69588ff22f7711cc9f87aa5c0c97d02fbc6908bde2b284b93a"
+    }
+  },
+  "cluster": "kubas-cluster",
+  "namespace": "rationai-jobs-ns"
+}
