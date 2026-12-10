@@ -1,9 +1,9 @@
-"""Swap H-optimus-1 for Midnight-12k encoders in the frozen E503 CM5 L1 mean ridge.
+"""Compare Midnight-12k encoders with the frozen E563 L1 CM5 Residual90 ridge.
 
-Every arm uses the E503 recipe: mean pooling over the exact published L1 CM5 tile
-set, fit-only centered-feature-energy normalization and ridge alpha 1. Midnight
-means are pooled here from the published train and validation embeddings. The
-H-optimus-1 baseline reads the pinned E90 pool. The test split is never opened.
+Every arm uses identical Residual90 tile coordinates, mean pooling, fit-only
+centered-feature-energy normalization and ridge alpha 1. Midnight means are
+computed from the published development splits. The H-optimus-1 baseline reads
+the pinned E563 pool.
 """
 
 from __future__ import annotations
@@ -65,23 +65,36 @@ H1_WIDTH = 1536
 MIN_AUROC_GAIN = 0.005
 STRONG = 0.30
 ROSTER_SHA256 = "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
-POOL_KEYS = {"slide_ids", "splits", "records", "folds", "counts", "virchow2", "h_optimus_0", "h_optimus_1"}
+POOL_KEYS = {
+    "slide_ids",
+    "splits",
+    "records",
+    "folds",
+    "counts",
+    "virchow2",
+    "h_optimus_0",
+    "h_optimus_1",
+}
+E563_POOL_NAME = "pooled-h1_residual90.private.npz"
+RESIDUAL_COLUMN = "residual_overlap"
+RESIDUAL_CUTOFF = 0.90
 ARCHIVE_URI = re.compile(
     r"mlflow-artifacts:/3/[a-f0-9]{32}/artifacts/(?:[a-zA-Z0-9_-]+/)*([a-zA-Z0-9_-]+)"
 )
-# Recorded witnesses (E503, E531, E526, E492 locks) that the H1 replay must match.
+# Recorded E531, E526 and E492 transport partition locks.
 FORMAT_SHA = "baa15ae845c9d20b6891d317655100330a974c605a447522e71fee57ac52aea3"
 FIT_SHA = "3ee8b39c0ce7e8b9aeec4a48ffb6b1a99d5ed8649f2d3190aaac5d06c0c39fe0"
 HELD_SHA = "dee71dd73fa942d76f3c9fa0485e5db401b80ee6d1a6a5109161a8a64b7e20a9"
 YEAR_SHA = "0cfdc29f01ff8da97725503b850e146d2b71bd8488d8e48b1b01ff5f08b67949"
 YEAR_COUNTS = {2023: 266, 2024: 485, 2025: 581, 2026: 96}
-LOCKED_ROWS = {"mrxs_fit": 1198, "tiff_held": 230, "accession_fit": 751, "accession_held": 581}
-REPLAY = {
-    "grouped_oof_1428": ((0.8579548472775564, 0.16015360937131612), 1e-9),
-    "validation_304": ((0.8514094601051123, 0.18558715074420337), 1e-9),
-    "mrxs_fit_tiff_230": ((0.82365, 0.18424), 5.1e-6),
-    "accession_2025_581": ((0.85460, 0.17680), 5.1e-6),
+LOCKED_ROWS = {
+    "mrxs_fit": 1198,
+    "tiff_held": 230,
+    "accession_fit": 751,
+    "accession_held": 581,
 }
+REPLAY_COHORTS = COHORTS[:2]
+REPLAY_TOLERANCE = 1e-10
 
 
 # ------------------------------------------------------------------ small helpers
@@ -279,20 +292,21 @@ def report_cohort(cohort, target, families, scores, *, primary_arms):
     return result
 
 
-def verify_replay(cohort, target, score):
-    (auroc, mae), tolerance = REPLAY[cohort]
+def verify_replay(cohort, target, score, expected):
     points = point_estimates(target, score)
-    delta = (abs(points["auroc"] - auroc), abs(points["index_mae"] - mae))
-    if max(delta) > tolerance:
-        raise ValueError(f"The H1 replay failed the recorded {cohort} witness: {delta}")
-    return {"expected": [auroc, mae], "max_abs_difference": max(delta)}
+    delta = max(
+        abs(points[metric] - expected[metric]) for metric in ("auroc", "index_mae")
+    )
+    if delta > REPLAY_TOLERANCE:
+        raise ValueError(f"The H1 replay failed the E563 {cohort} witness: {delta}")
+    return {"expected": expected, "max_abs_difference": delta}
 
 
 # ------------------------------------------------------------------ pooled inputs
 
 
 def load_h1_pool(pool_spec, roster, roster_sha):
-    """Read only the H-optimus-1 means and counts from the pinned E90 pool."""
+    """Read the historical E90 pool used by the E553 parent-mask stacker."""
     path = check_file(pool_spec["pool"])
     receipt = json.loads(check_file(pool_spec["manifest"]).read_bytes())
     if (
@@ -332,6 +346,39 @@ def load_h1_pool(pool_spec, roster, roster_sha):
     }
 
 
+def load_e563_pool(pool_spec, ids, mapping_sha, roster_sha):
+    """Read the exact H1 Residual90 features bound by the E563 manifest."""
+    manifest = json.loads(check_file(pool_spec["manifest"]).read_bytes())
+    if (
+        manifest["experiment"] != "E563"
+        or manifest["roster_sha256"] != roster_sha
+        or manifest["mapping_sha256"] != mapping_sha
+    ):
+        raise ValueError("The E563 manifest does not bind this roster and mapping")
+    path = check_file(
+        {"path": pool_spec["path"], "sha256": manifest["artifacts"][E563_POOL_NAME]}
+    )
+    with np.load(path, allow_pickle=False) as arrays:
+        if set(arrays.files) != {"slide_ids", "counts", "features"}:
+            raise ValueError("Unexpected E563 pool arrays")
+        observed, counts, features = (
+            arrays["slide_ids"],
+            arrays["counts"],
+            arrays["features"],
+        )
+    if (
+        not np.array_equal(observed, ids)
+        or counts.shape != ids.shape
+        or counts.dtype.kind not in "iu"
+        or ((counts <= 0) | (counts > 3000)).any()
+        or features.shape != (len(ids), H1_WIDTH)
+        or features.dtype != np.float32
+        or not np.isfinite(features).all()
+    ):
+        raise ValueError("The E563 pool does not cover the exact roster")
+    return features, counts
+
+
 def check_embedding_schema(schema, width):
     """Column contract for a published Midnight tile bag."""
     if any(schema.names.count(name) != 1 for name in ("x", "y", "embedding")):
@@ -350,62 +397,95 @@ def check_embedding_schema(schema, width):
 
 
 def bag_mean(path, width):
-    """Mean embedding and the tile coordinates of one staged bag."""
+    """Mean embedding and the native coordinates retained by strict Residual90."""
     total = np.zeros(width, dtype=np.float64)
-    chunks = []
+    chunks, keep = [], []
     with pq.ParquetFile(path) as source:
         check_embedding_schema(source.schema_arrow, width)
-        for batch in source.iter_batches(
-            batch_size=BLOCK_ROWS, columns=["x", "y", "embedding"], use_threads=False
+        if (
+            source.schema_arrow.names.count(RESIDUAL_COLUMN) != 1
+            or source.schema_arrow.field(RESIDUAL_COLUMN).type != pa.float64()
         ):
-            total += _matrix(batch["embedding"], width).sum(axis=0, dtype=np.float64)
+            raise ValueError("Expected the saved float64 residual_overlap scores")
+        for batch in source.iter_batches(
+            batch_size=BLOCK_ROWS,
+            columns=["x", "y", "embedding", RESIDUAL_COLUMN],
+            use_threads=False,
+        ):
+            residual = batch[RESIDUAL_COLUMN]
+            scores = residual.to_numpy(zero_copy_only=False)
+            if (
+                residual.null_count
+                or not np.isfinite(scores).all()
+                or ((scores < 0) | (scores > 1)).any()
+            ):
+                raise ValueError("Expected finite residual_overlap scores in [0, 1]")
+            selected = scores > RESIDUAL_CUTOFF
+            total += _matrix(batch["embedding"], width)[selected].sum(
+                axis=0, dtype=np.float64
+            )
+            keep.append(selected)
             chunks.append(batch.select(["x", "y"]))
     if not chunks:
         raise ValueError("Empty embedding bag")
-    xy = coordinates(pa.Table.from_batches(chunks), STRIDE, "midnight bag")
+    xy = coordinates(pa.Table.from_batches(chunks), STRIDE, "midnight bag")[
+        np.concatenate(keep)
+    ]
+    if not len(xy):
+        raise ValueError("A Midnight bag has no Residual90 tiles")
     return xy, (total / len(xy)).astype(np.float32)
 
 
 class CoordinateDigest:
-    """Same digest as the E90 pool manifest: ordered coordinate sets in roster order."""
+    """Sorted clean coordinates in split roster order, as in the H1/PARSE audit."""
 
     def __init__(self):
         self._hash = hashlib.sha256()
 
-    def update(self, slide, xy):
+    def update(self, xy):
         ordered = xy[np.lexsort((xy[:, 1], xy[:, 0]))]
-        self._hash.update(
-            json.dumps([slide, len(xy)], separators=(",", ":")).encode()
-        )
+        self._hash.update(np.asarray((len(xy),), dtype="<i8").tobytes())
         self._hash.update(ordered.astype("<i8", copy=False).tobytes())
 
     def hexdigest(self):
         return self._hash.hexdigest()
 
 
+def valid_archive_uri(uri, scope):
+    if not isinstance(uri, str):
+        return False
+    match = ARCHIVE_URI.fullmatch(uri)
+    return (
+        match is not None
+        and "test" not in (part.lower() for part in uri.split("/"))
+        and (match[1] == scope or match[1].endswith((f"_{scope}", f"-{scope}")))
+    )
+
+
+def published_splits(spec):
+    uris = spec["uris"]
+    return uris.keys() == SPLIT_COUNTS.keys() and all(
+        valid_archive_uri(uri, scope) for scope, uri in uris.items()
+    )
+
+
 def open_archives(spec, roster):
-    """List the train and validation archives; the test archive is never named."""
+    """Require the sealed roster in each of the two published archives."""
+    if not published_splits(spec):
+        raise ValueError("Unpublished or unexpected Midnight archive URI")
     archives, receipts = {}, {}
-    for scope in SPLIT_COUNTS:
-        uri = spec["uris"][scope]
-        match = ARCHIVE_URI.fullmatch(uri)
-        if (
-            not match
-            or "<" in uri
-            or any(part.lower() == "test" for part in uri.split("/"))
-            or not (match[1] == scope or match[1].endswith((f"_{scope}", f"-{scope}")))
-        ):
-            raise ValueError(f"Unpublished or unexpected {scope} archive URI")
+    for scope, uri in spec["uris"].items():
         listing = Archive.open(uri)
         expected = {s for s, row in roster.items() if row["split"] == scope}
-        wrong = (listing.files.keys() & roster.keys()) - expected
-        if expected - listing.files.keys() or wrong:
+        if listing.files.keys() != expected:
             raise ValueError(f"{scope} archive does not match the development roster")
         allowed = {name: listing.files[name] for name in sorted(expected)}
         inventory = {
             n: {"name": e["name"], "bytes": e["bytes"]} for n, e in allowed.items()
         }
-        if any(type(e["bytes"]) is not int or e["bytes"] <= 0 for e in inventory.values()):
+        if any(
+            type(e["bytes"]) is not int or e["bytes"] <= 0 for e in inventory.values()
+        ):
             raise ValueError("Invalid archive member size")
         inventory_sha = digest(inventory)
         pinned = spec.get("inventory_sha256", {}).get(scope)
@@ -421,8 +501,8 @@ def open_archives(spec, roster):
     return archives, receipts
 
 
-def pool_arm(spec, order, roster, expected_counts, expected_coordinate_sha, scratch):
-    """Mean-pool one Midnight encoder in roster order and verify the exact tile set."""
+def pool_arm(spec, order, roster, expected_counts, witnesses, scratch):
+    """Mean-pool the exact H1 Residual90 coordinates for one Midnight encoder."""
     width = spec["width"]
     archives, receipts = open_archives(spec, roster)
 
@@ -436,22 +516,30 @@ def pool_arm(spec, order, roster, expected_counts, expected_coordinate_sha, scra
 
     means = np.empty((len(order), width), dtype=np.float32)
     counts = np.empty(len(order), dtype=np.int64)
-    coordinates_hash = CoordinateDigest()
+    hashes = {split: CoordinateDigest() for split in SPLIT_COUNTS}
     with ThreadPoolExecutor(max_workers=POOL_WORKERS) as pool:
-        for position, (slide, (xy, mean)) in enumerate(
-            zip(order, pool.map(one, order), strict=True)
-        ):
-            means[position], counts[position] = mean, len(xy)
-            coordinates_hash.update(slide, xy)
-            if (position + 1) % 100 == 0 or position + 1 == len(order):
-                print(f"Pooled {position + 1}/{len(order)} slides.", flush=True)
+        for start in range(0, len(order), 4 * POOL_WORKERS):
+            batch = order[start : start + 4 * POOL_WORKERS]
+            for position, (slide, (xy, mean)) in enumerate(
+                zip(batch, pool.map(one, batch), strict=True), start
+            ):
+                means[position], counts[position] = mean, len(xy)
+                hashes[roster[slide]["split"]].update(xy)
+                if (position + 1) % 100 == 0 or position + 1 == len(order):
+                    print(f"Pooled {position + 1}/{len(order)} slides.", flush=True)
     if not np.isfinite(means).all():
         raise ValueError("Nonfinite pooled Midnight means")
     if not np.array_equal(counts, expected_counts):
-        raise ValueError("Midnight tile counts differ from the E90 CM5 selection")
-    if coordinates_hash.hexdigest() != expected_coordinate_sha:
-        raise ValueError("Midnight tile coordinates differ from the E90 CM5 selection")
-    return means, receipts
+        raise ValueError("Midnight clean tile counts differ from E563")
+    digests = {split: h.hexdigest() for split, h in hashes.items()}
+    if any(
+        digests[split] != witnesses[split]["coordinate_sha256"]
+        for split in SPLIT_COUNTS
+    ):
+        raise ValueError(
+            "Midnight clean tile coordinates differ from the H1 Residual90 selection"
+        )
+    return means, receipts, digests
 
 
 # ------------------------------------------------------------------ run
@@ -459,23 +547,31 @@ def pool_arm(spec, order, roster, expected_counts, expected_coordinate_sha, scra
 
 def run(config, output, scratch, threads):
     if output.exists() or not output.parent.is_dir() or not scratch.is_dir():
-        raise ValueError("Use a new output and an existing parent and scratch directory")
+        raise ValueError(
+            "Use a new output and an existing parent and scratch directory"
+        )
     started = perf_counter()
-    if set(config["arms"]) != set(ARMS):
+    specs = config["arms"]
+    if set(specs) != set(ARMS):
         raise ValueError("Expected exactly the Midnight-12k and SPECTRA arms")
+    if not all(published_splits(spec) for spec in specs.values()):
+        raise ValueError("Both Midnight encoders need published development splits")
+    if len({uri for spec in specs.values() for uri in spec["uris"].values()}) != 4:
+        raise ValueError("Expected four distinct Midnight development archives")
     roster = load_reference_roster(config)
     if roster is None or config["reference_roster"]["sha256"] != ROSTER_SHA256:
         raise ValueError("Supply the pinned development roster")
-    pool = load_h1_pool(config["e90_pool"], roster, ROSTER_SHA256)
     mapping = load_membership(check_file(config["data_mapping"]), labels="dev")
-    # Sorted slide order matches the E503 and E492 training order.
+    # Sorted slide order matches E563 and the historical transport partitions.
     ids = np.array(sorted(roster))
     splits = np.array([roster[s]["split"] for s in ids])
     records = np.array([roster[s]["record_num"] for s in ids])
     folds = np.array([roster[s]["fold"] for s in ids])
     families = np.array([canonical_family(r) for r in records])
     if any(
-        mapping[s].split != sp or mapping[s].record_num != r or mapping[s].target is None
+        mapping[s].split != sp
+        or mapping[s].record_num != r
+        or mapping[s].target is None
         for s, sp, r in zip(ids, splits, records, strict=True)
     ):
         raise ValueError("Development mapping differs from the frozen roster")
@@ -489,10 +585,18 @@ def run(config, output, scratch, threads):
     train_years = years_from_families(families[train])
     partitions = cohort_partitions(families[train], train_formats, train_years)
 
-    by_roster = np.argsort(np.array(pool["order"]), kind="stable")
-    h1 = pool["features"][by_roster].astype(np.float64)
-    if not np.array_equal(np.array(pool["order"])[by_roster], ids):
-        raise ValueError("E90 pool slide order differs from the sorted roster")
+    h1, clean_counts = load_e563_pool(
+        config["e563_pool"], ids, config["data_mapping"]["sha256"], ROSTER_SHA256
+    )
+    witnesses = config["residual90"]
+    if any(
+        clean_counts[splits == split].sum() != witnesses[split]["tiles"]
+        for split in SPLIT_COUNTS
+    ):
+        raise ValueError(
+            "E563 tile totals differ from the H1 Residual90 coordinate witness"
+        )
+    h1 = h1.astype(np.float64)
 
     with threadpool_limits(limits=threads, user_api="blas"):
         cohorts = {
@@ -505,21 +609,24 @@ def run(config, output, scratch, threads):
                 name,
                 cohort_context(name, target, families, train, val, partitions)[0],
                 cohorts[BASELINE][name],
+                config["baseline"][name],
             )
-            for name in COHORTS
+            for name in REPLAY_COHORTS
         }
-        print("H1 replay matched the recorded E503, E531 and E526 witnesses.", flush=True)
-        pooled, receipts = {}, {}
+        print(
+            "H1 baseline matched E563 grouped OOF and validation metrics.", flush=True
+        )
+        pooled, receipts, coordinate_digests = {}, {}, {}
         for arm in ARMS:
-            means, receipts[arm] = pool_arm(
-                config["arms"][arm],
-                pool["order"],
+            means, receipts[arm], coordinate_digests[arm] = pool_arm(
+                specs[arm],
+                ids,
                 roster,
-                pool["counts"],
-                pool["coordinate_set_sha256"],
+                clean_counts,
+                witnesses,
                 scratch,
             )
-            pooled[arm] = means[by_roster].astype(np.float64)
+            pooled[arm] = means.astype(np.float64)
             cohorts[arm] = score_cohorts(
                 pooled[arm] @ pooled[arm].T,
                 target,
@@ -541,8 +648,15 @@ def run(config, output, scratch, threads):
     aggregate = {
         "experiment": EXPERIMENT,
         "baseline": BASELINE,
+        "baseline_experiment": "E563",
+        "baseline_manifest_sha256": config["e563_pool"]["manifest"]["sha256"],
         "arms": list(ARMS),
         "recipe": "mean pooling, fit-only centered-feature-energy normalization, ridge alpha 1",
+        "tile_policy": "native residual_overlap > 0.90 on frozen L1 CM5 tiles",
+        "residual90_tiles_by_split": {
+            split: witnesses[split]["tiles"] for split in SPLIT_COUNTS
+        },
+        "residual90_coordinate_sets_sha256": coordinate_digests,
         "paired_family_bootstrap_draws": DRAWS,
         "paired_family_bootstrap_seed": SEED,
         "archive_inputs": receipts,

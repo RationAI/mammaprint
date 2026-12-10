@@ -19,11 +19,18 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
     _package_payload,
     _worker_bootstrap,
 )
-from scripts.ml.run_e551_midnight_encoder_swap import ARMS
+from scripts.ml.run_e551_midnight_encoder_swap import (
+    ARMS,
+    E563_POOL_NAME,
+    REPLAY_COHORTS,
+    published_splits,
+)
 
 
-JOB = "mammaprint-e551-midnight-encoder-swap-20261208"
+JOB = "mammaprint-e551-midnight-residual90-20261210"
 ENTRY = "scripts.ml.run_e551_midnight_encoder_swap"
+EVIDENCE = ROOT / "outputs/experiment-overview/evidence"
+E563_OUTPUT = f"{PROJECT}/mammaprint-e563-h1-l1-cm5-residual90-ridge-20261210"
 CARDS = {
     "midnight_12k": "configs/data/embedded/cancer_mask_5_midnight_12k/l1.yaml",
     "midnight_12k_spectra": (
@@ -54,7 +61,21 @@ def card_uris(arm):
 
 
 def render(*, require_published=False):
-    inputs = {key: FILES[key] for key in ("reference_roster", "data_mapping", "pool", "pool_manifest")}
+    reference = json.loads(
+        (
+            EVIDENCE / "e563-h1-l1-cm5-residual90-ridge-aggregate-20261210.json"
+        ).read_bytes()
+    )
+    coordinates = json.loads(
+        (EVIDENCE / "h1-parse-residual90-aggregate-20261210.json").read_bytes()
+    )["custody"]
+    inputs = {key: FILES[key] for key in ("reference_roster", "data_mapping")}
+    inputs["pool_manifest"] = (
+        "e563-manifest.json",
+        f"{E563_OUTPUT}/manifest.json",
+        reference["manifest_sha256"],
+    )
+    inputs["pool"] = (E563_POOL_NAME, f"{E563_OUTPUT}/{E563_POOL_NAME}", None)
     pins = {
         key: {"path": f"/fit-input/{filename}", "sha256": checksum}
         for key, (filename, _, checksum) in inputs.items()
@@ -63,13 +84,34 @@ def render(*, require_published=False):
     for arm in ARMS:
         uris, cards[arm] = card_uris(arm)
         arms[arm] = {"width": WIDTH, "uris": uris}
-    pending = [arm for arm in ARMS if any("<" in u for u in arms[arm]["uris"].values())]
+    pending = [arm for arm in ARMS if not published_splits(arms[arm])]
     if pending and require_published:
         raise ValueError(f"Cards are not published for {pending}")
+    if (
+        not pending
+        and len({uri for spec in arms.values() for uri in spec["uris"].values()}) != 4
+    ):
+        raise ValueError("Expected four distinct Midnight development archives")
     config = {
         "reference_roster": pins["reference_roster"],
         "data_mapping": pins["data_mapping"],
-        "e90_pool": {"pool": pins["pool"], "manifest": pins["pool_manifest"]},
+        "e563_pool": {"path": pins["pool"]["path"], "manifest": pins["pool_manifest"]},
+        "baseline": {
+            cohort: {
+                metric: reference["cohorts"][cohort]["arm_metrics"]["h1_residual90"][
+                    metric
+                ]
+                for metric in ("auroc", "index_mae")
+            }
+            for cohort in REPLAY_COHORTS
+        },
+        "residual90": {
+            split: {
+                "tiles": info["shared_clean_tiles_per_modality"],
+                "coordinate_sha256": info["shared_clean_coordinate_sets_sha256"],
+            }
+            for split, info in coordinates.items()
+        },
         "arms": arms,
     }
     sources = (
@@ -94,6 +136,10 @@ def render(*, require_published=False):
             "/scratch/artifacts",
         )
     )
+    protected = (
+        'if ! "$@" 2>/scratch/worker/e551.private.stderr; then '
+        "printf '%s\n' 'E551 Midnight comparison worker failed.' >&2; exit 1; fi"
+    )
     settings = _cpu_settings("4", payload, mlflow=True)
     settings.update(
         HOME="/scratch",
@@ -103,20 +149,28 @@ def render(*, require_published=False):
     )
     annotations = {
         PREFIX + "target-context": CONTEXT,
-        PREFIX + "scope": "midnight-12k-l1-cm5-grouped-oof-validation-transport",
+        PREFIX
+        + "scope": "midnight-12k-l1-cm5-residual90-grouped-oof-validation-transport",
         PREFIX + "source-payload-sha256": archive_sha,
         PREFIX + "output-root": f"/mnt/projects/{PROJECT}/{JOB}",
+        PREFIX + "e563-manifest-sha256": reference["manifest_sha256"],
         PREFIX + "prerequisite-jobs": "E549,E550",
         PREFIX + "input-cards-published": "false" if pending else "true",
     }
     for arm, checksum in cards.items():
-        annotations[PREFIX + f"card-sha256-{arm.replace('_', '-')}"] = checksum or "pending"
+        annotations[PREFIX + f"card-sha256-{arm.replace('_', '-')}"] = (
+            checksum or "pending"
+        )
     job = _cpu_manifest(
         JOB,
         annotations,
         {"cpu": "4", "memory": "6Gi"},
         settings,
-        _worker_bootstrap(command, archive_sha, "/scratch/artifacts"),
+        _worker_bootstrap(
+            ["/bin/bash", "-c", protected, JOB, *command],
+            archive_sha,
+            "/scratch/artifacts",
+        ),
         None,
         "e551-midnight-encoder-swap",
     )

@@ -3,8 +3,10 @@ import json
 
 import numpy as np
 import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 
+from scripts.ml import render_e551_midnight_encoder_swap_job as renderer
 from scripts.ml import run_e551_midnight_encoder_swap as e551
 
 
@@ -70,7 +72,7 @@ def test_years_come_from_the_family_prefix():
 
 
 def test_paired_bootstrap_is_zero_for_identical_scores_and_positive_for_better():
-    families, _, target, x = synthetic(n_families=60)
+    families, _, target, _ = synthetic(n_families=60)
     noise = np.random.default_rng(1).normal(size=len(target))
     good = target + 0.01 * noise
     bad = target + 0.5 * noise
@@ -81,7 +83,11 @@ def test_paired_bootstrap_is_zero_for_identical_scores_and_positive_for_better()
     better = e551.paired_contrast(target, good, bad, draws)
     assert better["delta_auroc"] > 0
     assert better["delta_index_mae"] < 0 and better["delta_index_mae_ci"][1] < 0
-    assert better["delta_auroc_ci"][0] <= better["delta_auroc"] <= better["delta_auroc_ci"][1]
+    assert (
+        better["delta_auroc_ci"][0]
+        <= better["delta_auroc"]
+        <= better["delta_auroc_ci"][1]
+    )
     # Same seed, same draws: reproducible.
     again = e551.stratified_record_draws(target >= 0, families, 200, e551.SEED)
     assert all(np.array_equal(a, b) for a, b in zip(draws, again, strict=True))
@@ -117,7 +123,9 @@ def test_advancement_requires_gain_lower_bound_and_mae():
     assert result["passes"] and result["strong_high_risk_net_increase_flag"]
     assert not e551.advancement(row | {"delta_auroc": 0.004})["passes"]
     assert not e551.advancement(row | {"delta_auroc_ci": [-0.001, 0.01]})["passes"]
-    assert not e551.advancement(row | {"delta_index_mae_ci": [-0.004, 0.0003]})["passes"]
+    assert not e551.advancement(row | {"delta_index_mae_ci": [-0.004, 0.0003]})[
+        "passes"
+    ]
 
 
 def test_embedding_schema_contract():
@@ -144,14 +152,89 @@ def test_embedding_schema_contract():
 def test_coordinate_digest_ignores_tile_order_but_not_membership():
     xy = np.array([[0, 224], [224, 0], [448, 224]], dtype=np.int64)
     one, two, three = (e551.CoordinateDigest() for _ in range(3))
-    one.update("s", xy)
-    two.update("s", xy[::-1])
-    three.update("s", xy[:2])
+    one.update(xy)
+    two.update(xy[::-1])
+    three.update(xy[:2])
     assert one.hexdigest() == two.hexdigest() != three.hexdigest()
     manual = hashlib.sha256()
-    manual.update(json.dumps(["s", 3], separators=(",", ":")).encode())
+    manual.update(np.asarray((len(xy),), dtype="<i8").tobytes())
     manual.update(xy[np.lexsort((xy[:, 1], xy[:, 0]))].astype("<i8").tobytes())
     assert one.hexdigest() == manual.hexdigest()
+
+
+def test_bag_mean_uses_native_strict_residual90(tmp_path):
+    parquet = tmp_path / "bag.parquet"
+    table = pa.table(
+        {
+            "x": [0, 224, 448, 672],
+            "y": [224, 0, 0, 224],
+            "embedding": pa.array(
+                [[50, 50], [1, 3], [3, 5], [90, 90]], type=pa.list_(pa.float32(), 2)
+            ),
+            "residual_overlap": [0.90, np.nextafter(0.90, 1.0), 0.94, 0.88],
+        }
+    )
+    pq.write_table(table, parquet)
+    xy, mean = e551.bag_mean(parquet, 2)
+    np.testing.assert_array_equal(xy, [[224, 0], [448, 0]])
+    np.testing.assert_array_equal(mean, [2, 4])
+    pq.write_table(
+        table.set_column(
+            3, "residual_overlap", pa.array([0.95] * 4, type=pa.float32())
+        ),
+        parquet,
+    )
+    with pytest.raises(ValueError, match="float64 residual_overlap"):
+        e551.bag_mean(parquet, 2)
+
+
+def test_e563_pool_requires_its_manifest_and_exact_order(tmp_path):
+    pool, manifest = (
+        tmp_path / name for name in (e551.E563_POOL_NAME, "manifest.json")
+    )
+    ids = np.array(["a", "b"])
+    features = np.zeros((2, e551.H1_WIDTH), np.float32)
+    np.savez(pool, slide_ids=ids, counts=[10, 20], features=features)
+    manifest.write_text(
+        json.dumps(
+            {
+                "experiment": "E563",
+                "roster_sha256": "roster",
+                "mapping_sha256": "mapping",
+                "artifacts": {pool.name: e551.file_digest(pool)},
+            }
+        )
+    )
+    spec = {
+        "path": pool,
+        "manifest": {"path": manifest, "sha256": e551.file_digest(manifest)},
+    }
+    read_features, counts = e551.load_e563_pool(spec, ids, "mapping", "roster")
+    np.testing.assert_array_equal(read_features, features)
+    np.testing.assert_array_equal(counts, [10, 20])
+    with pytest.raises(ValueError, match="exact roster"):
+        e551.load_e563_pool(spec, ids[::-1], "mapping", "roster")
+    np.savez(pool, slide_ids=ids, counts=[10, 20], features=features + 1)
+    with pytest.raises(ValueError, match="Checksum"):
+        e551.load_e563_pool(spec, ids, "mapping", "roster")
+
+
+def test_require_published_needs_both_verified_cards(monkeypatch):
+    def card_uris(arm):
+        run = "a" * 32 if arm == e551.ARMS[0] else "<run_id>"
+        return {
+            split: f"mlflow-artifacts:/3/{run}/artifacts/{arm}_{split}"
+            for split in e551.SPLIT_COUNTS
+        }, None
+
+    monkeypatch.setattr(renderer, "card_uris", card_uris)
+    draft = renderer.render()
+    assert (
+        draft["metadata"]["annotations"][renderer.PREFIX + "input-cards-published"]
+        == "false"
+    )
+    with pytest.raises(ValueError, match="midnight_12k_spectra"):
+        renderer.render(require_published=True)
 
 
 def test_unpublished_or_test_archive_uris_are_refused():
