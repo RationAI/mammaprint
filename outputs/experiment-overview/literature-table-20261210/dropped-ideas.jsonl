@@ -1,0 +1,268 @@
+{"raw_id": "P01-1", "reason": "Transformer/attention MIL already explored (MP-L3-TRANSFORMER-MIL-SWEEP worse, MP-H1-L1-MIL no gain); agent-token gap to ABMIL within SD in paper; one transformer arm kept as I43"}
+{"raw_id": "P01-2", "reason": "Joint regression+sign losses already explored; E18 numeric index beat sign targets; paper gain 0.004 within SD"}
+{"raw_id": "P01-3", "reason": "Fixed sinusoidal 2D PE already tested in the spatial transformer MIL; PPEG variant kept as I43"}
+{"raw_id": "P01-6", "reason": "Paper ablation null (0.826 vs 0.824, ns); residual90 already removes non-tissue/artefact"}
+{"raw_id": "P01-7", "reason": "256 vs 224 px at the same scale (~14% larger field) never ablated; negligible expected effect for a re-embedding cost"}
+{"raw_id": "P01-10", "reason": "Needs PR%, Ki-67, TILs, stage; these are absent locally (MP-LABEL-WORKBOOK-AUDIT)"}
+{"raw_id": "P01-12", "reason": "Same cohort as blocked E511 TJMUCH-MP; access request already pending"}
+{"raw_id": "P01-13", "reason": "Cell-composition scalars overlap E23-E26 TIL/epithelial scalars (no clear gain) and E487 mitoses; PanNuke weights NC-SA; descriptive evidence only"}
+{"raw_id": "P02-1", "reason": "Clinical late fusion needs grade/size/PR/LVI/histology; only partial grade available locally and grade covariate null (E489)"}
+{"raw_id": "P02-2", "reason": "Soft cancer-score weighting overlaps MP-L1-SOFT-OR, E12 and MP-L3-CORE-BANDS (no gain); paper gave no weighted-vs-uniform ablation"}
+{"raw_id": "P02-4", "reason": "~1 um/px (L2) already explored in L1/L2/L3 and multiscale work"}
+{"raw_id": "P02-6", "reason": "End-to-end encoder fine-tuning: heavy GPU, no frozen-feature comparison, unlikely to beat frozen H1 at n~1,400"}
+{"raw_id": "P02-7", "reason": "Site-held-out evaluation already done (E143, E351 five nested site-grouped folds over 192 senders, no change)"}
+{"raw_id": "P02-10", "reason": "Mask replacement needing annotations and training; ~55 mask experiments showed no gain"}
+{"raw_id": "P03-4", "reason": "Mean/attention ensembles already tested (MP-SIX-CHECKPOINT-ENSEMBLE no clear gain); ABMIL no gain on H1 (MP-H1-L1-MIL)"}
+{"raw_id": "P03-6", "reason": "Encoder score averaging already tested (E497 worse; E498 kernel mixture no gain)"}
+{"raw_id": "P03-7", "reason": "Needs age, ER, PR, HER2, T/N stage, histotype, all absent locally (MP-LABEL-WORKBOOK-AUDIT)"}
+{"raw_id": "P03-8", "reason": "Leave-source-out CV already done (E143 held institutions, E351 site-grouped folds)"}
+{"raw_id": "P03-9", "reason": "Tissue-only selection already tested (MP-H1-L1-MIL tissue-only worse; E38 no gain)"}
+{"raw_id": "P03-10", "reason": "256 px tiles at same scale: negligible expected effect, never ablated"}
+{"raw_id": "P03-11", "reason": "Family-level aggregation already reported (E142 no clear gain, E144 family-proxy metrics); 1,428 slides in 1,413 families"}
+{"raw_id": "P03-13", "reason": "Per-sender reporting already done (E287 intervals for nine institutions, E506)"}
+{"raw_id": "P03-14", "reason": "Kestrel weights proprietary (case-by-case MTA)"}
+{"raw_id": "P04-1", "reason": "Needs age, size and menopausal status (absent locally); grade covariate already null (E489)"}
+{"raw_id": "P04-2", "reason": "Confounded three-change fusion MIL; needs clinical/slide embeddings; MIL has not beaten the ridge (MP-H1-L1-MIL)"}
+{"raw_id": "P04-3", "reason": "MERGED NOTE: assigned to I12"}
+{"raw_id": "P04-5", "reason": "Transformer MIL already explored without gain (MP-L3-TRANSFORMER-MIL-SWEEP, E524); TransMIL+PPEG kept as I43"}
+{"raw_id": "P04-7", "reason": "~1 um/px already explored (L2)"}
+{"raw_id": "P04-8", "reason": "CTransPath is weaker than modern FMs and GPL-3.0"}
+{"raw_id": "P04-10", "reason": "Nested epoch locking applies only to MIL runs; validation-only selection already adopted after MP-SWEEP-VAL-SELECTION"}
+{"raw_id": "P05-1", "reason": "Predicted-expression stacking analogue of PARSE (E552/E553 closed, no gain); TIGER needs UNI (CC BY-NC-ND)"}
+{"raw_id": "P05-2", "reason": "TCGA-trained surrogate-score stacking is the PARSE route (E553 no gain); TCGA data itself kept as I25"}
+{"raw_id": "P05-3", "reason": "Transformer MIL already explored without gain; Slideflow GPL"}
+{"raw_id": "P05-5", "reason": "Patient/family bagging: few multi-slide families, E142 averaging no clear gain"}
+{"raw_id": "P05-7", "reason": "L2 tissue-only already explored (tissue_only_qc_residual90 card, MP-H1-L1-MIL tissue worse)"}
+{"raw_id": "P05-9", "reason": "Needs size, nodes, ER, PR (absent locally)"}
+{"raw_id": "P05-11", "reason": "HistoXGAN weights support CTransPath/RetCCL only, not H1; GAN training; NC licences; qualitative"}
+{"raw_id": "P06-1", "reason": "Needs pT/pN (absent locally); paper gain inflated because EPclin includes T and N"}
+{"raw_id": "P06-2", "reason": "ABMIL variant; ABMIL on H1 L1 already no gain (MP-H1-L1-MIL)"}
+{"raw_id": "P06-5", "reason": "Per-sender metrics already reported (E287, E506)"}
+{"raw_id": "P06-6", "reason": "Source-swap evaluation covered by E143/E351 site and role analyses"}
+{"raw_id": "P06-7", "reason": "Spends the archived validation readout; conflicts with the pending E507 sealed-read decision"}
+{"raw_id": "P06-9", "reason": "Manual tumour ROIs on ~1,700 slides; mask experiments show no headroom"}
+{"raw_id": "P06-10", "reason": "L0 (40x) needs ~4x embeddings; scale never ablated in paper; low value for cost"}
+{"raw_id": "P06-11", "reason": "ImageNet ResNet50 is only a weak floor; no decision value"}
+{"raw_id": "P07-1", "reason": "Linearized transformer: transformer MIL history negative internally; per-slide cluster compression kept as I08"}
+{"raw_id": "P07-3", "reason": "Tile caps already explored (MP-CM5-L2-TILE-SUBSAMPLING)"}
+{"raw_id": "P07-4", "reason": "256 px tiles at same scale: negligible expected effect"}
+{"raw_id": "P07-6", "reason": "SEQUOIA heads need UNI features (CC BY-NC-ND licence trap); predicted-expression route closed (E553)"}
+{"raw_id": "P07-7", "reason": "Aggregator pretraining on bulk RNA not evaluated in paper; MIL itself no gain; TCGA data covered by I25"}
+{"raw_id": "P07-8", "reason": "MIL early-stopping rule tweak without ablation; MIL has not beaten the ridge"}
+{"raw_id": "P07-13", "reason": "Tissue-mask variants already explored with no gain"}
+{"raw_id": "P08-1", "reason": "ACMIL: further MIL variant, no masking/regulariser ablation, n=104 single split; MIL no gain on H1"}
+{"raw_id": "P08-4", "reason": "Predicted grade adds nothing beyond our score (E488 partial Spearman -0.04); recorded grade covariate null (E489)"}
+{"raw_id": "P08-5", "reason": "Whole-tissue selection already tested (MP-H1-L1-MIL tissue worse)"}
+{"raw_id": "P08-6", "reason": "Untuned MIL optimizer recipe; MIL has not beaten the ridge"}
+{"raw_id": "P09-1", "reason": "Collagen entropy features: survival only, code unreleased, no gene-assay link; low value"}
+{"raw_id": "P09-3", "reason": "Leading-edge features highly correlated with whole-tumour in paper; regional pooling E509 no gain"}
+{"raw_id": "P09-4", "reason": "L0 embeddings 4x cost; evidence from handcrafted features only"}
+{"raw_id": "P09-7", "reason": "Pathologist editing of ~1,700 masks; mask work shows no headroom"}
+{"raw_id": "P09-8", "reason": "Multivariable adjustment needs LN, size, age, PR, HER2 (absent locally)"}
+{"raw_id": "P10-3", "reason": "Tile caps explored; HxE ranking favours peritumoral stroma, and context pools were worse"}
+{"raw_id": "P10-4", "reason": "MuTILs concept-bottleneck scalars overlap E23-E26 (no clear gain)"}
+{"raw_id": "P10-5", "reason": "Matters only if MuTILs features enter the model; E24/E26 null"}
+{"raw_id": "P10-6", "reason": "Per-tile L1+L2 context fusion overlaps multiscale fusion (MP-L12-CACHED-FUSION no gain)"}
+{"raw_id": "P10-7", "reason": "Site-held-out evaluation already done (E143, E351)"}
+{"raw_id": "P10-8", "reason": "Removing disagreeing training slides risks discarding true hard cases; magnitude weighting E410 no gain; error review kept as I47"}
+{"raw_id": "P10-9", "reason": "Residual90 already removes ink (E561)"}
+{"raw_id": "P11-5", "reason": "Patient-level aggregation already reported (E142, E144)"}
+{"raw_id": "P11-6", "reason": "Cohort calibration needs labelled new-site slides; E316/E143/E351 calibrations no gain; revisit with E511"}
+{"raw_id": "P11-9", "reason": "Tissue-only selection already tested with no gain"}
+{"raw_id": "P11-10", "reason": "256 px tiles at same scale: negligible expected effect"}
+{"raw_id": "P11-12", "reason": "Needs Ki-67, PR, ER, HER2, size, age (absent locally)"}
+{"raw_id": "P11-13", "reason": "Slide-transformer schedule for our own MIL: transformer MIL already no gain; schedule kept within I41"}
+{"raw_id": "P12-1", "reason": "Transformer MIL already explored without gain"}
+{"raw_id": "P12-2", "reason": "Tissue-only selection already tested with no gain"}
+{"raw_id": "P12-3", "reason": "~1.14 um/px close to L2, already explored"}
+{"raw_id": "P12-5", "reason": "CTransPath weaker than modern FMs, GPL-3.0"}
+{"raw_id": "P12-6", "reason": "Few multi-slide families; E142 no clear gain"}
+{"raw_id": "P12-7", "reason": "Needs grade/ER/PR/size/histotype report data (absent locally)"}
+{"raw_id": "P12-8", "reason": "Needs a clinicopathologic model; clinical variables absent locally"}
+{"raw_id": "P12-9", "reason": "Sign classification instead of index regression: E18 numeric target better"}
+{"raw_id": "P12-10", "reason": "Selective prediction already analysed (E505 matched coverage); ridge has no dropout"}
+{"raw_id": "P12-14", "reason": "TCGA TME-score stacking analogue of PARSE (closed, no gain)"}
+{"raw_id": "P13-4", "reason": "Needs ER/PR status (absent locally)"}
+{"raw_id": "P13-5", "reason": "Patient-level averaging already reported (E142, E144)"}
+{"raw_id": "P13-8", "reason": "Cohort scale calibration: E316 related test no gain; revisit when E511 arrives"}
+{"raw_id": "P14-1", "reason": "ABMIL regression head already tested (MP-H1-L1-MIL)"}
+{"raw_id": "P14-2", "reason": "Paper ablation null (AUROC 0.78 vs 0.78); weighting explored (E410)"}
+{"raw_id": "P14-3", "reason": "Our MIL already uses Adam-type optimizers; no change to test"}
+{"raw_id": "P14-7", "reason": "~1.14 um/px close to L2, already explored"}
+{"raw_id": "P14-8", "reason": "RetCCL weaker than modern FMs, GPL-3.0"}
+{"raw_id": "P14-9", "reason": "Batch/site-aware folds already done (E351)"}
+{"raw_id": "P15-2", "reason": "Classes ~47/53 balanced; reweighting explored (E410)"}
+{"raw_id": "P15-3", "reason": "Tumour-bulk hull includes stroma context; context pools were worse; mask work no gain"}
+{"raw_id": "P15-4", "reason": "~1 um/px equivalent to L2, already explored"}
+{"raw_id": "P15-6", "reason": "CTransPath weaker and GPL-3.0"}
+{"raw_id": "P15-10", "reason": "Site-adapted threshold needs an external cohort (E511 blocked)"}
+{"raw_id": "P16-1", "reason": "Larger field via neighbour pooling already explored (MP-L3-2X2-LINEAR, MP-L2-2X2-LINEAR, L2/L3)"}
+{"raw_id": "P16-5", "reason": "End-to-end CNN fine-tuning: 12-70 V100 h per target, no frozen baseline; unlikely to beat H1"}
+{"raw_id": "P16-6", "reason": "No gene-level labels available (MP-LABEL-WORKBOOK-AUDIT)"}
+{"raw_id": "P16-7", "reason": "MammaPrint is a standardised assay; label drift already explored"}
+{"raw_id": "P16-9", "reason": "Needs serial Ki-67 IHC sections (new data); interpretation only"}
+{"raw_id": "P17-3", "reason": "End-to-end fine-tuning: heavy GPU, no frozen-feature comparison"}
+{"raw_id": "P17-4", "reason": "Larger field already explored (L2/L3, 2x2 neighbourhoods)"}
+{"raw_id": "P17-6", "reason": "Rotation/flip views already tested (E87 no gain)"}
+{"raw_id": "P17-7", "reason": "TCGA predicted proliferation-score stacking analogue of PARSE (closed)"}
+{"raw_id": "P17-9", "reason": "Needs recurrence follow-up, not in our records"}
+{"raw_id": "P18-2", "reason": "Needs slide-level QC flags not yet available; shrinks training set; stratified reporting (I23) first"}
+{"raw_id": "P19-1", "reason": "Mask replacement (ICGI): GPU inference, CC BY-NC-SA, includes DCIS; mask work no gain"}
+{"raw_id": "P19-2", "reason": "Mask intersection variant; mask work no gain"}
+{"raw_id": "P19-3", "reason": "Probability-weighted pooling overlaps soft-mask experiments (MP-L1-SOFT-OR, E12) with no gain"}
+{"raw_id": "P19-4", "reason": "Specimen-specific mask thresholds; specimen type absent locally; mask work no gain"}
+{"raw_id": "P19-6", "reason": "Tissue-mask variant; mask work no gain; does not remove pen"}
+{"raw_id": "P19-7", "reason": "Colour augmentation views already tested (E87 no gain)"}
+{"raw_id": "P19-10", "reason": "Needs physical rescans of glass slides"}
+{"raw_id": "P20-1", "reason": "BEETLE invasive restriction: epithelial/BEETLE masks already explored (E64, E427-E433) without gain"}
+{"raw_id": "P20-2", "reason": "DCIS exclusion via BEETLE: mask variant, external non-invasive Dice 0.65; mask work no gain"}
+{"raw_id": "P20-4", "reason": "Separate compartment pools explored (MP-L1-SEPARATE-MASK-POOLS mixed, E24)"}
+{"raw_id": "P20-5", "reason": "Area-fraction covariates overlap E26/E67 (no gain)"}
+{"raw_id": "P20-6", "reason": "Benchmarks the mask, which shows no headroom; needs Grand Challenge submission"}
+{"raw_id": "P20-8", "reason": "Pathologist slide exclusion: selection bias, pathologist time; stratified reporting first"}
+{"raw_id": "P20-9", "reason": "Embedding-time augmentation already tested (E87 no gain); heavy GPU"}
+{"raw_id": "P20-10", "reason": "Hard-negative mask retraining needs new annotations; mask work no gain"}
+{"raw_id": "P21-1", "reason": "Grade on only 618 training slides; E488/E489 show grade information is already captured"}
+{"raw_id": "P21-2", "reason": "LoRA gains mixed in paper (frozen best for IBC grade); overfitting risk; H1 NC-ND derivative"}
+{"raw_id": "P21-3", "reason": "Continued iBOT SSL neutral or harmful in paper; heavy GPU"}
+{"raw_id": "P21-5", "reason": "ROI/regional pooling already tested (E509 no gain)"}
+{"raw_id": "P21-6", "reason": "Larger input at same scale equals L2-like field already explored; position-embedding interpolation untested for H1"}
+{"raw_id": "P21-7", "reason": "Pathologist-in-the-loop mask retraining; mask work shows no headroom"}
+{"raw_id": "P21-8", "reason": "SAM optimizer without ablation; only for MIL heads, which have not beaten the ridge"}
+{"raw_id": "P21-9", "reason": "On-the-fly colour augmentation already tested (E87); GPU-heavy"}
+{"raw_id": "P21-11", "reason": "Phikon smaller and weaker than H1; non-commercial licence"}
+{"raw_id": "P22-4", "reason": "Needs clinical predictors (age, stage, size, nodes) absent locally"}
+{"raw_id": "P22-5", "reason": "Multi-reader pathologist reference; process cost, no model change"}
+{"raw_id": "P23-2", "reason": "Tumour-bulk hull includes context; context pools worse; CC BY-NC weights"}
+{"raw_id": "P23-4", "reason": "Mask replacement trained on TNBC/HER2+; mask work no gain"}
+{"raw_id": "P24-1", "reason": "TME composition: PAGET weights unreleased; overlaps E23-E26 scalars"}
+{"raw_id": "P24-4", "reason": "Epithelium mask replacement; epithelium masks already explored without gain"}
+{"raw_id": "P24-6", "reason": "Photometric augmentation already tested (E87)"}
+{"raw_id": "P25-6", "reason": "Mask fine-tuning on a new cohort applies only once an external cohort exists (E511 blocked)"}
+{"raw_id": "P26-1", "reason": "Gland segmenter: single-centre data, unclear licence, needs training; grade covariate null (E489)"}
+{"raw_id": "P26-2", "reason": "Gland-based tile restriction overlaps epithelium masks already explored"}
+{"raw_id": "P26-3", "reason": "L0 needs 4x embeddings; magnification not ablated in paper"}
+{"raw_id": "P26-4", "reason": "Grid offset/overlap already measured (MP-CM5-L2-TILE-SUBSAMPLING: negligible)"}
+{"raw_id": "P26-5", "reason": "Flip/rotation views already tested (E87 no gain)"}
+{"raw_id": "P26-6", "reason": "Slide exclusion needs blur/tear flags; stratified reporting (I23) and tile filter (I17) first"}
+{"raw_id": "P27-1", "reason": "Collagen metrics never applied to H&E in paper; no prediction evidence"}
+{"raw_id": "P27-2", "reason": "Coherency never computed on H&E; no prediction evidence"}
+{"raw_id": "P27-3", "reason": "SHG-specific QC; transfer to brightfield speculative"}
+{"raw_id": "P28-4", "reason": "Compartment cross-score cleaning; mask work no gain"}
+{"raw_id": "P29-1", "reason": "PANTHER 49k-d prototypes on 1,428 slides; close to E508 cluster deviations/proportions (mixed/worse); licence to check"}
+{"raw_id": "P29-8", "reason": "256 px at 0.4536 um/px: field ~116 um vs 112 um, negligible"}
+{"raw_id": "P29-9", "reason": "Tissue-only selection already tested with no gain"}
+{"raw_id": "P29-11", "reason": "ER/HER2 status absent locally"}
+{"raw_id": "P30-1", "reason": "Gated ABMIL already tested on H1 L1 (MP-H1-L1-MIL no gain)"}
+{"raw_id": "P30-6", "reason": "Site CDF calibration needs a new site and grade; revisit for E511"}
+{"raw_id": "P30-7", "reason": "Needs age, size, nodes, Ki-67 (absent locally)"}
+{"raw_id": "P30-8", "reason": "Whole-tissue selection already tested with no gain"}
+{"raw_id": "P30-9", "reason": "Finer scale (L0) needs new embeddings; not ablated in paper"}
+{"raw_id": "P30-10", "reason": "Phikon weaker than H1, non-commercial"}
+{"raw_id": "P30-12", "reason": "Retrospective rescans/remounts of archived glass not feasible"}
+{"raw_id": "P31-1", "reason": "Site-preserved folds already done (E351 five nested site-grouped folds, 192 senders)"}
+{"raw_id": "P31-3", "reason": "Per-site label/error reporting already done (E287, E389, E506)"}
+{"raw_id": "P31-5", "reason": "Grayscale is a diagnostic that discards biology; the site probe (I37) answers stain dependence more cheaply"}
+{"raw_id": "P31-6", "reason": "HSV augmentation: paper showed no advantage; stain augmentation E87 no gain"}
+{"raw_id": "P31-8", "reason": "Manual QuPath ROIs; mask work no gain"}
+{"raw_id": "P32-3", "reason": "Grade-extremes score: E488 shows grade adds nothing beyond our prediction; E489 null"}
+{"raw_id": "P32-5", "reason": "Fine-tuned ImageNet CNN ensemble: heavy, likely below frozen H1"}
+{"raw_id": "P32-6", "reason": "Larger field already explored (L2/L3, 2x2 neighbourhoods)"}
+{"raw_id": "P33-1", "reason": "Attention MIL on H1 already tested (MP-H1-L1-MIL); paper gain is end-to-end ImageNet CNN"}
+{"raw_id": "P33-7", "reason": "Classes balanced; reweighting explored (E410)"}
+{"raw_id": "P33-8", "reason": "Hard-example mining unspecified and unquantified; MIL no gain"}
+{"raw_id": "P33-9", "reason": "End-to-end encoder fine-tuning: heavy GPU, ImageNet ResNet50 a downgrade"}
+{"raw_id": "P33-10", "reason": "Tissue-only selection already tested with no gain"}
+{"raw_id": "P33-11", "reason": "Residual90 already removes ink at tile level (E561); slide flags not available"}
+{"raw_id": "P33-12", "reason": "Pixel augmentation views already tested (E87)"}
+{"raw_id": "P33-13", "reason": "Histotype absent locally; grade-only comparator done (E489 grade AUROC 0.618)"}
+{"raw_id": "P33-15", "reason": "Leave-site-out already done (E143, E351)"}
+{"raw_id": "P34-3", "reason": "Transformer MIL already explored without gain"}
+{"raw_id": "P34-4", "reason": "Task-specific CNN training: days per fold, likely weaker than H1"}
+{"raw_id": "P34-5", "reason": "Needs benign breast slides and a second encoder (no data)"}
+{"raw_id": "P34-6", "reason": "Needs ER/PR/HER2 labels (absent locally)"}
+{"raw_id": "P34-7", "reason": "Tissue-only selection already tested with no gain"}
+{"raw_id": "P34-8", "reason": "~1 um/px (L2) already explored"}
+{"raw_id": "P34-9", "reason": "Augmentation views already tested (E87)"}
+{"raw_id": "P34-10", "reason": "Temporal hold-out already done (E138)"}
+{"raw_id": "P34-13", "reason": "Block/family averaging already reported (E142, E144); paper found no gain"}
+{"raw_id": "P34-14", "reason": "Needs physical rescans of glass slides"}
+{"raw_id": "P35-3", "reason": "Patch-token max helps only tile-level mitosis classification; needs full patch-token storage; revisit after I01"}
+{"raw_id": "P35-4", "reason": "Virchow2 L2/L3 residual90 cards already evaluated"}
+{"raw_id": "P35-5", "reason": "Virchow2G weights not public"}
+{"raw_id": "P35-6", "reason": "Continued SSL needs very large GPU budget; gain shown only from scratch; NC-ND derivatives"}
+{"raw_id": "P36-1", "reason": "Gated ABMIL already tested (MP-H1-L1-MIL); paper breast gain vs mean is a tie (0.799 vs 0.796)"}
+{"raw_id": "P36-2", "reason": "Ungated attention was worse than gated on breast in the paper (0.775 vs 0.799)"}
+{"raw_id": "P36-4", "reason": "BCE on sign: E18 numeric target better; joint losses explored"}
+{"raw_id": "P36-5", "reason": "Stain augmentation already tested (E87)"}
+{"raw_id": "P37-1", "reason": "Gated attention MIL already tested (MP-H1-L1-MIL)"}
+{"raw_id": "P37-2", "reason": "Instance clustering needs class targets; gain shrinks with data (0.953 vs 0.941 at full data); MIL no gain"}
+{"raw_id": "P37-3", "reason": "Classes balanced; reweighting explored (E410)"}
+{"raw_id": "P37-7", "reason": "Baseline mean already uses all residual90 tiles"}
+{"raw_id": "P37-8", "reason": "Margin loss on sign classes: E18 numeric index better"}
+{"raw_id": "P38-5", "reason": "Cross-entropy on sign: E18 numeric target better"}
+{"raw_id": "P38-6", "reason": "Optimizer swap without ablation; recipe kept inside I43"}
+{"raw_id": "P38-7", "reason": "Projection layer already tried (MP-L2-ABMIL-PROJECTION)"}
+{"raw_id": "P38-8", "reason": "Tissue-only selection already tested with no gain"}
+{"raw_id": "P39-2", "reason": "Gated ABMIL already tested (MP-H1-L1-MIL)"}
+{"raw_id": "P39-4", "reason": "Normalized ridge already centres/standardises; L2 rescaling alone is minor"}
+{"raw_id": "P39-5", "reason": "Logistic sign probe: E18 numeric target better"}
+{"raw_id": "P39-6", "reason": "KNN probe below linear probe in paper (BACH 0.900 vs 0.925); low decision value"}
+{"raw_id": "P39-8", "reason": "448 px at L1 covers the L2/2x2 field already explored; PE interpolation for H1 untested and 4x cost"}
+{"raw_id": "P39-9", "reason": "Domain SSL on ~1,400 slides underperforms large encoders (Mass-1K 0.652 vs 0.731); multi-GPU"}
+{"raw_id": "P39-12", "reason": "Tissue-only selection already tested with no gain"}
+{"raw_id": "P40-1", "reason": "Virchow2 (successor) already scores below H1 (0.8419 vs 0.8579); conflicting licence wording; GigaPath (I06) is the Apache candidate"}
+{"raw_id": "P40-3", "reason": "Another attention aggregator without ablation vs mean; ABMIL-style aggregators explored without gain"}
+{"raw_id": "P40-4", "reason": "Max-slide per family affects few multi-slide families (1,428 slides / 1,413 families)"}
+{"raw_id": "P40-6", "reason": "Tissue-detection variant; mask work no gain"}
+{"raw_id": "P40-9", "reason": "Z-scored linear probe is equivalent to the current normalized ridge"}
+{"raw_id": "P41-1", "reason": "Midnight-12k already in progress (E549/E551)"}
+{"raw_id": "P41-3", "reason": "Upsampling without post-training hurt in paper; 92k/392 weights unreleased; HEST dropped"}
+{"raw_id": "P41-4", "reason": "Pretraining-sampling filter; CM5 residual90 tiles are already tissue- and tumour-selected"}
+{"raw_id": "P41-5", "reason": "HED augmentation null in paper; stain augmentation E87 no gain"}
+{"raw_id": "P41-6", "reason": "Midnight at L2/L3 conditional on the pending E551 result"}
+{"raw_id": "P42-3", "reason": "Contrastive aggregator pretraining needs a cluster job; frozen COBRA (I13) tests the mechanism first"}
+{"raw_id": "P42-4", "reason": "Applies only within aggregator pretraining (deferred with P42-3)"}
+{"raw_id": "P42-6", "reason": "Encoder feature mixing already tested (E498 no gain)"}
+{"raw_id": "P42-7", "reason": "Score averaging across encoders already tested (E497 worse)"}
+{"raw_id": "P42-8", "reason": "Nonlinear head on slide means already worse (E13)"}
+{"raw_id": "P42-9", "reason": "Few multi-slide families; E142 no clear gain"}
+{"raw_id": "P44-2", "reason": "Concept prompts need CONCH (CC BY-NC-ND) embeddings; not shown for grade/proliferation; revisit after I39"}
+{"raw_id": "P44-3", "reason": "Zero-shot tumour mask; mask work no gain"}
+{"raw_id": "P44-4", "reason": "Gated ABMIL already tested (MP-H1-L1-MIL)"}
+{"raw_id": "P44-6", "reason": "10x tiles already explored (L2)"}
+{"raw_id": "P44-7", "reason": "Classes balanced; MIL-only sampler change"}
+{"raw_id": "P44-8", "reason": "Logistic sign probe: E18 numeric target better"}
+{"raw_id": "P44-9", "reason": "End-to-end fine-tuning needs ROI labels we do not have"}
+{"raw_id": "P45-1", "reason": "KEEP is UNI-initialised (CC BY-NC-ND licence trap) and only ~UNI2 on subtyping"}
+{"raw_id": "P45-2", "reason": "Concept ratios need KEEP embeddings (licence trap); morphology-level only"}
+{"raw_id": "P45-4", "reason": "Zero-shot tumour mask; mask work no gain"}
+{"raw_id": "P45-6", "reason": "Denser mask scoring; mask work no gain"}
+{"raw_id": "P45-7", "reason": "Prompt screening only applies with VLM concept features (dropped)"}
+{"raw_id": "P45-8", "reason": "TransMIL on KEEP features: licence trap and transformer MIL no gain"}
+{"raw_id": "P45-9", "reason": "Duplicate-specimen grouping and provenance already explored (E42, merged group key)"}
+{"raw_id": "P46-2", "reason": "Soft variant of I17; run only if the hard blur filter shows signal"}
+{"raw_id": "P47-1", "reason": "Distilled segmenter mask; similar distilled BEETLE already qualified (E427-E433); mask work no gain"}
+{"raw_id": "P47-4", "reason": "LoRA end-to-end on ~1,400 slides: overfitting risk; paper recommends frozen teacher for multi-centre data"}
+{"raw_id": "P47-5", "reason": "Distilled student targets speed, not accuracy"}
+{"raw_id": "P47-6", "reason": "Label-frequency weighting: E410 weighting no gain; year/DV200 weights harmed"}
+{"raw_id": "P48-1", "reason": "Object-aware pooling needs PathSegmentor GPU inference; compartment pooling explored without gain"}
+{"raw_id": "P48-2", "reason": "Per-object ABMIL: MIL no gain, single-split evidence"}
+{"raw_id": "P48-3", "reason": "Invasive-only mask variant; mask work no gain"}
+{"raw_id": "P48-4", "reason": "Object fractions overlap E23-E26 and E487/E507"}
+{"raw_id": "P48-8", "reason": "1024 px fields resized correspond to L2/L3, already explored"}
+{"raw_id": "P49-1", "reason": "Compartment concat pools explored (MP-L1-SEPARATE-MASK-POOLS, E24)"}
+{"raw_id": "P49-2", "reason": "Tissue fractions overlap E26/E67; necrosis covered by I33"}
+{"raw_id": "P49-3", "reason": "Tumour-majority tile gate overlaps CM5 cutoff experiments"}
+{"raw_id": "P49-5", "reason": "Shifted grid already measured as negligible (MP-CM5-L2-TILE-SUBSAMPLING)"}
+{"raw_id": "P49-7", "reason": "Nonlinear head already worse (E13)"}
+{"raw_id": "P49-9", "reason": "Site/format held-out evaluation already done (E143, E351, E424)"}
+{"raw_id": "P49-10", "reason": "Class weighting explored (E410); classes balanced"}
+{"raw_id": "P49-11", "reason": "Human mask correction; mask work shows no headroom"}
+{"raw_id": "P50-1", "reason": "Epithelium mask replacement needs segmenter training; epithelium masks already explored"}
+{"raw_id": "P50-2", "reason": "Five segmenters to train (no released weights); overlaps E23-E26 scalars"}
+{"raw_id": "P50-3", "reason": "Needs SegPath segmenter training; fraction-weighted branches overlap E21 (no gain/worse)"}
+{"raw_id": "P50-5", "reason": "Tissue-edge exclusion already tested (E556, E559 no gain)"}
+{"raw_id": "P50-6", "reason": "Augmentation views already tested (E87)"}
+{"raw_id": "P50-7", "reason": "Compartment pools explored without gain; needs segmenter training"}
+{"raw_id": "P50-8", "reason": "Wet-lab destain/restain of physical slides"}
