@@ -1,6 +1,7 @@
 """Bag aggregators (MIL pooling): mean, max, gated attention, transformer."""
 
 # ── Single-level aggregators (flat Bag) ──────────────────────────────────────
+from ml.models.aggregators.agent_attention import AgentAttentionMIL
 from ml.models.aggregators.attention import AttentionMIL
 from ml.models.aggregators.base import Aggregator
 from ml.models.aggregators.compact_transformer import CompactTransformerMIL
@@ -15,6 +16,7 @@ from ml.models.aggregators.transformer import TransformerMIL
 
 
 __all__ = [
+    "AgentAttentionMIL",
     "Aggregator",
     "AttentionMIL",
     "CompactTransformerMIL",
