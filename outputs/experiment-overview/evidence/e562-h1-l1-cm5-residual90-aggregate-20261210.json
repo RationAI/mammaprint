@@ -1,0 +1,67 @@
+{
+    "artifact_prefix": "cancer_mask_5_h_optimus_1_qc_residual90",
+    "empty_bag_handling": "A slide with no kept tile is published as an empty bag only when the Virchow2 residual90 card also holds an empty bag; a slide with no card bag and no kept tile is not published. Both counts are reported.",
+    "experiment": "E562",
+    "inventory_sha256": {
+        "card": "93450912ef4d93cc72c065018c12b10007d5de06a56822ec4532218868df84bb",
+        "h1": "9e4a403936debbb7905b1ef42b44787beacef919ef3e7395f07146c53e79a95e",
+        "parent": "30dc2bfa9d1136ef159e41751e0f8987e74eed6ef42c5dd633bca945e6a7de51"
+    },
+    "kept_fraction": 0.9939623163400148,
+    "per_slide_kept_equals_virchow2_card": true,
+    "per_split": {
+        "test": {
+            "card_tiles": 890725,
+            "empty_bags_published": 0,
+            "kept_tiles": 890725,
+            "parent_tiles": 897840,
+            "published_bytes": 5667759617,
+            "slides_published": 308,
+            "slides_scored": 308,
+            "tiles_at_cutoff": 0,
+            "zero_kept_slides_without_card_bag": 0
+        },
+        "train": {
+            "card_tiles": 4132220,
+            "empty_bags_published": 0,
+            "kept_tiles": 4132220,
+            "parent_tiles": 4156719,
+            "published_bytes": 26293176348,
+            "slides_published": 1428,
+            "slides_scored": 1428,
+            "tiles_at_cutoff": 0,
+            "zero_kept_slides_without_card_bag": 0
+        },
+        "val": {
+            "card_tiles": 870352,
+            "empty_bags_published": 0,
+            "kept_tiles": 870352,
+            "parent_tiles": 874536,
+            "published_bytes": 5539564714,
+            "slides_published": 304,
+            "slides_scored": 304,
+            "tiles_at_cutoff": 0,
+            "zero_kept_slides_without_card_bag": 0
+        }
+    },
+    "residual_score_dtypes": [
+        "double"
+    ],
+    "rule": "residual_overlap > 0.9",
+    "run_id": "bd07838770304918a3571ed7151b8dc5",
+    "seconds": 890.2708640979836,
+    "test_split": "filtered by coordinate for card parity only; never pooled or scored",
+    "totals": {
+        "card_tiles": 5893297,
+        "empty_bags_published": 0,
+        "kept_tiles": 5893297,
+        "parent_tiles": 5929095,
+        "published_bytes": 37500500679,
+        "slides_published": 2040,
+        "slides_scored": 2040,
+        "tiles_at_cutoff": 0,
+        "zero_kept_slides_without_card_bag": 0
+    },
+    "vector_dtype": "float32",
+    "vector_width": 1536
+}

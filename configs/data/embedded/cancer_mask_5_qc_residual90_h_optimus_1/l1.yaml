@@ -10,7 +10,9 @@
 # Cap: the 3,000-tile per-slide cap and seed 42 of the source selection; no tiles are added back.
 # Encoder revision: 73eae5560d9850d978f7289a1585a91a90dd7cf1 (vectors copied unchanged, 1536 features).
 # Splits: the existing slide splits. The test split is materialized for card parity only.
-# Produced by E562; the <run_id> placeholders stay until its split artifacts are verified.
+# Produced by E562 (MLflow run bd07838770304918a3571ed7151b8dc5, 2026-12-10): 5,893,297 of 5,929,095
+#   tiles kept (99.40%) over 2,040 slides (1,428 train, 304 val, 308 test), no empty bags, every slide's
+#   kept count equal to the Virchow2 residual90 card. The worker verified every published split artifact.
 defaults:
   - /data/levels/l1@_here_
   - _self_
@@ -18,7 +20,7 @@ defaults:
 name: l1_cancer_mask_5_h_optimus_1_qc_residual90_embed
 stride: 224
 uris:
-  all: "mlflow-artifacts:/3/<run_id>/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings"
-  train: "mlflow-artifacts:/3/<run_id>/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_train"
-  val: "mlflow-artifacts:/3/<run_id>/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_val"
-  test: "mlflow-artifacts:/3/<run_id>/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_test"
+  all: "mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings"
+  train: "mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_train"
+  val: "mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_val"
+  test: "mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_test"
