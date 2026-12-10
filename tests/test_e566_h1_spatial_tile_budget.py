@@ -2,11 +2,14 @@ import base64
 import gzip
 import hashlib
 import json
+import struct
 
 import numpy as np
 import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 
+from preprocessing.slide_statistics import file_digest
 from scripts.ml import run_e566_h1_spatial_tile_budget as e566
 from scripts.ml.render_e566_h1_spatial_tile_budget_job import ENTRY, JOB, PREFIX, render
 from scripts.ml.render_magnification_mask_screen_jobs import CONFIG_NAME, PAYLOAD_ENV
@@ -109,3 +112,84 @@ def test_render_carries_only_verified_development_inputs():
     assert all("<run_id>" not in uri for uri in config["archive"]["uris"].values())
     assert config["coordinates"]["train"]["tiles"] == 4_132_220
     assert config["coordinates"]["val"]["tiles"] == 870_352
+
+
+def test_synthetic_parquet_to_grouped_and_validation_report(tmp_path, monkeypatch):
+    sizes = {"train": 10, "val": 2}
+    for split in sizes:
+        (tmp_path / split).mkdir()
+    monkeypatch.setattr(e566, "SPLIT_COUNTS", sizes)
+    monkeypatch.setattr(e566, "CAP", 3)
+    monkeypatch.setattr(e566, "WIDTH", 2)
+    monkeypatch.setattr(e566, "DRAWS", 20)
+    # The production renderer only accepts published inputs. This test substitutes
+    # two local Parquet directories after that URI gate.
+    monkeypatch.setattr(e566, "refuse_unpublished", lambda _: None)
+
+    roster_rows = ["slide_id,split,record_num,fold"]
+    mapping_rows = ["path,split,record_num,mammaprint_index"]
+    target = np.tile([-0.5, 0.5], 6)
+    features, records, folds = [], [], []
+    for i, index in enumerate(target):
+        slide = f"synthetic{i:02d}"
+        split = "train" if i < 10 else "val"
+        fold = i // 2 + 1 if split == "train" else 0
+        record = {0: "2026/001-1", 10: "2026/1-2"}.get(i, f"external{i}")
+        roster_rows.append(f"{slide},{split},{record},{fold}")
+        mapping_rows.append(f"{slide}.mrxs,{split},{record},{index}")
+        records.append(record)
+        folds.append(fold)
+        vectors = np.array([[i, 1], [i + 1, 2], [i + 2, 1], [i + 3, 10]], np.float32)
+        features.append(vectors.mean(axis=0))
+        pq.write_table(
+            pa.table(
+                {
+                    "x": [0, 224, 448, 1792],
+                    "y": [0, 0, 0, 0],
+                    "embedding": pa.array(
+                        vectors.tolist(), type=pa.list_(pa.float32())
+                    ),
+                }
+            ),
+            tmp_path / split / f"{slide}.parquet",
+        )
+    pins = {}
+    for name, rows in (
+        ("reference_roster", roster_rows),
+        ("data_mapping", mapping_rows),
+    ):
+        file = tmp_path / f"{name}.csv"
+        file.write_text("\n".join(rows) + "\n")
+        pins[name] = {"path": str(file), "sha256": file_digest(file)}
+    monkeypatch.setattr(e566, "ROSTER_SHA256", pins["reference_roster"]["sha256"])
+    uris = {split: str(tmp_path / split) for split in sizes}
+    roster = e566.load_reference_roster(pins)
+    _, inventory = e566.open_archives({"uris": uris}, roster)
+    families = np.array([e566.canonical_family(record) for record in records])
+    train, val = np.arange(10), np.arange(10, 12)
+    reference = e566.score_cohorts(
+        np.array(features), target, families, np.array(folds), train, val
+    )
+    coordinate_bytes = struct.pack("<9q", 4, 0, 0, 224, 0, 448, 0, 1792, 0)
+    config = pins | {
+        "archive": {"uris": uris, "inventory": inventory},
+        "coordinates": {
+            split: {
+                "tiles": slides * 4,
+                "sha256": hashlib.sha256(coordinate_bytes * slides).hexdigest(),
+            }
+            for split, slides in sizes.items()
+        },
+        "baseline": {
+            name: e566.arm_metrics(target[rows], reference[name])
+            for name, rows in zip(e566.COHORTS, (train, val), strict=True)
+        },
+    }
+    aggregate = e566.run(config, tmp_path)
+    assert aggregate["validation_fit_slides"] == 9
+    assert aggregate["test_inputs"] == []
+    assert aggregate["coverage"]["train"]["tiles_per_capped_arm"] == 30
+    assert aggregate["coverage"]["val"]["tiles_per_capped_arm"] == 6
+    assert aggregate["cohorts"][e566.COHORTS[0]]["slides"] == 10
+    assert aggregate["cohorts"][e566.COHORTS[1]]["slides"] == 2
+    json.dumps(aggregate, allow_nan=False)
