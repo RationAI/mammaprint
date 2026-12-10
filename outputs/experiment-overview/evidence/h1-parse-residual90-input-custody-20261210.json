@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "scope": {
+    "splits": [
+      "train",
+      "val"
+    ],
+    "validation_role": "Reused archived validation",
+    "historical_test_tile_or_label_payloads_read": false,
+    "access": "Read-only MLflow and xOpat HTTP GETs. Artifact listings and selection metadata were restricted to the frozen development roster before opening per-slide data."
+  },
+  "frozen_roster": {
+    "kubas_pvc": "projects-rw",
+    "kubas_subpath": "mammaprint/magnification-mask-screen/20261204/report/roster.csv",
+    "sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+    "bytes": 54910,
+    "slides": {
+      "train": 1428,
+      "val": 304
+    }
+  },
+  "mapping": {
+    "kubas_pvc": "projects-rw",
+    "kubas_subpath": "mammaprint/data_mapping.csv",
+    "sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+    "sha256_provenance": "H1 split publication, shared frozen selection and Residual90 publication metadata"
+  },
+  "selection": {
+    "source_run_id": "6d2c5bc4b2de4f2b9ef5987a163f2518",
+    "artifact": "selection/manifest.json",
+    "byte_identical_in_runs": [
+      "6d2c5bc4b2de4f2b9ef5987a163f2518",
+      "82ac4250c48a47dd936bafc836f30bb4",
+      "27fade765606433e962ec55cf8bff80d"
+    ],
+    "sha256": "5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b",
+    "digest": "aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d",
+    "cap": 3000,
+    "seed": 42,
+    "level": 1,
+    "coordinate_units": "Pyramid-level pixels",
+    "grid_origin_xy": [
+      0,
+      0
+    ],
+    "candidate_stride_xy": [
+      112,
+      112
+    ],
+    "selected_stride_xy": [
+      224,
+      224
+    ],
+    "tile_extent_xy": [
+      224,
+      224
+    ],
+    "sampling": "Rank candidates by keyed BLAKE2b on the stride-224 grid, take up to 3,000, and then sort by y and x. The original source includes its padded edge tiles.",
+    "base_cancer_gate": {
+      "column": "cancer_overlap",
+      "operator": ">",
+      "threshold": 0.5
+    },
+    "retained_score_columns_have_missing_entries": false
+  },
+  "h1": {
+    "source_run_id": "82ac4250c48a47dd936bafc836f30bb4",
+    "source_inventory_uri": "mlflow-artifacts:/3/82ac4250c48a47dd936bafc836f30bb4/artifacts/metadata/l1_inventory.json",
+    "source_inventory_sha256": "f9c328c178e7cf95d0f94ab53761fc2b0e0a273f04ff3ca889596a7585c250b0",
+    "split_run_id": "859fac2062e84837b3c2cbe66d4c165a",
+    "split_receipt_artifact": "metadata/optimus_split_data_card.json",
+    "split_receipt_sha256": "2376cdfa2af25de921124435b309c541621208212ef8eaa3a185f57eaa1b7987",
+    "encoder_revision": "73eae5560d9850d978f7289a1585a91a90dd7cf1",
+    "embedding_width": 1536,
+    "embedding_dtype": "float32",
+    "residual_score_dtype": "float64",
+    "split_inventory": {
+      "train": {
+        "slides": 1428,
+        "tiles": 4156719,
+        "bytes": 26515863281,
+        "max_bytes": 19136125,
+        "sha256": "b3ae5a0c018a553d476ee37264ff95e05374c5d700ee24f3ded88eb5adf16e7f"
+      },
+      "val": {
+        "slides": 304,
+        "tiles": 874536,
+        "bytes": 5580434996,
+        "max_bytes": 19132324,
+        "sha256": "d64761802e12224978028f6a4e9677e2a09656f5bbf42f425e51d388fb907e6a"
+      }
+    },
+    "source_inventory_receipt_fields": [
+      "selection_digest",
+      "sha256",
+      "size",
+      "split",
+      "tiles"
+    ]
+  },
+  "parse": {
+    "run_id": "27fade765606433e962ec55cf8bff80d",
+    "expression_uri": "mlflow-artifacts:/3/27fade765606433e962ec55cf8bff80d/artifacts/expression",
+    "receipts_uri": "mlflow-artifacts:/3/27fade765606433e962ec55cf8bff80d/artifacts/complete",
+    "splits_artifact_sha256": "2bf2b480ac15e1d13a2bb5fd464429980a8e4b3c3be129fc87c04a3066b57af6",
+    "run_metadata_sha256": "5405cc3231149f3701159a4254f51fcf3b07a828a79dbcd138f38d2c62f73f19",
+    "gene_subset_sha256": "3bfd48a371d835028e21d7017fdbf33d41c0e8511ce57f1b7def031a5058a277",
+    "schema": {
+      "slide_id": "string",
+      "x": "int64",
+      "y": "int64",
+      "gene_columns": 66,
+      "gene_dtype": "float16"
+    },
+    "split_inventory": {
+      "train": {
+        "slides": 1428,
+        "tiles": 4156719,
+        "bytes": 586862399,
+        "max_bytes": 495218,
+        "sha256": "4cc5b46b69ca595425868bd96e91b6ad61d2fc53b16245c3c508d8f150b29fa3",
+        "receipt_inventory_sha256": "1150aed05bca7c7743006816238acdcaaa570163b0b43468a930cb68b022853a"
+      },
+      "val": {
+        "slides": 304,
+        "tiles": 874536,
+        "bytes": 123605880,
+        "max_bytes": 486263,
+        "sha256": "2d0fb4455701abb2cb3e0bdb685007103f683381ce9c16910d43ac21e500b788",
+        "receipt_inventory_sha256": "526bd4101410b3f1658c64e6131f7a4fcf0c8f13ec4685d342640f535c9e7822"
+      }
+    },
+    "development_split_roster_and_tile_counts_match_h1_inventory": true
+  },
+  "residual90_reference": {
+    "run_id": "00d04333a34c4fcca0d66f1ecce52316",
+    "workflow": "l1-publish-qc-residual90",
+    "publication_config_sha256": "c907687997d0c63cb5f85ef7a38955f9eee20681365467642b8358fb66096d31",
+    "dataset_cards_sha256": "60d4f3cae1d3a3cfd052190d6c6aeafdaa5a797e04d6dcfe259cf8389eba1a0d",
+    "source_run_id": "6d2c5bc4b2de4f2b9ef5987a163f2518",
+    "selection_digest": "aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d",
+    "gate": {
+      "column": "residual_overlap",
+      "operator": ">",
+      "threshold": 0.9
+    },
+    "split_inventory": {
+      "train": {
+        "slides": 1428,
+        "empty_slides": 0,
+        "tiles": 4132220,
+        "bytes": 43296210098,
+        "max_bytes": 31422446,
+        "sha256": "117fcc2149161bce1f48f96c1d6c92923598818e3affbe74f31b8efc8382ea55"
+      },
+      "val": {
+        "slides": 304,
+        "empty_slides": 0,
+        "tiles": 870352,
+        "bytes": 9121003007,
+        "max_bytes": 31424259,
+        "sha256": "5521246964fdda43ff31cecf605b7aee72aa9fbebf5d9406265b6cba6baf80cb"
+      }
+    }
+  },
+  "verification": {
+    "run_status": "All five pinned MLflow runs reported FINISHED",
+    "listing_digest_definition": "SHA-256 of compact JSON with sorted keys mapping each allowed stem to its artifact file name and reported byte length.",
+    "h1_and_residual90_split_listing_membership_exact": true,
+    "parse_artifacts_and_receipts_cover_entire_development_roster": true,
+    "sample": {
+      "selection": "Three bags in each split, at positions 0, 10 and the midpoint after sorting H1 files by byte size. Sample slide identifiers omitted.",
+      "train": {
+        "slides": 3,
+        "parent_tiles": 4404,
+        "residual90_tiles": 4297
+      },
+      "val": {
+        "slides": 3,
+        "parent_tiles": 4517,
+        "residual90_tiles": 4507
+      },
+      "h1_parquet_sha256_and_bytes_match_source_inventory": true,
+      "parse_parquet_sha256_bytes_genes_and_selection_match_receipts": true,
+      "h1_and_parse_coordinates_match_in_order": true,
+      "h1_residual90_gate_matches_published_reference_coordinates_in_order": true,
+      "parse_gene_values_finite": true,
+      "h1_cancer_overlap_above_half_and_residual_overlap_nonnull": true
+    },
+    "limit": "Per-tile verification covered six development bags. The published split counts are the cohort-wide reference for the pooling job.",
+    "external_range_observation": "GET with Range bytes=0-3 returned HTTP 200 without Content-Range and sent the full Residual90 reference object in each sampled bag.",
+    "worker_helper_check": {
+      "status": "passed",
+      "split": "train",
+      "slides": 1,
+      "h1_pooled_width": 1536,
+      "parse_pooled_width": 132,
+      "helpers": [
+        "gene_subset",
+        "read_h1",
+        "read_parse",
+        "pool_matched"
+      ],
+      "clean_coordinates_match_published_reference": true,
+      "finite_pooled_features_match_independent_numpy_calculation": true,
+      "model_scoring": false,
+      "staging": "Previously verified training artifacts downloaded into private local temporary files."
+    },
+    "safe_artifact_stems_and_h1_receipt_sizes": {
+      "train": {
+        "slides": 1428,
+        "valid_safe_stems": 1428,
+        "source_receipt_and_split_listing_size_matches": 1428
+      },
+      "val": {
+        "slides": 304,
+        "valid_safe_stems": 304,
+        "source_receipt_and_split_listing_size_matches": 304
+      }
+    }
+  },
+  "prior_evidence": {
+    "experiments": [
+      "OPTIMUS-L1-EMBEDDING-PRODUCTION",
+      "OPTIMUS-L1-SPLIT-PUBLICATION",
+      "E90",
+      "E552",
+      "E561"
+    ],
+    "e90_matched_parent_pool_manifest_sha256": "69eb995e91a028ed125b11e2e3b73c094da67d1fa73b0b41b2ca0d2ebeffbc0d",
+    "e90_matched_parent_coordinate_set_sha256": "3ef9a8a3fd779d9fdb32fd654ec82e3cdbef68403e951c4d44f35971edc9c60f"
+  },
+  "prepared_job": {
+    "name": "mammaprint-h1-parse-residual90-20261210",
+    "context": "kubas-cluster",
+    "namespace": "rationai-jobs-ns",
+    "manifest_sha256": "d173af2a91ed09e45f31174baadcbc4ef361710ad71c6b9bf343b8c65c669149",
+    "source_payload_sha256": "8fd0a55c393471d27e9c1883cb11b32c057815857a92852bf64606c92b64982d",
+    "input_config_sha256": "9df3ff48337a081ded36d9f458683f9f6c9fd7f7de44d34e77381081a11eaba0",
+    "offline_kubas_openapi_validation": true,
+    "verified_payload_members_match_local_source": 25,
+    "resource_requests_and_limits": {
+      "requests": {
+        "cpu": "4",
+        "memory": "8Gi"
+      },
+      "limits": {
+        "cpu": "4",
+        "memory": "8Gi"
+      }
+    }
+  }
+}
