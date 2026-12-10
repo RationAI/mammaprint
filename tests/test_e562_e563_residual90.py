@@ -467,14 +467,19 @@ def test_e562_manifest_follows_the_cluster_rules():
     assert "--require" not in command
 
 
-def test_e563_manifest_follows_the_cluster_rules_and_marks_draft_status():
-    job = render563.render()
+def test_e563_manifest_follows_the_cluster_rules_and_marks_draft_status(tmp_path):
+    virchow_card = render563.CARDS["virchow2_residual90"][0]
+    path = tmp_path / virchow_card
+    path.parent.mkdir(parents=True)
+    path.write_bytes((render563.ROOT / virchow_card).read_bytes())
+
+    job = render563.render(root=tmp_path)
     assert_manifest_rules(job)
     annotations = job["metadata"]["annotations"]
     assert annotations["mammaprint.rationai.org/input-cards-published"] == "false"
     assert annotations["mammaprint.rationai.org/card-sha256-virchow2-residual90"] != "pending"
     with pytest.raises(ValueError, match="not published"):
-        render563.render(require_published=True)
+        render563.render(require_published=True, root=tmp_path)
 
 
 def test_e563_renders_published_uris_from_a_card(tmp_path, monkeypatch):
