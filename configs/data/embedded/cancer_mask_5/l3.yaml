@@ -1,4 +1,5 @@
 # @package dataset.levels.3
+# SUPERSEDED as baseline by the residual90 card (E561, 2026-12-10); kept to reproduce earlier results.
 # Level-3 embeddings selected with a cancer-probability threshold of 0.5.
 # `uris.all` is the complete whole-dataset Virchow2 artifact. Replace the
 # split placeholders after running scripts/preprocessing/split_dataset.py.

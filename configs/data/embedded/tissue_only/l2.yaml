@@ -1,4 +1,5 @@
 # @package dataset.levels.2
+# SUPERSEDED as baseline by the residual90 card (E561, 2026-12-10); kept to reproduce earlier results.
 # Level-2 EMBEDDINGS card (tissue masks) — precomputed Virchow2 features.
 # Physical facts come from /data/levels/l2; only name + URIs live here.
 # `uris.all` is the whole (un-split) embeddings artifact written by the

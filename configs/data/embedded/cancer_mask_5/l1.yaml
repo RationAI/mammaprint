@@ -1,4 +1,5 @@
 # @package dataset.levels.1
+# SUPERSEDED as baseline by the residual90 card (E561, 2026-12-10); kept to reproduce earlier results.
 # Virchow2 embeddings of the cancer > 0.5 sample on the non-overlapping L1 grid.
 # Selection used a cap of 3,000 tiles per slide and seed 42.
 defaults:

@@ -1,4 +1,5 @@
 # @package dataset.levels.1
+# BASELINE since E561 (2026-12-10): default selection for new work; ink tiles leak labels.
 # CM5 Virchow2 embeddings restricted to tiles with residual clean area > 0.90.
 # Uses the existing slide splits and keeps the original embedding vectors.
 defaults:
