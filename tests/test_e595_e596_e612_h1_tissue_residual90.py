@@ -519,13 +519,15 @@ def payload(job):
     return env[PAYLOAD_ENV], files, json.loads(files[CONFIG_NAME])
 
 
-def test_offline_draft_is_reproducible_and_follows_the_cluster_rules():
-    job = renderer.render()
+def test_published_render_is_reproducible_and_follows_the_cluster_rules(tmp_path):
+    # The E595 dataset run is verified and its card holds the real run ID, so the
+    # committed manifest is the published render.
+    job = renderer.render(require_published=True)
     assert MANIFEST.read_text() == json.dumps(job, indent=2) + "\n"
     assert job["metadata"]["name"] == renderer.JOB and len(renderer.JOB) <= 63
     assert job["metadata"]["namespace"] == "rationai-jobs-ns"
     annotations = job["metadata"]["annotations"]
-    assert annotations["mammaprint.rationai.org/input-cards-published"] == "false"
+    assert annotations["mammaprint.rationai.org/input-cards-published"] == "true"
     assert annotations["mammaprint.rationai.org/e612-band-card"] == "pending"
     keys = {key for key, _ in walk(job)}
     assert not keys & {"activeDeadlineSeconds", "ephemeral-storage", "sizeLimit"}
@@ -548,11 +550,16 @@ def test_offline_draft_is_reproducible_and_follows_the_cluster_rules():
     recorded = json.loads((ROOT / renderer.WITNESS).read_bytes())
     assert config["e563"]["manifest_sha256"] == recorded["manifest_sha256"]
     assert config["witnesses"]["grouped_oof_1428"]["auroc"] == 0.8579017264276227
-    # The draft carries the card's placeholders, which the worker refuses.
-    with pytest.raises(ValueError, match="unpublished"):
-        core.refuse_unpublished({"tissue_residual90": config["tissue"]})
+    core.refuse_unpublished({"tissue_residual90": config["tissue"]})
+    assert "<run_id>" not in json.dumps(config["tissue"])
+    # A card that still holds placeholders is refused by the final render.
+    (tmp_path / renderer.TISSUE_CARD).parent.mkdir(parents=True)
+    card = (ROOT / renderer.TISSUE_CARD).read_text()
+    run_id = "5a1f9b8faef04858a054a634dce3faf0"
+    assert card.count(run_id) == 5
+    (tmp_path / renderer.TISSUE_CARD).write_text(card.replace(run_id, "<run_id>"))
     with pytest.raises(ValueError, match="placeholders"):
-        renderer.render(require_published=True)
+        renderer.render(require_published=True, root=tmp_path)
 
 
 def test_published_cards_enable_the_final_render_and_e612(tmp_path):

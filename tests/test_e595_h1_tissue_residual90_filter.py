@@ -318,9 +318,13 @@ def test_offline_manifest_is_reproducible_and_follows_the_cluster_rules():
     assert len(env[PAYLOAD_ENV]) <= renderer.PAYLOAD_LIMIT
 
 
-def test_output_card_holds_placeholders_until_the_run_is_verified():
+def test_output_card_holds_the_verified_publication_run():
+    # The 2026-12-11 dataset run was verified against its aggregate and artifact
+    # listing, so the card now names that run instead of <run_id>.
     card = yaml.safe_load((ROOT / renderer.OUTPUT_CARD).read_text())
     assert set(card["uris"]) == {"all", "train", "val", "test"}
     for uri in card["uris"].values():
-        assert uri.startswith("mlflow-artifacts:/3/<run_id>/artifacts/")
+        assert uri.startswith(
+            "mlflow-artifacts:/3/5a1f9b8faef04858a054a634dce3faf0/artifacts/"
+        )
         assert renderer.PUBLICATION_PREFIX in uri

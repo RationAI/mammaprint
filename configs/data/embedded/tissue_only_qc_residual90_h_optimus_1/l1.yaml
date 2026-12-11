@@ -20,8 +20,12 @@
 # Producer: E595 dataset Job mammaprint-e595-h1-l1-tissue-residual90-filter-20261211
 #   (worker scripts/preprocessing/filter_e595_h1_l1_tissue_residual90.py, renderer
 #   scripts/preprocessing/render_e595_h1_tissue_residual90_filter_job.py). Also used by E596 and E612.
-# Status: PENDING. The producer Job was submitted to Kubas rationai-jobs-ns at 15:03 UTC on
-#   2026-12-11. <run_id> stays until the publication run and its inventories are verified.
+# Status: PUBLISHED. MLflow run 5a1f9b8faef04858a054a634dce3faf0 (experiment 3, FINISHED), produced on
+#   2026-12-11 by the Kubas Job above in 705 s. Verified against the run's aggregate and artifact listing:
+#   2,042 slides published (1,429 train, 305 val, 308 test), 6,047,856 parent tiles, 5,930,011 kept
+#   (98.05%; train 4,156,302, val 880,065, test 893,644), no empty bags, no tile exactly at the cutoff,
+#   float32 vectors of width 1,536. Kept tiles per slide: train min 442, median 2,969; val min 472.
+#   Output inventory SHA-256: 24e3b6dbd7c4ce71229647f286efc62ac1208b97752d30254e25dd636e6ca5cb.
 defaults:
   - /data/levels/l1@_here_
   - _self_
@@ -29,7 +33,7 @@ defaults:
 name: l1_tissue_only_h_optimus_1_qc_residual90_embed
 stride: 224
 uris:
-  all: "mlflow-artifacts:/3/<run_id>/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings"
-  train: "mlflow-artifacts:/3/<run_id>/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_train"
-  val: "mlflow-artifacts:/3/<run_id>/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_val"
-  test: "mlflow-artifacts:/3/<run_id>/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_test"
+  all: "mlflow-artifacts:/3/5a1f9b8faef04858a054a634dce3faf0/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings"
+  train: "mlflow-artifacts:/3/5a1f9b8faef04858a054a634dce3faf0/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_train"
+  val: "mlflow-artifacts:/3/5a1f9b8faef04858a054a634dce3faf0/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_val"
+  test: "mlflow-artifacts:/3/5a1f9b8faef04858a054a634dce3faf0/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_test"
