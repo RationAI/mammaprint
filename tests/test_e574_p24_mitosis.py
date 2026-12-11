@@ -188,6 +188,9 @@ class FakeClient:
         target.mkdir(parents=True, exist_ok=True)
         shutil.copy(path, target / Path(path).name)
 
+    def get_run(self, run_id):
+        return SimpleNamespace(info=self.runs[run_id])
+
     def set_terminated(self, run_id, status):
         self.runs[run_id].status = status
 
@@ -472,7 +475,19 @@ def test_e574_stage1_resume_review_html_and_stage2_chained(chained_e574_study):
     scratch = st.root / "scratch"
     scratch.mkdir()
 
-    # 1. Simulate a crash mid-shard 0, then resume in the same MLflow run!
+    # 0. Simulate a crash on slide #1 (0 slides done, e.g. wrong heatmap URI): retry opens a fresh run
+    def fail_immediately(path):
+        raise OSError("simulated first-slide staging failure")
+
+    with pytest.raises(OSError, match="simulated first-slide"):
+        s1.run(
+            st.s1_config, 0, 2, st.root / "state" / "s0", scratch, 1,
+            client=client, opener=fail_immediately, mask_opener=st.mask_opener,
+        )
+    (dead_rid,) = client.runs
+    assert client.runs[dead_rid].status == "FAILED"
+
+    # 1. Simulate a crash mid-shard 0 (after >=1 slide succeeds), then resume in the same MLflow run!
     calls = {"n": 0}
 
     def flaky_opener(path):
@@ -486,8 +501,10 @@ def test_e574_stage1_resume_review_html_and_stage2_chained(chained_e574_study):
             st.s1_config, 0, 2, st.root / "state" / "s0", scratch, 1,
             client=client, opener=flaky_opener, mask_opener=st.mask_opener,
         )
-    (rid0,) = client.runs
+    assert len(client.runs) == 2
+    rid0 = [r for r in client.runs if r != dead_rid][0]
     assert client.runs[rid0].status == "FAILED"
+    assert client.runs[dead_rid].status == "FAILED"
 
     agg0 = s1.run(
         st.s1_config, 0, 2, st.root / "state" / "s0", scratch, 1,
@@ -533,7 +550,10 @@ def test_e574_stage1_resume_review_html_and_stage2_chained(chained_e574_study):
     assert score_res["precision_gate_passes"] is True
 
     # 3. Chain Stage 2 onto the 2 completed Stage-1 shards
-    shards_map = {str(i): str(st.root / "mlflow" / rid) for i, rid in enumerate(client.runs)}
+    shards_map = {
+        "0": str(st.root / "mlflow" / agg0["run_id"]),
+        "1": str(st.root / "mlflow" / agg1["run_id"]),
+    }
     s2_config = {
         "reference_roster": st.roster_pin,
         "data_mapping": st.mapping_pin,
@@ -653,3 +673,21 @@ def test_e574_stage2_draft_manifest_refuses_require_published_while_placeholders
     _assert_clean_k8s_job(draft)
     assert (ROOT / CARD).is_file()
     assert json.loads((ROOT / STAGE2_MANIFEST).read_text()) == draft
+
+
+def test_e574_heatmap_uri_matches_default_yaml_experiment_2():
+    """Regression test: CM5 cancer heatmaps live in MLflow experiment 2, not 3."""
+    import yaml
+
+    default_cfg = yaml.safe_load((ROOT / "configs/data/default.yaml").read_text())
+    expected = default_cfg["dataset"]["mlflow_uris"]["cancer_masks"]
+    assert expected == "mlflow-artifacts:/2/70b1c915966d43e3b5be46668075bd93/artifacts/heatmaps"
+    assert s1.HEATMAP_URI == expected
+
+    rendered = render_stage1()
+    for job in rendered["items"]:
+        env = {e["name"]: e["value"] for e in job["spec"]["template"]["spec"]["containers"][0]["env"]}
+        cfg = json.loads(json.loads(gzip.decompress(base64.b64decode(env[PAYLOAD_ENV])))[CONFIG_NAME])
+        assert cfg["heatmap_uri"] == expected
+        assert job["metadata"]["name"].endswith("-20261211-r2")
+

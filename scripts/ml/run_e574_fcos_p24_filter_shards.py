@@ -35,10 +35,11 @@ from __future__ import annotations
 import argparse
 import fcntl
 import hashlib
+import importlib
 import json
 import math
 import os
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import contextmanager
 from multiprocessing import get_context
 from pathlib import Path, PurePosixPath
@@ -69,8 +70,9 @@ SELECTION_RUN = "6d2c5bc4b2de4f2b9ef5987a163f2518"
 SELECTION_URI = f"mlflow-artifacts:/{EXPERIMENT_ID}/{SELECTION_RUN}/artifacts/selection"
 SELECTION_DIGEST = "aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d"
 MANIFEST_SHA256 = "5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b"
+HEATMAP_EXPERIMENT_ID = "2"
 HEATMAP_RUN = "70b1c915966d43e3b5be46668075bd93"
-HEATMAP_URI = f"mlflow-artifacts:/{EXPERIMENT_ID}/{HEATMAP_RUN}/artifacts/heatmaps"
+HEATMAP_URI = f"mlflow-artifacts:/{HEATMAP_EXPERIMENT_ID}/{HEATMAP_RUN}/artifacts/heatmaps"
 VAL_FCOS_RUN = "2bac62f47e094d08872806075c6f7074"
 VAL_FCOS_SUMMARY_BYTES = 21848
 VAL_FCOS_SUMMARY_SHA256 = (
@@ -340,7 +342,7 @@ def read_mask_raster(
         raise FileNotFoundError(f"Mask file missing: {mask_path}")
     handle = opener(str(mask_path))
     try:
-        level = 0
+        level = len(handle.level_dimensions) - 1
         for idx, dims in enumerate(handle.level_dimensions):
             if dims[0] * dims[1] <= MAX_MASK_PIXELS:
                 level = idx
@@ -856,6 +858,48 @@ def _stage_copy(base_uri: str, rel_path: str, dest: Path, scratch: Path, expecte
     return dest
 
 
+def stage_and_process_slide(
+    task: dict,
+    *,
+    opener=open_openslide,
+    mask_opener=open_openslide,
+) -> dict:
+    """Stage one slide's MLflow artifacts into a temp dir, process it, and clean up inputs."""
+    stage_spec = task.get("stage_spec")
+    if stage_spec is None:
+        return process_slide(task, opener=opener, mask_opener=mask_opener)
+    sid = task["slide_id"]
+    scratch_root = Path(stage_spec["scratch"])
+    scratch_root.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=f"e574-{sid}-", dir=scratch_root) as stage_str:
+        stage_dir = Path(stage_str)
+        f_local = _stage_copy(
+            stage_spec["fcos_base"],
+            f"slides/{sid}/fields.parquet",
+            stage_dir / "fields.parquet",
+            stage_dir,
+        )
+        d_local = _stage_copy(
+            stage_spec["fcos_base"],
+            f"slides/{sid}/detections.parquet",
+            stage_dir / "detections.parquet",
+            stage_dir,
+        )
+        cm5_local = _stage_copy(
+            stage_spec["heatmap_uri"],
+            stage_spec["tiff_name"],
+            stage_dir / "cm5" / stage_spec["tiff_name"],
+            stage_dir,
+        )
+        local_task = {
+            **task,
+            "fields_path": str(f_local),
+            "detections_path": str(d_local),
+            "cm5_path": str(cm5_local),
+        }
+        return process_slide(local_task, opener=opener, mask_opener=mask_opener)
+
+
 def run(
     config: dict,
     shard: int,
@@ -894,6 +938,13 @@ def run(
 
             client = MlflowClient()
 
+        done: dict[str, dict] = {}
+        if progress_path.is_file():
+            for line in progress_path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    rec = json.loads(line)
+                    done[rec["slide_id"]] = rec
+
         tags = {
             "experiment": EXPERIMENT,
             "workflow": WORKFLOW,
@@ -902,11 +953,28 @@ def run(
             "selection_digest": SELECTION_DIGEST,
             "roster_sha256": ROSTER_SHA256,
         }
+        reuse_run_id: str | None = None
         if run_state_path.is_file():
             saved = json.loads(run_state_path.read_bytes())
             if saved.get("finished"):
                 raise ValueError(f"Shard {shard} is already finished")
-            run_id = saved["run_id"]
+            prior_id = saved["run_id"]
+            if done:
+                # Resume mid-shard inside the same MLflow run that already holds completed slides.
+                reuse_run_id = prior_id
+            else:
+                # Zero slides logged so far: if prior run is already FAILED, open a fresh run.
+                prior_status = None
+                get_run = getattr(client, "get_run", None)
+                if callable(get_run):
+                    try:
+                        prior_status = get_run(prior_id).info.status
+                    except Exception:
+                        prior_status = None
+                if prior_status != "FAILED":
+                    reuse_run_id = prior_id
+        if reuse_run_id is not None:
+            run_id = reuse_run_id
         else:
             created = client.create_run(
                 experiment_id=EXPERIMENT_ID,
@@ -915,13 +983,6 @@ def run(
             )
             run_id = created.info.run_id
             write_json(run_state_path, {"run_id": run_id, "finished": False, "tags": tags})
-
-        done: dict[str, dict] = {}
-        if progress_path.is_file():
-            for line in progress_path.read_text(encoding="utf-8").splitlines():
-                if line.strip():
-                    rec = json.loads(line)
-                    done[rec["slide_id"]] = rec
 
         # Load frozen selection manifest for verified WSI paths
         sel_cfg = config["selection"]
@@ -977,30 +1038,26 @@ def run(
         try:
             with TemporaryDirectory(prefix="e574-work-", dir=scratch) as work_str:
                 work = Path(work_str)
+                stage_root = work / "stage"
+                stage_root.mkdir(parents=True, exist_ok=True)
                 tasks = []
                 for sid in todo:
                     entry = entries_by_id[sid]
                     wsi_path = resolve_wsi_path(entry["path"], source_roots)
                     tiff_name = Path(wsi_path).with_suffix(".tiff").name
                     base, srow = fcos_owners[sid]
-                    f_local = _stage_copy(
-                        base, f"slides/{sid}/fields.parquet", work / "in" / sid / "fields.parquet", scratch
-                    )
-                    d_local = _stage_copy(
-                        base, f"slides/{sid}/detections.parquet", work / "in" / sid / "detections.parquet", scratch
-                    )
-                    cm5_local = _stage_copy(
-                        heatmap_uri, tiff_name, work / "cm5" / tiff_name, scratch
-                    )
                     tasks.append(
                         {
                             "slide_id": sid,
                             "split": roster[sid]["split"],
                             "wsi_path": wsi_path,
                             "source_stat": entry.get("source_stat"),
-                            "fields_path": str(f_local),
-                            "detections_path": str(d_local),
-                            "cm5_path": str(cm5_local),
+                            "stage_spec": {
+                                "fcos_base": base,
+                                "heatmap_uri": heatmap_uri,
+                                "tiff_name": tiff_name,
+                                "scratch": str(stage_root),
+                            },
                             "residual_path": str(
                                 qc_root / f"ResidualArtifactsAndCoverage_coverage_mask_{tiff_name}"
                             ),
@@ -1013,35 +1070,63 @@ def run(
                         }
                     )
 
+                completed_count = len(done)
+                total_assigned = len(assigned)
+
                 def _handle_result(res: dict) -> None:
+                    nonlocal completed_count
                     summary = res["summary"]
                     sid = summary["slide_id"]
-                    client.log_artifact(
-                        run_id, str(work / "out" / "fields" / f"{sid}.parquet"), "fields"
-                    )
-                    client.log_artifact(
-                        run_id, str(work / "out" / "candidates" / f"{sid}.parquet"), "candidates"
-                    )
+                    out_f = work / "out" / "fields" / f"{sid}.parquet"
+                    out_c = work / "out" / "candidates" / f"{sid}.parquet"
+                    client.log_artifact(run_id, str(out_f), "fields")
+                    client.log_artifact(run_id, str(out_c), "candidates")
+                    out_f.unlink(missing_ok=True)
+                    out_c.unlink(missing_ok=True)
                     done[sid] = summary
                     with progress_path.open("a", encoding="utf-8") as stream:
                         stream.write(json.dumps(summary, sort_keys=True) + "\n")
+                        stream.flush()
+                        os.fsync(stream.fileno())
                     if res["review_records"]:
                         review_dir.mkdir(parents=True, exist_ok=True)
                         with review_key_path.open("a", encoding="utf-8") as rstream:
                             for rec in res["review_records"]:
                                 review_all.append(rec)
                                 rstream.write(json.dumps(rec, sort_keys=True) + "\n")
+                            rstream.flush()
+                            os.fsync(rstream.fileno())
+                    completed_count += 1
+                    if completed_count % 10 == 0 or completed_count == total_assigned:
+                        print(
+                            f"E574 shard {shard:02d}/{shards:02d}: "
+                            f"{completed_count}/{total_assigned} slides completed "
+                            f"({perf_counter() - started:.1f}s)",
+                            flush=True,
+                        )
 
                 if workers <= 1 or opener is not open_openslide or mask_opener is not open_openslide:
                     for task in tasks:
                         _handle_result(
-                            process_slide(task, opener=opener, mask_opener=mask_opener)
+                            stage_and_process_slide(
+                                task, opener=opener, mask_opener=mask_opener
+                            )
                         )
                 else:
+                    worker_fn = importlib.import_module(
+                        "scripts.ml.run_e574_fcos_p24_filter_shards"
+                    ).stage_and_process_slide
                     ctx = get_context("spawn")
-                    with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as pool:
-                        for res in pool.map(process_slide, tasks):
-                            _handle_result(res)
+                    pool = ProcessPoolExecutor(max_workers=workers, mp_context=ctx)
+                    try:
+                        futures = [pool.submit(worker_fn, t) for t in tasks]
+                        for fut in as_completed(futures):
+                            _handle_result(fut.result())
+                    except BaseException:
+                        pool.shutdown(wait=False, cancel_futures=True)
+                        raise
+                    else:
+                        pool.shutdown(wait=True)
 
                 # Publish shard summary.parquet and shard_manifest.json
                 ordered_rows = [done[sid] for sid in assigned]

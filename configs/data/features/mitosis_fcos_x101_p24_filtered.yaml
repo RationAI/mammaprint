@@ -9,7 +9,7 @@
 #     (MLflow run 2bac62f47e094d08872806075c6f7074; test run never referenced).
 #   - Source WSIs at OpenSlide level 0 (~0.24 um/px) under /mnt/data/MOU/breast/mammaprint
 #     or /mnt/projects/quality_control/resampled_mammaprint.
-#   - Frozen CM5 cancer heatmaps (MLflow run 70b1c915966d43e3b5be46668075bd93).
+#   - Frozen CM5 cancer heatmaps (MLflow experiment 2, run 70b1c915966d43e3b5be46668075bd93).
 #   - Production residual QC masks (/mnt/projects/mammaprint/qc_masks/ResidualArtifactsAndCoverage_coverage_mask_<tiff>).
 #   - Production epithelium heatmaps (/mnt/projects/mammaprint/epithelium_onnx_masks/<tiff>).
 #
@@ -47,6 +47,7 @@ source:
   selection_manifest_sha256: 5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b
   roster_sha256: 04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54
   heatmap_run_id: 70b1c915966d43e3b5be46668075bd93
+  heatmap_uri: mlflow-artifacts:/2/70b1c915966d43e3b5be46668075bd93/artifacts/heatmaps
   fcos_train_card: configs/data/features/mitosis_fcos_x101.yaml
   fcos_val_run_id: 2bac62f47e094d08872806075c6f7074
   slides: {train: 1428, val: 304}

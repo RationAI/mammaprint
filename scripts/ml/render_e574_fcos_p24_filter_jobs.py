@@ -66,7 +66,7 @@ SLIDE_REQUIREMENTS = (
 
 
 def job_name(shard: int) -> str:
-    return f"mammaprint-e574-p24-filter-s{shard:02d}-20261211"
+    return f"mammaprint-e574-p24-filter-s{shard:02d}-20261211-r2"
 
 
 def render_shard(shard: int, shards: int = SHARDS, root: Path = ROOT) -> dict:
