@@ -1,0 +1,6 @@
+_target_: ml.models.aggregators.AttentionMIL
+feature_dim: ${feature_dim}
+attention_dim: 512
+normalize_features: true
+standardize_logits: true
+logit_scale: 5.0

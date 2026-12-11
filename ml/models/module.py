@@ -61,8 +61,14 @@ class MammaprintModule(pl.LightningModule):
         optimizer: functools.partial[torch.optim.Optimizer] | None = None,
         lr_scheduler: dict[str, Any] | None = None,
         metrics: dict[str, torchmetrics.Metric] | None = None,
+        aggregator_weight_decay: float | None = None,
+        aggregator_lr_scale: float = 1.0,
     ) -> None:
         super().__init__()
+        if aggregator_lr_scale <= 0:
+            raise ValueError("aggregator_lr_scale must be positive.")
+        if aggregator_weight_decay is not None and aggregator_weight_decay < 0:
+            raise ValueError("aggregator_weight_decay must be non-negative.")
         self.encoder = encoder
         self.aggregator = aggregator
         self.head = head
@@ -70,6 +76,8 @@ class MammaprintModule(pl.LightningModule):
         self.loss = loss
         self.optimizer = optimizer
         self.lr_scheduler = lr_scheduler
+        self.aggregator_weight_decay = aggregator_weight_decay
+        self.aggregator_lr_scale = float(aggregator_lr_scale)
 
         base = torchmetrics.MetricCollection(dict(metrics) if metrics else {})
         self.train_metrics = base.clone(prefix="train/")
@@ -155,7 +163,27 @@ class MammaprintModule(pl.LightningModule):
         if self.optimizer is None:
             return None
 
-        optimizer = self.optimizer(self.parameters())
+        if self.aggregator_weight_decay is None and self.aggregator_lr_scale == 1.0:
+            optimizer = self.optimizer(self.parameters())
+        else:
+            agg_ids = {id(p) for p in self.aggregator.parameters()}
+            agg_params = [p for p in self.aggregator.parameters() if p.requires_grad]
+            other_params = [
+                p
+                for p in self.parameters()
+                if p.requires_grad and id(p) not in agg_ids
+            ]
+            groups: list[dict[str, Any]] = []
+            if other_params:
+                groups.append({"params": other_params})
+            if agg_params:
+                agg_group: dict[str, Any] = {"params": agg_params}
+                if self.aggregator_weight_decay is not None:
+                    agg_group["weight_decay"] = self.aggregator_weight_decay
+                groups.append(agg_group)
+            optimizer = self.optimizer(groups)
+            if agg_params and self.aggregator_lr_scale != 1.0:
+                optimizer.param_groups[-1]["lr"] *= self.aggregator_lr_scale
         config: dict[str, Any] = {"optimizer": optimizer}
 
         if self.lr_scheduler:

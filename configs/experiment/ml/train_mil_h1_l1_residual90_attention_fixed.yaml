@@ -1,0 +1,65 @@
+# @package _global_
+defaults:
+  - /ml: module
+  - /ml/encoder@ml.encoder: identity
+  - /ml/aggregator@ml.aggregator: attention_zscored
+  - /ml/head@ml.head: linear
+  - /ml/output_activation@ml.output_activation: identity
+  - /ml/loss@ml.loss: mse
+  - /ml/optimizer@ml.optimizer: adamw
+  - /ml/lr_scheduler@ml.lr_scheduler: cosine
+  - /ml/metrics:
+      - mae
+      - mse
+      - spearman
+      - sign_auroc
+  - /trainer: abmil
+  - /diagnostics: abmil_attention
+  - /data: _template
+  - /data/embedded: cancer_mask_5_qc_residual90_h_optimus_1/l1
+  - _self_
+
+label_mode: index
+feature_dim: 1536
+initialize_index_head: true
+test_after_fit: false
+
+ml:
+  aggregator_weight_decay: 0.0
+  aggregator_lr_scale: 5.0
+  optimizer:
+    lr: 1e-4
+    weight_decay: 1e-3
+  head:
+    dropout: 0.0
+    weight_init_gain: 0.01
+
+datamodule:
+  batch_size: 4
+  eval_batch_size: 1
+  train_seed: ${seed}
+  train:
+    train_tile_cap: 512
+    tile_seed: ${seed}
+    validate_index_split: true
+  val:
+    validate_index_split: true
+  test:
+    validate_index_split: true
+
+metadata:
+  experiment_name: MammaPrint
+  run_name: H1 L1 Residual90 fixed attention MIL (z-scored beta=${ml.aggregator.logit_scale}), seed ${seed}
+  description: Fixed gated-attention MIL with AdamW (zero WD and 5x LR on aggregator), per-slide z-scored logits, temperature scaling, and 512-tile stochastic training bags.
+  hyperparams:
+    seed: ${seed}
+    aggregator: ${ml.aggregator._target_}
+    standardize_logits: ${ml.aggregator.standardize_logits}
+    logit_scale: ${ml.aggregator.logit_scale}
+    aggregator_weight_decay: ${ml.aggregator_weight_decay}
+    aggregator_lr_scale: ${ml.aggregator_lr_scale}
+    train_tile_cap: ${datamodule.train.train_tile_cap}
+    batch_size: ${datamodule.batch_size}
+    lr: ${ml.optimizer.lr}
+    weight_decay: ${ml.optimizer.weight_decay}
+    max_epochs: ${trainer.max_epochs}
