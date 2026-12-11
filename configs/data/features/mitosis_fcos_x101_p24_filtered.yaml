@@ -37,7 +37,7 @@
 # Renderer: scripts/ml/render_e574_fcos_p24_filter_jobs.py
 # Worker: scripts/ml/run_e574_fcos_p24_filter_shards.py
 # Preregistration: outputs/experiment-overview/evidence/e574-p24-mitosis-preregistration.md
-# Status: planned (pending Stage 1 cluster run and verification; <run_id> placeholders remain).
+# Status: partial (1/8 verified: shard 00 -> 17e7b4e9f2e7489999b1f4f29a5e32c2; shards 01..07 pending).
 name: mitosis_fcos_x101_p24_filtered_l0
 level: 0
 splits: [train, val]
@@ -60,7 +60,7 @@ filters:
   epithelium_prob_cutoff: 0.5
 primary_feature: density_p24_full_per_mm2
 shard_runs:
-  "0": "<run_id>"
+  "0": "17e7b4e9f2e7489999b1f4f29a5e32c2"
   "1": "<run_id>"
   "2": "<run_id>"
   "3": "<run_id>"
@@ -69,7 +69,7 @@ shard_runs:
   "6": "<run_id>"
   "7": "<run_id>"
 uris:
-  "0": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "0": "mlflow-artifacts:/3/17e7b4e9f2e7489999b1f4f29a5e32c2/artifacts"
   "1": "mlflow-artifacts:/3/<run_id>/artifacts"
   "2": "mlflow-artifacts:/3/<run_id>/artifacts"
   "3": "mlflow-artifacts:/3/<run_id>/artifacts"
