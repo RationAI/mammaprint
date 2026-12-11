@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import inspect
 import json
 import math
 import os
@@ -40,10 +41,17 @@ from scripts.ml.grokking_fold_utils import (
     read_bag_embeddings,
     total_grad_norm,
 )
+from scripts.ml.prov_gigapath_longnet import (
+    GIGAPATH_CODE_COMMIT,
+    GIGAPATH_COORD_SCALE,
+    GIGAPATH_HF_REVISION,
+    build_prov_gigapath_slide_encoder,
+    rescale_coords_to_gigapath,
+)
 
 
 EXPERIMENT = "E626"
-GIGAPATH_COORD_SCALE = 256.0 / 224.0
+FEAT_LAYER_INDEX = 11
 LAYER_ID_RE = re.compile(r"layers\.(\d+)\.")
 
 
@@ -110,43 +118,35 @@ ARM_CONFIGS: dict[str, E626ArmConfig] = {
 }
 
 
-def rescale_coords_to_gigapath(coords: np.ndarray) -> np.ndarray:
-    """Rescale 224 px L1 grid coordinates to Prov-GigaPath's 256 px grid at 0.5 um/px."""
-    return (coords.astype(np.float32, copy=False) * GIGAPATH_COORD_SCALE).astype(
-        np.float32
-    )
-
-
-def build_prov_gigapath_slide_encoder(
-    *,
-    model_name: str = "gigapath_slide_enc12l768d",
-    in_chans: int = 1536,
-    drop_path_rate: float = 0.0,
-) -> tuple[nn.Module, int]:
-    """Load the official pretrained Prov-GigaPath LongNet slide encoder (layer-11 CLS)."""
+def _supports_all_layer_embed(backbone: nn.Module) -> bool:
     try:
-        from gigapath.slide_encoder import create_model  # type: ignore[import-not-found]
-    except ImportError as exc:
-        raise ImportError(
-            "E626 requires the 'gigapath' and 'torchscale' packages to load "
-            "prov-gigapath/prov-gigapath (gigapath_slide_enc12l768d)."
-        ) from exc
+        sig = inspect.signature(backbone.forward)
+    except (TypeError, ValueError):
+        return False
+    return "all_layer_embed" in sig.parameters
 
-    encoder = create_model(
-        "hf_hub:prov-gigapath/prov-gigapath",
-        model_name,
-        in_chans,
-        drop_path_rate=drop_path_rate,
-        global_pool=False,
+
+def _forward_cls(
+    backbone: nn.Module,
+    x_t: Tensor,
+    c_t: Tensor,
+    *,
+    use_all_layer_embed: bool,
+    layer_idx: int = FEAT_LAYER_INDEX,
+) -> Tensor:
+    """Forward LongNet and extract the official layer-11 CLS readout."""
+    out = (
+        backbone(x_t, c_t, all_layer_embed=True)
+        if use_all_layer_embed
+        else backbone(x_t, c_t)
     )
-    embed_dim = int(getattr(encoder, "embed_dim", 768))
-    return encoder, embed_dim
+    return _extract_cls_readout(out, layer_idx=layer_idx)
 
 
-def _extract_cls_readout(out: Any) -> Tensor:
+def _extract_cls_readout(out: Any, *, layer_idx: int = FEAT_LAYER_INDEX) -> Tensor:
     """Handle slide encoder outputs returning either a Tensor or list of layer CLS tensors."""
     if isinstance(out, (list, tuple)):
-        feat = out[-1]
+        feat = out[layer_idx] if len(out) > layer_idx else out[-1]
     else:
         feat = out
     if feat.ndim == 3:
@@ -252,6 +252,7 @@ def _evaluate_split(
     y_std: float,
     device: torch.device,
     use_amp: bool,
+    use_all_layer_embed: bool,
 ) -> dict[str, Any]:
     backbone.eval()
     head.eval()
@@ -264,7 +265,9 @@ def _evaluate_split(
         x_t = torch.from_numpy(emb).unsqueeze(0).to(device, non_blocking=True)
         c_t = torch.from_numpy(coords).unsqueeze(0).to(device, non_blocking=True)
         with torch.amp.autocast(device_type=device.type, enabled=use_amp):
-            cls_vec = _extract_cls_readout(backbone(x_t, c_t))
+            cls_vec = _forward_cls(
+                backbone, x_t, c_t, use_all_layer_embed=use_all_layer_embed
+            )
             pred_z = head(cls_vec).squeeze()
         preds_raw[i] = float(pred_z.item()) * y_std + y_mean
     return evaluate_regression_metrics(preds_raw, targets_raw)
@@ -279,6 +282,7 @@ def run_arm(
     seed: int = 0,
     device: torch.device | None = None,
     use_amp: bool | None = None,
+    weights_path: Path | None = None,
     trajectory_jsonl: Path | None = None,
     encoder_factory: Callable[[int, float], tuple[nn.Module, int]] | None = None,
 ) -> dict[str, Any]:
@@ -306,8 +310,11 @@ def run_arm(
         backbone, embed_dim = encoder_factory(in_dim, arm.drop_path)
     else:
         backbone, embed_dim = build_prov_gigapath_slide_encoder(
-            in_chans=in_dim, drop_path_rate=arm.drop_path
+            in_chans=in_dim,
+            drop_path_rate=arm.drop_path,
+            weights_path=weights_path,
         )
+    use_all_layer_embed = _supports_all_layer_embed(backbone)
     backbone = backbone.to(device)
     head = LinearHead(
         in_dim=embed_dim,
@@ -403,9 +410,19 @@ def run_arm(
                 with torch.amp.autocast(device_type=device.type, enabled=use_amp):
                     if in_lp:
                         with torch.no_grad():
-                            cls_vec = _extract_cls_readout(backbone(x_t, c_t))
+                            cls_vec = _forward_cls(
+                                backbone,
+                                x_t,
+                                c_t,
+                                use_all_layer_embed=use_all_layer_embed,
+                            )
                     else:
-                        cls_vec = _extract_cls_readout(backbone(x_t, c_t))
+                        cls_vec = _forward_cls(
+                            backbone,
+                            x_t,
+                            c_t,
+                            use_all_layer_embed=use_all_layer_embed,
+                        )
                     pred_z = head(cls_vec).squeeze()
                     loss = (pred_z - target_z).square()
                     if not in_lp and arm.l2_sp_lambda > 0.0:
@@ -440,6 +457,7 @@ def run_arm(
                 y_std=y_std,
                 device=device,
                 use_amp=use_amp,
+                use_all_layer_embed=use_all_layer_embed,
             )
             drift_total, drift_blocks = compute_backbone_drift(backbone, w0_snapshot)
             n_backbone = module_l2_norm(backbone)
@@ -499,6 +517,7 @@ def run_arm(
         y_std=y_std,
         device=device,
         use_amp=use_amp,
+        use_all_layer_embed=use_all_layer_embed,
     )
     epoch5_outer = None
     if epoch5_states is not None:
@@ -512,6 +531,7 @@ def run_arm(
             y_std=y_std,
             device=device,
             use_amp=use_amp,
+            use_all_layer_embed=use_all_layer_embed,
         )
 
     backbone.load_state_dict(best_backbone_state)
@@ -524,6 +544,7 @@ def run_arm(
         y_std=y_std,
         device=device,
         use_amp=use_amp,
+        use_all_layer_embed=use_all_layer_embed,
     )
     best_outer = _evaluate_split(
         backbone,
@@ -533,6 +554,7 @@ def run_arm(
         y_std=y_std,
         device=device,
         use_amp=use_amp,
+        use_all_layer_embed=use_all_layer_embed,
     )
     archived_val = _evaluate_split(
         backbone,
@@ -542,6 +564,7 @@ def run_arm(
         y_std=y_std,
         device=device,
         use_amp=use_amp,
+        use_all_layer_embed=use_all_layer_embed,
     )
     best_drift_total, best_drift_blocks = compute_backbone_drift(backbone, w0_snapshot)
     grok = detect_grokking(
@@ -554,6 +577,9 @@ def run_arm(
     return {
         "experiment": EXPERIMENT,
         "arm": arm.name,
+        "encoder_revision": GIGAPATH_HF_REVISION,
+        "code_commit": GIGAPATH_CODE_COMMIT,
+        "feat_layer_index": FEAT_LAYER_INDEX,
         "outer_fold": partitions.outer_fold,
         "partition_counts": {
             "inner_fit": len(partitions.inner_fit),
@@ -584,6 +610,7 @@ def main() -> None:
     parser.add_argument("--arm", choices=sorted(ARM_CONFIGS), required=True)
     parser.add_argument("--train-dir", type=Path, required=True)
     parser.add_argument("--val-dir", type=Path, required=True)
+    parser.add_argument("--weights-path", type=Path, default=None)
     parser.add_argument("--roster", type=Path, default=ROSTER_PATH)
     parser.add_argument("--data-mapping", type=Path, default=DATA_MAPPING_PATH)
     parser.add_argument("--outer-fold", type=int, default=1)
@@ -610,6 +637,7 @@ def main() -> None:
         epochs=args.epochs,
         grad_accum_slides=args.grad_accum_slides,
         seed=args.seed,
+        weights_path=args.weights_path,
         trajectory_jsonl=args.trajectory_jsonl,
     )
     args.output_json.parent.mkdir(parents=True, exist_ok=True)

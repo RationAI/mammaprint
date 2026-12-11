@@ -495,45 +495,126 @@ class E626ProvGigaPathLPFTTest(unittest.TestCase):
             self.assertTrue(np.isfinite(summary["outer_assess_best_inner_ckpt"]["mse"]))
 
     def test_e626_renderer_refuses_missing_i06_card_and_validates_template(self) -> None:
-        # Must refuse by default when prerequisite I06 dataset card does not exist.
+        from scripts.ml.prov_gigapath_longnet import (
+            GIGAPATH_CODE_COMMIT,
+            GIGAPATH_HF_REVISION,
+        )
+
+        # Must refuse by default while E573 (I06) dataset card holds <run_id> placeholders.
         with self.assertRaises(ValueError):
             render_e626()
 
-        # Placeholder dry-run succeeds, marks submission-blocked, obeys cluster policy & overlay.
+        # Placeholder draft succeeds, marks submission-blocked, uses per-job HF secret & pinned gigapath.
         job = render_e626(allow_placeholder=True)
         _assert_cluster_policy(self, job)
+        ann = job["metadata"]["annotations"]
         self.assertEqual(
-            job["metadata"]["annotations"]["mammaprint.rationai.org/submission-blocked"],
-            "missing-i06-prov-gigapath-uris",
+            ann["mammaprint.rationai.org/submission-blocked"],
+            "unpublished-e573-prov-gigapath-uris",
         )
+        self.assertEqual(ann["mammaprint.rationai.org/input-cards-published"], "false")
+        self.assertEqual(ann["mammaprint.rationai.org/input-card-layout"], "sharded")
+        self.assertEqual(ann["mammaprint.rationai.org/gigapath-code-commit"], GIGAPATH_CODE_COMMIT)
+        self.assertIn(GIGAPATH_HF_REVISION, ann["mammaprint.rationai.org/encoder"])
+
         pod = job["spec"]["template"]["spec"]
         self.assertEqual(pod["nodeSelector"]["nvidia.com/gpu.product"], "NVIDIA-A40")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["nvidia.com/gpu"], "1")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["cpu"], "12")
+        env_by_name = {e["name"]: e for e in pod["containers"][0]["env"]}
+        self.assertEqual(
+            env_by_name["HF_TOKEN"]["valueFrom"]["secretKeyRef"]["name"],
+            f"{job['metadata']['name']}-hf",
+        )
+        script = pod["containers"][0]["command"][2]
+        self.assertIn(GIGAPATH_CODE_COMMIT, script)
+        self.assertNotIn("torchscale==0.3.0", script)
+        self.assertIn("--weights-path", script)
+
         _assert_overlay_applies_cleanly(
             self,
             job,
             E626_BASE,
             expected_paths=(
                 "scripts/ml/grokking_fold_utils.py",
+                "scripts/ml/prov_gigapath_longnet.py",
                 "scripts/ml/run_e626_gigapath_longnet_antigrok_diag.py",
             ),
         )
 
-        # With a valid published I06 card, render_e626() succeeds without allow_placeholder.
+        # Committed draft manifest matches live renderer byte-for-byte.
+        committed = json.loads(
+            (
+                ROOT
+                / "outputs/experiment-overview/evidence/e626-gigapath-longnet-antigrok.job.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(job, committed)
+
+        # With a valid published sharded E573 card OR split card, render_e626() succeeds without allow_placeholder.
         with tempfile.TemporaryDirectory() as tmp:
-            card = Path(tmp) / "l1.yaml"
-            card.write_text(
+            sharded_card = Path(tmp) / "sharded.yaml"
+            sharded_card.write_text(
+                "shard_runs:\n"
+                "  0: 0123456789abcdef0123456789abcdef\n"
+                "  1: 1123456789abcdef0123456789abcdef\n"
+                "  2: 2123456789abcdef0123456789abcdef\n"
+                "  3: 3123456789abcdef0123456789abcdef\n",
+                encoding="utf-8",
+            )
+            pub_sharded = render_e626(card_path=sharded_card, allow_placeholder=False)
+            self.assertNotIn(
+                "mammaprint.rationai.org/submission-blocked",
+                pub_sharded["metadata"]["annotations"],
+            )
+            self.assertEqual(
+                pub_sharded["metadata"]["annotations"][
+                    "mammaprint.rationai.org/input-card-layout"
+                ],
+                "sharded",
+            )
+
+            split_card = Path(tmp) / "split.yaml"
+            split_card.write_text(
                 "uris:\n"
                 "  train: mlflow-artifacts:/3/0123456789abcdef0123456789abcdef/artifacts/train\n"
                 "  val: mlflow-artifacts:/3/0123456789abcdef0123456789abcdef/artifacts/val\n",
                 encoding="utf-8",
             )
-            pub_job = render_e626(card_path=card, allow_placeholder=False)
+            pub_split = render_e626(card_path=split_card, allow_placeholder=False)
             self.assertNotIn(
                 "mammaprint.rationai.org/submission-blocked",
-                pub_job["metadata"]["annotations"],
+                pub_split["metadata"]["annotations"],
             )
+            self.assertEqual(
+                pub_split["metadata"]["annotations"][
+                    "mammaprint.rationai.org/input-card-layout"
+                ],
+                "split",
+            )
+
+    def test_e626_extracts_layer_11_cls_when_all_layer_embed_supported(self) -> None:
+        from scripts.ml.run_e626_gigapath_longnet_antigrok_diag import (
+            _forward_cls,
+            _supports_all_layer_embed,
+        )
+
+        class _MultiLayerLongNet(nn.Module):
+            def forward(
+                self, x: Tensor, coords: Tensor, all_layer_embed: bool = False
+            ) -> list[Tensor]:
+                assert all_layer_embed is True
+                return [torch.full((1, 8), float(i)) for i in range(13)]
+
+        enc = _MultiLayerLongNet()
+        self.assertTrue(_supports_all_layer_embed(enc))
+        out = _forward_cls(
+            enc,
+            torch.zeros(1, 4, 16),
+            torch.zeros(1, 4, 2),
+            use_all_layer_embed=True,
+        )
+        torch.testing.assert_close(out, torch.full((1, 8), 11.0))
 
 
 if __name__ == "__main__":
