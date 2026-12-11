@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = "kubas-cluster"
 NAMESPACE = "rationai-jobs-ns"
-JOB = "mammaprint-e622-h1-omnigrok-probe-mig10-20261211-r2"
+JOB = "mammaprint-e622-h1-omnigrok-probe-mig10-20261211-r3"
 REPOSITORY = "https://github.com/RationAI/mammaprint.git"
 REMOTE_BASE = "857b0cd8d730dfa280e94d88d813b0acb642ff19"
 IMAGE = "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef"

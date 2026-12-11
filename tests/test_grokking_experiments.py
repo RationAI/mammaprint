@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import functools
 import gzip
+import json
 import re
 import subprocess
 import tempfile
@@ -13,6 +14,8 @@ from pathlib import Path
 
 import lightning.pytorch as pl
 import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
 import torch
 from hydra import compose, initialize_config_dir
 from hydra.utils import instantiate
@@ -36,6 +39,7 @@ from scripts.ml.render_e623_h1_attention_antigrok_job import (
 from scripts.ml.run_e622_h1_omnigrok_probe import (
     ArmSpec,
     BatchedParallelMLP,
+    _bag_mean,
     build_grid,
     run_probe,
 )
@@ -276,11 +280,32 @@ class E622OmnigrokProbeTest(unittest.TestCase):
             self.assertTrue(np.isfinite(arm["final_val_mse"]))
             self.assertGreater(len(arm["sampled_curve"]), 0)
 
+    def test_bag_mean_zero_copy_arrow_matches_float64_mean(self) -> None:
+        rng = np.random.default_rng(17)
+        # > 4096 rows forces multiple iter_batches slices with non-zero offsets.
+        emb = rng.normal(loc=0.25, scale=1.5, size=(5000, 32)).astype(np.float32)
+        expected = emb.astype(np.float64).mean(axis=0).astype(np.float32)
+        flat = pa.array(emb.reshape(-1), type=pa.float32())
+        with tempfile.TemporaryDirectory() as tmp:
+            p_fixed = Path(tmp) / "fixed.parquet"
+            pq.write_table(
+                pa.table({"embedding": pa.FixedSizeListArray.from_arrays(flat, 32)}),
+                p_fixed,
+            )
+            p_var = Path(tmp) / "var.parquet"
+            offsets = pa.array(np.arange(0, 5001 * 32, 32, dtype=np.int32))
+            pq.write_table(
+                pa.table({"embedding": pa.ListArray.from_arrays(offsets, flat)}),
+                p_var,
+            )
+            np.testing.assert_allclose(_bag_mean(p_fixed), expected, rtol=1e-6, atol=1e-6)
+            np.testing.assert_allclose(_bag_mean(p_var), expected, rtol=1e-6, atol=1e-6)
+
     def test_e622_manifest_policy_and_overlay(self) -> None:
         job = render_e622()
         _assert_cluster_policy(self, job)
         self.assertEqual(
-            job["metadata"]["name"], "mammaprint-e622-h1-omnigrok-probe-mig10-20261211-r2"
+            job["metadata"]["name"], "mammaprint-e622-h1-omnigrok-probe-mig10-20261211-r3"
         )
         script = job["spec"]["template"]["spec"]["containers"][0]["command"][2]
         self.assertIn("train_dir.txt", script)
@@ -293,6 +318,17 @@ class E622OmnigrokProbeTest(unittest.TestCase):
             E622_BASE,
             expected_paths=("scripts/ml/run_e622_h1_omnigrok_probe.py",),
         )
+        match = re.search(r"printf '%s' ([A-Za-z0-9+/=]+) \| base64 --decode", script)
+        assert match is not None
+        patch_text = gzip.decompress(base64.b64decode(match.group(1))).decode("utf-8", "replace")
+        self.assertIn(".flatten().to_numpy", patch_text)
+        self.assertNotIn("to_pylist()", patch_text)
+        committed = json.loads(
+            (ROOT / "outputs/experiment-overview/evidence/e622-h1-omnigrok-probe-r3.job.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(job, committed)
 
 
 class E623AntigrokAttentionTest(unittest.TestCase):

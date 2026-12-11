@@ -19,6 +19,7 @@ import argparse
 import json
 import math
 import os
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,6 +27,7 @@ from time import perf_counter
 from typing import Any
 
 import numpy as np
+import pyarrow as pa
 import pyarrow.parquet as pq
 import torch
 from sklearn.metrics import roc_auc_score
@@ -92,22 +94,38 @@ def build_grid(
 
 
 def _bag_mean(path: Path) -> np.ndarray:
-    """Stream one Parquet bag and return its exact mean embedding (float64 accum)."""
+    """Stream one Parquet bag via zero-copy PyArrow and return its exact float64-accumulated mean."""
     total: np.ndarray | None = None
     count = 0
     with pq.ParquetFile(path) as source:
         for batch in source.iter_batches(
             batch_size=4096, columns=["embedding"], use_threads=False
         ):
-            rows = batch.column("embedding").to_pylist()
-            if not rows:
+            col = batch.column(0)
+            n = len(col)
+            if n == 0:
                 continue
-            mat = np.asarray(rows, dtype=np.float64)
-            if total is None:
-                total = mat.sum(axis=0, dtype=np.float64)
+            if col.null_count != 0:
+                raise ValueError(f"Unexpected null embeddings in {path}")
+            if pa.types.is_fixed_size_list(col.type):
+                dim = int(col.type.list_size)
+                vals = col.flatten().to_numpy(zero_copy_only=False)
+            elif pa.types.is_list(col.type) or pa.types.is_large_list(col.type):
+                offsets = col.offsets.to_numpy(zero_copy_only=False)
+                diffs = np.diff(offsets)
+                dim = int(diffs[0])
+                if not bool(np.all(diffs == dim)):
+                    raise ValueError(f"Inconsistent embedding lengths in {path}")
+                vals = col.flatten().to_numpy(zero_copy_only=False)
             else:
-                total += mat.sum(axis=0, dtype=np.float64)
-            count += len(mat)
+                raise TypeError(f"Unsupported embedding column type: {col.type}")
+            mat = np.asarray(vals, dtype=np.float32).reshape(n, dim)
+            batch_sum = mat.sum(axis=0, dtype=np.float64)
+            if total is None:
+                total = batch_sum
+            else:
+                total += batch_sum
+            count += n
     if total is None or count == 0:
         raise ValueError(f"Empty embedding bag: {path}")
     return (total / count).astype(np.float32)
@@ -141,8 +159,14 @@ def load_split_means(
     if len(slide_ids) == 0 or not np.isfinite(targets).all():
         raise ValueError(f"Invalid or empty targets for split '{split}'")
     paths = [embeddings_dir / f"{sid}.parquet" for sid in slide_ids]
+    started = perf_counter()
     with ThreadPoolExecutor(max_workers=workers) as pool:
         means = np.stack(list(pool.map(_bag_mean, paths)), axis=0)
+    print(
+        f"[E622] Computed {len(slide_ids)} '{split}' slide means in {perf_counter() - started:.1f}s",
+        file=sys.stderr,
+        flush=True,
+    )
     return means, targets, slide_ids
 
 
@@ -410,6 +434,8 @@ def run_probe(
                     )
                     + "\n"
                 )
+                if epoch % 25 == 0 or epoch == epochs - 1:
+                    traj_handle.flush()
     finally:
         if traj_handle is not None:
             traj_handle.close()
