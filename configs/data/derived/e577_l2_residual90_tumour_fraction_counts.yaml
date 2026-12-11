@@ -1,0 +1,41 @@
+# Per-slide residual90 L2 tile counts and the mask tumour fraction for the 1,732 development
+# slides (1,428 train, 304 val), produced by E577. Test slides are absent and never listed.
+# Sources (only the x and y columns are read; the Virchow2 vectors are not used):
+#   CM5:    configs/data/embedded/cancer_mask_5_qc_residual90/l2.yaml   (run 15d445fc8b854a77ae21c96666ce38b6)
+#   tissue: configs/data/embedded/tissue_only_qc_residual90/l2.yaml     (run 8a79b450d8244f888ae86b67af6c4d2c)
+# Geometry: one L2 tiling (0.97 um/px, 224 px tiles, stride 112). Every CM5 coordinate must be a
+#   tissue coordinate of the same slide, otherwise the producer stops.
+# Cap: none. The original L2 CM5 bags are uncapped (11,436,024 training rows, MP-H1-L1-L2-TILE-BUDGET)
+#   and the residual90 filter drops tiles without sampling. The producer stops if more than 1% of
+#   slides in either bag sit exactly at 3,000 tiles.
+# mask_tumour_fraction = cm5_residual90 / tissue_residual90, in (0, 1].
+# <run_id> marks values that stay pending until the E577 Job has run and its manifest has been
+#   verified. The counts file holds slide identifiers and stays on the protected volume; only
+#   aggregate.json may leave it.
+schema_version: 1
+name: e577_l2_residual90_tumour_fraction_counts
+level: 2
+splits: [train, val]
+parent_cards:
+  cm5_residual90: ../embedded/cancer_mask_5_qc_residual90/l2.yaml
+  tissue_residual90: ../embedded/tissue_only_qc_residual90/l2.yaml
+producer:
+  experiment: E577
+  job: mammaprint-e577-h1-tumour-fraction-20261211
+  worker: scripts/ml/run_e577_h1_tumour_fraction.py
+  renderer: scripts/ml/render_e577_h1_tumour_fraction_job.py
+  roster_sha256: 04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54
+artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e577-h1-tumour-fraction-20261211
+manifest_sha256: "<run_id>"
+
+artifacts:
+  tile_counts:
+    file: tile-counts.private.npz
+    sha256: "<run_id>"
+    arrays: [slide_ids, splits, cm5_residual90, tissue_residual90]
+  aggregate:
+    file: aggregate.json
+    sha256: "<run_id>"
+
+row_key: [slide_id]
+slides: {train: 1428, val: 304}
