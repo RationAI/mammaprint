@@ -10,6 +10,7 @@ from hydra import compose, initialize_config_dir
 from preprocessing.tile_encoders import (
     HOptimus,
     Midnight,
+    ProvGigaPath,
     Virchow2,
     create_encoder,
     encoder_spec,
@@ -148,3 +149,55 @@ def test_midnight_requires_a_pinned_revision_before_loading_weights():
         with pytest.raises(ValueError, match="Midnight name"):
             Midnight("other", revision="a" * 40)
     loader.assert_not_called()
+
+
+def test_prov_gigapath_uses_pinned_weights_imagenet_norm_and_224_direct():
+    class Backbone(torch.nn.Module):
+        def forward(self, images):
+            return torch.full((images.shape[0], 1536), 3.0)
+
+    revision = "64f9e26c15019f2d4f6d9113c6822f88bb16b01b"
+    with patch("timm.create_model", return_value=Backbone()) as load:
+        encoder = create_encoder("prov_gigapath", revision=revision)
+    load.assert_called_once_with(
+        f"hf-hub:prov-gigapath/prov-gigapath@{revision}",
+        pretrained=True,
+    )
+    assert isinstance(encoder, ProvGigaPath)
+    assert not encoder.module.training
+    assert encoder.embed_dim == encoder.spec.feature_dim == 1536
+    assert encoder.spec.mean == (0.485, 0.456, 0.406)
+    assert encoder.spec.std == (0.229, 0.224, 0.225)
+    assert encoder.spec.normalization == "imagenet-rgb-fp32-v1"
+    images = torch.zeros(2, 3, 224, 224, requires_grad=True)
+    features = encoder(images)
+    assert features.shape == (2, 1536)
+    assert not features.requires_grad
+    with pytest.raises(ValueError, match="224"):
+        encoder(torch.zeros(2, 3, 256, 256))
+    with (
+        patch.object(encoder.module, "forward", return_value=torch.zeros(2, 768)),
+        pytest.raises(ValueError, match="feature shape"),
+    ):
+        encoder(images)
+    for bad_rev in (None, "main", "../other"):
+        with pytest.raises(ValueError, match="commit SHA"):
+            ProvGigaPath(revision=bad_rev)
+
+
+def test_hydra_selects_prov_gigapath_and_separate_output():
+    repo = Path(__file__).resolve().parents[2]
+    revision = "64f9e26c15019f2d4f6d9113c6822f88bb16b01b"
+    with initialize_config_dir(config_dir=str(repo / "configs"), version_base=None):
+        config = compose(
+            config_name="preprocessing",
+            overrides=[
+                "+preprocessing=embeddings",
+                "+experiment=preprocessing/embeddings/cancer_mask/l1",
+                "preprocessing/tile_encoder=prov_gigapath",
+                f"tile_encoder.revision={revision}",
+            ],
+        )
+    assert config.tile_encoder._target_ == "preprocessing.tile_encoders.ProvGigaPath"
+    assert config.tile_encoder.revision == revision
+    assert config.output_dir.endswith(f"/prov_gigapath/{revision}")

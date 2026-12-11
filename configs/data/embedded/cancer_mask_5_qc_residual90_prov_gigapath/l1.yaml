@@ -1,0 +1,53 @@
+# Prov-GigaPath ViT-g/14 tile embeddings of the L1 CM5 residual90 development tiles (1,536 features).
+# Experiment: E573 (literature table idea I06; prerequisite for E579 / I12, E608 / I41, and E626).
+# Development slides only (1,428 train, 304 val); the 308-slide test split is not embedded, listed, or stored.
+# Tiles: the frozen L1 CM5 selection (run 6d2c5bc4b2de4f2b9ef5987a163f2518, digest
+#   aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d, cap 3,000, seed 42, 224 px, stride 224)
+#   restricted to residual_overlap > 0.90 (the E562 rule). Expected 4,132,220 train and 870,352 val tiles with
+#   per-slide counts and coordinates equal to configs/data/embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml
+#   (verified against outputs/experiment-overview/evidence/h1-parse-residual90-aggregate-20261210.json).
+# Encoder: prov-gigapath/prov-gigapath revision 64f9e26c15019f2d4f6d9113c6822f88bb16b01b
+#   (timm ViT-g/14, 1,536 features, ImageNet RGB mean=(0.485, 0.456, 0.406) and std=(0.229, 0.224, 0.225),
+#   224 x 224 crops directly without Resize 256 + CenterCrop 224 so FOV matches E562/E563, FP32, TF32 off, batch 64).
+# Coordinate gate: each shard verifies its first two slides' coordinates and counts against the stored E562
+#   H-optimus-1 residual90 archive before reading any remaining slide in the shard.
+# Licence & gating: tagged Apache-2.0 on Hugging Face and GitHub, gated (auto-approval upon accepting terms);
+#   model card README restricts intended use to research only and excludes clinical or deployed use.
+# Produced by 4 A40 shard Jobs (round robin over the sorted development roster), each in its own MLflow run in
+#   experiment 3 with tag workflow=e573-l1-cm5-residual90-prov-gigapath-tiles. Each run holds
+#   embeddings/<slide_id>.parquet (x, y, embedding as fixed-size list<float32>[1536], residual90 tiles in frozen
+#   selection order) and metadata/shard_manifest.json (per-slide split, tile counts, coordinate and file SHA-256,
+#   and coordinate-parity gate records).
+# Renderer: scripts/ml/render_e573_prov_gigapath_embed_jobs.py. Worker: scripts/ml/run_e573_prov_gigapath_embed.py.
+# Status: planned. <run_id> placeholders remain until each shard finishes and its manifest is verified.
+name: l1_cancer_mask_5_prov_gigapath_qc_residual90_embed
+level: 1
+stride: 224
+feature_dim: 1536
+splits: [train, val]
+source:
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
+  selection_digest: aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
+  selection_manifest_sha256: 5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b
+  roster_sha256: 04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54
+  residual_rule: "residual_overlap > 0.90"
+  parent_card: ../cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml
+  tiles: {train: 4132220, val: 870352}
+  slides: {train: 1428, val: 304}
+encoder:
+  model_id: prov-gigapath/prov-gigapath
+  revision: 64f9e26c15019f2d4f6d9113c6822f88bb16b01b
+  readout: "timm_pooled_1536_direct_224_imagenet_fp32"
+  normalization: imagenet-rgb-fp32-v1
+  preprocessing: "224x224 direct L1 RGB crops (no Resize 256 / CenterCrop 224)"
+  licence: "Apache-2.0 (HF gated; README research-only, no clinical or deployed use)"
+shard_runs:
+  "0": "<run_id>"
+  "1": "<run_id>"
+  "2": "<run_id>"
+  "3": "<run_id>"
+uris:
+  "0": "mlflow-artifacts:/3/<run_id>/artifacts/embeddings"
+  "1": "mlflow-artifacts:/3/<run_id>/artifacts/embeddings"
+  "2": "mlflow-artifacts:/3/<run_id>/artifacts/embeddings"
+  "3": "mlflow-artifacts:/3/<run_id>/artifacts/embeddings"

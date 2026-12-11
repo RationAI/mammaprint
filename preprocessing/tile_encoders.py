@@ -55,6 +55,14 @@ ENCODERS = {
         (0.5, 0.5, 0.5),
         "midnight-rgb-fp32-v1",
     ),
+    "prov_gigapath": EncoderSpec(
+        "prov_gigapath",
+        "prov-gigapath/prov-gigapath",
+        1536,
+        (0.485, 0.456, 0.406),
+        (0.229, 0.224, 0.225),
+        "imagenet-rgb-fp32-v1",
+    ),
 }
 
 
@@ -167,15 +175,53 @@ class Midnight(nn.Module):
         return torch.cat([tokens[:, 0], tokens[:, 1:].mean(dim=1)], dim=-1)
 
 
+class ProvGigaPath(nn.Module):
+    """Prov-GigaPath ViT-g/14 tile encoder (1,536-dim pooled output) via timm.
+
+    Accepts 224 x 224 RGB tiles directly with ImageNet normalization (no Resize
+    256 + CenterCrop 224) so every MammaPrint encoder sees the identical L1 FOV.
+    """
+
+    spec = ENCODERS["prov_gigapath"]
+    embed_dim = spec.feature_dim
+
+    def __init__(self, revision: str | None = None) -> None:
+        super().__init__()
+        if revision is None or not re.fullmatch(r"[a-fA-F0-9]{40}", revision):
+            raise ValueError(
+                "ProvGigaPath requires a pinned 40-character Hugging Face commit SHA"
+            )
+        import timm
+
+        self.revision = revision
+        model_id = f"hf-hub:{self.spec.model_id}@{revision}"
+        self.module = timm.create_model(model_id, pretrained=True).eval()
+
+    @torch.inference_mode()
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if x.ndim != 4 or x.shape[1:] != (3, 224, 224):
+            raise ValueError(
+                "ProvGigaPath requires RGB tiles of shape (N, 3, 224, 224)"
+            )
+        features = self.module(x)
+        if features.shape != (x.shape[0], self.embed_dim):
+            raise ValueError(
+                f"Unexpected ProvGigaPath feature shape {tuple(features.shape)}"
+            )
+        return features
+
+
 MIDNIGHT_ENCODERS = ("midnight_12k", "midnight_12k_spectra")
 
 
 def create_encoder(
     name: str, revision: str | None = None
-) -> Virchow2 | HOptimus | Midnight:
+) -> Virchow2 | HOptimus | Midnight | ProvGigaPath:
     spec = encoder_spec(name)
     if spec.name == "virchow2":
         return Virchow2(revision=revision)
     if spec.name in MIDNIGHT_ENCODERS:
         return Midnight(spec.name, revision=revision)
+    if spec.name == "prov_gigapath":
+        return ProvGigaPath(revision=revision)
     return HOptimus(version=int(spec.name[-1]), revision=revision)

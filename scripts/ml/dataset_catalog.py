@@ -52,9 +52,12 @@ ENCODERS = (
     (re.compile(r"h[_-]?optimus[_-]?0", re.IGNORECASE), "H-optimus-0"),
     (re.compile(r"midnight[_-]?12k[_-]?spectra", re.IGNORECASE), "Midnight-12k-SPECTRA"),
     (re.compile(r"midnight[_-]?12k", re.IGNORECASE), "Midnight-12k"),
+    (re.compile(r"prov[_-]?gigapath", re.IGNORECASE), "Prov-GigaPath"),
 )
 # Family suffixes that name a non-Virchow2 encoder rather than a mask.
-ENCODER_SUFFIX = re.compile(r"_(h_optimus_[01]|midnight_12k(_spectra)?)$")
+ENCODER_SUFFIX = re.compile(
+    r"_(h_optimus_[01]|midnight_12k(_spectra)?|prov_gigapath(_slide_cls)?)$"
+)
 # Labels the register uses for mask families in prose (weak, label-level matches only).
 MASK_LABELS = {
     "cancer_mask_5": [r"\bCM5\b"],
@@ -424,6 +427,7 @@ def join_register(cards, records):
             needs_optimus = card["encoder"].startswith("H-optimus")
             needs_midnight = card["encoder"].startswith("Midnight")
             needs_spectra = card["encoder"].endswith("SPECTRA")
+            needs_gigapath = card["encoder"] == "Prov-GigaPath"
             variant = re.sub(r"^l\d+_?", "", Path(card["path"]).stem)
             variant_words = [
                 re.compile(rf"\b{re.escape(w)}", re.IGNORECASE)
@@ -452,6 +456,10 @@ def join_register(cards, records):
                     continue
                 if needs_midnight and needs_spectra != bool(
                     re.search(r"SPECTRA", text, re.IGNORECASE)
+                ):
+                    continue
+                if needs_gigapath != bool(
+                    re.search(r"GigaPath", text, re.IGNORECASE)
                 ):
                     continue
                 if (

@@ -1,0 +1,7 @@
+# @package _global_
+
+tile_encoder_name: prov_gigapath
+output_dir: ${project_path}/embeddings/${dataset.name}/${tile_encoder_name}/${tile_encoder.revision}
+tile_encoder:
+  _target_: preprocessing.tile_encoders.ProvGigaPath
+  revision: ???  # Supply a pinned Hugging Face commit SHA (64f9e26c15019f2d4f6d9113c6822f88bb16b01b).
