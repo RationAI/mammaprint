@@ -37,7 +37,7 @@
 # Renderer: scripts/ml/render_e574_fcos_p24_filter_jobs.py
 # Worker: scripts/ml/run_e574_fcos_p24_filter_shards.py
 # Preregistration: outputs/experiment-overview/evidence/e574-p24-mitosis-preregistration.md
-# Status: partial (3/8 verified: shard 00 -> 17e7b4e9f2e7489999b1f4f29a5e32c2, shard 01 -> 09f755f02bcd4f10a52040e1f22bd80d, shard 02 -> 660502debd1a406691929cfc31ffc4ad; shards 03..07 pending).
+# Status: partial (4/8 verified: shard 00 -> 17e7b4e9f2e7489999b1f4f29a5e32c2, shard 01 -> 09f755f02bcd4f10a52040e1f22bd80d, shard 02 -> 660502debd1a406691929cfc31ffc4ad, shard 03 -> 4332be5b70894727aaf3cd2fa72fb853; shards 04..07 pending).
 name: mitosis_fcos_x101_p24_filtered_l0
 level: 0
 splits: [train, val]
@@ -63,7 +63,7 @@ shard_runs:
   "0": "17e7b4e9f2e7489999b1f4f29a5e32c2"
   "1": "09f755f02bcd4f10a52040e1f22bd80d"
   "2": "660502debd1a406691929cfc31ffc4ad"
-  "3": "<run_id>"
+  "3": "4332be5b70894727aaf3cd2fa72fb853"
   "4": "<run_id>"
   "5": "<run_id>"
   "6": "<run_id>"
@@ -72,7 +72,7 @@ uris:
   "0": "mlflow-artifacts:/3/17e7b4e9f2e7489999b1f4f29a5e32c2/artifacts"
   "1": "mlflow-artifacts:/3/09f755f02bcd4f10a52040e1f22bd80d/artifacts"
   "2": "mlflow-artifacts:/3/660502debd1a406691929cfc31ffc4ad/artifacts"
-  "3": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "3": "mlflow-artifacts:/3/4332be5b70894727aaf3cd2fa72fb853/artifacts"
   "4": "mlflow-artifacts:/3/<run_id>/artifacts"
   "5": "mlflow-artifacts:/3/<run_id>/artifacts"
   "6": "mlflow-artifacts:/3/<run_id>/artifacts"
