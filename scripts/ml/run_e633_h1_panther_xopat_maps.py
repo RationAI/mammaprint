@@ -44,13 +44,11 @@ from threadpoolctl import threadpool_limits
 
 from ml.explainability.tile_removal_viewer import SlideGeometry, tile_rectangles
 from ml.explainability.xopat_links import build_xopat_viewer_url, viewer_data
-from preprocessing.slide_statistics import _matrix, _staged_file, load_membership
+from preprocessing.slide_statistics import _matrix, _staged_file
 from scripts.ml.e595_ridge_core import (
     ALPHA,
     BLOCK_ROWS,
     POOL_WORKERS,
-    ROSTER_SHA256,
-    SPLIT_COUNTS,
     TOL,
     WIDTH,
     arm_metrics,
@@ -60,18 +58,16 @@ from scripts.ml.e595_ridge_core import (
     open_archives,
     refuse_unpublished,
 )
-from scripts.ml.magnification_mask_policies import load_reference_roster
 from scripts.ml.panther_core import (
     PCA_DIM,
     PROTO_SEED,
     SAMPLE_PER_SLIDE,
     PrototypeModel,
     fit_prototype_models,
+    load_dev_cohort,
     panther_blocks,
     sample_slide_mean_and_tiles,
 )
-from scripts.ml.record_families import canonical_family
-from scripts.ml.run_l1_mask_pool_ridge import check_file
 
 
 EXPERIMENT = "E633"
@@ -502,24 +498,14 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
     import mlflow
 
     started = perf_counter()
-    for key in ("reference_roster", "data_mapping"):
-        check_file(Path(config[key]["path"]), config[key]["sha256"])
-
     refuse_unpublished({"h1": config["archive"]})
-    roster_path = Path(config["reference_roster"]["path"])
-    if check_file(roster_path, ROSTER_SHA256) != config["reference_roster"]["sha256"]:
-        raise ValueError("Reference roster digest mismatch")
-    roster = load_reference_roster(roster_path)
-    membership = load_membership(Path(config["data_mapping"]["path"]))
-
-    ids = np.array(sorted(roster), dtype=object)
-    splits = np.array([roster[s]["split"] for s in ids], dtype=object)
-    target = np.array([roster[s]["index"] for s in ids], dtype=np.float64)
-    families = np.array([canonical_family(s, membership) for s in ids], dtype=object)
-    folds = np.array([roster[s]["fold"] for s in ids], dtype=np.int64)
-    train_idx = np.flatnonzero(splits == "train")
-    if len(train_idx) != SPLIT_COUNTS["train"]:
-        raise ValueError("Unexpected training roster count")
+    cohort = load_dev_cohort(config)
+    roster = cohort.roster
+    ids = cohort.ids
+    target = cohort.target
+    families = cohort.families
+    folds = cohort.folds
+    train_idx = cohort.train_idx
 
     cv_splits = list(cross_validation(train_idx, folds, families, target))
     archives, receipts = open_archives(config["archive"], roster)
@@ -533,14 +519,24 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
     train_ids = ids[train_idx]
     train_target = target[train_idx]
     train_families = families[train_idx]
+    train_archive = archives["train"]
+    stage_dir = scratch / "h1_train"
+    stage_dir.mkdir(parents=True, exist_ok=True)
 
     means = np.empty((n_train, WIDTH), dtype=np.float32)
     samples: list[np.ndarray | None] = [None] * n_train
 
     def load_one(local_i: int) -> tuple[int, np.ndarray, np.ndarray]:
         slide = str(train_ids[local_i])
-        path = _staged_file(archives["train"], slide, scratch / "h1_train")
-        m, s, _ = sample_slide_mean_and_tiles(path, slide, WIDTH, SAMPLE_PER_SLIDE)
+        info = train_archive.files[slide]
+        with _staged_file(
+            train_archive.uri,
+            train_archive.directory,
+            info["name"],
+            info["bytes"],
+            stage_dir,
+        ) as path:
+            m, s, _ = sample_slide_mean_and_tiles(path, slide, WIDTH, SAMPLE_PER_SLIDE)
         return local_i, m, s
 
     with ThreadPoolExecutor(max_workers=POOL_WORKERS) as pool:
@@ -572,9 +568,15 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
             local_i: int, model: PrototypeModel = fold_model
         ) -> tuple[int, np.ndarray, np.ndarray]:
             slide = str(train_ids[local_i])
-            path = _staged_file(archives["train"], slide, scratch / "h1_train")
+            info = train_archive.files[slide]
             chunks = []
-            with pq.ParquetFile(path) as source:
+            with _staged_file(
+                train_archive.uri,
+                train_archive.directory,
+                info["name"],
+                info["bytes"],
+                stage_dir,
+            ) as path, pq.ParquetFile(path) as source:
                 check_embedding_schema(source.schema_arrow, WIDTH)
                 for batch in source.iter_batches(
                     batch_size=BLOCK_ROWS, columns=["embedding"], use_threads=False
@@ -611,9 +613,15 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
 
     def enc_global(local_i: int) -> tuple[int, np.ndarray, np.ndarray]:
         slide = str(train_ids[local_i])
-        path = _staged_file(archives["train"], slide, scratch / "h1_train")
+        info = train_archive.files[slide]
         chunks = []
-        with pq.ParquetFile(path) as source:
+        with _staged_file(
+            train_archive.uri,
+            train_archive.directory,
+            info["name"],
+            info["bytes"],
+            stage_dir,
+        ) as path, pq.ParquetFile(path) as source:
             for batch in source.iter_batches(
                 batch_size=BLOCK_ROWS, columns=["embedding"], use_threads=False
             ):
@@ -695,8 +703,15 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
             wsi = Path(g_info["path"])
             wsi_geom = SlideGeometry.from_wsi(wsi, NOMINAL_L1_MPP)
 
-            bag_path = _staged_file(archives["train"], slide, scratch / "h1_train")
-            table = pq.read_table(bag_path, columns=["x", "y", "embedding"])
+            info = train_archive.files[slide]
+            with _staged_file(
+                train_archive.uri,
+                train_archive.directory,
+                info["name"],
+                info["bytes"],
+                stage_dir,
+            ) as bag_path:
+                table = pq.read_table(bag_path, columns=["x", "y", "embedding"])
             frame = pd.DataFrame(
                 {"x": table["x"].to_numpy(), "y": table["y"].to_numpy()}
             )

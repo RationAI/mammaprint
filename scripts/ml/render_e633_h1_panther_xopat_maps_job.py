@@ -29,7 +29,7 @@ from scripts.ml.run_e633_h1_panther_xopat_maps import (
 )
 
 
-JOB = "mammaprint-e633-h1-panther-xopat-maps-20261211"
+JOB = "mammaprint-e633-h1-panther-xopat-maps-20261211-r2"
 ENTRY = "scripts.ml.run_e633_h1_panther_xopat_maps"
 CARD = "configs/data/embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml"
 E563_WITNESS = "outputs/experiment-overview/evidence/e563-h1-l1-cm5-residual90-ridge-aggregate-20261210.json"
