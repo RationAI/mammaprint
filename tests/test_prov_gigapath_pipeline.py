@@ -237,14 +237,14 @@ class E573ManifestAndGateTest(unittest.TestCase):
     def test_e573_layout_and_coordinate_parity_gate(self) -> None:
         good_mod = SimpleNamespace(
             has_class_token=True,
-            patch_embed=SimpleNamespace(grid_size=(16, 16)),
+            patch_embed=SimpleNamespace(grid_size=(14, 14)),
             embed_dim=TILE_WIDTH,
             num_classes=0,
             head=nn.Identity(),
             pretrained_cfg={"architecture": "vit_giant_patch14_dinov2"},
         )
         layout = check_layout(good_mod)
-        self.assertEqual(layout["grid_size"], [16, 16])
+        self.assertEqual(layout["grid_size"], [14, 14])
         self.assertEqual(layout["embed_dim"], TILE_WIDTH)
 
         bad_mod = SimpleNamespace(**(vars(good_mod) | {"num_classes": 1000}))

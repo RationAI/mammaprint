@@ -62,7 +62,7 @@ ENCODER = "prov_gigapath"
 MODEL_ID = "prov-gigapath/prov-gigapath"
 REVISION = "64f9e26c15019f2d4f6d9113c6822f88bb16b01b"
 WIDTH = 1536
-GRID = (16, 16)
+GRID = (14, 14)  # config.json sets img_size=224, patch_size=16 -> 14x14 patches
 READOUT = "timm_pooled_1536_direct_224_imagenet_fp32"
 GATE_SLIDES = 2
 STRIDE = selection.STRIDE
