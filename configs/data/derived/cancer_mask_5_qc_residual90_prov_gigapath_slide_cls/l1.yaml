@@ -1,0 +1,44 @@
+# Frozen Prov-GigaPath LongNet slide embeddings of the L1 CM5 residual90 development slides.
+# Experiment: E579 (literature table idea I12; prerequisite contrast for E608 / I41 and E626).
+# Development slides only (1,428 train, 304 val); the 308-slide test split is never opened or stored.
+# Input tile embeddings: configs/data/embedded/cancer_mask_5_qc_residual90_prov_gigapath/l1.yaml (E573 / I06,
+#   exact E562/E563 L1 CM5 residual90 coordinates, cap 3,000 tiles/slide, seed 42, 4,132,220 train + 870,352 val tiles).
+# Coordinate rescaling: L1 224-px grid (0.485 um/px) mapped to Prov-GigaPath's 256-px grid (0.5 um/px) via
+#   np.round(coords.astype(float64) * (256.0 / 224.0)) so adjacent L1 tiles fall exactly one grid step apart
+#   within [0, 1000) in both x and y.
+# Slide encoder: prov-gigapath/prov-gigapath (gigapath_slide_enc12l768d, 12-layer 768-dim LongNet),
+#   HF revision 64f9e26c15019f2d4f6d9113c6822f88bb16b01b, package commit 55431e04ff853a08f752a0ba42e6e9c48e60c776,
+#   frozen eval mode with PyTorch 2.11 native FlashAttention-2 LSE kernel (no nvcc / external flash-attn build).
+# Readouts saved per slide:
+#   - layer_11_cls (768 float32, official ClassificationHead feat_layer="11" CLS output, primary)
+#   - layer_5_cls (768 float32, official ClassificationHead feat_layer="5" CLS output)
+#   - layer_5_11_cls (1,536 float32, concat(layer_5_cls, layer_11_cls), secondary exploratory readout)
+# Licence & gating: Apache-2.0 (HF gated); README restricts intended use to research only (no clinical or deployed use).
+# Renderer: scripts/ml/render_e579_prov_gigapath_slide_job.py.
+# Worker: scripts/ml/run_e579_prov_gigapath_slide_embed_and_ridge.py.
+# Status: planned. <run_id> placeholder remains until E579 finishes and its MLflow artifact is verified.
+name: l1_cancer_mask_5_prov_gigapath_qc_residual90_slide_cls
+level: 1
+stride: 224
+splits: [train, val]
+source:
+  tile_card: ../../embedded/cancer_mask_5_qc_residual90_prov_gigapath/l1.yaml
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
+  selection_digest: aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
+  roster_sha256: 04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54
+  residual_rule: "residual_overlap > 0.90"
+  coord_rescaling: "round(xy_224 * 256 / 224) to 256-px slide grid (slide_ngrids=1000)"
+  slides: {train: 1428, val: 304}
+  tiles: {train: 4132220, val: 870352}
+encoder:
+  model_id: prov-gigapath/prov-gigapath
+  revision: 64f9e26c15019f2d4f6d9113c6822f88bb16b01b
+  code_commit: 55431e04ff853a08f752a0ba42e6e9c48e60c776
+  architecture: gigapath_slide_enc12l768d
+  readouts:
+    layer_11_cls: 768
+    layer_5_cls: 768
+    layer_5_11_cls: 1536
+  licence: "Apache-2.0 (HF gated; README research-only, no clinical or deployed use)"
+uris:
+  all: "mlflow-artifacts:/3/<run_id>/artifacts/slide_embeddings"
