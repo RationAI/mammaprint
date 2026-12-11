@@ -5,10 +5,12 @@ from __future__ import annotations
 import base64
 import gzip
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
-
 import pyarrow as pa
 import pyarrow.parquet as pq
 
@@ -25,6 +27,9 @@ from scripts.ml.render_e593_h1_pairwise_ranking_job import (
 )
 from scripts.ml.render_e627_h1_format_alignment_job import (
     render as render_e627_job,
+)
+from scripts.ml.render_e628_h1_panther_epithelial_fcos_job import (
+    render as render_e628_job,
 )
 from scripts.ml.run_e569_h1_p95_max_pooling import (
     nested_block_ridge_predict,
@@ -48,6 +53,12 @@ from scripts.ml.run_e627_h1_format_alignment import (
     fit_and_apply_alignment,
     ridge_predict_partition,
     score_partition_arms,
+)
+from scripts.ml.run_e628_h1_panther_epithelial_fcos import (
+    fit_prototype_model,
+    gram_ridge_with_inner_fcos,
+    nested_tuned_block_ridge_with_fcos,
+    weighted_panther_proto_block,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -428,3 +439,100 @@ def test_e570_rendered_manifest_policy_and_parity() -> None:
         ).read_text(encoding="utf-8")
     )
     assert job == committed
+
+
+def test_e628_weighted_panther_generalizes_uniform_and_stacks_fcos() -> None:
+    rng = np.random.default_rng(628)
+    samples = rng.normal(size=(160, 24)).astype(np.float32)
+    model = fit_prototype_model(samples, components=4, pca_dim=12, seed=628)
+
+    bag = rng.normal(size=(40, 24)).astype(np.float32)
+    resp = model.gmm.predict_proba(model.pca.transform(bag))
+    block_none, eff_none = weighted_panther_proto_block(bag, resp, None)
+    block_const, eff_const = weighted_panther_proto_block(
+        bag, resp, np.full(len(bag), 0.75, dtype=np.float64)
+    )
+    np.testing.assert_allclose(block_none, block_const, atol=1e-6)
+    assert abs(eff_none - eff_const) < 1e-10
+
+    # Non-uniform epithelial weights shift the representation cleanly.
+    w_epi = np.linspace(0.5, 1.0, len(bag), dtype=np.float64)
+    block_epi, eff_epi = weighted_panther_proto_block(bag, resp, w_epi)
+    assert block_epi.shape == block_none.shape
+    assert np.isfinite(block_epi).all()
+    assert eff_epi > 0.0
+    assert not np.allclose(block_epi, block_none)
+
+    # Inner-OOF FCOS stacker captures true orthogonal mitotic-density signal.
+    n, d = 100, 24
+    x_mean = rng.normal(size=(n, d))
+    x_proto = rng.normal(size=(n, 32))
+    w_true = rng.normal(size=d) / np.sqrt(d)
+    density = rng.exponential(scale=4.0, size=n)
+    log_d = np.log1p(density)
+    y = 0.4 * (x_mean @ w_true) + 0.35 * log_d + 0.08 * rng.normal(size=n)
+    folds = np.arange(n) % 5
+    families = np.array([f"f{i}" for i in range(n)])
+    fit_idx = np.flatnonzero(folds != 0)
+    held_idx = np.flatnonzero(folds == 0)
+
+    gm = x_mean @ x_mean.T
+    gp = x_proto @ x_proto.T
+    h1_pred, fcos_pred, beta = gram_ridge_with_inner_fcos(
+        gm, gp, y, log_d, families, folds, fit_idx, held_idx
+    )
+    assert beta[2] > 0.25
+    assert float(np.mean(np.abs(y[held_idx] - fcos_pred))) < float(
+        np.mean(np.abs(y[held_idx] - h1_pred))
+    )
+
+    t_h1, t_fcos, info = nested_tuned_block_ridge_with_fcos(
+        gm, gp, y, log_d, families, folds, fit_idx, held_idx
+    )
+    assert t_h1.shape == (len(held_idx),)
+    assert t_fcos.shape == (len(held_idx),)
+    assert info["fcos_beta"][2] > 0.25
+
+
+def test_e628_rendered_manifest_policy_and_parity() -> None:
+    job = render_e628_job()
+    assert_job_policy_compliant(job, expect_mlflow=True)
+    assert_payload_contains_entry(
+        job, "scripts/ml/run_e628_h1_panther_epithelial_fcos.py"
+    )
+    committed = json.loads(
+        (
+            ROOT
+            / "outputs/experiment-overview/evidence/e628-h1-panther-epithelial-fcos.job.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert job == committed
+
+
+def test_all_prepared_fast_cpu_payloads_import_in_isolation(tmp_path: Path) -> None:
+    """Unpack every rendered Job payload to an isolated directory and import its worker."""
+    specs = (
+        ("e593", render_e593_job(), "scripts.ml.run_e593_h1_pairwise_ranking"),
+        ("e627", render_e627_job(), "scripts.ml.run_e627_h1_format_alignment"),
+        ("e569", render_e569_job(), "scripts.ml.run_e569_h1_p95_max_pooling"),
+        ("e570", render_e570_job(), "scripts.ml.run_e570_h1_tile_sd_pooling"),
+        ("e628", render_e628_job(), "scripts.ml.run_e628_h1_panther_epithelial_fcos"),
+    )
+    for label, job, entry_mod in specs:
+        work = tmp_path / label
+        work.mkdir()
+        files = assert_payload_contains_entry(job, entry_mod.replace(".", "/") + ".py")
+        for rel, content in files.items():
+            dest = work / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(content, encoding="utf-8")
+        env = {**os.environ, "PYTHONPATH": str(work)}
+        proc = subprocess.run(
+            [sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(work)!r}); import {entry_mod}"],
+            cwd=work,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0, f"{label} isolated import failed: {proc.stderr}"
