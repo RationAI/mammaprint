@@ -1,0 +1,176 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mammaprint-e622-h1-omnigrok-probe-mig10-20261211-r2",
+    "namespace": "rationai-jobs-ns",
+    "labels": {
+      "created_by": "kissmi"
+    },
+    "annotations": {
+      "mammaprint.rationai.org/target-context": "kubas-cluster",
+      "mammaprint.rationai.org/scope": "e622-h1-l1-cm5-residual90-omnigrok-32arm-parallel-gpu-dev-only",
+      "mammaprint.rationai.org/remote-base-commit": "857b0cd8d730dfa280e94d88d813b0acb642ff19",
+      "mammaprint.rationai.org/overlay-sha256": "92cd8d868dc0ea97bf13eaf7d55594820524167371658ba53c0e6a65b9e00dd8",
+      "mammaprint.rationai.org/card-sha256-h1-residual90": "7b3c6c67f339bfa4d5a30c7861651ff2632771afc293e5e76b6a7a3640c38ae4",
+      "mammaprint.rationai.org/parallel-arms": "32",
+      "mammaprint.rationai.org/output-root": "/mnt/projects/mammaprint/grokking-diagnostics/e622-h1-omnigrok-probe-20261211"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "ttlSecondsAfterFinished": 604800,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "mammaprint-e622-h1-omnigrok-probe-mig10-20261211-r2"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "terminationGracePeriodSeconds": 30,
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "runAsGroup": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "data-ro"
+            }
+          },
+          {
+            "name": "projects",
+            "persistentVolumeClaim": {
+              "claimName": "projects-rw"
+            }
+          },
+          {
+            "name": "shm",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "4Gi"
+            }
+          },
+          {
+            "name": "scratch",
+            "emptyDir": {}
+          }
+        ],
+        "containers": [
+          {
+            "name": "e622-h1-omnigrok-probe",
+            "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "/bin/bash",
+              "-c",
+              "set +x\nset -euo pipefail\ngit config --global --replace-all url.\"https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/\".insteadOf \"ssh://git@gitlab.ics.muni.cz/\"\ngit config --global --add url.\"https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/\".insteadOf \"https://gitlab.ics.muni.cz/\"\ngit clone --no-checkout https://github.com/RationAI/mammaprint.git /scratch/mammaprint\ncd /scratch/mammaprint\ngit checkout --detach 857b0cd8d730dfa280e94d88d813b0acb642ff19\nprintf '%s' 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 | base64 --decode | gzip -dc | git apply\nuv sync --frozen\nunset VCS_USER VCS_PASSWORD\nnvidia-smi --query-gpu=name,memory.total --format=csv || nvidia-smi -L\nuv run --frozen python -c 'import torch; assert torch.cuda.is_available(), \"CUDA unavailable\"'\nmkdir -p /scratch/shared-embeddings/train /scratch/shared-embeddings/val /mnt/projects/mammaprint/grokking-diagnostics/e622-h1-omnigrok-probe-20261211\nuv run --frozen python - <<'PY'\nfrom pathlib import Path\nimport mlflow\n\nfor split, uri in ((\"train\", \"mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_train\"), (\"val\", \"mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_val\")):\n    out = Path(\n        mlflow.artifacts.download_artifacts(\n            artifact_uri=uri,\n            dst_path=f\"/scratch/shared-embeddings/{split}\",\n        )\n    )\n    parquets = list(out.glob(\"*.parquet\"))\n    if not parquets:\n        nested = list(out.rglob(\"*.parquet\"))\n        if not nested:\n            raise RuntimeError(f\"No parquet files found under {out} for {split}\")\n        out = nested[0].parent\n    print(f\"Staged {split}: {out} ({len(list(out.glob('*.parquet')))} parquet files)\", flush=True)\n    Path(f\"/scratch/shared-embeddings/{split}_dir.txt\").write_text(str(out), encoding=\"utf-8\")\nPY\nTRAIN_DIR=\"$(cat /scratch/shared-embeddings/train_dir.txt)\"\nVAL_DIR=\"$(cat /scratch/shared-embeddings/val_dir.txt)\"\nOMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 uv run --frozen python -m scripts.ml.run_e622_h1_omnigrok_probe   --train-dir \"${TRAIN_DIR}\"   --val-dir \"${VAL_DIR}\"   --data-mapping /mnt/projects/mammaprint/data_mapping.csv   --output-json /mnt/projects/mammaprint/grokking-diagnostics/e622-h1-omnigrok-probe-20261211/summary.json   --trajectory-jsonl /mnt/projects/mammaprint/grokking-diagnostics/e622-h1-omnigrok-probe-20261211/trajectory.jsonl   --epochs 500   --batch-size 32   --hidden-dim 256   --lr 1e-3   --seed 0   --workers 8\n"
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "8",
+                "memory": "24Gi",
+                "nvidia.com/mig-1g.10gb": "1"
+              },
+              "limits": {
+                "cpu": "8",
+                "memory": "24Gi",
+                "nvidia.com/mig-1g.10gb": "1"
+              }
+            },
+            "env": [
+              {
+                "name": "MLFLOW_TRACKING_URI",
+                "value": "http://mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "MLFLOW_TRACKING_USERNAME",
+                "value": "kissmi"
+              },
+              {
+                "name": "MLFLOW_HTTP_REQUEST_TIMEOUT",
+                "value": "600"
+              },
+              {
+                "name": "HTTPS_PROXY",
+                "value": "http://proxy.ics.muni.cz:3128"
+              },
+              {
+                "name": "NO_PROXY",
+                "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "TMPDIR",
+                "value": "/scratch"
+              },
+              {
+                "name": "HOME",
+                "value": "/scratch"
+              },
+              {
+                "name": "UV_CACHE_DIR",
+                "value": "/scratch/uv-cache"
+              },
+              {
+                "name": "GIT_CONFIG_GLOBAL",
+                "value": "/scratch/gitconfig"
+              },
+              {
+                "name": "VCS_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "VCS_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "password"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "data",
+                "mountPath": "/mnt/data",
+                "readOnly": true
+              },
+              {
+                "name": "projects",
+                "mountPath": "/mnt/projects"
+              },
+              {
+                "name": "shm",
+                "mountPath": "/dev/shm"
+              },
+              {
+                "name": "scratch",
+                "mountPath": "/scratch"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
