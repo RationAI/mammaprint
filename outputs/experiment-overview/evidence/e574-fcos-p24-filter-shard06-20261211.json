@@ -1,0 +1,97 @@
+{
+  "verified_at_utc": "2026-12-11T19:23:00Z",
+  "experiment": "E574",
+  "workflow": "e574-fcos-p24-filtered-mitosis",
+  "job_name": "mammaprint-e574-p24-filter-s06-20261211-r2",
+  "cluster": "kubas-cluster",
+  "namespace": "rationai-jobs-ns",
+  "shard": 6,
+  "shards": 8,
+  "run_id": "116e19c759444d7ab6b4e559b80d22ea",
+  "mlflow_experiment_id": "3",
+  "mlflow_status": "FINISHED",
+  "mlflow_uri": "mlflow-artifacts:/3/116e19c759444d7ab6b4e559b80d22ea/artifacts",
+  "elapsed_seconds": 989.2287382055074,
+  "slides": 216,
+  "test_inputs": [],
+  "tags": {
+    "experiment": "E574",
+    "roster_sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+    "selection_digest": "aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d",
+    "shard": "6",
+    "shards": "8",
+    "workflow": "e574-fcos-p24-filtered-mitosis"
+  },
+  "artifacts": {
+    "fields_parquet_count": 216,
+    "candidates_parquet_count": 216,
+    "metadata_count": 1,
+    "shard_manifest_sha256": "b799e8111ee2a77ab9b1d6bb46b65763a0983cbb7e9cb4431f1d937e64f49b4d",
+    "summary_parquet_rows": 216,
+    "summary_parquet_sha256": "fbf96d282fa06ee32a19cfad2e9bae180e3abc11e99101f4239bb1dd10871bb7",
+    "pvc_review_png_count": 31,
+    "pvc_progress_jsonl_lines": 216
+  },
+  "quality_checks": {
+    "fields_total": 52704,
+    "fields_l0_read_ok": 52701,
+    "slides_with_partial_l0_read_fail": 2,
+    "partial_l0_read_fail_slides": [
+      {
+        "slide_id": "P2025_04222",
+        "split": "train",
+        "source_format": "tiff",
+        "fields_l0_read_ok": 246,
+        "fields_total": 247
+      },
+      {
+        "slide_id": "P2025_04388",
+        "split": "train",
+        "source_format": "tiff",
+        "fields_l0_read_ok": 256,
+        "fields_total": 258
+      }
+    ],
+    "zero_epi_gt127_slides": 0,
+    "zero_epi_nonzero_slides": 0,
+    "median_epi_gt127_frac_of_res90": 0.1646,
+    "median_epi_nonzero_frac_of_res90": 0.669,
+    "median_laplacian_l0_quantiles_05_25_50_75_95": [81.06, 95.08, 109.21, 128.69, 882.6]
+  },
+  "splits": {
+    "train": {
+      "slides": 171,
+      "orig_positives": 2000,
+      "res90_positives": 1995,
+      "artefact_positives": 1994,
+      "p24_full_nz_positives": 1960,
+      "p24_full_positives": 1669,
+      "orig_cancer_mm2": 1656.0561894328102,
+      "res90_cancer_mm2": 1642.927434471473,
+      "p24_full_epi_cancer_mm2": 316.5800988299735,
+      "mask_aspect_failures": {
+        "cm5": 0,
+        "epithelium": 0,
+        "residual": 0
+      },
+      "wsi_reopens": 0
+    },
+    "val": {
+      "slides": 45,
+      "orig_positives": 490,
+      "res90_positives": 486,
+      "artefact_positives": 486,
+      "p24_full_nz_positives": 472,
+      "p24_full_positives": 381,
+      "orig_cancer_mm2": 434.211799358434,
+      "res90_cancer_mm2": 429.2020007628005,
+      "p24_full_epi_cancer_mm2": 79.33454820282533,
+      "mask_aspect_failures": {
+        "cm5": 0,
+        "epithelium": 0,
+        "residual": 0
+      },
+      "wsi_reopens": 0
+    }
+  }
+}
