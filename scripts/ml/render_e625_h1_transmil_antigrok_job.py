@@ -1,4 +1,4 @@
-"""Render the E625 3-arm parallel A40 GPU Job manifest locally (E610 TransMIL+PPEG anti-grokking). Never submits it."""
+"""Render the E625 3-arm parallel MIG-1g.10gb GPU Job manifest locally (E610 TransMIL+PPEG anti-grokking). Never submits it."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = "kubas-cluster"
 NAMESPACE = "rationai-jobs-ns"
-JOB = "mammaprint-e625-h1-transmil-antigrok-a40-20261211-r3"
+JOB = "mammaprint-e625-h1-transmil-antigrok-mig10-20261211-r4"
 REPOSITORY = "https://github.com/RationAI/mammaprint.git"
 REMOTE_BASE = "857b0cd8d730dfa280e94d88d813b0acb642ff19"
 IMAGE = "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef"
@@ -74,7 +74,7 @@ git checkout --detach {REMOTE_BASE}
 printf '%s' {overlay_b64} | base64 --decode | gzip -dc | git apply
 uv sync --frozen
 unset VCS_USER VCS_PASSWORD
-nvidia-smi --query-gpu=name,memory.total --format=csv
+nvidia-smi --query-gpu=name,memory.total --format=csv || nvidia-smi -L
 uv run --frozen python -c 'import torch; assert torch.cuda.is_available(), "CUDA unavailable"'
 mkdir -p /scratch/shared-embeddings/train /scratch/shared-embeddings/val {OUTPUT_ROOT}
 uv run --frozen python - <<'PY'
@@ -119,7 +119,7 @@ run_arm() {{
   local ARM="$1"
   local RUN_DIR="/scratch/runs/${{ARM}}"
   mkdir -p "${{RUN_DIR}}"
-  OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 \
+  OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
   uv run --frozen python -m scripts.ml.run_e625_h1_transmil_antigrok_diag \
     --arm "${{ARM}}" \
     --train-dir "${{TRAIN_DIR}}" \
@@ -163,7 +163,7 @@ exit "${{FAIL}}"
             "labels": {"created_by": "kissmi"},
             "annotations": {
                 PREFIX + "target-context": CONTEXT,
-                PREFIX + "scope": "e625-h1-l1-cm5-residual90-transmil-ppeg-antigrok-3arm-parallel-a40-dev-only",
+                PREFIX + "scope": "e625-h1-l1-cm5-residual90-transmil-ppeg-antigrok-3arm-parallel-mig10-dev-only",
                 PREFIX + "remote-base-commit": REMOTE_BASE,
                 PREFIX + "overlay-sha256": overlay_sha,
                 PREFIX + "card-sha256-h1-residual90": hashlib.sha256(
@@ -190,9 +190,6 @@ exit "${{FAIL}}"
                         "runAsGroup": 1000,
                         "seccompProfile": {"type": "RuntimeDefault"},
                     },
-                    "nodeSelector": {
-                        "nvidia.com/gpu.product": "NVIDIA-A40",
-                    },
                     "volumes": [
                         {
                             "name": "data",
@@ -204,7 +201,7 @@ exit "${{FAIL}}"
                         },
                         {
                             "name": "shm",
-                            "emptyDir": {"medium": "Memory", "sizeLimit": "8Gi"},
+                            "emptyDir": {"medium": "Memory", "sizeLimit": "4Gi"},
                         },
                         {"name": "scratch", "emptyDir": {}},
                     ],
@@ -216,17 +213,21 @@ exit "${{FAIL}}"
                             "command": ["/bin/bash", "-c", script],
                             "resources": {
                                 "requests": {
-                                    "cpu": "12",
-                                    "memory": "48Gi",
-                                    "nvidia.com/gpu": "1",
+                                    "cpu": "8",
+                                    "memory": "36Gi",
+                                    "nvidia.com/mig-1g.10gb": "1",
                                 },
                                 "limits": {
-                                    "cpu": "12",
-                                    "memory": "48Gi",
-                                    "nvidia.com/gpu": "1",
+                                    "cpu": "8",
+                                    "memory": "36Gi",
+                                    "nvidia.com/mig-1g.10gb": "1",
                                 },
                             },
                             "env": [
+                                {
+                                    "name": "PYTORCH_CUDA_ALLOC_CONF",
+                                    "value": "expandable_segments:True",
+                                },
                                 {
                                     "name": "MLFLOW_TRACKING_URI",
                                     "value": "http://mlflow-s3.rationai-mlflow",

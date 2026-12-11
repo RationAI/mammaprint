@@ -431,16 +431,24 @@ class E624ABMILAntigrokTest(unittest.TestCase):
     def test_e624_manifest_policy_and_overlay(self) -> None:
         job = render_e624()
         _assert_cluster_policy(self, job)
-        self.assertEqual(job["metadata"]["name"], "mammaprint-e624-h1-abmil-antigrok-a40-20261211-r3")
+        self.assertEqual(job["metadata"]["name"], "mammaprint-e624-h1-abmil-antigrok-mig10-20261211-r4")
         pod = job["spec"]["template"]["spec"]
         script = pod["containers"][0]["command"][2]
         self.assertIn("train_dir.txt", script)
         self.assertIn("--convert-parquet-dir", script)
         self.assertIn("/scratch/memmap-embeddings/train", script)
         self.assertIn('--train-dir "${TRAIN_DIR}"', script)
-        self.assertEqual(pod["nodeSelector"]["nvidia.com/gpu.product"], "NVIDIA-A40")
-        self.assertEqual(pod["containers"][0]["resources"]["requests"]["nvidia.com/gpu"], "1")
-        self.assertEqual(pod["containers"][0]["resources"]["requests"]["cpu"], "12")
+        self.assertNotIn("nodeSelector", pod)
+        reqs = pod["containers"][0]["resources"]["requests"]
+        self.assertEqual(reqs["nvidia.com/mig-1g.10gb"], "1")
+        self.assertNotIn("nvidia.com/gpu", reqs)
+        self.assertEqual(reqs["cpu"], "8")
+        self.assertEqual(reqs["memory"], "36Gi")
+        env_by_name = {e["name"]: e for e in pod["containers"][0]["env"]}
+        self.assertEqual(
+            env_by_name["PYTORCH_CUDA_ALLOC_CONF"]["value"],
+            "expandable_segments:True",
+        )
         _assert_overlay_applies_cleanly(
             self,
             job,
@@ -457,7 +465,7 @@ class E624ABMILAntigrokTest(unittest.TestCase):
         self.assertIn("convert_parquet_dir_to_memmap", patch_text)
         self.assertNotIn("to_pylist()", patch_text)
         committed = json.loads(
-            (ROOT / "outputs/experiment-overview/evidence/e624-h1-abmil-antigrok-r3.job.json").read_text(
+            (ROOT / "outputs/experiment-overview/evidence/e624-h1-abmil-antigrok-mig10-r4.job.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -543,7 +551,7 @@ class E625TransMILPPEGTest(unittest.TestCase):
     def test_e625_manifest_policy_and_overlay(self) -> None:
         job = render_e625()
         _assert_cluster_policy(self, job)
-        self.assertEqual(job["metadata"]["name"], "mammaprint-e625-h1-transmil-antigrok-a40-20261211-r3")
+        self.assertEqual(job["metadata"]["name"], "mammaprint-e625-h1-transmil-antigrok-mig10-20261211-r4")
         pod = job["spec"]["template"]["spec"]
         script = pod["containers"][0]["command"][2]
         self.assertIn("train_dir.txt", script)
@@ -552,9 +560,17 @@ class E625TransMILPPEGTest(unittest.TestCase):
         self.assertIn("--sort-raster", script)
         self.assertIn("/scratch/memmap-embeddings/train", script)
         self.assertIn('--train-dir "${TRAIN_DIR}"', script)
-        self.assertEqual(pod["nodeSelector"]["nvidia.com/gpu.product"], "NVIDIA-A40")
-        self.assertEqual(pod["containers"][0]["resources"]["requests"]["nvidia.com/gpu"], "1")
-        self.assertEqual(pod["containers"][0]["resources"]["requests"]["cpu"], "12")
+        self.assertNotIn("nodeSelector", pod)
+        reqs = pod["containers"][0]["resources"]["requests"]
+        self.assertEqual(reqs["nvidia.com/mig-1g.10gb"], "1")
+        self.assertNotIn("nvidia.com/gpu", reqs)
+        self.assertEqual(reqs["cpu"], "8")
+        self.assertEqual(reqs["memory"], "36Gi")
+        env_by_name = {e["name"]: e for e in pod["containers"][0]["env"]}
+        self.assertEqual(
+            env_by_name["PYTORCH_CUDA_ALLOC_CONF"]["value"],
+            "expandable_segments:True",
+        )
         _assert_overlay_applies_cleanly(
             self,
             job,
@@ -571,7 +587,7 @@ class E625TransMILPPEGTest(unittest.TestCase):
         self.assertIn("convert_parquet_dir_to_memmap", patch_text)
         self.assertNotIn("to_pylist()", patch_text)
         committed = json.loads(
-            (ROOT / "outputs/experiment-overview/evidence/e625-h1-transmil-antigrok-r3.job.json").read_text(
+            (ROOT / "outputs/experiment-overview/evidence/e625-h1-transmil-antigrok-mig10-r4.job.json").read_text(
                 encoding="utf-8"
             )
         )
