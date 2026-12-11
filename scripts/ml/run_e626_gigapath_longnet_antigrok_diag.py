@@ -38,6 +38,7 @@ from scripts.ml.grokking_fold_utils import (
     evaluate_regression_metrics,
     load_fold_partitions,
     module_l2_norm,
+    numpy_to_tensor,
     read_bag_embeddings,
     total_grad_norm,
 )
@@ -262,8 +263,8 @@ def _evaluate_split(
         emb, coords = read_bag_embeddings(entry.path, need_coords=True)
         assert coords is not None
         coords = rescale_coords_to_gigapath(coords)
-        x_t = torch.from_numpy(emb).unsqueeze(0).to(device, non_blocking=True)
-        c_t = torch.from_numpy(coords).unsqueeze(0).to(device, non_blocking=True)
+        x_t = numpy_to_tensor(emb, device).unsqueeze(0)
+        c_t = numpy_to_tensor(coords, device).unsqueeze(0)
         with torch.amp.autocast(device_type=device.type, enabled=use_amp):
             cls_vec = _forward_cls(
                 backbone, x_t, c_t, use_all_layer_embed=use_all_layer_embed
@@ -401,8 +402,8 @@ def run_arm(
                 emb, coords = read_bag_embeddings(entry.path, need_coords=True)
                 assert coords is not None
                 coords = rescale_coords_to_gigapath(coords)
-                x_t = torch.from_numpy(emb).unsqueeze(0).to(device, non_blocking=True)
-                c_t = torch.from_numpy(coords).unsqueeze(0).to(device, non_blocking=True)
+                x_t = numpy_to_tensor(emb, device).unsqueeze(0)
+                c_t = numpy_to_tensor(coords, device).unsqueeze(0)
                 target_z = torch.tensor(
                     (entry.target - y_mean) / y_std, dtype=torch.float32, device=device
                 )
@@ -504,6 +505,7 @@ def run_arm(
                     )
                     + "\n"
                 )
+                traj_handle.flush()
     finally:
         if traj_handle is not None:
             traj_handle.close()
