@@ -1,0 +1,2263 @@
+{
+ "calibration_shift": {
+  "h1_residual90": {
+   "calibration_intercept": {
+    "grouped_oof_1428": 0.0009030880048574684,
+    "validation_304": 0.01961192680474534,
+    "validation_minus_oof": 0.018708838799887873
+   },
+   "calibration_slope": {
+    "grouped_oof_1428": 1.0366531666960763,
+    "validation_304": 0.98852503856682,
+    "validation_minus_oof": -0.048128128129256376
+   },
+   "lin_ccc": {
+    "grouped_oof_1428": 0.6810046231843192,
+    "validation_304": 0.6461569902102521,
+    "validation_minus_oof": -0.03484763297406712
+   }
+  },
+  "virchow2_residual90": {
+   "calibration_intercept": {
+    "grouped_oof_1428": 0.001063492908691328,
+    "validation_304": 0.018806509641891903,
+    "validation_minus_oof": 0.017743016733200577
+   },
+   "calibration_slope": {
+    "grouped_oof_1428": 1.0411090727508692,
+    "validation_304": 1.0054075655411059,
+    "validation_minus_oof": -0.035701507209763284
+   },
+   "lin_ccc": {
+    "grouped_oof_1428": 0.6423326263766209,
+    "validation_304": 0.6046485326718406,
+    "validation_minus_oof": -0.03768409370478032
+   }
+  }
+ },
+ "cohorts": {
+  "grouped_oof_1428": {
+   "arms": {
+    "h1_residual90": {
+     "four_tier_confusion": [
+      [
+       9,
+       50,
+       2,
+       0
+      ],
+      [
+       7,
+       447,
+       160,
+       0
+      ],
+      [
+       0,
+       165,
+       446,
+       15
+      ],
+      [
+       0,
+       6,
+       111,
+       10
+      ]
+     ],
+     "panel": {
+      "auprc_high_risk_positive": {
+       "ci95": [
+        0.8241829124867827,
+        0.8688010666337527
+       ],
+       "estimate": 0.8466730455079696,
+       "valid_draws": 2000
+      },
+      "auprc_low_risk_positive": {
+       "ci95": [
+        0.8509247892521755,
+        0.8885844586394446
+       ],
+       "estimate": 0.8701634247855183,
+       "valid_draws": 2000
+      },
+      "auroc": {
+       "ci95": [
+        0.8382469815963826,
+        0.8766571029885807
+       ],
+       "estimate": 0.8579017264276229,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.0": {
+       "ci95": [
+        0.8382469815963826,
+        0.8766571029885807
+       ],
+       "estimate": 0.8579017264276229,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.1": {
+       "ci95": [
+        0.8127036225712901,
+        0.8545950818323164
+       ],
+       "estimate": 0.8337382846016764,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.2": {
+       "ci95": [
+        0.8159207931516764,
+        0.8602422327279815
+       ],
+       "estimate": 0.8388590730566082,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.3": {
+       "ci95": [
+        0.8319221298717083,
+        0.8817061532264389
+       ],
+       "estimate": 0.8578126144604791,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.4": {
+       "ci95": [
+        0.8232990469265936,
+        0.8851183207746016
+       ],
+       "estimate": 0.8545342949209759,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.5": {
+       "ci95": [
+        0.81381263114206,
+        0.9111101995313332
+       ],
+       "estimate": 0.8645877289222719,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.6": {
+       "ci95": null,
+       "estimate": null,
+       "skipped": "class minimum"
+      },
+      "auroc_cutoff_-0.1": {
+       "ci95": [
+        0.852699816544985,
+        0.8889954371654222
+       ],
+       "estimate": 0.8707860013188586,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.2": {
+       "ci95": [
+        0.8589122996872995,
+        0.897946217790465
+       ],
+       "estimate": 0.8785836489808846,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.3": {
+       "ci95": [
+        0.8597621456233692,
+        0.9018585988250828
+       ],
+       "estimate": 0.8808221643774923,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.4": {
+       "ci95": [
+        0.882831333694167,
+        0.9269085551323186
+       ],
+       "estimate": 0.9053959320937118,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.5": {
+       "ci95": [
+        0.8855192406440443,
+        0.931826609480916
+       ],
+       "estimate": 0.9102443062979316,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.6": {
+       "ci95": [
+        0.8762131887484937,
+        0.941244280315977
+       ],
+       "estimate": 0.9107180998761161,
+       "valid_draws": 2000
+      },
+      "auroc_predicted_band": {
+       "ci95": [
+        0.658620191704224,
+        0.7328639141079157
+       ],
+       "estimate": 0.6958493898522801,
+       "valid_draws": 2000
+      },
+      "auroc_recorded_band": {
+       "ci95": [
+        0.6279896877563469,
+        0.7230743501110187
+       ],
+       "estimate": 0.6741446160125162,
+       "valid_draws": 2000
+      },
+      "balanced_accuracy": {
+       "ci95": [
+        0.7437233133174361,
+        0.7882447838932168
+       ],
+       "estimate": 0.7664541832669323,
+       "valid_draws": 2000
+      },
+      "calibration_intercept": {
+       "ci95": [
+        -0.00826935726183345,
+        0.0099958155545314
+       ],
+       "estimate": 0.0009030880048574684,
+       "valid_draws": 2000
+      },
+      "calibration_slope": {
+       "ci95": [
+        0.9792957156090895,
+        1.0914471941817874
+       ],
+       "estimate": 1.0366531666960763,
+       "valid_draws": 2000
+      },
+      "four_tier_exact_accuracy": {
+       "ci95": [
+        0.6123163051084675,
+        0.6636357343955543
+       ],
+       "estimate": 0.6386554621848739,
+       "valid_draws": 2000
+      },
+      "four_tier_kappa": {
+       "ci95": [
+        0.331052920576696,
+        0.4144754892182338
+       ],
+       "estimate": 0.37278161913606456,
+       "valid_draws": 2000
+      },
+      "index_mae": {
+       "ci95": [
+        0.15321168346774064,
+        0.16698392926656516
+       ],
+       "estimate": 0.16005236776139636,
+       "valid_draws": 2000
+      },
+      "lin_ccc": {
+       "ci95": [
+        0.6558352569896229,
+        0.7057560472063682
+       ],
+       "estimate": 0.6810046231843192,
+       "valid_draws": 2000
+      },
+      "mcc": {
+       "ci95": [
+        0.48693849909760906,
+        0.5761403026738268
+       ],
+       "estimate": 0.5325831162699083,
+       "valid_draws": 2000
+      },
+      "pearson": {
+       "ci95": [
+        0.6988762135444545,
+        0.7496728202662353
+       ],
+       "estimate": 0.7250069077065782,
+       "valid_draws": 2000
+      },
+      "r_squared": {
+       "ci95": [
+        0.48801158227604546,
+        0.5585704552655149
+       ],
+       "estimate": 0.524976457019563,
+       "valid_draws": 2000
+      },
+      "sign_kappa": {
+       "ci95": [
+        0.48670310953020257,
+        0.5761373327308349
+       ],
+       "estimate": 0.5325406094065188,
+       "valid_draws": 2000
+      },
+      "spearman": {
+       "ci95": [
+        0.6868618203727902,
+        0.7429591762779598
+       ],
+       "estimate": 0.7164600806375894,
+       "valid_draws": 2000
+      },
+      "strong_high_risk_miss_rate": {
+       "ci95": [
+        0.06425316651220266,
+        0.14166666666666666
+       ],
+       "estimate": 0.1016260162601626,
+       "valid_draws": 2000
+      },
+      "strong_low_risk_flag_rate": {
+       "ci95": [
+        0.035897435897435895,
+        0.10844028287061286
+       ],
+       "estimate": 0.06951871657754011,
+       "valid_draws": 2000
+      },
+      "wrong_sign_rate": {
+       "ci95": [
+        0.21137640449438203,
+        0.2561231630510847
+       ],
+       "estimate": 0.23319327731092437,
+       "valid_draws": 2000
+      }
+     },
+     "support": {
+      "auroc_cutoff_+0.0": {
+       "at_or_above": 753,
+       "below": 675,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.1": {
+       "at_or_above": 556,
+       "below": 872,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.2": {
+       "at_or_above": 349,
+       "below": 1079,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.3": {
+       "at_or_above": 187,
+       "below": 1241,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.4": {
+       "at_or_above": 98,
+       "below": 1330,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.5": {
+       "at_or_above": 34,
+       "below": 1394,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.6": {
+       "at_or_above": 12,
+       "below": 1416,
+       "evaluable": false
+      },
+      "auroc_cutoff_-0.1": {
+       "at_or_above": 917,
+       "below": 511,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.2": {
+       "at_or_above": 1067,
+       "below": 361,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.3": {
+       "at_or_above": 1184,
+       "below": 244,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.4": {
+       "at_or_above": 1267,
+       "below": 161,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.5": {
+       "at_or_above": 1324,
+       "below": 104,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.6": {
+       "at_or_above": 1377,
+       "below": 51,
+       "evaluable": true
+      },
+      "auroc_predicted_band": {
+       "evaluable": true,
+       "high_risk": 346,
+       "low_risk": 432,
+       "slides": 778
+      },
+      "auroc_recorded_band": {
+       "evaluable": true,
+       "high_risk": 241,
+       "low_risk": 305,
+       "slides": 546
+      }
+     }
+    },
+    "virchow2_residual90": {
+     "four_tier_confusion": [
+      [
+       5,
+       55,
+       1,
+       0
+      ],
+      [
+       4,
+       452,
+       158,
+       0
+      ],
+      [
+       0,
+       180,
+       430,
+       16
+      ],
+      [
+       0,
+       12,
+       105,
+       10
+      ]
+     ],
+     "panel": {
+      "auprc_high_risk_positive": {
+       "ci95": [
+        0.8060028376655707,
+        0.8532737632933814
+       ],
+       "estimate": 0.8300275840031127,
+       "valid_draws": 2000
+      },
+      "auprc_low_risk_positive": {
+       "ci95": [
+        0.8351310369919046,
+        0.8742588749445911
+       ],
+       "estimate": 0.855260824781872,
+       "valid_draws": 2000
+      },
+      "auroc": {
+       "ci95": [
+        0.820835272912442,
+        0.8610013540319823
+       ],
+       "estimate": 0.8418769366976538,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.0": {
+       "ci95": [
+        0.820835272912442,
+        0.8610013540319823
+       ],
+       "estimate": 0.8418769366976538,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.1": {
+       "ci95": [
+        0.800202994427489,
+        0.8428338135587041
+       ],
+       "estimate": 0.8213154247244406,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.2": {
+       "ci95": [
+        0.8067192763215629,
+        0.8529150196425621
+       ],
+       "estimate": 0.830294951018533,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.3": {
+       "ci95": [
+        0.8144713250892661,
+        0.8702557745982236
+       ],
+       "estimate": 0.8429332908168762,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.4": {
+       "ci95": [
+        0.8097558533904364,
+        0.8773320404377423
+       ],
+       "estimate": 0.8442841798373485,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.5": {
+       "ci95": [
+        0.8026750197428535,
+        0.908881397859968
+       ],
+       "estimate": 0.8607899400793316,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.6": {
+       "ci95": null,
+       "estimate": null,
+       "skipped": "class minimum"
+      },
+      "auroc_cutoff_-0.1": {
+       "ci95": [
+        0.832404155200602,
+        0.8706706897480075
+       ],
+       "estimate": 0.8519079701314803,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.2": {
+       "ci95": [
+        0.8396605014570327,
+        0.883296205682463
+       ],
+       "estimate": 0.8616671902218922,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.3": {
+       "ci95": [
+        0.8396452874643822,
+        0.8875644154687888
+       ],
+       "estimate": 0.863798737261852,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.4": {
+       "ci95": [
+        0.867529910328406,
+        0.9159077852174888
+       ],
+       "estimate": 0.8920715535793947,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.5": {
+       "ci95": [
+        0.8722890270409707,
+        0.9224439902073355
+       ],
+       "estimate": 0.8993216941668604,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.6": {
+       "ci95": [
+        0.8626010212737988,
+        0.9307135046453967
+       ],
+       "estimate": 0.8974753300012815,
+       "valid_draws": 2000
+      },
+      "auroc_predicted_band": {
+       "ci95": [
+        0.6537174597328083,
+        0.7252451941178474
+       ],
+       "estimate": 0.6893999738447089,
+       "valid_draws": 2000
+      },
+      "auroc_recorded_band": {
+       "ci95": [
+        0.6155668918619627,
+        0.7085003054512873
+       ],
+       "estimate": 0.6625943813346031,
+       "valid_draws": 2000
+      },
+      "balanced_accuracy": {
+       "ci95": [
+        0.7305037465522991,
+        0.7770157992559766
+       ],
+       "estimate": 0.7547321823815848,
+       "valid_draws": 2000
+      },
+      "calibration_intercept": {
+       "ci95": [
+        -0.007868027075966602,
+        0.010233804389668371
+       ],
+       "estimate": 0.001063492908691328,
+       "valid_draws": 2000
+      },
+      "calibration_slope": {
+       "ci95": [
+        0.9810694767291386,
+        1.0999280233188031
+       ],
+       "estimate": 1.0411090727508692,
+       "valid_draws": 2000
+      },
+      "four_tier_exact_accuracy": {
+       "ci95": [
+        0.6015335254213416,
+        0.6533952894604312
+       ],
+       "estimate": 0.6281512605042017,
+       "valid_draws": 2000
+      },
+      "four_tier_kappa": {
+       "ci95": [
+        0.30954688488551246,
+        0.3939944825976802
+       ],
+       "estimate": 0.35284965558678266,
+       "valid_draws": 2000
+      },
+      "index_mae": {
+       "ci95": [
+        0.16108554924502866,
+        0.17534585020451332
+       ],
+       "estimate": 0.16817482892974162,
+       "valid_draws": 2000
+      },
+      "lin_ccc": {
+       "ci95": [
+        0.61378530745403,
+        0.6696768648925162
+       ],
+       "estimate": 0.6423326263766209,
+       "valid_draws": 2000
+      },
+      "mcc": {
+       "ci95": [
+        0.4605768989896855,
+        0.5534918832360466
+       ],
+       "estimate": 0.5087217541501293,
+       "valid_draws": 2000
+      },
+      "pearson": {
+       "ci95": [
+        0.6671991773329623,
+        0.7222871383612791
+       ],
+       "estimate": 0.6953648482753448,
+       "valid_draws": 2000
+      },
+      "r_squared": {
+       "ci95": [
+        0.4445184113171315,
+        0.5186066288471959
+       ],
+       "estimate": 0.4827761131995413,
+       "valid_draws": 2000
+      },
+      "sign_kappa": {
+       "ci95": [
+        0.45966152067410565,
+        0.5525286315093507
+       ],
+       "estimate": 0.5081776113603447,
+       "valid_draws": 2000
+      },
+      "spearman": {
+       "ci95": [
+        0.6546348030205785,
+        0.715739754805599
+       ],
+       "estimate": 0.687231168762431,
+       "valid_draws": 2000
+      },
+      "strong_high_risk_miss_rate": {
+       "ci95": [
+        0.06224066390041494,
+        0.1383399209486166
+       ],
+       "estimate": 0.0975609756097561,
+       "valid_draws": 2000
+      },
+      "strong_low_risk_flag_rate": {
+       "ci95": [
+        0.056495002172968274,
+        0.14054054054054055
+       ],
+       "estimate": 0.0962566844919786,
+       "valid_draws": 2000
+      },
+      "wrong_sign_rate": {
+       "ci95": [
+        0.22369154145270112,
+        0.2699428244711263
+       ],
+       "estimate": 0.24579831932773108,
+       "valid_draws": 2000
+      }
+     },
+     "support": {
+      "auroc_cutoff_+0.0": {
+       "at_or_above": 753,
+       "below": 675,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.1": {
+       "at_or_above": 556,
+       "below": 872,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.2": {
+       "at_or_above": 349,
+       "below": 1079,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.3": {
+       "at_or_above": 187,
+       "below": 1241,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.4": {
+       "at_or_above": 98,
+       "below": 1330,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.5": {
+       "at_or_above": 34,
+       "below": 1394,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.6": {
+       "at_or_above": 12,
+       "below": 1416,
+       "evaluable": false
+      },
+      "auroc_cutoff_-0.1": {
+       "at_or_above": 917,
+       "below": 511,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.2": {
+       "at_or_above": 1067,
+       "below": 361,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.3": {
+       "at_or_above": 1184,
+       "below": 244,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.4": {
+       "at_or_above": 1267,
+       "below": 161,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.5": {
+       "at_or_above": 1324,
+       "below": 104,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.6": {
+       "at_or_above": 1377,
+       "below": 51,
+       "evaluable": true
+      },
+      "auroc_predicted_band": {
+       "evaluable": true,
+       "high_risk": 361,
+       "low_risk": 466,
+       "slides": 827
+      },
+      "auroc_recorded_band": {
+       "evaluable": true,
+       "high_risk": 241,
+       "low_risk": 305,
+       "slides": 546
+      }
+     }
+    }
+   },
+   "bootstrap_draw_sha256": "4f1e65da77eb55463b420dbaeae44eb8c4e866d2ed603497d05e8590248c4697",
+   "contrast": {
+    "flags": {
+     "near_zero_while_whole_range_is_not": [
+      "auroc_recorded_band",
+      "auroc_predicted_band",
+      "auroc_cutoff_-0.6",
+      "auroc_cutoff_-0.5",
+      "auroc_cutoff_+0.4",
+      "auroc_cutoff_+0.5"
+     ],
+     "opposite_to_delta_auroc": []
+    },
+    "name": "h1_residual90_minus_virchow2_residual90",
+    "panel": {
+     "auprc_high_risk_positive": {
+      "ci95": [
+       0.007390708555205128,
+       0.025856729743802376
+      ],
+      "delta": 0.016645461504856907,
+      "valid_draws": 2000
+     },
+     "auprc_low_risk_positive": {
+      "ci95": [
+       0.0047850601925858135,
+       0.025312565775924764
+      ],
+      "delta": 0.014902600003646294,
+      "valid_draws": 2000
+     },
+     "auroc": {
+      "ci95": [
+       0.007958717097474508,
+       0.024459321556818587
+      ],
+      "delta": 0.016024789729969013,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.0": {
+      "ci95": [
+       0.007958717097474508,
+       0.024459321556818587
+      ],
+      "delta": 0.016024789729969013,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.1": {
+      "ci95": [
+       0.0038298591684615053,
+       0.021284509967712324
+      ],
+      "delta": 0.012422859877235792,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.2": {
+      "ci95": [
+       -0.0019041089526114522,
+       0.01920036398795725
+      ],
+      "delta": 0.008564122038075217,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.3": {
+      "ci95": [
+       0.002758213857534836,
+       0.028539932936458522
+      ],
+      "delta": 0.014879323643602893,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.4": {
+      "ci95": [
+       -0.003324325097772099,
+       0.023936423855105186
+      ],
+      "delta": 0.010250115083627387,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.5": {
+      "ci95": [
+       -0.018937387542826124,
+       0.028069268056515016
+      ],
+      "delta": 0.0037977888429402418,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.1": {
+      "ci95": [
+       0.010709545352909782,
+       0.027361724702582392
+      ],
+      "delta": 0.018878031187378297,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.2": {
+      "ci95": [
+       0.008526219507961355,
+       0.025262168035514575
+      ],
+      "delta": 0.016916458758992392,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.3": {
+      "ci95": [
+       0.007614191475893897,
+       0.02708488856721183
+      ],
+      "delta": 0.01702342711564031,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.4": {
+      "ci95": [
+       0.0033499018991673263,
+       0.022836950457558985
+      ],
+      "delta": 0.013324378514317115,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.5": {
+      "ci95": [
+       -0.0010046849165533168,
+       0.021726015754823174
+      ],
+      "delta": 0.010922612131071263,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.6": {
+      "ci95": [
+       -0.0045135621286544305,
+       0.02918933186295854
+      ],
+      "delta": 0.013242769874834526,
+      "valid_draws": 2000
+     },
+     "auroc_predicted_band": {
+      "ci95": [
+       -0.024152376111838826,
+       0.03853781378728482
+      ],
+      "delta": 0.006449416007571207,
+      "valid_draws": 2000
+     },
+     "auroc_recorded_band": {
+      "ci95": [
+       -0.008502047614873061,
+       0.032394710380778485
+      ],
+      "delta": 0.011550234677913052,
+      "valid_draws": 2000
+     },
+     "balanced_accuracy": {
+      "ci95": [
+       -0.0038777530988607922,
+       0.028015148802285027
+      ],
+      "delta": 0.011722000885347472,
+      "valid_draws": 2000
+     },
+     "calibration_intercept": {
+      "ci95": [
+       -0.0034277039388697344,
+       0.0029850698467784927
+      ],
+      "delta": -0.0001604049038338596,
+      "valid_draws": 2000
+     },
+     "calibration_intercept_abs_error": {
+      "ci95": [
+       -0.0031994191110297884,
+       0.002897882028530266
+      ],
+      "delta": -0.0001604049038338596,
+      "valid_draws": 2000
+     },
+     "calibration_slope": {
+      "ci95": [
+       -0.028416928929737045,
+       0.018689135791028353
+      ],
+      "delta": -0.004455906054792846,
+      "valid_draws": 2000
+     },
+     "calibration_slope_abs_error": {
+      "ci95": [
+       -0.028235754794678197,
+       0.018333371820463976
+      ],
+      "delta": -0.004455906054792846,
+      "valid_draws": 2000
+     },
+     "four_tier_exact_accuracy": {
+      "ci95": [
+       -0.0063025210084033416,
+       0.027330542207929458
+      ],
+      "delta": 0.010504201680672232,
+      "valid_draws": 2000
+     },
+     "four_tier_kappa": {
+      "ci95": [
+       -0.009497540025353458,
+       0.049948153539968704
+      ],
+      "delta": 0.019931963549281895,
+      "valid_draws": 2000
+     },
+     "index_mae": {
+      "ci95": [
+       -0.011014122079691225,
+       -0.0052334337484127875
+      ],
+      "delta": -0.008122461168345252,
+      "valid_draws": 2000
+     },
+     "lin_ccc": {
+      "ci95": [
+       0.02711725799840456,
+       0.05014103079105769
+      ],
+      "delta": 0.03867199680769828,
+      "valid_draws": 2000
+     },
+     "mcc": {
+      "ci95": [
+       -0.007476307473340746,
+       0.05615896078804945
+      ],
+      "delta": 0.02386136211977896,
+      "valid_draws": 2000
+     },
+     "pearson": {
+      "ci95": [
+       0.01840106872716656,
+       0.04101517999733089
+      ],
+      "delta": 0.029642059431233325,
+      "valid_draws": 2000
+     },
+     "r_squared": {
+      "ci95": [
+       0.026608372202852726,
+       0.05751685340416101
+      ],
+      "delta": 0.04220034382002169,
+      "valid_draws": 2000
+     },
+     "sign_kappa": {
+      "ci95": [
+       -0.006476151890577633,
+       0.056744244991032915
+      ],
+      "delta": 0.024362998046174145,
+      "valid_draws": 2000
+     },
+     "spearman": {
+      "ci95": [
+       0.016144618721954,
+       0.04255493287930663
+      ],
+      "delta": 0.029228911875158414,
+      "valid_draws": 2000
+     },
+     "strong_high_risk_miss_rate": {
+      "ci95": [
+       -0.027401305145076042,
+       0.036144578313253004
+      ],
+      "delta": 0.004065040650406498,
+      "valid_draws": 2000
+     },
+     "strong_low_risk_flag_rate": {
+      "ci95": [
+       -0.05649984010233451,
+       0.0
+      ],
+      "delta": -0.0267379679144385,
+      "valid_draws": 2000
+     },
+     "wrong_sign_rate": {
+      "ci95": [
+       -0.02873210847500274,
+       0.0028031817455341267
+      ],
+      "delta": -0.012605042016806706,
+      "valid_draws": 2000
+     }
+    },
+    "transitions": {
+     "strong_high_risk_misses": {
+      "candidate": 25,
+      "corrected": 7,
+      "introduced": 8,
+      "reference": 24
+     },
+     "strong_low_risk_flags": {
+      "candidate": 13,
+      "corrected": 6,
+      "introduced": 1,
+      "reference": 18
+     }
+    }
+   },
+   "e563_replay": {
+    "arm_metrics": {
+     "h1_residual90": {
+      "auroc": 0.8579017264276227,
+      "balanced_accuracy": 0.7664541832669323,
+      "index_mae": 0.16005236776139636,
+      "recall_a": 0.7729083665338645,
+      "recall_b": 0.76,
+      "strong_false_highs": 25,
+      "strong_false_lows": 13,
+      "strong_high_risk_eligible": 246,
+      "strong_high_risk_misses": 25,
+      "strong_low_risk_eligible": 187,
+      "strong_low_risk_flags": 13,
+      "strong_wrong_signs": 38,
+      "wrong_signs": 333
+     },
+     "virchow2_residual90": {
+      "auroc": 0.841876936697654,
+      "balanced_accuracy": 0.7547321823815848,
+      "index_mae": 0.16817482892974162,
+      "recall_a": 0.7450199203187251,
+      "recall_b": 0.7644444444444445,
+      "strong_false_highs": 24,
+      "strong_false_lows": 18,
+      "strong_high_risk_eligible": 246,
+      "strong_high_risk_misses": 24,
+      "strong_low_risk_eligible": 187,
+      "strong_low_risk_flags": 18,
+      "strong_wrong_signs": 42,
+      "wrong_signs": 351
+     }
+    },
+    "contrast": {
+     "delta_auroc": 0.01602478972996879,
+     "delta_auroc_ci": [
+      0.007958717097474508,
+      0.024459321556818587
+     ],
+     "delta_index_mae": -0.008122461168345252,
+     "delta_index_mae_ci": [
+      -0.011014122079691225,
+      -0.0052334337484127875
+     ]
+    },
+    "max_abs_difference": {
+     "h1_residual90": 0.0,
+     "virchow2_residual90": 0.0
+    }
+   },
+   "families": 1413,
+   "high_risk": 675,
+   "low_risk": 753,
+   "min_class_slides": 30,
+   "slides": 1428
+  },
+  "validation_304": {
+   "arms": {
+    "h1_residual90": {
+     "four_tier_confusion": [
+      [
+       0,
+       16,
+       0,
+       0
+      ],
+      [
+       3,
+       87,
+       37,
+       0
+      ],
+      [
+       0,
+       23,
+       97,
+       1
+      ],
+      [
+       0,
+       5,
+       33,
+       2
+      ]
+     ],
+     "panel": {
+      "auprc_high_risk_positive": {
+       "ci95": [
+        0.794809817853429,
+        0.8883053066169084
+       ],
+       "estimate": 0.8415241778930789,
+       "valid_draws": 2000
+      },
+      "auprc_low_risk_positive": {
+       "ci95": [
+        0.8077844245642051,
+        0.9019106454990788
+       ],
+       "estimate": 0.8561026280682571,
+       "valid_draws": 2000
+      },
+      "auroc": {
+       "ci95": [
+        0.806758063460962,
+        0.8927034487751513
+       ],
+       "estimate": 0.8506276332363288,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.0": {
+       "ci95": [
+        0.806758063460962,
+        0.8927034487751513
+       ],
+       "estimate": 0.8506276332363288,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.1": {
+       "ci95": [
+        0.7785771839485223,
+        0.8682710064635273
+       ],
+       "estimate": 0.825977801268499,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.2": {
+       "ci95": [
+        0.7494732069370297,
+        0.8470243826785739
+       ],
+       "estimate": 0.7999900393445889,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.3": {
+       "ci95": [
+        0.7277914506113564,
+        0.8438714041992356
+       ],
+       "estimate": 0.7874406717780211,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.4": {
+       "ci95": [
+        0.6921568211753691,
+        0.8508443047469103
+       ],
+       "estimate": 0.7730119343022569,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.5": {
+       "ci95": null,
+       "estimate": null,
+       "skipped": "class minimum"
+      },
+      "auroc_cutoff_+0.6": {
+       "ci95": null,
+       "estimate": null,
+       "skipped": "class minimum"
+      },
+      "auroc_cutoff_-0.1": {
+       "ci95": [
+        0.8230018276628941,
+        0.9056902743387145
+       ],
+       "estimate": 0.8667328042328042,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.2": {
+       "ci95": [
+        0.8257662379275712,
+        0.9086680560990102
+       ],
+       "estimate": 0.8707589285714286,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.3": {
+       "ci95": [
+        0.8476649225427223,
+        0.9253303426071136
+       ],
+       "estimate": 0.8900999774486957,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.4": {
+       "ci95": [
+        0.8584876754896151,
+        0.9313725490196079
+       ],
+       "estimate": 0.8968025078369906,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.5": {
+       "ci95": [
+        0.87444312646351,
+        0.9510348444658789
+       ],
+       "estimate": 0.9137323943661971,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.6": {
+       "ci95": null,
+       "estimate": null,
+       "skipped": "class minimum"
+      },
+      "auroc_predicted_band": {
+       "ci95": [
+        0.6272325927115284,
+        0.7841009684759684
+       ],
+       "estimate": 0.7066452929175168,
+       "valid_draws": 2000
+      },
+      "auroc_recorded_band": {
+       "ci95": [
+        0.5181558272492465,
+        0.7466973859105005
+       ],
+       "estimate": 0.6307317073170732,
+       "valid_draws": 2000
+      },
+      "balanced_accuracy": {
+       "ci95": [
+        0.7391650479150478,
+        0.8289750605989102
+       ],
+       "estimate": 0.7836728488902402,
+       "valid_draws": 2000
+      },
+      "calibration_intercept": {
+       "ci95": [
+        -0.001980795580126479,
+        0.04007855244280123
+       ],
+       "estimate": 0.01961192680474534,
+       "valid_draws": 2000
+      },
+      "calibration_slope": {
+       "ci95": [
+        0.8701731735531504,
+        1.1147307727242188
+       ],
+       "estimate": 0.98852503856682,
+       "valid_draws": 2000
+      },
+      "four_tier_exact_accuracy": {
+       "ci95": [
+        0.5573770491803278,
+        0.6645009149529452
+       ],
+       "estimate": 0.6118421052631579,
+       "valid_draws": 2000
+      },
+      "four_tier_kappa": {
+       "ci95": [
+        0.2755435798503747,
+        0.4306921269738924
+       ],
+       "estimate": 0.35253772290809327,
+       "valid_draws": 2000
+      },
+      "index_mae": {
+       "ci95": [
+        0.1710586343208043,
+        0.20120364101286026
+       ],
+       "estimate": 0.18579306730622977,
+       "valid_draws": 2000
+      },
+      "lin_ccc": {
+       "ci95": [
+        0.5896757683023843,
+        0.6956625405433661
+       ],
+       "estimate": 0.6461569902102521,
+       "valid_draws": 2000
+      },
+      "mcc": {
+       "ci95": [
+        0.48248543558479556,
+        0.6626952612251118
+       ],
+       "estimate": 0.57036368049251,
+       "valid_draws": 2000
+      },
+      "pearson": {
+       "ci95": [
+        0.6341022261400916,
+        0.7415798850482302
+       ],
+       "estimate": 0.6901445589332885,
+       "valid_draws": 2000
+      },
+      "r_squared": {
+       "ci95": [
+        0.38787986213972864,
+        0.5430552657024846
+       ],
+       "estimate": 0.4722903550677531,
+       "valid_draws": 2000
+      },
+      "sign_kappa": {
+       "ci95": [
+        0.4812008952887227,
+        0.6609176486077282
+       ],
+       "estimate": 0.569348792607445,
+       "valid_draws": 2000
+      },
+      "spearman": {
+       "ci95": [
+        0.6144825364325084,
+        0.7338271986779552
+       ],
+       "estimate": 0.6783926450497942,
+       "valid_draws": 2000
+      },
+      "strong_high_risk_miss_rate": {
+       "ci95": [
+        0.0,
+        0.125
+       ],
+       "estimate": 0.05660377358490566,
+       "valid_draws": 2000
+      },
+      "strong_low_risk_flag_rate": {
+       "ci95": [
+        0.043478260869565216,
+        0.22388703036541427
+       ],
+       "estimate": 0.12727272727272726,
+       "valid_draws": 2000
+      },
+      "wrong_sign_rate": {
+       "ci95": [
+        0.16831683168316833,
+        0.2581699346405229
+       ],
+       "estimate": 0.2138157894736842,
+       "valid_draws": 2000
+      }
+     },
+     "support": {
+      "auroc_cutoff_+0.0": {
+       "at_or_above": 161,
+       "below": 143,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.1": {
+       "at_or_above": 132,
+       "below": 172,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.2": {
+       "at_or_above": 97,
+       "below": 207,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.3": {
+       "at_or_above": 55,
+       "below": 249,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.4": {
+       "at_or_above": 31,
+       "below": 273,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.5": {
+       "at_or_above": 10,
+       "below": 294,
+       "evaluable": false
+      },
+      "auroc_cutoff_+0.6": {
+       "at_or_above": 2,
+       "below": 302,
+       "evaluable": false
+      },
+      "auroc_cutoff_-0.1": {
+       "at_or_above": 196,
+       "below": 108,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.2": {
+       "at_or_above": 224,
+       "below": 80,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.3": {
+       "at_or_above": 251,
+       "below": 53,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.4": {
+       "at_or_above": 275,
+       "below": 29,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.5": {
+       "at_or_above": 284,
+       "below": 20,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.6": {
+       "at_or_above": 291,
+       "below": 13,
+       "evaluable": false
+      },
+      "auroc_predicted_band": {
+       "evaluable": true,
+       "high_risk": 73,
+       "low_risk": 94,
+       "slides": 167
+      },
+      "auroc_recorded_band": {
+       "evaluable": true,
+       "high_risk": 50,
+       "low_risk": 41,
+       "slides": 91
+      }
+     }
+    },
+    "virchow2_residual90": {
+     "four_tier_confusion": [
+      [
+       0,
+       16,
+       0,
+       0
+      ],
+      [
+       1,
+       82,
+       44,
+       0
+      ],
+      [
+       0,
+       29,
+       91,
+       1
+      ],
+      [
+       0,
+       4,
+       33,
+       3
+      ]
+     ],
+     "panel": {
+      "auprc_high_risk_positive": {
+       "ci95": [
+        0.7641963604818502,
+        0.8646363141048105
+       ],
+       "estimate": 0.8149503417066464,
+       "valid_draws": 2000
+      },
+      "auprc_low_risk_positive": {
+       "ci95": [
+        0.774482107418386,
+        0.8835256230138478
+       ],
+       "estimate": 0.8296107212464703,
+       "valid_draws": 2000
+      },
+      "auroc": {
+       "ci95": [
+        0.7786234149475458,
+        0.8711107652174869
+       ],
+       "estimate": 0.8263475654780003,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.0": {
+       "ci95": [
+        0.7786234149475458,
+        0.8711107652174869
+       ],
+       "estimate": 0.8263475654780003,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.1": {
+       "ci95": [
+        0.7511707657501027,
+        0.8494263642598257
+       ],
+       "estimate": 0.804131430584919,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.2": {
+       "ci95": [
+        0.7248976006562642,
+        0.8315273717658674
+       ],
+       "estimate": 0.7796703023058917,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.3": {
+       "ci95": [
+        0.7091633964646464,
+        0.8369554994290291
+       ],
+       "estimate": 0.7737130339539978,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.4": {
+       "ci95": [
+        0.6746661300637111,
+        0.8406445311301647
+       ],
+       "estimate": 0.7621410847217299,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_+0.5": {
+       "ci95": null,
+       "estimate": null,
+       "skipped": "class minimum"
+      },
+      "auroc_cutoff_+0.6": {
+       "ci95": null,
+       "estimate": null,
+       "skipped": "class minimum"
+      },
+      "auroc_cutoff_-0.1": {
+       "ci95": [
+        0.794190973968177,
+        0.8850630216059661
+       ],
+       "estimate": 0.841317082388511,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.2": {
+       "ci95": [
+        0.7879212618507546,
+        0.8863659254498156
+       ],
+       "estimate": 0.840625,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.3": {
+       "ci95": [
+        0.8229422385927986,
+        0.9222484659133428
+       ],
+       "estimate": 0.8774712470871232,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.4": {
+       "ci95": [
+        0.8337160957950432,
+        0.9299057699923623
+       ],
+       "estimate": 0.883385579937304,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.5": {
+       "ci95": [
+        0.8657566572681704,
+        0.9526633411580595
+       ],
+       "estimate": 0.9119718309859155,
+       "valid_draws": 2000
+      },
+      "auroc_cutoff_-0.6": {
+       "ci95": null,
+       "estimate": null,
+       "skipped": "class minimum"
+      },
+      "auroc_predicted_band": {
+       "ci95": [
+        0.6105213430566773,
+        0.7647699501548586
+       ],
+       "estimate": 0.6905581509712319,
+       "valid_draws": 2000
+      },
+      "auroc_recorded_band": {
+       "ci95": [
+        0.5081829738058552,
+        0.7399402109246244
+       ],
+       "estimate": 0.624390243902439,
+       "valid_draws": 2000
+      },
+      "balanced_accuracy": {
+       "ci95": [
+        0.69317939005439,
+        0.7913114033206057
+       ],
+       "estimate": 0.7436693741041567,
+       "valid_draws": 2000
+      },
+      "calibration_intercept": {
+       "ci95": [
+        -0.002377516280701859,
+        0.0397362843932427
+       ],
+       "estimate": 0.018806509641891903,
+       "valid_draws": 2000
+      },
+      "calibration_slope": {
+       "ci95": [
+        0.8785890486441256,
+        1.133644820660841
+       ],
+       "estimate": 1.0054075655411059,
+       "valid_draws": 2000
+      },
+      "four_tier_exact_accuracy": {
+       "ci95": [
+        0.521311475409836,
+        0.6327868852459017
+       ],
+       "estimate": 0.5789473684210527,
+       "valid_draws": 2000
+      },
+      "four_tier_kappa": {
+       "ci95": [
+        0.212926185474662,
+        0.37700358542717577
+       ],
+       "estimate": 0.2960289461782,
+       "valid_draws": 2000
+      },
+      "index_mae": {
+       "ci95": [
+        0.1761053068587277,
+        0.20805067485529474
+       ],
+       "estimate": 0.19118910614381962,
+       "valid_draws": 2000
+      },
+      "lin_ccc": {
+       "ci95": [
+        0.5396787169203617,
+        0.6620840103396309
+       ],
+       "estimate": 0.6046485326718406,
+       "valid_draws": 2000
+      },
+      "mcc": {
+       "ci95": [
+        0.3909220422137187,
+        0.5848879332301172
+       ],
+       "estimate": 0.4907504552101731,
+       "valid_draws": 2000
+      },
+      "pearson": {
+       "ci95": [
+        0.5931103100931058,
+        0.7197702765725421
+       ],
+       "estimate": 0.6604612408638879,
+       "valid_draws": 2000
+      },
+      "r_squared": {
+       "ci95": [
+        0.3407453083849756,
+        0.5101849144926581
+       ],
+       "estimate": 0.43263456949355794,
+       "valid_draws": 2000
+      },
+      "sign_kappa": {
+       "ci95": [
+        0.38829959060362496,
+        0.5844322614628479
+       ],
+       "estimate": 0.48944337811900196,
+       "valid_draws": 2000
+      },
+      "spearman": {
+       "ci95": [
+        0.5589677722164961,
+        0.7025992326998545
+       ],
+       "estimate": 0.6370058465511289,
+       "valid_draws": 2000
+      },
+      "strong_high_risk_miss_rate": {
+       "ci95": [
+        0.017241379310344827,
+        0.15384615384615385
+       ],
+       "estimate": 0.07547169811320754,
+       "valid_draws": 2000
+      },
+      "strong_low_risk_flag_rate": {
+       "ci95": [
+        0.05454545454545454,
+        0.24528301886792453
+       ],
+       "estimate": 0.14545454545454545,
+       "valid_draws": 2000
+      },
+      "wrong_sign_rate": {
+       "ci95": [
+        0.20655737704918034,
+        0.3026390793759643
+       ],
+       "estimate": 0.2532894736842105,
+       "valid_draws": 2000
+      }
+     },
+     "support": {
+      "auroc_cutoff_+0.0": {
+       "at_or_above": 161,
+       "below": 143,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.1": {
+       "at_or_above": 132,
+       "below": 172,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.2": {
+       "at_or_above": 97,
+       "below": 207,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.3": {
+       "at_or_above": 55,
+       "below": 249,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.4": {
+       "at_or_above": 31,
+       "below": 273,
+       "evaluable": true
+      },
+      "auroc_cutoff_+0.5": {
+       "at_or_above": 10,
+       "below": 294,
+       "evaluable": false
+      },
+      "auroc_cutoff_+0.6": {
+       "at_or_above": 2,
+       "below": 302,
+       "evaluable": false
+      },
+      "auroc_cutoff_-0.1": {
+       "at_or_above": 196,
+       "below": 108,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.2": {
+       "at_or_above": 224,
+       "below": 80,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.3": {
+       "at_or_above": 251,
+       "below": 53,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.4": {
+       "at_or_above": 275,
+       "below": 29,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.5": {
+       "at_or_above": 284,
+       "below": 20,
+       "evaluable": true
+      },
+      "auroc_cutoff_-0.6": {
+       "at_or_above": 291,
+       "below": 13,
+       "evaluable": false
+      },
+      "auroc_predicted_band": {
+       "evaluable": true,
+       "high_risk": 83,
+       "low_risk": 98,
+       "slides": 181
+      },
+      "auroc_recorded_band": {
+       "evaluable": true,
+       "high_risk": 50,
+       "low_risk": 41,
+       "slides": 91
+      }
+     }
+    }
+   },
+   "bootstrap_draw_sha256": "4c42aa739c51eeeea60bb2996450e8d0efb6a27dae9e19e37357517aed48f6d4",
+   "contrast": {
+    "flags": {
+     "near_zero_while_whole_range_is_not": [
+      "auroc_recorded_band",
+      "auroc_predicted_band",
+      "auroc_cutoff_-0.5",
+      "auroc_cutoff_-0.4",
+      "auroc_cutoff_-0.3",
+      "auroc_cutoff_+0.3",
+      "auroc_cutoff_+0.4"
+     ],
+     "opposite_to_delta_auroc": []
+    },
+    "name": "h1_residual90_minus_virchow2_residual90",
+    "panel": {
+     "auprc_high_risk_positive": {
+      "ci95": [
+       0.005981051911546106,
+       0.04913063944864794
+      ],
+      "delta": 0.026573836186432498,
+      "valid_draws": 2000
+     },
+     "auprc_low_risk_positive": {
+      "ci95": [
+       -0.0009388597588844971,
+       0.05146686612161158
+      ],
+      "delta": 0.026491906821786815,
+      "valid_draws": 2000
+     },
+     "auroc": {
+      "ci95": [
+       0.004747989530598221,
+       0.044738521006636986
+      ],
+      "delta": 0.024280067758328583,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.0": {
+      "ci95": [
+       0.004747989530598221,
+       0.044738521006636986
+      ],
+      "delta": 0.024280067758328583,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.1": {
+      "ci95": [
+       0.00013014614795588415,
+       0.04402155979397355
+      ],
+      "delta": 0.021846370683579974,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.2": {
+      "ci95": [
+       -0.003426209423345497,
+       0.044652083018306685
+      ],
+      "delta": 0.02031973703869716,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.3": {
+      "ci95": [
+       -0.013963119186186666,
+       0.042542733208717945
+      ],
+      "delta": 0.013727637824023309,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_+0.4": {
+      "ci95": [
+       -0.026334008007555035,
+       0.05331694826144816
+      ],
+      "delta": 0.010870849580526976,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.1": {
+      "ci95": [
+       0.006823366046851895,
+       0.04569572843564259
+      ],
+      "delta": 0.025415721844293193,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.2": {
+      "ci95": [
+       0.011715627559377526,
+       0.04977141050825261
+      ],
+      "delta": 0.030133928571428603,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.3": {
+      "ci95": [
+       -0.006848167165882151,
+       0.03369351826304728
+      ],
+      "delta": 0.012628730361572527,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.4": {
+      "ci95": [
+       -0.01027967073760035,
+       0.037701086024412224
+      ],
+      "delta": 0.013416927899686515,
+      "valid_draws": 2000
+     },
+     "auroc_cutoff_-0.5": {
+      "ci95": [
+       -0.020605325744866242,
+       0.023540585618977032
+      ],
+      "delta": 0.0017605633802816323,
+      "valid_draws": 2000
+     },
+     "auroc_predicted_band": {
+      "ci95": [
+       -0.04670452951478532,
+       0.08080759257214001
+      ],
+      "delta": 0.01608714194628491,
+      "valid_draws": 2000
+     },
+     "auroc_recorded_band": {
+      "ci95": [
+       -0.04568656752907821,
+       0.05976888712506795
+      ],
+      "delta": 0.006341463414634152,
+      "valid_draws": 2000
+     },
+     "balanced_accuracy": {
+      "ci95": [
+       0.00930318681052206,
+       0.07045708149874802
+      ],
+      "delta": 0.04000347478608357,
+      "valid_draws": 2000
+     },
+     "calibration_intercept": {
+      "ci95": [
+       -0.006099695496021739,
+       0.007797492779019143
+      ],
+      "delta": 0.0008054171628534383,
+      "valid_draws": 2000
+     },
+     "calibration_intercept_abs_error": {
+      "ci95": [
+       -0.0060878184055249505,
+       0.007797492779019143
+      ],
+      "delta": 0.0008054171628534383,
+      "valid_draws": 2000
+     },
+     "calibration_slope": {
+      "ci95": [
+       -0.0660337360398145,
+       0.041995127741197485
+      ],
+      "delta": -0.01688252697428594,
+      "valid_draws": 2000
+     },
+     "calibration_slope_abs_error": {
+      "ci95": [
+       -0.060097387156307476,
+       0.04842063728832819
+      ],
+      "delta": 0.006067395892074168,
+      "valid_draws": 2000
+     },
+     "four_tier_exact_accuracy": {
+      "ci95": [
+       0.0,
+       0.06514657980456018
+      ],
+      "delta": 0.0328947368421052,
+      "valid_draws": 2000
+     },
+     "four_tier_kappa": {
+      "ci95": [
+       0.0015523998270610575,
+       0.10977544599585179
+      ],
+      "delta": 0.05650877672989324,
+      "valid_draws": 2000
+     },
+     "index_mae": {
+      "ci95": [
+       -0.012338321349184873,
+       0.0013001261193055537
+      ],
+      "delta": -0.0053960388375898505,
+      "valid_draws": 2000
+     },
+     "lin_ccc": {
+      "ci95": [
+       0.013642307882747132,
+       0.07098463510361376
+      ],
+      "delta": 0.04150845753841148,
+      "valid_draws": 2000
+     },
+     "mcc": {
+      "ci95": [
+       0.013901989136621377,
+       0.1401201054789747
+      ],
+      "delta": 0.07961322528233689,
+      "valid_draws": 2000
+     },
+     "pearson": {
+      "ci95": [
+       0.0018558940919169876,
+       0.05976371138437645
+      ],
+      "delta": 0.02968331806940061,
+      "valid_draws": 2000
+     },
+     "r_squared": {
+      "ci95": [
+       0.0015901622042398423,
+       0.07866328352845915
+      ],
+      "delta": 0.039655785574195135,
+      "valid_draws": 2000
+     },
+     "sign_kappa": {
+      "ci95": [
+       0.016036996978097597,
+       0.14040160984667038
+      ],
+      "delta": 0.07990541448844302,
+      "valid_draws": 2000
+     },
+     "spearman": {
+      "ci95": [
+       0.011430013555961977,
+       0.07364818446302944
+      ],
+      "delta": 0.041386798498665334,
+      "valid_draws": 2000
+     },
+     "strong_high_risk_miss_rate": {
+      "ci95": [
+       -0.06,
+       0.0
+      ],
+      "delta": -0.018867924528301883,
+      "valid_draws": 2000
+     },
+     "strong_low_risk_flag_rate": {
+      "ci95": [
+       -0.09836065573770493,
+       0.06522630078403417
+      ],
+      "delta": -0.018181818181818188,
+      "valid_draws": 2000
+     },
+     "wrong_sign_rate": {
+      "ci95": [
+       -0.06930693069306931,
+       -0.006622516556291397
+      ],
+      "delta": -0.0394736842105263,
+      "valid_draws": 2000
+     }
+    },
+    "transitions": {
+     "strong_high_risk_misses": {
+      "candidate": 3,
+      "corrected": 1,
+      "introduced": 0,
+      "reference": 4
+     },
+     "strong_low_risk_flags": {
+      "candidate": 7,
+      "corrected": 3,
+      "introduced": 2,
+      "reference": 8
+     }
+    }
+   },
+   "e563_replay": {
+    "arm_metrics": {
+     "h1_residual90": {
+      "auroc": 0.8506276332363288,
+      "balanced_accuracy": 0.7836728488902402,
+      "index_mae": 0.18579306730622977,
+      "recall_a": 0.8260869565217391,
+      "recall_b": 0.7412587412587412,
+      "strong_false_highs": 3,
+      "strong_false_lows": 7,
+      "strong_high_risk_eligible": 53,
+      "strong_high_risk_misses": 3,
+      "strong_low_risk_eligible": 55,
+      "strong_low_risk_flags": 7,
+      "strong_wrong_signs": 10,
+      "wrong_signs": 65
+     },
+     "virchow2_residual90": {
+      "auroc": 0.8263475654780003,
+      "balanced_accuracy": 0.7436693741041567,
+      "index_mae": 0.19118910614381962,
+      "recall_a": 0.7950310559006211,
+      "recall_b": 0.6923076923076923,
+      "strong_false_highs": 4,
+      "strong_false_lows": 8,
+      "strong_high_risk_eligible": 53,
+      "strong_high_risk_misses": 4,
+      "strong_low_risk_eligible": 55,
+      "strong_low_risk_flags": 8,
+      "strong_wrong_signs": 12,
+      "wrong_signs": 77
+     }
+    },
+    "contrast": {
+     "delta_auroc": 0.024280067758328583,
+     "delta_auroc_ci": [
+      0.004747989530598221,
+      0.044738521006636986
+     ],
+     "delta_index_mae": -0.0053960388375898505,
+     "delta_index_mae_ci": [
+      -0.012338321349184873,
+      0.0013001261193055537
+     ]
+    },
+    "max_abs_difference": {
+     "h1_residual90": 0.0,
+     "virchow2_residual90": 0.0
+    }
+   },
+   "families": 302,
+   "high_risk": 143,
+   "low_risk": 161,
+   "min_class_slides": 15,
+   "slides": 304
+  }
+ },
+ "contrast": "h1_residual90_minus_virchow2_residual90",
+ "e563_inputs": {
+  "aggregate_sha256": "8bc0fd9b9d8a24cc26fc302afd3f9b09c2b56d00f5c09430c5f10c8582a64e03",
+  "head_sha256": "e7ececb437c0beec755cdb82722dbdbed5d7a29f968868b8a75d68cc6928f16d",
+  "manifest_sha256": "7486f55ac57a509cf1bbed48b7dbda5d92e5b8d4d5d8242aa0a289353e057d68",
+  "predictions_sha256": "9c984d7d49d5cf9a21ad621109527297269f3720b3fc045ebdaa46fc5760522d"
+ },
+ "elapsed_seconds": 8.047845570370555,
+ "experiment": "E587",
+ "extreme_cutoffs": [
+  "auroc_cutoff_-0.6",
+  "auroc_cutoff_-0.5",
+  "auroc_cutoff_-0.4",
+  "auroc_cutoff_-0.3",
+  "auroc_cutoff_+0.3",
+  "auroc_cutoff_+0.4",
+  "auroc_cutoff_+0.5",
+  "auroc_cutoff_+0.6"
+ ],
+ "label_cutoffs": [
+  -0.6,
+  -0.5,
+  -0.4,
+  -0.3,
+  -0.2,
+  -0.1,
+  0.0,
+  0.1,
+  0.2,
+  0.3,
+  0.4,
+  0.5,
+  0.6
+ ],
+ "manifest_sha256": "58ede01294d0bfd763b99bee5672c157683bd98d48610ecc9e3763dca70cb4a7",
+ "mapping_sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+ "paired_family_bootstrap_draws": 2000,
+ "paired_family_bootstrap_seed": 20261205,
+ "predicted_band": 0.155,
+ "primary_cohort": "grouped_oof_1428",
+ "recorded_band": 0.15,
+ "roster_sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54",
+ "sign_rule": "index >= 0 is low risk",
+ "source_experiment": "E563",
+ "strong_threshold": 0.3,
+ "test_inputs": []
+}
