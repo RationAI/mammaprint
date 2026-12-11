@@ -1,0 +1,34 @@
+# @package dataset.levels.1
+# BASELINE RULE since E561 (2026-12-10): residual90; ink tiles leak labels.
+# H-optimus-1 embeddings of the frozen L1 tissue/QC sample restricted to tiles with residual clean area > 0.90.
+# Source card: configs/data/embedded/tissue_only_h_optimus_1/l1.yaml (6,047,856 tiles over 2,042 slides,
+#   cap 3,000, seed 42; the same selection as the Virchow2 tissue card).
+# Score table: saved residual_overlap in the scored Virchow2 L1 tissue bags
+#   (configs/data/embedded/tissue_only/l1.yaml, same coordinates as the H-optimus-1 bags).
+# Rule: residual_overlap > 0.90, strictly greater (preprocessing.filter_embeddings convention, as E562).
+#   Per slide, the H-optimus-1 and scored Virchow2 coordinate sets must be equal before filtering.
+#   There is no Virchow2 residual90 L1 tissue card, so kept counts are not cross-checked against one;
+#   when an H-optimus-1 bag carries its own residual_overlap it must equal the Virchow2 score.
+# Cap: the 3,000-tile per-slide cap and seed 42 of the source selection; no tiles are added back.
+#   A slide whose source bag hit the cap holds a subsample of its residual90 tissue.
+# Encoder revision: 73eae5560d9850d978f7289a1585a91a90dd7cf1 (vectors copied unchanged, 1536 features).
+# Columns: x, y, embedding (the E562 layout). Every slide is published; a slide with no kept tile is an
+#   empty bag.
+# Splits: the existing slide splits of the pinned mapping (2,042 slides; expected 1,429 train, 305 val and
+#   308 test, including the two slides outside the 1,428/304 development roster; verify from the run).
+#   The test split is materialized for card parity only and must never be scored.
+# Producer: E595 dataset Job mammaprint-e595-h1-l1-tissue-residual90-filter-20261211
+#   (worker scripts/preprocessing/filter_e595_h1_l1_tissue_residual90.py, renderer
+#   scripts/preprocessing/render_e595_h1_tissue_residual90_filter_job.py). Also used by E596 and E612.
+# Status: PENDING. <run_id> stays until the publication run and its inventories are verified.
+defaults:
+  - /data/levels/l1@_here_
+  - _self_
+
+name: l1_tissue_only_h_optimus_1_qc_residual90_embed
+stride: 224
+uris:
+  all: "mlflow-artifacts:/3/<run_id>/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings"
+  train: "mlflow-artifacts:/3/<run_id>/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_train"
+  val: "mlflow-artifacts:/3/<run_id>/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_val"
+  test: "mlflow-artifacts:/3/<run_id>/artifacts/tissue_only_h_optimus_1_qc_residual90/embeddings_test"
