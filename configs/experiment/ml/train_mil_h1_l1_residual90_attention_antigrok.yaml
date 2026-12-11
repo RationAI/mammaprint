@@ -1,0 +1,27 @@
+# @package _global_
+# Long-horizon anti-grokking & grokking-detection follow-up to E620.
+# Extends train_mil_h1_l1_residual90_attention_fixed to 300 epochs with per-epoch
+# component L2 weight norms, gradient norms, train-vs-val loss gap, and per-epoch
+# validation attention ESS/top-decile concentration during fit.
+defaults:
+  - /experiment/ml/train_mil_h1_l1_residual90_attention_fixed
+  - _self_
+
+ml:
+  log_grokking_diagnostics: true
+
+trainer:
+  max_epochs: 300
+  callbacks:
+    attention_diagnostics:
+      log_during_fit: true
+
+metadata:
+  run_name: E623 H1 L1 Residual90 attention anti-grokking (${trainer.max_epochs}ep, drop=${ml.head.dropout}, hwd=${ml.optimizer.weight_decay}, awd=${ml.aggregator_weight_decay}), seed ${seed}
+  description: Long-horizon anti-grokking and grokking-detection follow-up to E620 fixed gated-attention MIL with per-epoch component norm and attention-ESS logging.
+  hyperparams:
+    log_grokking_diagnostics: ${ml.log_grokking_diagnostics}
+    head_dropout: ${ml.head.dropout}
+    aggregator_weight_decay: ${ml.aggregator_weight_decay}
+    head_weight_decay: ${ml.optimizer.weight_decay}
+    max_epochs: ${trainer.max_epochs}

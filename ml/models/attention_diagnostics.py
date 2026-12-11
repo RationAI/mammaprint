@@ -80,10 +80,19 @@ def attention_deletion(
 
 
 class AttentionValidationDiagnostics(Callback):
-    """Log full-bag diagnostics for a checkpoint in an explicit validation run."""
+    """Log full-bag diagnostics for a checkpoint in an explicit validation run.
+
+    When ``log_during_fit=True``, also logs lightweight per-epoch attention
+    concentration summaries (median effective tile fraction and top-decile mass)
+    during training validation epochs without running deletion faithfulness.
+    """
 
     def __init__(
-        self, seed: int, min_tiles: int = 20, random_repeats: int = 20
+        self,
+        seed: int,
+        min_tiles: int = 20,
+        random_repeats: int = 20,
+        log_during_fit: bool = False,
     ) -> None:
         super().__init__()
         if min_tiles < 2 or random_repeats < 1:
@@ -93,8 +102,12 @@ class AttentionValidationDiagnostics(Callback):
         self.seed = seed
         self.min_tiles = min_tiles
         self.random_repeats = random_repeats
+        self.log_during_fit = bool(log_during_fit)
         self._active = False
+        self._fit_mode = False
         self._results: list[AttentionDeletion] = []
+        self._fit_ess: list[float] = []
+        self._fit_top_decile: list[float] = []
         self._slides = 0
         self._generator = torch.Generator()
 
@@ -102,7 +115,12 @@ class AttentionValidationDiagnostics(Callback):
         self, trainer: Trainer, pl_module: MammaprintModule
     ) -> None:
         self._active = trainer.state.fn == TrainerFn.VALIDATING
-        if not self._active:
+        self._fit_mode = (
+            self.log_during_fit
+            and trainer.state.fn == TrainerFn.FITTING
+            and not trainer.sanity_checking
+        )
+        if not (self._active or self._fit_mode):
             return
         if trainer.world_size != 1:
             raise ValueError("Attention diagnostics require single-device validation.")
@@ -116,6 +134,8 @@ class AttentionValidationDiagnostics(Callback):
                 "Attention diagnostics require gated attention and a scalar linear output."
             )
         self._results.clear()
+        self._fit_ess.clear()
+        self._fit_top_decile.clear()
         self._slides = 0
         self._generator.manual_seed(self.seed)
 
@@ -128,28 +148,55 @@ class AttentionValidationDiagnostics(Callback):
         batch_idx: int,
         dataloader_idx: int = 0,
     ) -> None:
-        if not self._active:
+        if not (self._active or self._fit_mode):
             return
         aggregator = pl_module.aggregator
         head = pl_module.head
         assert isinstance(aggregator, AttentionMIL) and isinstance(head, LinearHead)
         self._slides += len(batch)
-        for bag, _, _ in batch:
-            if not isinstance(bag, Tensor) or len(bag) < self.min_tiles:
-                continue
-            values, logits = aggregator.attention_inputs(pl_module.encoder(bag))
-            # A scalar linear head commutes with weighted pooling. Its constant bias
-            # cancels from the differences, so projection and scoring run only once.
-            tile_scores = linear(values, head.linear.weight).squeeze(-1)
-            self._results.append(
-                attention_deletion(
-                    logits, tile_scores, self._generator, self.random_repeats
-                )
-            )
+        with torch.no_grad():
+            for bag, _, _ in batch:
+                if not isinstance(bag, Tensor) or len(bag) < self.min_tiles:
+                    continue
+                values, logits = aggregator.attention_inputs(pl_module.encoder(bag))
+                if self._fit_mode:
+                    weights = logits.float().softmax(dim=0)
+                    count = weights.numel()
+                    decile_size = (count + 9) // 10
+                    self._fit_ess.append(
+                        1.0 / (count * weights.square().sum().item())
+                    )
+                    self._fit_top_decile.append(
+                        weights.topk(decile_size).values.sum().item()
+                    )
+                else:
+                    # A scalar linear head commutes with weighted pooling. Its constant bias
+                    # cancels from the differences, so projection and scoring run only once.
+                    tile_scores = linear(values, head.linear.weight).squeeze(-1)
+                    self._results.append(
+                        attention_deletion(
+                            logits, tile_scores, self._generator, self.random_repeats
+                        )
+                    )
 
     def on_validation_epoch_end(
         self, trainer: Trainer, pl_module: MammaprintModule
     ) -> None:
+        if self._fit_mode:
+            if self._fit_ess:
+                pl_module.log_dict(
+                    {
+                        "valid/attention_effective_tile_fraction": median(
+                            self._fit_ess
+                        ),
+                        "valid/attention_top_decile_mass": median(
+                            self._fit_top_decile
+                        ),
+                    },
+                    on_step=False,
+                    on_epoch=True,
+                )
+            return
         if not self._active:
             return
         metrics = {

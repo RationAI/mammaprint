@@ -63,6 +63,7 @@ class MammaprintModule(pl.LightningModule):
         metrics: dict[str, torchmetrics.Metric] | None = None,
         aggregator_weight_decay: float | None = None,
         aggregator_lr_scale: float = 1.0,
+        log_grokking_diagnostics: bool = False,
     ) -> None:
         super().__init__()
         if aggregator_lr_scale <= 0:
@@ -78,6 +79,7 @@ class MammaprintModule(pl.LightningModule):
         self.lr_scheduler = lr_scheduler
         self.aggregator_weight_decay = aggregator_weight_decay
         self.aggregator_lr_scale = float(aggregator_lr_scale)
+        self.log_grokking_diagnostics = bool(log_grokking_diagnostics)
 
         base = torchmetrics.MetricCollection(dict(metrics) if metrics else {})
         self.train_metrics = base.clone(prefix="train/")
@@ -149,6 +151,47 @@ class MammaprintModule(pl.LightningModule):
 
     def test_step(self, batch: list[MILSample], batch_idx: int) -> Tensor:
         return self._step(batch, "test", self.test_metrics)
+
+    @staticmethod
+    def _module_l2_norm(module: nn.Module) -> float:
+        sq_sum = 0.0
+        for param in module.parameters():
+            if param.requires_grad:
+                sq_sum += float(param.detach().float().square().sum().item())
+        return sq_sum**0.5
+
+    def on_before_optimizer_step(self, optimizer: Any) -> None:
+        if not self.log_grokking_diagnostics:
+            return
+        sq_sum = 0.0
+        for param in self.parameters():
+            if param.grad is not None:
+                sq_sum += float(param.grad.detach().float().square().sum().item())
+        self.log(
+            "train/grad_norm_total",
+            sq_sum**0.5,
+            on_step=False,
+            on_epoch=True,
+        )
+
+    def on_train_epoch_end(self) -> None:
+        if not self.log_grokking_diagnostics:
+            return
+        enc_norm = self._module_l2_norm(self.encoder)
+        agg_norm = self._module_l2_norm(self.aggregator)
+        head_norm = self._module_l2_norm(self.head)
+        total_norm = (enc_norm**2 + agg_norm**2 + head_norm**2) ** 0.5
+        metrics: dict[str, float] = {
+            "norm/encoder": enc_norm,
+            "norm/aggregator": agg_norm,
+            "norm/head": head_norm,
+            "norm/total": total_norm,
+        }
+        train_loss = self.trainer.callback_metrics.get("train/loss_epoch")
+        valid_loss = self.trainer.callback_metrics.get("valid/loss")
+        if train_loss is not None and valid_loss is not None:
+            metrics["diag/val_minus_train_loss"] = float(valid_loss) - float(train_loss)
+        self.log_dict(metrics, on_step=False, on_epoch=True)
 
     def predict_step(self, batch: list[MILSample], batch_idx: int) -> dict[str, Any]:
         bags, _, metadata = _unpack_batch(batch)
