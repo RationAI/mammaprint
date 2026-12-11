@@ -13,6 +13,7 @@ from hydra.utils import instantiate
 from ml.models.aggregators import AttentionMIL
 from scripts.ml.render_e618_h1_lse_pooling_job import render as render_e618
 from scripts.ml.render_e619_h1_panther_pooling_job import render as render_e619
+from scripts.ml.render_e620_h1_attention_fixed_job import render as render_e620
 from scripts.ml.run_e618_h1_lse_pooling import BETAS, anova_icc, beta_label, lse_pool
 from scripts.ml.run_e619_h1_panther_pooling import (
     fit_prototype_models,
@@ -138,6 +139,23 @@ class E620FixedAttentionMILTest(unittest.TestCase):
         self.assertEqual(pred.shape, (1,))
         self.assertEqual(attn.shape, (64,))
         torch.testing.assert_close(attn.sum(), torch.tensor(1.0))
+
+    def test_e620_gpu_manifest_renders_with_policy_compliance(self) -> None:
+        job = render_e620()
+        spec = job["spec"]
+        pod_spec = spec["template"]["spec"]
+        self.assertNotIn("activeDeadlineSeconds", spec)
+        self.assertNotIn("activeDeadlineSeconds", pod_spec)
+        for container in pod_spec["containers"]:
+            resources = container.get("resources", {})
+            for bucket in ("requests", "limits"):
+                self.assertNotIn("ephemeral-storage", resources.get(bucket, {}))
+        for volume in pod_spec.get("volumes", []):
+            if volume["name"] == "scratch":
+                self.assertNotIn("sizeLimit", volume["emptyDir"])
+        self.assertEqual(
+            job["metadata"]["name"], "mammaprint-e620-h1-attention-fixed-a40-20261211"
+        )
 
 
 if __name__ == "__main__":
