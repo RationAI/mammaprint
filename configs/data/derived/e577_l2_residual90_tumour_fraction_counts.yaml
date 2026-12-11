@@ -9,13 +9,18 @@
 #   and the residual90 filter drops tiles without sampling. The producer stops if more than 1% of
 #   slides in either bag sit exactly at 3,000 tiles.
 # mask_tumour_fraction = cm5_residual90 / tissue_residual90, in (0, 1].
-# <run_id> marks values that stay pending until the E577 Job has run and its manifest has been
-#   verified. The counts file holds slide identifiers and stays on the protected volume; only
-#   aggregate.json may leave it.
-# Status: IN PRODUCTION. The producer Job (mask-fraction arm only) was submitted on 2026-12-11 to
-#   kubas-cluster/rationai-jobs-ns and its pod is running. Its spec matches
-#   outputs/experiment-overview/evidence/e577-h1-tumour-fraction.job.json. The <run_id> values stay
-#   pending until the Job finishes and its manifest is verified.
+# The counts file holds slide identifiers and stays on the protected volume; only aggregate.json
+#   may leave it (committed as
+#   outputs/experiment-overview/evidence/e577-h1-tumour-fraction-aggregate-20261211.json).
+# Status: PUBLISHED on the protected volume (no MLflow run). Produced on 2026-12-11 by the Job below
+#   on kubas-cluster/rationai-jobs-ns (mask-fraction arm only; the Job spec matched the committed
+#   manifest). Hashes verified from the Job's stdout aggregate: rebuilding manifest.json from the
+#   reported counts digest and the recomputed aggregate.json digest reproduces the reported
+#   manifest digest exactly.
+# Verified counts: all 1,732 development slides (1,428 train, 304 val). CM5 residual90 tiles:
+#   11,374,521 train, 2,311,258 val. Tissue residual90 tiles: 14,782,739 train, 2,966,946 val.
+#   Every CM5 coordinate was a tissue coordinate. One CM5 bag (0.06%) and no tissue bag sat at
+#   exactly 3,000 tiles, below the 1% cap gate. Mask fraction median 0.81 (train range 0.07-1.00).
 schema_version: 1
 name: e577_l2_residual90_tumour_fraction_counts
 level: 2
@@ -30,16 +35,16 @@ producer:
   renderer: scripts/ml/render_e577_h1_tumour_fraction_job.py
   roster_sha256: 04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54
 artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e577-h1-tumour-fraction-20261211
-manifest_sha256: "<run_id>"
+manifest_sha256: bd9a1c57204aecae1f73e7354ecc91b9a1e4d13658b91c713e73e1e8696076b8
 
 artifacts:
   tile_counts:
     file: tile-counts.private.npz
-    sha256: "<run_id>"
+    sha256: c05ea3b956faba8277a422592a149e85d33c18564fdebcc7f2f549b20f2e05de
     arrays: [slide_ids, splits, cm5_residual90, tissue_residual90]
   aggregate:
     file: aggregate.json
-    sha256: "<run_id>"
+    sha256: 5365eb5ef5b9112b478e1dafa936c35c3527c314d0fac5ae0670b2a5216c905b
 
 row_key: [slide_id]
 slides: {train: 1428, val: 304}
