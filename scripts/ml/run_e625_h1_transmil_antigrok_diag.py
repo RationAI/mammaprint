@@ -13,6 +13,7 @@ import argparse
 import copy
 import json
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter
@@ -34,6 +35,7 @@ from scripts.ml.grokking_fold_utils import (
     evaluate_regression_metrics,
     load_fold_partitions,
     module_l2_norm,
+    numpy_to_tensor,
     read_bag_embeddings,
     total_grad_norm,
 )
@@ -116,6 +118,11 @@ def _raster_order_bag(
     emb: np.ndarray, coords: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
     """Order tiles in canonical raster order (y, then x) as specified in E610."""
+    if len(coords) > 1:
+        y = coords[:, 1]
+        x = coords[:, 0]
+        if bool(np.all((y[:-1] < y[1:]) | ((y[:-1] == y[1:]) & (x[:-1] <= x[1:])))):
+            return emb, coords
     order = np.lexsort((coords[:, 0], coords[:, 1]))
     return emb[order], coords[order]
 
@@ -157,8 +164,8 @@ def _evaluate_split(
         emb, coords = read_bag_embeddings(entry.path, need_coords=True)
         assert coords is not None
         emb, coords = _raster_order_bag(emb, coords)
-        bag_t = torch.from_numpy(emb).to(device, non_blocking=True)
-        coords_t = torch.from_numpy(coords).to(device, non_blocking=True)
+        bag_t = numpy_to_tensor(emb, device)
+        coords_t = numpy_to_tensor(coords, device)
         pred = model(bag_t, coords_t)
         preds[i] = float(pred.item())
     metrics: dict[str, Any] = evaluate_regression_metrics(preds, targets)
@@ -262,8 +269,8 @@ def run_arm(
                 emb, coords = read_bag_embeddings(entry.path, need_coords=True)
                 assert coords is not None
                 emb, coords = _raster_order_bag(emb, coords)
-                bag_t = torch.from_numpy(emb).to(device, non_blocking=True)
-                coords_t = torch.from_numpy(coords).to(device, non_blocking=True)
+                bag_t = numpy_to_tensor(emb, device)
+                coords_t = numpy_to_tensor(coords, device)
                 target = torch.tensor(entry.target, dtype=torch.float32, device=device)
 
                 pred = model(bag_t, coords_t)
@@ -328,6 +335,17 @@ def run_arm(
                         }
                     )
                     + "\n"
+                )
+                traj_handle.flush()
+
+            if epoch == 0 or (epoch + 1) % 5 == 0 or epoch == epochs - 1:
+                print(
+                    f"[E625 {arm.name}] ep={epoch + 1}/{epochs} lr={cur_lr:.2e} "
+                    f"train_mse={train_mse:.5f} ival_mse={ival_metrics['mse']:.5f} "
+                    f"ival_auc={ival_metrics['auroc']:.4f} scale_ok={ival_metrics['scale_gate_pass']} "
+                    f"norm={n_tot:.2f} elapsed={perf_counter() - started:.1f}s",
+                    file=sys.stderr,
+                    flush=True,
                 )
     finally:
         if traj_handle is not None:

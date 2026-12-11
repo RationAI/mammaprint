@@ -25,7 +25,12 @@ from ml.models.aggregators.transmil_ppeg import (
     TransMILPPEG,
 )
 from ml.models.encoders import TileProjector
-from scripts.ml.grokking_fold_utils import detect_grokking, load_fold_partitions
+from scripts.ml.grokking_fold_utils import (
+    convert_parquet_dir_to_memmap,
+    detect_grokking,
+    load_fold_partitions,
+    read_bag_embeddings,
+)
 from scripts.ml.render_e624_h1_abmil_antigrok_job import (
     REMOTE_BASE as E624_BASE,
     render as render_e624,
@@ -260,6 +265,117 @@ class SharedFoldAndGrokkingUtilsTest(unittest.TestCase):
         normal = detect_grokking([0.10] * 50, [0.11] * 50, [0.80] * 50, [5.0] * 50)
         self.assertFalse(normal["grokking_detected"])
 
+    def test_zero_copy_arrow_and_memmap_cache_parity(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            train_dir, val_dir, roster_path, mapping_path = _write_synthetic_dataset(root)
+            mm_train = root / "mm_train"
+            mm_val = root / "mm_val"
+            n_tr = convert_parquet_dir_to_memmap(
+                train_dir, mm_train, include_coords=True, sort_raster=True, workers=2
+            )
+            n_va = convert_parquet_dir_to_memmap(
+                val_dir, mm_val, include_coords=True, sort_raster=True, workers=2
+            )
+            self.assertEqual(n_tr, 20)
+            self.assertEqual(n_va, 6)
+
+            pq_parts = load_fold_partitions(
+                train_dir=train_dir,
+                val_dir=val_dir,
+                roster_path=roster_path,
+                roster_sha256=None,
+                data_mapping_path=mapping_path,
+                mapping_sha256=None,
+                outer_fold=1,
+                inner_val_fraction=0.20,
+            )
+            mm_parts = load_fold_partitions(
+                train_dir=mm_train,
+                val_dir=mm_val,
+                roster_path=roster_path,
+                roster_sha256=None,
+                data_mapping_path=mapping_path,
+                mapping_sha256=None,
+                outer_fold=1,
+                inner_val_fraction=0.20,
+            )
+            self.assertEqual(
+                [e.slide_id for e in pq_parts.inner_fit],
+                [e.slide_id for e in mm_parts.inner_fit],
+            )
+            for pq_e, mm_e in zip(pq_parts.inner_fit[:3], mm_parts.inner_fit[:3], strict=True):
+                self.assertTrue(mm_e.path.name.endswith(".emb.npy"))
+                emb_pq, c_pq = read_bag_embeddings(pq_e.path, need_coords=True)
+                emb_mm, c_mm = read_bag_embeddings(mm_e.path, need_coords=True)
+                assert c_pq is not None and c_mm is not None
+                order = np.lexsort((c_pq[:, 0], c_pq[:, 1]))
+                np.testing.assert_array_equal(emb_mm, emb_pq[order])
+                np.testing.assert_array_equal(c_mm, c_pq[order])
+
+            # E624 and E625 must produce identical results on memmap vs parquet without warnings.
+            s_e624_pq = run_e624_arm(
+                pq_parts,
+                E624_ARMS["e624_antigrok_512_repl_cos"],
+                epochs=2,
+                train_tile_cap=16,
+                grad_accum_slides=4,
+                proj_dim=12,
+                attention_dim=8,
+                seed=0,
+                device=torch.device("cpu"),
+                workers=1,
+            )
+            s_e624_mm = run_e624_arm(
+                mm_parts,
+                E624_ARMS["e624_antigrok_512_repl_cos"],
+                epochs=2,
+                train_tile_cap=16,
+                grad_accum_slides=4,
+                proj_dim=12,
+                attention_dim=8,
+                seed=0,
+                device=torch.device("cpu"),
+                workers=1,
+            )
+            self.assertAlmostEqual(
+                s_e624_pq["final_train_mse"], s_e624_mm["final_train_mse"], places=6
+            )
+            self.assertAlmostEqual(
+                s_e624_pq["outer_assess_metrics"]["mse"],
+                s_e624_mm["outer_assess_metrics"]["mse"],
+                places=6,
+            )
+
+            s_e625_pq = run_e625_arm(
+                pq_parts,
+                E625_ARMS["e625_antigrok_adamw_ppeg"],
+                epochs=2,
+                embed_dim=16,
+                num_heads=4,
+                num_landmarks=8,
+                seed=0,
+                device=torch.device("cpu"),
+            )
+            s_e625_mm = run_e625_arm(
+                mm_parts,
+                E625_ARMS["e625_antigrok_adamw_ppeg"],
+                epochs=2,
+                embed_dim=16,
+                num_heads=4,
+                num_landmarks=8,
+                seed=0,
+                device=torch.device("cpu"),
+            )
+            self.assertAlmostEqual(
+                s_e625_pq["final_train_mse"], s_e625_mm["final_train_mse"], places=6
+            )
+            self.assertAlmostEqual(
+                s_e625_pq["outer_assess_metrics"]["mse"],
+                s_e625_mm["outer_assess_metrics"]["mse"],
+                places=6,
+            )
+
 
 class E624ABMILAntigrokTest(unittest.TestCase):
     def test_tile_projector_init_gain_and_layernorm(self) -> None:
@@ -315,10 +431,12 @@ class E624ABMILAntigrokTest(unittest.TestCase):
     def test_e624_manifest_policy_and_overlay(self) -> None:
         job = render_e624()
         _assert_cluster_policy(self, job)
-        self.assertEqual(job["metadata"]["name"], "mammaprint-e624-h1-abmil-antigrok-a40-20261211-r2")
+        self.assertEqual(job["metadata"]["name"], "mammaprint-e624-h1-abmil-antigrok-a40-20261211-r3")
         pod = job["spec"]["template"]["spec"]
         script = pod["containers"][0]["command"][2]
         self.assertIn("train_dir.txt", script)
+        self.assertIn("--convert-parquet-dir", script)
+        self.assertIn("/scratch/memmap-embeddings/train", script)
         self.assertIn('--train-dir "${TRAIN_DIR}"', script)
         self.assertEqual(pod["nodeSelector"]["nvidia.com/gpu.product"], "NVIDIA-A40")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["nvidia.com/gpu"], "1")
@@ -333,6 +451,17 @@ class E624ABMILAntigrokTest(unittest.TestCase):
                 "scripts/ml/run_e624_h1_abmil_antigrok_diag.py",
             ),
         )
+        match = re.search(r"printf '%s' ([A-Za-z0-9+/=]+) \| base64 --decode", script)
+        assert match is not None
+        patch_text = gzip.decompress(base64.b64decode(match.group(1))).decode("utf-8", "replace")
+        self.assertIn("convert_parquet_dir_to_memmap", patch_text)
+        self.assertNotIn("to_pylist()", patch_text)
+        committed = json.loads(
+            (ROOT / "outputs/experiment-overview/evidence/e624-h1-abmil-antigrok-r3.job.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(job, committed)
 
 
 class E625TransMILPPEGTest(unittest.TestCase):
@@ -414,10 +543,14 @@ class E625TransMILPPEGTest(unittest.TestCase):
     def test_e625_manifest_policy_and_overlay(self) -> None:
         job = render_e625()
         _assert_cluster_policy(self, job)
-        self.assertEqual(job["metadata"]["name"], "mammaprint-e625-h1-transmil-antigrok-a40-20261211-r2")
+        self.assertEqual(job["metadata"]["name"], "mammaprint-e625-h1-transmil-antigrok-a40-20261211-r3")
         pod = job["spec"]["template"]["spec"]
         script = pod["containers"][0]["command"][2]
         self.assertIn("train_dir.txt", script)
+        self.assertIn("--convert-parquet-dir", script)
+        self.assertIn("--include-coords", script)
+        self.assertIn("--sort-raster", script)
+        self.assertIn("/scratch/memmap-embeddings/train", script)
         self.assertIn('--train-dir "${TRAIN_DIR}"', script)
         self.assertEqual(pod["nodeSelector"]["nvidia.com/gpu.product"], "NVIDIA-A40")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["nvidia.com/gpu"], "1")
@@ -432,6 +565,17 @@ class E625TransMILPPEGTest(unittest.TestCase):
                 "scripts/ml/run_e625_h1_transmil_antigrok_diag.py",
             ),
         )
+        match = re.search(r"printf '%s' ([A-Za-z0-9+/=]+) \| base64 --decode", script)
+        assert match is not None
+        patch_text = gzip.decompress(base64.b64decode(match.group(1))).decode("utf-8", "replace")
+        self.assertIn("convert_parquet_dir_to_memmap", patch_text)
+        self.assertNotIn("to_pylist()", patch_text)
+        committed = json.loads(
+            (ROOT / "outputs/experiment-overview/evidence/e625-h1-transmil-antigrok-r3.job.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(job, committed)
 
 
 class E626ProvGigaPathLPFTTest(unittest.TestCase):
