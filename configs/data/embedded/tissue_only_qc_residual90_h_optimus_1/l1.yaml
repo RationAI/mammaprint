@@ -20,7 +20,8 @@
 # Producer: E595 dataset Job mammaprint-e595-h1-l1-tissue-residual90-filter-20261211
 #   (worker scripts/preprocessing/filter_e595_h1_l1_tissue_residual90.py, renderer
 #   scripts/preprocessing/render_e595_h1_tissue_residual90_filter_job.py). Also used by E596 and E612.
-# Status: PENDING. <run_id> stays until the publication run and its inventories are verified.
+# Status: PENDING. The producer Job was submitted to Kubas rationai-jobs-ns at 15:03 UTC on
+#   2026-12-11. <run_id> stays until the publication run and its inventories are verified.
 defaults:
   - /data/levels/l1@_here_
   - _self_
