@@ -1,0 +1,59 @@
+# @package dataset.features.laplacian_variance
+# Per-tile sharpness of the L1 CM5 residual90 tiles (E584 stage 1). One row per tile, keyed by the
+# stored level-1 coordinates, for the 1,732 development slides only (1,428 train, 304 val).
+# The test split is not scored, listed or stored.
+#
+# Tiles: the frozen L1 CM5 selection (run 6d2c5bc4b2de4f2b9ef5987a163f2518, cap 3,000, seed 42) restricted
+#   to residual_overlap > 0.90, the E562 rule. Expected 4,132,220 train and 870,352 val tiles, equal to the
+#   H-optimus-1 residual90 bags (configs/data/embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml) and
+#   to the per-split coordinate witness in outputs/experiment-overview/evidence/h1-parse-residual90-aggregate-20261210.json.
+# Pixels: each tile is read from the source WSI with OpenSlide (openslide-python 1.4.3, openslide-bin 4.0.1.2) at
+#   the slide's recorded level, 224 x 224, composited on opaque white (ratiopath read_tile convention).
+#   Sources are under /mnt/data/MOU/breast/mammaprint (data-ro) or
+#   /mnt/projects/quality_control/resampled_mammaprint (projects-rw, read-only mount).
+# Features, float64:
+#   laplacian_variance  population variance of cv2.Laplacian(gray, CV_64F, ksize=1) (4-neighbour kernel,
+#                       reflect-101 border) on the 8-bit OpenCV BT.601 grayscale (cv2.COLOR_RGB2GRAY).
+#                       Computed in NumPy; parity with OpenCV 4.13 is a unit test.
+#   gray_mean           mean of the same 8-bit grayscale tile (a brightness and stain diagnostic).
+# No threshold is part of this dataset. E365 found Laplacian variance did not order human quality calls,
+#   so any floor is fixed later from the training distribution (E584 preregistration).
+# Produced by 8 CPU shard Jobs (round robin over the sorted roster), each in its own MLflow run in
+#   experiment 3 with tag workflow=e584-l1-cm5-residual90-laplacian-variance. Each run holds
+#   scores/<slide_id>.parquet (x, y, laplacian_variance, gray_mean; sorted by x then y) and
+#   metadata/shard_manifest.json (per-slide split, source format, tile count, coordinate and file SHA-256).
+# Renderer: scripts/ml/render_e584_h1_laplacian_score_jobs.py. Worker: scripts/ml/run_e584_h1_laplacian_scores.py.
+# Preregistration: outputs/experiment-overview/evidence/e584-h1-blur-filter-preregistration.md
+# Status: planned. The run IDs below are placeholders until the shards finish and are verified.
+name: laplacian_variance_cm5_residual90_l1
+level: 1
+splits: [train, val]
+source:
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
+  selection_digest: aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
+  selection_manifest_sha256: 5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b
+  roster_sha256: 04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54
+  residual_rule: "residual_overlap > 0.90"
+  tiles: {train: 4132220, val: 870352}
+  slides: {train: 1428, val: 304}
+features:
+  columns: [x, y, laplacian_variance, gray_mean]
+  laplacian: {library: numpy, reference: "cv2.Laplacian ksize=1 CV_64F BORDER_REFLECT_101", grayscale: "cv2.COLOR_RGB2GRAY uint8"}
+shard_runs:
+  "0": "<run_id>"
+  "1": "<run_id>"
+  "2": "<run_id>"
+  "3": "<run_id>"
+  "4": "<run_id>"
+  "5": "<run_id>"
+  "6": "<run_id>"
+  "7": "<run_id>"
+uris:
+  "0": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
+  "1": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
+  "2": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
+  "3": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
+  "4": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
+  "5": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
+  "6": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
+  "7": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
