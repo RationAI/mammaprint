@@ -37,7 +37,7 @@
 # Renderer: scripts/ml/render_e574_fcos_p24_filter_jobs.py
 # Worker: scripts/ml/run_e574_fcos_p24_filter_shards.py
 # Preregistration: outputs/experiment-overview/evidence/e574-p24-mitosis-preregistration.md
-# Status: partial (7/8 verified: shards 00..06 verified; only shard 07 pending).
+# Status: verified (8/8 shards published: 1,732/1,732 dev slides = 1,428 train + 304 val; 0 test).
 name: mitosis_fcos_x101_p24_filtered_l0
 level: 0
 splits: [train, val]
@@ -67,7 +67,7 @@ shard_runs:
   "4": "8df2bd8fd6a74e58898f40002bfff4b0"
   "5": "8f10558195944ef69cb01fc9cb772e9d"
   "6": "116e19c759444d7ab6b4e559b80d22ea"
-  "7": "<run_id>"
+  "7": "e84bdd0c5646446f837993bd358f0400"
 uris:
   "0": "mlflow-artifacts:/3/17e7b4e9f2e7489999b1f4f29a5e32c2/artifacts"
   "1": "mlflow-artifacts:/3/09f755f02bcd4f10a52040e1f22bd80d/artifacts"
@@ -76,4 +76,4 @@ uris:
   "4": "mlflow-artifacts:/3/8df2bd8fd6a74e58898f40002bfff4b0/artifacts"
   "5": "mlflow-artifacts:/3/8f10558195944ef69cb01fc9cb772e9d/artifacts"
   "6": "mlflow-artifacts:/3/116e19c759444d7ab6b4e559b80d22ea/artifacts"
-  "7": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "7": "mlflow-artifacts:/3/e84bdd0c5646446f837993bd358f0400/artifacts"

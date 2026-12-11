@@ -664,15 +664,29 @@ def test_e574_stage1_manifests_are_label_blind_and_match_committed():
     assert json.loads((ROOT / STAGE1_MANIFEST).read_text()) == rendered
 
 
-def test_e574_stage2_draft_manifest_refuses_require_published_while_placeholders_remain():
-    with pytest.raises(ValueError, match="<run_id>"):
-        render_stage2(require_published=True)
-    draft = render_stage2(require_published=False)
-    assert draft["metadata"]["name"] == STAGE2_JOB
-    assert draft["metadata"]["annotations"][PREFIX + "input-cards-published"] == "false"
-    _assert_clean_k8s_job(draft)
+def test_e574_stage2_manifest_published_and_placeholder_refusal(tmp_path):
+    published = render_stage2(require_published=True)
+    assert published["metadata"]["name"] == STAGE2_JOB
+    assert published["metadata"]["annotations"][PREFIX + "input-cards-published"] == "true"
+    _assert_clean_k8s_job(published)
     assert (ROOT / CARD).is_file()
-    assert json.loads((ROOT / STAGE2_MANIFEST).read_text()) == draft
+    assert json.loads((ROOT / STAGE2_MANIFEST).read_text()) == published
+
+    # Verify placeholder refusal remains intact if any shard run ID is unpublished
+    from scripts.ml.render_e574_p24_mitosis_eval_job import E563_WITNESS
+
+    (tmp_path / CARD).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / E563_WITNESS).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / E563_WITNESS, tmp_path / E563_WITNESS)
+    card_text = (ROOT / CARD).read_text(encoding="utf-8")
+    (tmp_path / CARD).write_text(
+        card_text.replace("e84bdd0c5646446f837993bd358f0400", "<run_id>"),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="<run_id>"):
+        render_stage2(require_published=True, root=tmp_path)
+    draft = render_stage2(require_published=False, root=tmp_path)
+    assert draft["metadata"]["annotations"][PREFIX + "input-cards-published"] == "false"
 
 
 def test_e574_heatmap_uri_matches_default_yaml_experiment_2():
