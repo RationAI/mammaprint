@@ -29,7 +29,8 @@ from scripts.ml.run_e613_h1_concept_review_packet import (
 )
 
 
-JOB = "mammaprint-e613-h1-concept-review-packet-20261211"
+# r1: the first attempt stopped on an undecodable level-0 block; reads now fall back.
+JOB = "mammaprint-e613-h1-concept-review-packet-20261211-r1"
 ENTRY = "scripts.ml.run_e613_h1_concept_review_packet"
 MANIFEST = "outputs/experiment-overview/evidence/e613-h1-concept-review-packet.job.json"
 PREFIX = "mammaprint.rationai.org/"

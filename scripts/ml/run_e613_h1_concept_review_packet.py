@@ -517,37 +517,76 @@ def open_slide(path: str):
     return OpenSlide(path)
 
 
+def read_errors() -> tuple:
+    """Decoding errors that trigger the recorded fallback reads."""
+    try:
+        from openslide import OpenSlideError
+    except ImportError:  # pragma: no cover - the Job always installs openslide
+        return (OSError,)
+    return (OpenSlideError, OSError)
+
+
 def render_tile(reader, x: int, y: int, level: int, extent: int):
-    """The exact footprint at level 0 and an outlined context view at ``level``."""
+    """The exact footprint at level 0 and an outlined context view at ``level``.
+
+    A source block that fails to decode does not stop the packet. The footprint
+    falls back to the recorded tile level, the pixels the encoder saw, and the
+    context to the next coarser level resized to the same view. The selection is
+    unchanged and every fallback is recorded in ``tile-scale.json``.
+    """
     from PIL import Image, ImageDraw
 
+    errors = read_errors()
     downsample = float(reader.level_downsamples[level])
     x0, y0 = int(x * downsample), int(y * downsample)  # read_tile's truncation
     side = max(1, math.ceil(extent * downsample))
-    hires = reader.read_region((x0, y0), 0, (side, side))
-    hires = Image.alpha_composite(
-        Image.new("RGBA", hires.size, (255, 255, 255, 255)), hires.convert("RGBA")
-    ).convert("RGB")
-    if side > MAX_HIRES_SIDE:
+    hires_source = "level_0"
+    try:
+        hires = reader.read_region((x0, y0), 0, (side, side))
+        hires = Image.alpha_composite(
+            Image.new("RGBA", hires.size, (255, 255, 255, 255)), hires.convert("RGBA")
+        ).convert("RGB")
+    except errors:
+        hires_source = "recorded_level"
+        hires = Image.fromarray(reader.read_tile(x, y, extent, extent, level))
+        side = extent
+    if hires.size[0] > MAX_HIRES_SIDE:
         hires = hires.resize((MAX_HIRES_SIDE, MAX_HIRES_SIDE), Image.Resampling.LANCZOS)
     margin = extent * (CONTEXT_TILES - 1) // 2
     cx, cy = max(0, x - margin), max(0, y - margin)
     width = extent * CONTEXT_TILES
-    context = Image.fromarray(reader.read_tile(cx, cy, width, width, level))
+    context_source = "recorded_level"
+    try:
+        context = Image.fromarray(reader.read_tile(cx, cy, width, width, level))
+    except errors:
+        if level + 1 >= len(reader.level_downsamples):
+            raise
+        context_source = "next_coarser_level"
+        factor = float(reader.level_downsamples[level + 1]) / downsample
+        coarse = reader.read_tile(
+            int(cx / factor),
+            int(cy / factor),
+            max(1, math.ceil(width / factor)),
+            max(1, math.ceil(width / factor)),
+            level + 1,
+        )
+        context = Image.fromarray(coarse).resize(
+            (width, width), Image.Resampling.LANCZOS
+        )
     left, top = x - cx, y - cy
     ImageDraw.Draw(context).rectangle(
         (left, top, left + extent - 1, top + extent - 1), outline=OUTLINE, width=2
     )
-    mpp = {
-        "hires_um_per_px": None,
-        "context_um_per_px": None,
-    }
+    sources = {"hires_source": hires_source, "context_source": context_source}
+    mpp = {"hires_um_per_px": None, "context_um_per_px": None, **sources}
     properties = getattr(reader, "properties", {})
     if "openslide.mpp-x" in properties:
         base = float(properties["openslide.mpp-x"])
+        hires_level_scale = 1.0 if hires_source == "level_0" else downsample
         mpp = {
-            "hires_um_per_px": base * (side / hires.size[0]),
+            "hires_um_per_px": base * hires_level_scale * (side / hires.size[0]),
             "context_um_per_px": base * downsample,
+            **sources,
         }
     return hires, context, mpp
 
@@ -665,6 +704,14 @@ def build_packet(selection, geometry, coordinates, stage: Path, opener=open_slid
         "tiles": len(key),
         "images": 2 * len(key),
         "slides": len(by_slide),
+        "read_fallbacks": {
+            "hires_from_recorded_level": sum(
+                1 for s in scales.values() if s["hires_source"] != "level_0"
+            ),
+            "context_from_next_coarser_level": sum(
+                1 for s in scales.values() if s["context_source"] != "recorded_level"
+            ),
+        },
         "roles": {
             role: sum(1 for p in panels if p["role"] == role)
             for role in sorted({p["role"] for p in panels})

@@ -454,6 +454,34 @@ class FakeSlide:
         return np.full((height, width, 3), 220, dtype=np.uint8)
 
 
+class CorruptSlide(FakeSlide):
+    """Level 0 and the recorded-level context fail to decode, as in a damaged TIFF."""
+
+    level_downsamples = (1.0, 2.0, 4.0)
+
+    def read_region(self, location, level, size):
+        raise packet.read_errors()[0]("ZIPDecode: Decoding error")
+
+    def read_tile(self, x, y, width, height, level):
+        if level == 1 and width > 16:
+            raise packet.read_errors()[0]("ZIPDecode: Decoding error")
+        return np.full((height, width, 3), 180 + level, dtype=np.uint8)
+
+
+def test_undecodable_blocks_fall_back_to_recorded_reads():
+    hires, context, scale = packet.render_tile(CorruptSlide("x"), 32, 32, 1, 16)
+    assert hires.size == (16, 16)
+    assert np.asarray(hires)[0, 0, 0] == 181  # the recorded level the encoder saw
+    assert context.size == (48, 48)
+    assert scale["hires_source"] == "recorded_level"
+    assert scale["context_source"] == "next_coarser_level"
+    assert scale["hires_um_per_px"] == pytest.approx(0.2425 * 2.0)
+    assert scale["context_um_per_px"] == pytest.approx(0.2425 * 2.0)
+    _, _, clean = packet.render_tile(FakeSlide("x"), 32, 32, 1, 16)
+    assert clean["hires_source"] == "level_0"
+    assert clean["context_source"] == "recorded_level"
+
+
 def test_pipeline_end_to_end_on_synthetic_slides(tmp_path, monkeypatch):
     families, folds, target = synthetic(n_families=90, per_family=2, seed=8)
     n = len(families)  # 180 slides: 150 train, 30 validation
