@@ -24,7 +24,7 @@
 #   metadata/shard_manifest.json (per-slide split, source format, tile count, coordinate and file SHA-256).
 # Renderer: scripts/ml/render_e584_h1_laplacian_score_jobs.py. Worker: scripts/ml/run_e584_h1_laplacian_scores.py.
 # Preregistration: outputs/experiment-overview/evidence/e584-h1-blur-filter-preregistration.md
-# Status: planned. The run IDs below are placeholders until the shards finish and are verified.
+# Status: produced 2026-12-11. Run IDs verified from the eight shard aggregates: 4,132,220 train and 870,352 val tiles over 1,428 and 304 slides, no test inputs.
 name: laplacian_variance_cm5_residual90_l1
 level: 1
 splits: [train, val]
@@ -40,20 +40,20 @@ features:
   columns: [x, y, laplacian_variance, gray_mean]
   laplacian: {library: numpy, reference: "cv2.Laplacian ksize=1 CV_64F BORDER_REFLECT_101", grayscale: "cv2.COLOR_RGB2GRAY uint8"}
 shard_runs:
-  "0": "<run_id>"
-  "1": "<run_id>"
-  "2": "<run_id>"
-  "3": "<run_id>"
-  "4": "<run_id>"
-  "5": "<run_id>"
-  "6": "<run_id>"
-  "7": "<run_id>"
+  "0": "4f66dcf56a8f453ebb0fbeda422bb668"
+  "1": "a9e750179da44d7bb96826274cac084a"
+  "2": "c82048ac98b34f0fb3bc5bff59a0f405"
+  "3": "0a714ccd1dd24f7eb261419cdb81d14e"
+  "4": "c56995d40ac74deba187c68b89bb7194"
+  "5": "dde24466c34b49848defc8d58106a96d"
+  "6": "df72f3b50b114b35b57569e003509990"
+  "7": "abe4670076ae4a1babc0ff48a2b8b53f"
 uris:
-  "0": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
-  "1": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
-  "2": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
-  "3": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
-  "4": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
-  "5": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
-  "6": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
-  "7": "mlflow-artifacts:/3/<run_id>/artifacts/scores"
+  "0": "mlflow-artifacts:/3/4f66dcf56a8f453ebb0fbeda422bb668/artifacts/scores"
+  "1": "mlflow-artifacts:/3/a9e750179da44d7bb96826274cac084a/artifacts/scores"
+  "2": "mlflow-artifacts:/3/c82048ac98b34f0fb3bc5bff59a0f405/artifacts/scores"
+  "3": "mlflow-artifacts:/3/0a714ccd1dd24f7eb261419cdb81d14e/artifacts/scores"
+  "4": "mlflow-artifacts:/3/c56995d40ac74deba187c68b89bb7194/artifacts/scores"
+  "5": "mlflow-artifacts:/3/dde24466c34b49848defc8d58106a96d/artifacts/scores"
+  "6": "mlflow-artifacts:/3/df72f3b50b114b35b57569e003509990/artifacts/scores"
+  "7": "mlflow-artifacts:/3/abe4670076ae4a1babc0ff48a2b8b53f/artifacts/scores"

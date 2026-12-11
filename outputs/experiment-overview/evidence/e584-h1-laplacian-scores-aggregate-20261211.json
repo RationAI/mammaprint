@@ -1,0 +1,408 @@
+{
+ "experiment": "E584",
+ "shards": [
+  {
+   "elapsed_seconds": 820.4423130247742,
+   "experiment": "E584",
+   "run_id": "4f66dcf56a8f453ebb0fbeda422bb668",
+   "shard": 0,
+   "shards": 8,
+   "splits": {
+    "train": {
+     "laplacian_variance_quantiles": {
+      "0.01": 41.90420387187038,
+      "0.05": 66.97110606149452,
+      "0.1": 86.15808838109879,
+      "0.25": 131.4118446622576,
+      "0.5": 210.30025446549004,
+      "0.75": 324.46755327973847,
+      "0.9": 463.12854892527366
+     },
+     "residual90_tiles": 534357,
+     "selection_tiles": 536878,
+     "slides": 184,
+     "source_formats": {
+      "mrxs": 156,
+      "tiff": 28
+     }
+    },
+    "val": {
+     "laplacian_variance_quantiles": {
+      "0.01": 40.81779096273719,
+      "0.05": 67.44742948894746,
+      "0.1": 88.74152389651087,
+      "0.25": 137.25386408506358,
+      "0.5": 219.85584149406333,
+      "0.75": 334.731714874146,
+      "0.9": 463.88415315898936
+     },
+     "residual90_tiles": 95188,
+     "selection_tiles": 96186,
+     "slides": 33,
+     "source_formats": {
+      "mrxs": 25,
+      "tiff": 8
+     }
+    }
+   },
+   "stage": "laplacian-variance-scores",
+   "test_inputs": [],
+   "tile_read_seconds": 5915.597549907863,
+   "worker_seconds": 6301.807609170675
+  },
+  {
+   "elapsed_seconds": 802.2735447026789,
+   "experiment": "E584",
+   "run_id": "a9e750179da44d7bb96826274cac084a",
+   "shard": 1,
+   "shards": 8,
+   "splits": {
+    "train": {
+     "laplacian_variance_quantiles": {
+      "0.01": 41.728528317424065,
+      "0.05": 67.41846431420774,
+      "0.1": 86.73645649861913,
+      "0.25": 133.59348183639446,
+      "0.5": 212.75617095521469,
+      "0.75": 329.2487525824754,
+      "0.9": 469.94963547127895
+     },
+     "residual90_tiles": 500837,
+     "selection_tiles": 504278,
+     "slides": 175,
+     "source_formats": {
+      "mrxs": 148,
+      "tiff": 27
+     }
+    },
+    "val": {
+     "laplacian_variance_quantiles": {
+      "0.01": 43.11333444672394,
+      "0.05": 67.2407282838023,
+      "0.1": 85.74154303287378,
+      "0.25": 127.92698584889828,
+      "0.5": 196.46683632160713,
+      "0.75": 294.31208126567793,
+      "0.9": 404.78483588629
+     },
+     "residual90_tiles": 120035,
+     "selection_tiles": 120349,
+     "slides": 42,
+     "source_formats": {
+      "mrxs": 34,
+      "tiff": 8
+     }
+    }
+   },
+   "stage": "laplacian-variance-scores",
+   "test_inputs": [],
+   "tile_read_seconds": 5779.508614104241,
+   "worker_seconds": 6163.648330762982
+  },
+  {
+   "elapsed_seconds": 1011.8097919910215,
+   "experiment": "E584",
+   "run_id": "c82048ac98b34f0fb3bc5bff59a0f405",
+   "shard": 2,
+   "shards": 8,
+   "splits": {
+    "train": {
+     "laplacian_variance_quantiles": {
+      "0.01": 41.73904657177208,
+      "0.05": 66.4459205040183,
+      "0.1": 85.90219995767957,
+      "0.25": 132.69565721821257,
+      "0.5": 211.65439616198938,
+      "0.75": 324.7935521090244,
+      "0.9": 465.3821656107158
+     },
+     "residual90_tiles": 531446,
+     "selection_tiles": 534626,
+     "slides": 185,
+     "source_formats": {
+      "mrxs": 154,
+      "tiff": 31
+     }
+    },
+    "val": {
+     "laplacian_variance_quantiles": {
+      "0.01": 39.40663449592066,
+      "0.05": 60.90254239777832,
+      "0.1": 78.14621279643805,
+      "0.25": 118.73609021404096,
+      "0.5": 195.9500388427855,
+      "0.75": 313.9553863551407,
+      "0.9": 447.53712378636544
+     },
+     "residual90_tiles": 90444,
+     "selection_tiles": 90763,
+     "slides": 32,
+     "source_formats": {
+      "mrxs": 28,
+      "tiff": 4
+     }
+    }
+   },
+   "stage": "laplacian-variance-scores",
+   "test_inputs": [],
+   "tile_read_seconds": 7203.569995913189,
+   "worker_seconds": 7879.4526632255875
+  },
+  {
+   "elapsed_seconds": 817.2455864008516,
+   "experiment": "E584",
+   "run_id": "0a714ccd1dd24f7eb261419cdb81d14e",
+   "shard": 3,
+   "shards": 8,
+   "splits": {
+    "train": {
+     "laplacian_variance_quantiles": {
+      "0.01": 42.69604381132304,
+      "0.05": 68.5902345787034,
+      "0.1": 88.90444446446149,
+      "0.25": 137.79652093947306,
+      "0.5": 218.40921225521973,
+      "0.75": 332.58690708580235,
+      "0.9": 469.2190020667668
+     },
+     "residual90_tiles": 524880,
+     "selection_tiles": 527913,
+     "slides": 180,
+     "source_formats": {
+      "mrxs": 150,
+      "tiff": 30
+     }
+    },
+    "val": {
+     "laplacian_variance_quantiles": {
+      "0.01": 36.21440096145766,
+      "0.05": 56.35482689922227,
+      "0.1": 73.57289341005472,
+      "0.25": 121.46211839397466,
+      "0.5": 209.64955338613532,
+      "0.75": 325.95210416423237,
+      "0.9": 448.6808890088109
+     },
+     "residual90_tiles": 106280,
+     "selection_tiles": 106794,
+     "slides": 37,
+     "source_formats": {
+      "mrxs": 32,
+      "tiff": 5
+     }
+    }
+   },
+   "stage": "laplacian-variance-scores",
+   "test_inputs": [],
+   "tile_read_seconds": 5924.083368446678,
+   "worker_seconds": 6296.7727868855
+  },
+  {
+   "elapsed_seconds": 834.4172676634043,
+   "experiment": "E584",
+   "run_id": "c56995d40ac74deba187c68b89bb7194",
+   "shard": 4,
+   "shards": 8,
+   "splits": {
+    "train": {
+     "laplacian_variance_quantiles": {
+      "0.01": 41.8581383038441,
+      "0.05": 67.84292023351718,
+      "0.1": 88.21624649525285,
+      "0.25": 136.19257413392663,
+      "0.5": 215.22524822220015,
+      "0.75": 327.0539590982733,
+      "0.9": 463.7601584401541
+     },
+     "residual90_tiles": 510918,
+     "selection_tiles": 514506,
+     "slides": 175,
+     "source_formats": {
+      "mrxs": 145,
+      "tiff": 30
+     }
+    },
+    "val": {
+     "laplacian_variance_quantiles": {
+      "0.01": 40.87564172975524,
+      "0.05": 66.0421549260244,
+      "0.1": 86.28688905871645,
+      "0.25": 133.3354598918789,
+      "0.5": 208.53136678736988,
+      "0.75": 312.84408899130096,
+      "0.9": 444.25550828832036
+     },
+     "residual90_tiles": 114638,
+     "selection_tiles": 115290,
+     "slides": 41,
+     "source_formats": {
+      "mrxs": 36,
+      "tiff": 5
+     }
+    }
+   },
+   "stage": "laplacian-variance-scores",
+   "test_inputs": [],
+   "tile_read_seconds": 5946.010615475476,
+   "worker_seconds": 6337.415099522099
+  },
+  {
+   "elapsed_seconds": 811.254760088399,
+   "experiment": "E584",
+   "run_id": "dde24466c34b49848defc8d58106a96d",
+   "shard": 5,
+   "shards": 8,
+   "splits": {
+    "train": {
+     "laplacian_variance_quantiles": {
+      "0.01": 44.13707843287594,
+      "0.05": 69.28873808829798,
+      "0.1": 88.96665263289165,
+      "0.25": 135.24388305786402,
+      "0.5": 214.29355619034135,
+      "0.75": 325.94648264766187,
+      "0.9": 454.27612493936846
+     },
+     "residual90_tiles": 516374,
+     "selection_tiles": 520503,
+     "slides": 182,
+     "source_formats": {
+      "mrxs": 151,
+      "tiff": 31
+     }
+    },
+    "val": {
+     "laplacian_variance_quantiles": {
+      "0.01": 44.7156406749263,
+      "0.05": 69.04429949586067,
+      "0.1": 88.69143041740203,
+      "0.25": 135.4084232489996,
+      "0.5": 211.58033111203662,
+      "0.75": 313.28535864324385,
+      "0.9": 431.6385033101055
+     },
+     "residual90_tiles": 100643,
+     "selection_tiles": 100917,
+     "slides": 34,
+     "source_formats": {
+      "mrxs": 31,
+      "tiff": 3
+     }
+    }
+   },
+   "stage": "laplacian-variance-scores",
+   "test_inputs": [],
+   "tile_read_seconds": 5964.375956751406,
+   "worker_seconds": 6337.7681253142655
+  },
+  {
+   "elapsed_seconds": 799.2024881895632,
+   "experiment": "E584",
+   "run_id": "df72f3b50b114b35b57569e003509990",
+   "shard": 6,
+   "shards": 8,
+   "splits": {
+    "train": {
+     "laplacian_variance_quantiles": {
+      "0.01": 41.77254251934101,
+      "0.05": 65.15616964962224,
+      "0.1": 83.3240588822895,
+      "0.25": 126.75235230313992,
+      "0.5": 203.7155089966211,
+      "0.75": 316.3538383232063,
+      "0.9": 448.49941638944944
+     },
+     "residual90_tiles": 499318,
+     "selection_tiles": 501414,
+     "slides": 171,
+     "source_formats": {
+      "mrxs": 144,
+      "tiff": 27
+     }
+    },
+    "val": {
+     "laplacian_variance_quantiles": {
+      "0.01": 40.9019030837822,
+      "0.05": 63.51212625497582,
+      "0.1": 81.92713422715688,
+      "0.25": 126.05165845361762,
+      "0.5": 205.73282064889085,
+      "0.75": 328.10936586909474,
+      "0.9": 501.3131786225291
+     },
+     "residual90_tiles": 129232,
+     "selection_tiles": 130037,
+     "slides": 45,
+     "source_formats": {
+      "mrxs": 37,
+      "tiff": 8
+     }
+    }
+   },
+   "stage": "laplacian-variance-scores",
+   "test_inputs": [],
+   "tile_read_seconds": 5806.7342588771135,
+   "worker_seconds": 6199.311974521726
+  },
+  {
+   "elapsed_seconds": 950.4070243998431,
+   "experiment": "E584",
+   "run_id": "abe4670076ae4a1babc0ff48a2b8b53f",
+   "shard": 7,
+   "shards": 8,
+   "splits": {
+    "train": {
+     "laplacian_variance_quantiles": {
+      "0.01": 42.830982975167366,
+      "0.05": 67.28703464315812,
+      "0.1": 86.54401914119123,
+      "0.25": 132.46793339452066,
+      "0.5": 212.50819997020886,
+      "0.75": 328.80959304498174,
+      "0.9": 475.75887286807045
+     },
+     "residual90_tiles": 514090,
+     "selection_tiles": 516601,
+     "slides": 176,
+     "source_formats": {
+      "mrxs": 150,
+      "tiff": 26
+     }
+    },
+    "val": {
+     "laplacian_variance_quantiles": {
+      "0.01": 41.96542801879238,
+      "0.05": 65.88029969549834,
+      "0.1": 84.94451373599561,
+      "0.25": 131.8450411737387,
+      "0.5": 215.8044569785274,
+      "0.75": 343.8833575707483,
+      "0.9": 502.8894784635824
+     },
+     "residual90_tiles": 113892,
+     "selection_tiles": 114200,
+     "slides": 40,
+     "source_formats": {
+      "mrxs": 32,
+      "tiff": 8
+     }
+    }
+   },
+   "stage": "laplacian-variance-scores",
+   "test_inputs": [],
+   "tile_read_seconds": 6683.424479862442,
+   "worker_seconds": 7341.836534493836
+  }
+ ],
+ "stage": "laplacian-variance-scores",
+ "totals": {
+  "train": {
+   "slides": 1428,
+   "tiles": 4132220
+  },
+  "val": {
+   "slides": 304,
+   "tiles": 870352
+  }
+ }
+}

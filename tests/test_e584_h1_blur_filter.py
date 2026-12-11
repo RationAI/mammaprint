@@ -543,18 +543,22 @@ def test_stage1_render_has_one_job_per_shard_without_limits_or_labels():
         assert f"--shard {shard} --shards {SHARDS}" in args
 
 
-def test_stage2_render_is_a_refused_draft_until_the_card_is_published():
-    job = render_stage2()
+def test_stage2_render_uses_the_published_card_and_matches_the_manifest():
+    # The stage-1 shard run IDs were verified and written to the card on 2026-12-11.
+    job = render_stage2(require_published=True)
     assert job["metadata"]["name"] == STAGE2_JOB
-    assert job["metadata"]["annotations"][PREFIX + "input-cards-published"] == "false"
+    assert job["metadata"]["annotations"][PREFIX + "input-cards-published"] == "true"
     assert_no_storage_limits_or_deadlines(job)
     config = json.loads(decoded(job)[CONFIG_NAME])
     assert len(config["scores"]["shards"]) == SHARDS
-    assert all("<run_id>" in uri for uri in config["scores"]["shards"].values())
+    assert all("<run_id>" not in uri for uri in config["scores"]["shards"].values())
+    s2.refuse_unpublished_scores(config["scores"]["shards"])
     assert config["coordinates"]["train"]["tiles"] == 4_132_220
     assert config["coordinates"]["val"]["tiles"] == 870_352
     assert all("<run_id>" not in uri for uri in config["archive"]["uris"].values())
+    manifest = Path(__file__).resolve().parents[1] / (
+        "outputs/experiment-overview/evidence/e584-h1-blur-filter.job.json"
+    )
+    assert json.loads(manifest.read_text()) == job
     with pytest.raises(ValueError):
-        s2.refuse_unpublished_scores(config["scores"]["shards"])
-    with pytest.raises(ValueError, match="placeholders"):
-        render_stage2(require_published=True)
+        s2.refuse_unpublished_scores({"0": "mlflow-artifacts:/3/<run_id>/artifacts/scores"})
