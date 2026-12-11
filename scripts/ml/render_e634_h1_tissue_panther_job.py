@@ -24,7 +24,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 )
 
 
-JOB = "mammaprint-e634-h1-tissue-panther-20261211"
+JOB = "mammaprint-e634-h1-tissue-panther-20261211-r2"
 ENTRY = "scripts.ml.run_e634_h1_tissue_panther"
 CM5_CARD = "configs/data/embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml"
 TISSUE_CARD = "configs/data/embedded/tissue_only_qc_residual90_h_optimus_1/l1.yaml"

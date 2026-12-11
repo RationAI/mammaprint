@@ -71,7 +71,7 @@ class E634TissuePantherTest(unittest.TestCase):
     def test_e634_manifest_renders_and_complies_with_policy(self) -> None:
         job = render_e634_h1_tissue_panther_job.render()
         self.assertEqual(
-            job["metadata"]["name"], "mammaprint-e634-h1-tissue-panther-20261211"
+            job["metadata"]["name"], "mammaprint-e634-h1-tissue-panther-20261211-r2"
         )
         _assert_policy_compliant_job(self, job)
         ann = job["metadata"]["annotations"]
@@ -100,7 +100,7 @@ class E632MultiSeedV2FcosTest(unittest.TestCase):
     def test_e632_manifest_renders_and_complies_with_policy(self) -> None:
         job = render_e632_h1_v2_panther_c24_fcos_job.render()
         self.assertEqual(
-            job["metadata"]["name"], "mammaprint-e632-h1-v2-panther-c24-fcos-20261211"
+            job["metadata"]["name"], "mammaprint-e632-h1-v2-panther-c24-fcos-20261211-r2"
         )
         _assert_policy_compliant_job(self, job)
         ann = job["metadata"]["annotations"]
@@ -252,7 +252,7 @@ class E633PantherXopatMapsTest(unittest.TestCase):
     def test_e633_manifest_renders_and_complies_with_policy(self) -> None:
         job = render_e633_h1_panther_xopat_maps_job.render()
         self.assertEqual(
-            job["metadata"]["name"], "mammaprint-e633-h1-panther-xopat-maps-20261211"
+            job["metadata"]["name"], "mammaprint-e633-h1-panther-xopat-maps-20261211-r2"
         )
         _assert_policy_compliant_job(self, job)
         mounts = {
@@ -263,6 +263,250 @@ class E633PantherXopatMapsTest(unittest.TestCase):
         self.assertTrue(
             mounts["/mnt/projects/quality_control/resampled_mammaprint"]["readOnly"]
         )
+
+
+class EndToEndSyntheticRunTest(unittest.TestCase):
+    """Exercise run() end-to-end for E632, E633, and E634 on real parquet/CSV files."""
+
+    def _build_fixture(self, tmp: Path, width_h1: int = 8, width_v2: int = 12):
+        import csv
+        import hashlib
+        from contextlib import contextmanager
+
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        from scripts.ml.pool_magnification_masks import Archive
+
+        rng = np.random.default_rng(1234)
+        # 20 train (4 per fold across 5 folds, balanced HR/LR) + 6 val (3 HR, 3 LR)
+        slides = []
+        for i in range(20):
+            fold = (i % 5) + 1
+            val = -0.4 - 0.05 * (i % 3) if i % 2 == 0 else 0.4 + 0.05 * (i % 3)
+            slides.append((f"S_TR_{i:02d}", "train", f"R_TR_{i:02d}", fold, val))
+        for i in range(6):
+            val = -0.45 if i % 2 == 0 else 0.45
+            slides.append((f"S_VA_{i:02d}", "val", f"R_VA_{i:02d}", 0, val))
+
+        roster_path = tmp / "roster.csv"
+        with roster_path.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(["slide_id", "split", "record_num", "fold"])
+            for sid, sp, rec, fold, _ in slides:
+                w.writerow([sid, sp, rec, fold])
+
+        mapping_path = tmp / "data_mapping.csv"
+        with mapping_path.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(["path", "split", "record_num", "mammaprint_index"])
+            for sid, sp, rec, _, y in slides:
+                w.writerow([f"/mnt/data/{sid}.mrxs", sp, rec, f"{y:.6f}"])
+
+        def sha(p: Path) -> str:
+            return hashlib.sha256(p.read_bytes()).hexdigest()
+
+        def make_bags(tag: str, width: int) -> tuple[dict, dict, dict]:
+            d = tmp / f"bags_{tag}"
+            d.mkdir(parents=True, exist_ok=True)
+            archives = {}
+            receipts = {}
+            uris = {}
+            for sp in ("train", "val"):
+                uri = f"mlflow-artifacts:/3/{'a' * 32}/artifacts/{tag}/embeddings_{sp}"
+                uris[sp] = uri
+                files = {}
+                for sid, s_sp, _, _, y in slides:
+                    if s_sp != sp:
+                        continue
+                    n_tiles = 12
+                    vecs = (
+                        rng.normal(loc=0.5 if y >= 0 else -0.5, scale=0.8, size=(n_tiles, width))
+                        .astype(np.float32)
+                    )
+                    xs = np.arange(n_tiles, dtype=np.int64) * 224
+                    ys = np.zeros(n_tiles, dtype=np.int64)
+                    table = pa.table(
+                        {
+                            "x": pa.array(xs, type=pa.int64()),
+                            "y": pa.array(ys, type=pa.int64()),
+                            "embedding": pa.FixedSizeListArray.from_arrays(
+                                pa.array(vecs.ravel(), type=pa.float32()), width
+                            ),
+                        }
+                    )
+                    pq_path = d / f"{sid}.parquet"
+                    pq.write_table(table, pq_path)
+                    files[sid] = {"name": str(pq_path), "bytes": pq_path.stat().st_size}
+                archives[sp] = Archive(uri, d.as_posix(), files)
+                receipts[sp] = {
+                    "uri": uri,
+                    "members": len(files),
+                    "listed_bytes": sum(f["bytes"] for f in files.values()),
+                    "inventory_sha256": f"inv_{tag}_{sp}",
+                }
+            return archives, receipts, {"uris": uris, "inventory": receipts}
+
+        @contextmanager
+        def fake_staged(uri, directory, name, size, scratch):
+            yield Path(name)
+
+        return (
+            {
+                "reference_roster": {"path": str(roster_path), "sha256": sha(roster_path)},
+                "data_mapping": {"path": str(mapping_path), "sha256": sha(mapping_path)},
+            },
+            make_bags,
+            fake_staged,
+        )
+
+    def test_e632_and_e634_run_end_to_end(self) -> None:
+        from unittest import mock
+
+        from scripts.ml import panther_core
+        from scripts.ml import run_e632_h1_v2_panther_c24_fcos as r632
+        from scripts.ml import run_e634_h1_tissue_panther as r634
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            base_cfg, make_bags, fake_staged = self._build_fixture(tmp)
+            h1_arc, h1_rec, h1_spec = make_bags("h1", 8)
+            v2_arc, v2_rec, v2_spec = make_bags("v2", 12)
+            tis_arc, tis_rec, tis_spec = make_bags("tis", 8)
+
+            def fake_open(spec, roster):
+                u = spec["uris"]["train"]
+                if "/h1/" in u:
+                    return h1_arc, h1_rec
+                if "/v2/" in u:
+                    return v2_arc, v2_rec
+                return tis_arc, tis_rec
+
+            # Run E634 end-to-end with small synthetic dimensions & C=3
+            cfg634 = {
+                **base_cfg,
+                "cm5_archive": h1_spec,
+                "tissue_archive": tis_spec,
+                "baseline": {
+                    "grouped_oof_1428": {"auroc": 0.0, "index_mae": 0.0},
+                    "validation_304": {"auroc": 0.0, "index_mae": 0.0},
+                },
+            }
+            with (
+                mock.patch.object(panther_core, "ROSTER_SHA256", base_cfg["reference_roster"]["sha256"]),
+                mock.patch.object(panther_core, "SPLIT_COUNTS", {"train": 20, "val": 6}),
+                mock.patch.object(r634, "WIDTH", 8),
+                mock.patch.object(r634, "PROTO_C", 3),
+                mock.patch.object(r634, "PCA_DIM", 4),
+                mock.patch.object(r634, "TOL", 10.0),
+                mock.patch.object(r634, "open_archives", side_effect=fake_open),
+                mock.patch.object(r634, "_staged_file", side_effect=fake_staged),
+            ):
+                res634 = r634.run(cfg634, tmp / "scratch634")
+            self.assertEqual(res634["experiment"], "E634")
+            self.assertIn("tissue_panther_c24_concat_mean", res634["cohorts"]["grouped_oof_1428"]["arm_metrics"])
+
+            # Run E632 end-to-end with small synthetic dimensions & C=3
+            cfg632 = {
+                **base_cfg,
+                "h1_archive": h1_spec,
+                "v2_archive": v2_spec,
+                "fcos": {},
+                "baseline": {
+                    "grouped_oof_1428": {"auroc": 0.0, "index_mae": 0.0},
+                    "validation_304": {"auroc": 0.0, "index_mae": 0.0},
+                },
+            }
+            with (
+                mock.patch.object(panther_core, "ROSTER_SHA256", base_cfg["reference_roster"]["sha256"]),
+                mock.patch.object(panther_core, "SPLIT_COUNTS", {"train": 20, "val": 6}),
+                mock.patch.object(r632, "H1_WIDTH", 8),
+                mock.patch.object(r632, "V2_WIDTH", 12),
+                mock.patch.object(r632, "PROTO_C", 3),
+                mock.patch.object(r632, "PCA_DIM", 4),
+                mock.patch.object(r632, "TOL", 10.0),
+                mock.patch.object(r632, "open_archives", side_effect=fake_open),
+                mock.patch.object(r632, "_staged_file", side_effect=fake_staged),
+                mock.patch.object(
+                    r632,
+                    "fetch_fcos_densities",
+                    return_value=(np.linspace(1.0, 5.0, 20), np.linspace(1.0, 3.0, 6)),
+                ),
+            ):
+                res632 = r632.run(cfg632, tmp / "scratch632")
+            self.assertEqual(res632["experiment"], "E632")
+            self.assertIn("h1_panther_c24_multiseed3_plus_fcos", res632["cohorts"]["grouped_oof_1428"]["arm_metrics"])
+
+    def test_e633_run_end_to_end(self) -> None:
+        from unittest import mock
+
+        from scripts.ml import panther_core
+        from scripts.ml import run_e633_h1_panther_xopat_maps as r633
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            base_cfg, make_bags, fake_staged = self._build_fixture(tmp)
+            h1_arc, h1_rec, h1_spec = make_bags("h1", 8)
+
+            fake_geom = SlideGeometry(
+                width=4096,
+                height=512,
+                level0_width=8192,
+                level0_height=1024,
+                downsample=2.0,
+                mpp_x=0.485,
+                mpp_y=0.485,
+                level=1,
+            )
+
+            from types import SimpleNamespace
+
+            class _FakeRun:
+                info = SimpleNamespace(run_id="f" * 32)
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return False
+
+            fake_mlflow = mock.MagicMock()
+            fake_mlflow.start_run.return_value = _FakeRun()
+
+            cfg633 = {
+                **base_cfg,
+                "archive": h1_spec,
+                "baseline": {"grouped_oof_1428": {"auroc": 0.0, "index_mae": 0.0}},
+                "mlflow_experiment_id": "3",
+                "xopat_url": "https://xopat.rationai.cloud.trusted.e-infra.cz",
+            }
+            with (
+                mock.patch.dict("sys.modules", {"mlflow": fake_mlflow}),
+                mock.patch.object(panther_core, "ROSTER_SHA256", base_cfg["reference_roster"]["sha256"]),
+                mock.patch.object(panther_core, "SPLIT_COUNTS", {"train": 20, "val": 6}),
+                mock.patch.object(r633, "WIDTH", 8),
+                mock.patch.object(r633, "PROTO_C", 4),
+                mock.patch.object(r633, "PCA_DIM", 4),
+                mock.patch.object(r633, "GALLERY_PER_GROUP", 1),
+                mock.patch.object(r633, "TOP_PROTOS_PER_SIGN", 2),
+                mock.patch.object(r633, "TOL", 10.0),
+                mock.patch.object(r633, "open_archives", return_value=(h1_arc, h1_rec)),
+                mock.patch.object(r633, "_staged_file", side_effect=fake_staged),
+                mock.patch.object(
+                    r633,
+                    "_load_verified_cm5_geometry",
+                    side_effect=lambda work, slides: {
+                        s: {"path": f"/mnt/data/MOU/breast/mammaprint/{s}.mrxs", "level": 1, "extent": 224}
+                        for s in slides
+                    },
+                ),
+                mock.patch.object(r633.SlideGeometry, "from_wsi", return_value=fake_geom),
+            ):
+                summary = r633.run(cfg633, tmp / "scratch633", tmp / "out633")
+            self.assertEqual(summary["experiment"], "E633")
+            self.assertGreaterEqual(summary["gallery_slides"], 2)
+            self.assertTrue((tmp / "out633" / "panther_c24_xopat_report.html").is_file())
+            self.assertTrue((tmp / "out633" / "prototype-attribution-summary.json").is_file())
 
 
 if __name__ == "__main__":
