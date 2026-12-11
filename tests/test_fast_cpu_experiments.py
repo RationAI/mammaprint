@@ -17,6 +17,9 @@ from scripts.ml.render_magnification_mask_screen_jobs import CONFIG_NAME, PAYLOA
 from scripts.ml.render_e569_h1_p95_max_pooling_job import (
     render as render_e569_job,
 )
+from scripts.ml.render_e570_h1_tile_sd_pooling_job import (
+    render as render_e570_job,
+)
 from scripts.ml.render_e593_h1_pairwise_ranking_job import (
     render as render_e593_job,
 )
@@ -27,6 +30,11 @@ from scripts.ml.run_e569_h1_p95_max_pooling import (
     nested_block_ridge_predict,
     pool_bag_statistics,
     standardize_blocks,
+)
+from scripts.ml.run_e570_h1_tile_sd_pooling import (
+    build_arm_blocks,
+    nested_arm_predict,
+    pool_mean_and_sd,
 )
 from scripts.ml.run_e593_h1_pairwise_ranking import (
     fit_adam_trajectory,
@@ -359,6 +367,64 @@ def test_e569_rendered_manifest_policy_and_parity() -> None:
         (
             ROOT
             / "outputs/experiment-overview/evidence/e569-h1-p95-max-pooling.job.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert job == committed
+
+
+def test_e570_pool_mean_sd_and_fold_honest_squared_control(tmp_path: Path) -> None:
+    rng = np.random.default_rng(570)
+    bag = rng.normal(loc=1.5, scale=0.4, size=(40, 16)).astype(np.float32)
+    bag_path = tmp_path / "e570_bag.parquet"
+    _write_embedding_bag(bag_path, bag)
+    mean, sd, count = pool_mean_and_sd(bag_path, 16)
+    assert count == 40
+    np.testing.assert_allclose(mean, bag.mean(axis=0), atol=1e-5)
+    np.testing.assert_allclose(sd, bag.std(axis=0, ddof=0), atol=1e-5)
+
+    single = rng.normal(size=(1, 16)).astype(np.float32)
+    single_path = tmp_path / "e570_single.parquet"
+    _write_embedding_bag(single_path, single)
+    m1, sd1, c1 = pool_mean_and_sd(single_path, 16)
+    assert c1 == 1
+    np.testing.assert_allclose(m1, single[0], atol=1e-6)
+    np.testing.assert_allclose(sd1, 0.0)
+
+    # Verify mean_sq_control is strictly fold-honest (held perturbations cannot change z_fit).
+    n, d = 80, 16
+    means = rng.normal(size=(n, d)).astype(np.float32)
+    sds = np.abs(rng.normal(size=(n, d))).astype(np.float32)
+    fit_idx = np.arange(64)
+    held_idx = np.arange(64, 80)
+    z_fit_1, _, _ = build_arm_blocks("mean_sq_control", means, sds, fit_idx, held_idx)
+    means_alt = means.copy()
+    means_alt[held_idx] += 50.0
+    z_fit_2, _, _ = build_arm_blocks(
+        "mean_sq_control", means_alt, sds, fit_idx, held_idx
+    )
+    np.testing.assert_array_equal(z_fit_1, z_fit_2)
+
+    w = rng.normal(size=d) / np.sqrt(d)
+    y = 0.5 * (means @ w) + 0.1 * rng.normal(size=n)
+    folds = np.arange(n) % 5
+    families = np.array([f"f{i}" for i in range(n)])
+    for arm in ("mean_nested", "mean_sd", "mean_sq_control"):
+        preds, info = nested_arm_predict(
+            arm, means, sds, y, families, folds, fit_idx, held_idx
+        )
+        assert preds.shape == (len(held_idx),)
+        assert np.isfinite(preds).all()
+        assert info["selected_alpha"] in {1.0, 10.0, 100.0}
+
+
+def test_e570_rendered_manifest_policy_and_parity() -> None:
+    job = render_e570_job()
+    assert_job_policy_compliant(job, expect_mlflow=True)
+    assert_payload_contains_entry(job, "scripts/ml/run_e570_h1_tile_sd_pooling.py")
+    committed = json.loads(
+        (
+            ROOT
+            / "outputs/experiment-overview/evidence/e570-h1-tile-sd-pooling.job.json"
         ).read_text(encoding="utf-8")
     )
     assert job == committed
