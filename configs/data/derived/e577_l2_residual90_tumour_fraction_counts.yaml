@@ -12,6 +12,10 @@
 # <run_id> marks values that stay pending until the E577 Job has run and its manifest has been
 #   verified. The counts file holds slide identifiers and stays on the protected volume; only
 #   aggregate.json may leave it.
+# Status: IN PRODUCTION. The producer Job (mask-fraction arm only) was submitted on 2026-12-11 to
+#   kubas-cluster/rationai-jobs-ns and its pod is running. Its spec matches
+#   outputs/experiment-overview/evidence/e577-h1-tumour-fraction.job.json. The <run_id> values stay
+#   pending until the Job finishes and its manifest is verified.
 schema_version: 1
 name: e577_l2_residual90_tumour_fraction_counts
 level: 2
