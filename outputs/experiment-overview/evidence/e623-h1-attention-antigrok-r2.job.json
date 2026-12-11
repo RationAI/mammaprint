@@ -1,0 +1,183 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mammaprint-e623-h1-attention-antigrok-a40-20261211-r2",
+    "namespace": "rationai-jobs-ns",
+    "labels": {
+      "created_by": "kissmi"
+    },
+    "annotations": {
+      "mammaprint.rationai.org/target-context": "kubas-cluster",
+      "mammaprint.rationai.org/scope": "e623-h1-l1-cm5-residual90-attention-antigrok-3arm-parallel-a40-dev-only",
+      "mammaprint.rationai.org/remote-base-commit": "857b0cd8d730dfa280e94d88d813b0acb642ff19",
+      "mammaprint.rationai.org/overlay-sha256": "a8273928b3da14d448812147e367552cd3e7a3921936eab9327b9952b2f991cb",
+      "mammaprint.rationai.org/card-sha256-h1-residual90": "7b3c6c67f339bfa4d5a30c7861651ff2632771afc293e5e76b6a7a3640c38ae4",
+      "mammaprint.rationai.org/arms": "control_300ep,antigrok_head_reg,grok_probe_high_wd",
+      "mammaprint.rationai.org/parallel-arms": "3"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "ttlSecondsAfterFinished": 604800,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "mammaprint-e623-h1-attention-antigrok-a40-20261211-r2"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "terminationGracePeriodSeconds": 30,
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "runAsGroup": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "nodeSelector": {
+          "nvidia.com/gpu.product": "NVIDIA-A40"
+        },
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "data-ro"
+            }
+          },
+          {
+            "name": "projects",
+            "persistentVolumeClaim": {
+              "claimName": "projects-rw"
+            }
+          },
+          {
+            "name": "shm",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "8Gi"
+            }
+          },
+          {
+            "name": "scratch",
+            "emptyDir": {}
+          }
+        ],
+        "containers": [
+          {
+            "name": "e623-h1-attention-antigrok",
+            "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "/bin/bash",
+              "-c",
+              "set +x\nset -euo pipefail\ngit config --global --replace-all url.\"https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/\".insteadOf \"ssh://git@gitlab.ics.muni.cz/\"\ngit config --global --add url.\"https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/\".insteadOf \"https://gitlab.ics.muni.cz/\"\ngit clone --no-checkout https://github.com/RationAI/mammaprint.git /scratch/mammaprint\ncd /scratch/mammaprint\ngit checkout --detach 857b0cd8d730dfa280e94d88d813b0acb642ff19\nprintf '%s' H4sIAAAAAAACE8U8a2/bxpbf/Stm1e4uFVGUKOth6VaFc5u0DeDkFk3QLhAEzIgcSVzzVZKy42T93/eceZDDlywnvqgRxCJn5syZ836M7PnbLRkOd35O6MiNo62/y0YezemIhRvmecwbuTRyWeqENLt2Zs5frpOyzPcONFiOnb0TJ7kfHjLHHgW2dUfDgGyeBs5ZxG7J1g8YCWOPEXs8nk+nZ37ksU9kLH4sy95ObHo+PxsOh2TksZtRdAiCs8Fg8GRYXF6S4dgck4FtTubk8vJs8B25TKh7TXeMIOiM5VbAbliQWTYO/vP525dXr968JJkPO5GXs7lNjMl4Mh/ak6E97q9IuSPxM5LvAQ7b0kOQk4wFzM39OCLbOCVIgNs4vf4H8aNrkgMpMhIwek0CusHtcLdfhxLloU3EGf1ol5F4y+Fu0/gzi8iVTX56PSMZDRMgJ2yfp76bM4/ksQR76+f7Ai/iwi4RoSmj5EcytpZjvtXb+JDCgVyaeityCnHbhMOYmcvJ0hwvZ3Ln+IalZGKOp2OSBb7Hsr7YzI1TRnK6CdgKEL8BZBV6Di4JaAJU4YfMcKpH/vBTdx/fTtRpE8A/ysmG7jIESIhxAs4KTxOJBWeN4xQISnNAlApW6QRH2ALd3w+IZwNDQT0Axgke3JEd0DSHAxtJypI0dlkGUrKzQMzhraMxEHC9AfRBFMQGhPzG0iGnELlmSQ4TDlEOWEVeFUugGmzub30gCfsLuZnHAsCj9aFkWkHbclBSKIWDCwx/osmKU+jcBNUcIndJUuDsAjUQ14wBXtOJEtBMyFQh9/8gkRJJPAlFFIHM7jXf4mXkgilIAYsbP4PZK7I4Z5TNZvOxt7yYwX+Li+1icrGk9uxiRpc2XY49b+FuQQNvYIM4RcImSJpD5O5ptGOeSezZ+ZxsgS+HtJC+JPDzTByHffKzHHgixJNkfMgi72AICJ6LF6jIIXLWp4H/GeCj/qKmoBj6+R2Jo+COg/4tjb2Di6e6Q9swIcbrq20Q3wIlI7LxxouL84vFYnw+ni7tC3o+W9jMW9gze3PhuTOTVAzJzLxYnpuT5QLJWSiW4LYgIhcVY7m0puP/7Dd1jRi2OZ1ckDylfmQS2JTc0AA/XPDD9U3kBwsTOAEKu0nA0KV3YvV/S70qxbEQOE64FqHhJBG0Q8MG2JSyygEnh03gZ3t4FmSlae5vqZsD6aSNzFZnA0LQ2qMYC8MLgnrp7FnKHDHmgDxt4fPZIAIZXZHAdjotU80FcL04G6DCerByMpmeDQ6pL3alQbAivTBAfg0VatlqdD56iHGjYvboRExGpTHo4d6cRX/H7g7fmeMAsvG3YAD7ChqASP49JICNe2deW6zEPoGR80Ow1aMwGHFaOaEfOHvbAbHTJIvmuTDoDoVfuzS+rodL3wrqpIhpPJ1tpsvjEdM3I6IHTYt60OTsgngDThJfXsXRbriPU/8zxDwIY4hArtHc/hdRH4cey4uwKEDWHxI0Mi/nExGZvPwEaHgZOQnTrf9JRD7n4zFhSezuZfiDzoo/I0g3DpM4wgDiakJumb/b52AK0xBM4C6lno8j8pnvOrzJhiCmJIizjOxoYnJvVwEJwz4YLTxGgQ15+fbtKI8TOKKLjAMOuDCSimkeWB6gxNZvs39fwSR+9LqJDAMOMYh3jiK44/l0F8Xg9lx0gumB4US+BUv57JB+cgTtVkhHfOWCdURPLRAk5Rkr0MSY2E4cD7DKy01CllO07HwiuERHWHBg9Tn51cbY7vfSm5RkrIqO8f0XiaxVInrPgCleGifr77+EgbVn1LPwMT7k9ybZ33riPbcG4MJTS3DdAc7QO5hB1Qy6gyhuRyGacCpTwFny6Ob7L/jrHg8ALtZN/STnscoRWUdZOUXaiRBe2Jx5w/L0r19d1URYk1+UUr5BMX8IQocM2GHoiWju72AhBCo0VAzqlgZOgq7he7EaaetI2soVFXJLAWmno1zQRWVth5ZVHdwTi3ShbZWQJ7PwnE1PYN5LOKdlw8vZZjbdPLVt17DQDPt81m3Y67YKbAziDblC8WLERDB/CVyTH1cEYi7YMr8rZ5VicFkRipVmXz6LDLBchNJxKYUOoj9gM03LUZDA5JA7EAv4N9zO4tTGyzZk0LhfcvHPQITCTDtNIXiXuhQClh4NbzUIqZO5EN4CJfhM/RmTasgGNaBgDFPdaA5BhJn2kGkPWQKHDGmkvfF34JcPkGVKiMqAE7oBjqswWlduPlByXou0VwSCoDAJwPLo8bdKIwH3k+sqdQfEqxkOijXQHAX6bCCzMTAt4YrnZ2cDP/JzkVw5fJIjmCv8BsZnDt1iDs29yZYGGdOcW6epGVvj2jjnCMVsfibGSmZK0wgEtNlwKp6q4OD9OTeoiJuYUJhBuVWxBA/k7HhQD0M2YoskFWrCF29o7u6dDPZeEb4dgxDC0d/aRWbgoM9Z6b5HJAxiSzEFU0JIhCBNn9kTOYCvGkuJilUUrXkypogt8oBT5vF4/eGJNa9fWijp/F/TMKS/QayQV4OCRjwgvGPVLxqfh7JAtIFN6h4cPRmwgXP8QQf+83Hn+xxU/U/Yj6Ux+fMFd7mzT+Tqd4LuvtgRNimrIgVuHA2MJUHHWMqFnyBS4F9FJAkcEyWVLAdXRVFfBVcxfMDUvMORt/BWN6J1cjg5TXcsd+TULIe9IWVHrRMoNpc059wXMYQibXOVTvdvDwda9be+To3ct+vE919K9bP4oFWdItfp+ldZUw7cl5aiFpUE6X2b3fi3xS4VDzpquMx6iHLK9JMikdl4NoVE/GgkctJmesDB4w0loeB/AwsxCDKNyZn1XMEBvaw5ku+/aI9AVz1DCaVRxGhZeBlVEVRWqk0XxEhF0NFrdLFC9/b4HkHmLTzonncS8bdsudgu5g8R/8guGtVFlFcGKSiOJQ+A5O5eSG4llrF+kvCufucLEiy/gPMqfQPWYtAC2cIt5nEOwz54cCBrjYIYCXFGa/KSlQJjJXdwsIcnSTLZmzE9RzJNx7bNzjeKiEitU/aShDxhIlJxMgW5HcD/tg2EJG5As4zoMmo8L5a//yfdfeivzoj6qUjvC3SJWPUG8cSCsiig+xA6h+gDuHNQMmuVMGpC/qfvgauSi0sntvchiotIQO+Ad+XiNm14niTBHbnCmW8wtdywbZyKLoxKZZM4DlRuKX7alOe3uhvU8BFzStjcE5bg+MGwmxBvc7CBmB4nKcOGCZxktx9iCSUGsXAhgaZJxtAFByizpassyhCl6r6KbkD8WMUJh5DG+BCssJTQBH/z0lEd0SpmCmuJnMGsnUU+fgTL8PEjrnZTLBIhAz5+/JcBEMibPowk4NYBwfiAlLrrN7BkCRDtNXj88BBCYBIh31FsyO0eWFdSGLlQhhgCQcnTXq93RsRHSNGII4JQx+Ciem6bSzI4n5v28htFFSI1s1MCYZCs0diax+VsA0IEE9+BvTCPC5Kc+TMG/WYHb7dBTHFfMDdmK2GLCWw4l5j1yfBH8iaOmHbO7ACkNfpWQbp+Cc3f6nuSH9ZkvKpKBrhtYPEfNDiwl2kap0ZPXwAJUg7CA+qTQa5zw6xeG3DA9jGgcXob4PJEkIdZGvuABtqTRnmc1yQ/TG++rK3SD7kWlDa0d/3W6Yh4dTK8qePNi1trEkVWYZAMDfs+kq0pXATMNsNFr2SKb9ThljJ7I8HzIoIO26wKdjeEw8kQUAtnGOgM5vOvchhtuxtg8jTk+oR8R4w3R7BHU8zZWgUkgtLMwPynb2V/HRj7zIyhrQBWZbVLWrjV5jtY0SFkgdEnPxK7JstZ7uH+Yho8GIdo44Nx9NZcx/sWUCVMHLB/RlVg+jU46iiG/DRUQENGI6PfJyPcq4m4LrD/wY3GqgOy/PCssa4kaMqA4RF6HlNO120wuIpbIBE/iImTVuQd+HlIFNH65IckYO/FC1MOfFh1hkdtJfdGeNQxSYZH7nZqz5dby1pMPDbf0s7wqAtMIzzqmojSfjE2bQgz8Rd3OkgRbQELGH4wkGBndV34o+invCgBGz/JNgSoxVC6vCvwsFsIgYdAXaIhwZv0lEDM6l4nMfolHwvzWIAIfBdoq3Vs0kNkofccPDFMrH4gyD/Rh3/8WG2LrNH5ffwIuhpkMZr/jASohLIfVVb7KxU7UusiZYcwpKmP3f6QAaqAzHaLHYYbJqPGlLqyi4LRTdGMCoHcUqNkJ6qoOGin0Fpo8SHHQ/EZincQ6MMIkCpimYq8OsOQoW7ETFm8wGiChDIRz1QAMRmb4PMiLw6dlCVgVLWRqj/Ro4cCYPmuDXI52rVFNYiotLKq4chjIgmi2aECLfIDmRAQqiom8BasJqrQ8ty8gERtPDHtSYvHeFBLqo6DF8DWnFC1kRKhdYlcbU4Nx3UN6aaf1wgHs5FyRvVt3a2KCj1T9K1BxBW8klyM11aD8eV9CdCjLH9fEOmFFNYPsO79hzagLFOLeETSPRH0xxH60zK/ho28hAPBXH1kxyLMQIDta5lj/6LeoJxwxiPLF8B5e/YUnJd9bGwPvBMfTJLwsjy/2sZrsAnWYF+LPk63XFfZpEpVEAvkzNpGZL1WG/wcWX88v3r14vm7V29+KXWfh2x5Bc7qCJ+NmmduSlYzbzyO1M+v3nGMGssQrWIpBa29c7ihr+Sm1TgIlxgVkgBPq2eoB3AiXqgYA7XpbZwGHi8x8rCkvrCRAhSyUHFRKfvr4GOCCngHDKz9je8yzaRjesAFzJ5jLGqfT8HCfIt8qZ8H8OGV9UpTH5548k9T2cUjok9n9arA+x16buFN1tTod2j0seFSj4tZj9deK6QR3gdFc2oU9rVQ4MmFOUHbPb0wZ7NvorCoPfvep3ryjfVpMEAeS4tRxLjpl05Uv6cR6bJkBsgUVkar45ZTsZVWmYQvNEhZxlK8funzeqPLjBKIWcmb+lyetIkIyCQiLfsVPncxeLAmAYsMTuJ+SScM9HhM78A/jPL4BI2QGrm0XfkSFeEDCAF61weHXnWzNUgyrsv96MCqIzeo8JlJinxca7OUsbQfgd5kRklH2XTnm/erEL8jz2tqx7ngxmF4yNVtcRGEsrLaR17l/N4yr/sSTNjqUHmPOMjwWnoo7r1DHsNSwATxz7CIF/8vK2NRVVPEq7F4gZZgXGtVoYoOpkrHBLqGIgm/dSLeyaZKJXOtQqpaDpokLPKMJhPa0pPGpKK4hD29EkOzbiDMtripCa6GqWawOCtEhBDFDl5NM/q1XLVLUAf1Xb5JWAdtJCgEtjH6JELbdoKqIerAS9YyUGBEeVSUmUA4RM3W8PxwPe53HerAjagEouoY7ZOFCxEue41fQcC1A7Lsk9EIUuv2RVUnpSSxdSr+2NaYjBTsZwVeIOg0ZXioQwj/+zmDXx1o9h9CRHOHD+KjEIA114ZGgL4luF5B6GR8sGbXwc4ns1cd0J/IbrVC/yb7dYRpdTvWya02e9Y5+dvsWifYTinQqgRYiy3iIdH1dvjJnjSNGZxqSirjmB02j1CaLZ6P+G7eQdkv3ZTp8TNrRbSidiPuJajaTW9FRHHnAeZVcD7CEPMRKJW2Aa9/ZY9HpQTweIzuO94DXlnOknW9K1Sbw+VoXWsydYhlS2LWjJSPxr3yQh8o+peuGi6qPLbnk3rdVh+QtVq69C7mk4llzSll50u3q1ZbWVqvz1YGect6zFvWY3NRpiSvr37DENngcXLtkLxFyqf1tdax6Ci3NJ07Ws3FPbkX4gPa1A3d+LzZrVqvsrPKqLtXll7CGVSdj3677hf4nwdB/0NvsI97iPwtto1kFbW4WChy3xMapZC2LYFAS9M+f5hCcBS972mb7SSSdcXZ3GwhiepNjq2ZeeyklSbn6YVHn+OwFr9MhfFa/q7WM+qbntaKbKx6uCNZEgcOVD7UUvUGYNUxrA80GocsF225twz8aYQSYFTFGsakKBrJWrKibzbmyLaeIl6JKcxFYZnaWKSbzo9p01klVucSjXG6QrSmb8AFLUTns80Sk35L3giDSAjrE1cARyqAI9aqwKJp/k5ZZhKk7rqVGf1mBUiBxEuSmYKEoVe/uydWXgnQGmPiY2cnTPrdmgkt3kr7uZxMltOJZ1mL+cx2F7Mu+1muqxvPcgR5PbexFA//21o1px5yQDYDrAJCYZtEvKrYi/Lu+PYQuTkEq5klr0+9169b/UtN/ED+j6s4yDP+0kS0erscA5D3WY5lkeiue5G6dK7N59vK99Zr/ruxftCs7dTucQrrdMKy8gpn562Nji+nfH3rRbdxLaicZubaFj50qaODXPiFYgwuOLF4IbRj3g+Pw6uyVuEWxdEwwgmtlljm3EBX+al+00Ev5rWV8IQ9F3U8Xr1DXVnwKGOxMJdfrSqy1J+JPD6rN6MKTYLh4nN9taYhCEV7rHmaLhquuzjTvb6QDeWsWsZa7sS0yrzeNWsb7+veZYMXzNZt6vxTHMhv4Bs8T5Gj/P6MClr5pZkv93XxkF8hKiJb3MRyA5Bb/CMHW//TusenjFRXYTrhXYXZxJwuvor36CL4Nz4wwC8uTmBNS3TcXr+6esv/1MUHs1YYr7iO+gUNWfRFmHyVSXr8e78yl+U7KroAVTl/LrGD5Lvweh/LeyQ8XhR+wQkmDt4+MlT6Ce5PHgUR4czXW1t/Odkh5HGeVhjCkIBf6ceQQPkbfGZ4WbZR7QOG8VFLdlUyXhRsyU7lbgMlhGKVx3IIrsE2FhWxB6pIingc2rNnEKKqKw0yaRcxu1NooM41zdmBT+pIw4scq9Put6ZpjyErB38KUZGWumk+ma648PHEVceuZdJSoRAmly+H357u1TJYjSW1kWO5cVdO3K+xVah9WYZBVP9NDAS348iLfkJHa9qle6l+JaJ4eJn2xZxyJf926YNL97xnVCwSN9jlKkPh/OzZhAwKVMRTAR4e++TZM8KV5kj8VVwhqBWKeghEfZGytyoIZbZNK08KMxVCrTMRP5hToNk6SYjcSju2Nu1eIwuXE+mlS4cBYb/6wrgyqtaO5YYUbZwvhEsPl3jh6RGwRKEK59eCLg2pepyl7dGt53KX9z0U4hF+Ky/0o4P8Uxl8ce9D4d1LiKAf8l05sc3R6y7YrGlrVUFRKwufCO4WV36lW6ymB5XeMv7hF8ck6lt6cDJIBvFbv+LLiKo1WhY+BSIQTWTaPdOCaY7M74rVu0yGBrMZJsuT8Vz82YivCwtVZbaM/4CRtQxA81w4Au582EjAFLrFC6PhJlruvB6J5wsZ6w4I2+6afiVCLf0S1Hrf4+VH3zOSvnCChQPUWnA6zPsmEPEVQ7zTlJwGg3vQakjyoXbKfA+xQQm4pZzefFXdW9+wtTdYw0BcCOCE4H3PSBGouriGKDiwQ6Iug1WVpn4rTG6rH60lYBAAVaPmS09MBNOqr7vvN8CWjGgBioMccCPvB+aXW5Qw7ru7qSekqB2NuQKL9z19JTeOx0A/RKQCbv9kVREAjlHxuGq2XgOv7CnkT+CVvR/aH973ghSO+mzdCfVM75Rv/V0rs4oNUCTU53s9ryuurev1nrP/B+tqEUXbUQAA | base64 --decode | gzip -dc | git apply\nuv sync --frozen\nunset VCS_USER VCS_PASSWORD\nnvidia-smi --query-gpu=name,memory.total --format=csv\nuv run --frozen python -c 'import torch; assert torch.cuda.is_available(), \"CUDA unavailable\"'\nmkdir -p /scratch/shared-embeddings/train /scratch/shared-embeddings/val\nuv run --frozen python - <<'PY'\nfrom pathlib import Path\nimport mlflow\n\nfor split, uri in ((\"train\", \"mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_train\"), (\"val\", \"mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_val\")):\n    out = Path(\n        mlflow.artifacts.download_artifacts(\n            artifact_uri=uri,\n            dst_path=f\"/scratch/shared-embeddings/{split}\",\n        )\n    )\n    parquets = list(out.glob(\"*.parquet\"))\n    if not parquets:\n        nested = list(out.rglob(\"*.parquet\"))\n        if not nested:\n            raise RuntimeError(f\"No parquet files found under {out} for {split}\")\n        out = nested[0].parent\n    print(f\"Staged {split}: {out} ({len(list(out.glob('*.parquet')))} parquet files)\", flush=True)\n    Path(f\"/scratch/shared-embeddings/{split}_dir.txt\").write_text(str(out), encoding=\"utf-8\")\nPY\nTRAIN_DIR=\"$(cat /scratch/shared-embeddings/train_dir.txt)\"\nVAL_DIR=\"$(cat /scratch/shared-embeddings/val_dir.txt)\"\nrun_arm() {\n  local ARM=\"$1\"\n  shift\n  local RUN_DIR=\"/scratch/runs/${ARM}\"\n  mkdir -p \"${RUN_DIR}\"\n  OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3   uv run --frozen python -m ml.train     +experiment=ml/train_mil_h1_l1_residual90_attention_antigrok     seed=0     \"$@\"     \"metadata.run_name=E623 ${ARM} seed 0\"     dataset.levels.1.uris.train=\"${TRAIN_DIR}\"     dataset.levels.1.uris.val=\"${VAL_DIR}\"     datamodule.num_workers=0     '~datamodule.test'     trainer.accelerator=gpu     trainer.devices=1     +trainer.default_root_dir=\"${RUN_DIR}\"     +trainer.callbacks.model_checkpoint.dirpath=\"${RUN_DIR}/checkpoints\"     hydra.run.dir=\"${RUN_DIR}/hydra\"     > \"${RUN_DIR}/train.log\" 2>&1\n  local BEST_CKPT\n  BEST_CKPT=$(find \"${RUN_DIR}/checkpoints\" -name '*.ckpt' ! -name 'last.ckpt' | head -n 1)\n  if [ -n \"${BEST_CKPT}\" ]; then\n    OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3     uv run --frozen python -m ml.train       +experiment=ml/train_mil_h1_l1_residual90_attention_antigrok       mode=validate       checkpoint=\"${BEST_CKPT}\"       seed=0       \"$@\"       dataset.levels.1.uris.train=\"${TRAIN_DIR}\"       dataset.levels.1.uris.val=\"${VAL_DIR}\"       datamodule.num_workers=0       '~datamodule.test'       trainer.accelerator=gpu       trainer.devices=1       +trainer.default_root_dir=\"${RUN_DIR}/diag\"       hydra.run.dir=\"${RUN_DIR}/hydra_diag\"       \"metadata.run_name=E623 ${ARM} best-ckpt diagnostics seed 0\"       > \"${RUN_DIR}/diag.log\" 2>&1\n  fi\n}\nPIDS=()\nARM_NAMES=()\nrun_arm \"control_300ep\" \"ml/lr_scheduler=constant\" \"ml.head.dropout=0.0\" \"ml.optimizer.weight_decay=1e-3\" \"ml.aggregator_weight_decay=0.0\" &\nPIDS+=(\"$!\")\nARM_NAMES+=(\"control_300ep\")\nrun_arm \"antigrok_head_reg\" \"ml.lr_scheduler.scheduler.eta_min=1e-5\" \"ml.head.dropout=0.5\" \"ml.optimizer.weight_decay=1e-2\" \"ml.aggregator_weight_decay=0.0\" &\nPIDS+=(\"$!\")\nARM_NAMES+=(\"antigrok_head_reg\")\nrun_arm \"grok_probe_high_wd\" \"ml/lr_scheduler=constant\" \"ml.head.dropout=0.0\" \"ml.optimizer.weight_decay=1e-1\" \"ml.aggregator_weight_decay=1e-2\" &\nPIDS+=(\"$!\")\nARM_NAMES+=(\"grok_probe_high_wd\")\nFAIL=0\nfor idx in \"${!PIDS[@]}\"; do\n  if ! wait \"${PIDS[$idx]}\"; then\n    ARM=\"${ARM_NAMES[$idx]}\"\n    echo \"Arm ${ARM} failed; printing tail of logs:\" >&2\n    tail -n 50 \"/scratch/runs/${ARM}/train.log\" \"/scratch/runs/${ARM}/diag.log\" 2>/dev/null >&2 || true\n    FAIL=1\n  fi\ndone\nfor ARM in \"${ARM_NAMES[@]}\"; do\n  echo \"=== Arm ${ARM} summary ===\"\n  tail -n 20 \"/scratch/runs/${ARM}/train.log\" \"/scratch/runs/${ARM}/diag.log\" 2>/dev/null || true\ndone\nexit \"${FAIL}\"\n"
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "12",
+                "memory": "48Gi",
+                "nvidia.com/gpu": "1"
+              },
+              "limits": {
+                "cpu": "12",
+                "memory": "48Gi",
+                "nvidia.com/gpu": "1"
+              }
+            },
+            "env": [
+              {
+                "name": "MLFLOW_TRACKING_URI",
+                "value": "http://mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "MLFLOW_TRACKING_USERNAME",
+                "value": "kissmi"
+              },
+              {
+                "name": "MLFLOW_HTTP_REQUEST_TIMEOUT",
+                "value": "600"
+              },
+              {
+                "name": "HTTPS_PROXY",
+                "value": "http://proxy.ics.muni.cz:3128"
+              },
+              {
+                "name": "NO_PROXY",
+                "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "TMPDIR",
+                "value": "/scratch"
+              },
+              {
+                "name": "HOME",
+                "value": "/scratch"
+              },
+              {
+                "name": "UV_CACHE_DIR",
+                "value": "/scratch/uv-cache"
+              },
+              {
+                "name": "GIT_CONFIG_GLOBAL",
+                "value": "/scratch/gitconfig"
+              },
+              {
+                "name": "HYDRA_FULL_ERROR",
+                "value": "1"
+              },
+              {
+                "name": "VCS_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "VCS_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "password"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "data",
+                "mountPath": "/mnt/data",
+                "readOnly": true
+              },
+              {
+                "name": "projects",
+                "mountPath": "/mnt/projects"
+              },
+              {
+                "name": "shm",
+                "mountPath": "/dev/shm"
+              },
+              {
+                "name": "scratch",
+                "mountPath": "/scratch"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

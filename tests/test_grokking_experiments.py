@@ -280,8 +280,11 @@ class E622OmnigrokProbeTest(unittest.TestCase):
         job = render_e622()
         _assert_cluster_policy(self, job)
         self.assertEqual(
-            job["metadata"]["name"], "mammaprint-e622-h1-omnigrok-probe-mig10-20261211"
+            job["metadata"]["name"], "mammaprint-e622-h1-omnigrok-probe-mig10-20261211-r2"
         )
+        script = job["spec"]["template"]["spec"]["containers"][0]["command"][2]
+        self.assertIn("train_dir.txt", script)
+        self.assertIn('--train-dir "${TRAIN_DIR}"', script)
         res = job["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"]
         self.assertEqual(res["nvidia.com/mig-1g.10gb"], "1")
         _assert_overlay_applies_cleanly(
@@ -313,6 +316,14 @@ class E623AntigrokAttentionTest(unittest.TestCase):
                         "seed=0",
                         *overrides,
                         f"metadata.run_name=E623 {name} seed 0",
+                        "dataset.levels.1.uris.train=/tmp",
+                        "dataset.levels.1.uris.val=/tmp",
+                        "datamodule.num_workers=0",
+                        "~datamodule.test",
+                        "trainer.accelerator=gpu",
+                        "trainer.devices=1",
+                        "+trainer.default_root_dir=/tmp/run",
+                        "+trainer.callbacks.model_checkpoint.dirpath=/tmp/run/checkpoints",
                     ],
                 )
             mod = instantiate(cfg.ml)
@@ -320,6 +331,7 @@ class E623AntigrokAttentionTest(unittest.TestCase):
             self.assertTrue(mod.log_grokking_diagnostics)
             self.assertEqual(cfg.trainer.max_epochs, 300)
             self.assertTrue(cfg.trainer.callbacks.attention_diagnostics.log_during_fit)
+            self.assertEqual(cfg.trainer.default_root_dir, "/tmp/run")
             self.assertAlmostEqual(mod.head.dropout.p, expected_drop[name])
             self.assertEqual(
                 type(opt_cfg["lr_scheduler"]["scheduler"]).__name__, expected_sched[name]
@@ -329,11 +341,16 @@ class E623AntigrokAttentionTest(unittest.TestCase):
         job = render_e623()
         _assert_cluster_policy(self, job)
         self.assertEqual(
-            job["metadata"]["name"], "mammaprint-e623-h1-attention-antigrok-a40-20261211"
+            job["metadata"]["name"], "mammaprint-e623-h1-attention-antigrok-a40-20261211-r2"
         )
         pod = job["spec"]["template"]["spec"]
+        script = pod["containers"][0]["command"][2]
+        self.assertIn("train_dir.txt", script)
+        self.assertIn('+trainer.default_root_dir="${RUN_DIR}"', script)
+        self.assertIn('+trainer.callbacks.model_checkpoint.dirpath="${RUN_DIR}/checkpoints"', script)
         self.assertEqual(pod["nodeSelector"]["nvidia.com/gpu.product"], "NVIDIA-A40")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["nvidia.com/gpu"], "1")
+        self.assertEqual(pod["containers"][0]["resources"]["requests"]["cpu"], "12")
         _assert_overlay_applies_cleanly(
             self,
             job,

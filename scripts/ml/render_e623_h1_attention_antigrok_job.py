@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = "kubas-cluster"
 NAMESPACE = "rationai-jobs-ns"
-JOB = "mammaprint-e623-h1-attention-antigrok-a40-20261211"
+JOB = "mammaprint-e623-h1-attention-antigrok-a40-20261211-r2"
 REPOSITORY = "https://github.com/RationAI/mammaprint.git"
 REMOTE_BASE = "857b0cd8d730dfa280e94d88d813b0acb642ff19"
 IMAGE = "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef"
@@ -112,48 +112,65 @@ nvidia-smi --query-gpu=name,memory.total --format=csv
 uv run --frozen python -c 'import torch; assert torch.cuda.is_available(), "CUDA unavailable"'
 mkdir -p /scratch/shared-embeddings/train /scratch/shared-embeddings/val
 uv run --frozen python - <<'PY'
+from pathlib import Path
 import mlflow
-mlflow.artifacts.download_artifacts(artifact_uri="{train_uri}", dst_path="/scratch/shared-embeddings/train")
-mlflow.artifacts.download_artifacts(artifact_uri="{val_uri}", dst_path="/scratch/shared-embeddings/val")
+
+for split, uri in (("train", "{train_uri}"), ("val", "{val_uri}")):
+    out = Path(
+        mlflow.artifacts.download_artifacts(
+            artifact_uri=uri,
+            dst_path=f"/scratch/shared-embeddings/{{split}}",
+        )
+    )
+    parquets = list(out.glob("*.parquet"))
+    if not parquets:
+        nested = list(out.rglob("*.parquet"))
+        if not nested:
+            raise RuntimeError(f"No parquet files found under {{out}} for {{split}}")
+        out = nested[0].parent
+    print(f"Staged {{split}}: {{out}} ({{len(list(out.glob('*.parquet')))}} parquet files)", flush=True)
+    Path(f"/scratch/shared-embeddings/{{split}}_dir.txt").write_text(str(out), encoding="utf-8")
 PY
+TRAIN_DIR="$(cat /scratch/shared-embeddings/train_dir.txt)"
+VAL_DIR="$(cat /scratch/shared-embeddings/val_dir.txt)"
 run_arm() {{
   local ARM="$1"
   shift
   local RUN_DIR="/scratch/runs/${{ARM}}"
   mkdir -p "${{RUN_DIR}}"
-  OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 \
+  OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 \
   uv run --frozen python -m ml.train \
     +experiment=ml/train_mil_h1_l1_residual90_attention_antigrok \
     seed=0 \
     "$@" \
     "metadata.run_name=E623 ${{ARM}} seed 0" \
-    dataset.levels.1.uris.train=/scratch/shared-embeddings/train \
-    dataset.levels.1.uris.val=/scratch/shared-embeddings/val \
+    dataset.levels.1.uris.train="${{TRAIN_DIR}}" \
+    dataset.levels.1.uris.val="${{VAL_DIR}}" \
     datamodule.num_workers=0 \
-    ~datamodule.test \
+    '~datamodule.test' \
     trainer.accelerator=gpu \
     trainer.devices=1 \
-    trainer.default_root_dir="${{RUN_DIR}}" \
-    trainer.callbacks.model_checkpoint.dirpath="${{RUN_DIR}}/checkpoints" \
+    +trainer.default_root_dir="${{RUN_DIR}}" \
+    +trainer.callbacks.model_checkpoint.dirpath="${{RUN_DIR}}/checkpoints" \
     hydra.run.dir="${{RUN_DIR}}/hydra" \
     > "${{RUN_DIR}}/train.log" 2>&1
   local BEST_CKPT
   BEST_CKPT=$(find "${{RUN_DIR}}/checkpoints" -name '*.ckpt' ! -name 'last.ckpt' | head -n 1)
   if [ -n "${{BEST_CKPT}}" ]; then
-    OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 \
+    OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 \
     uv run --frozen python -m ml.train \
       +experiment=ml/train_mil_h1_l1_residual90_attention_antigrok \
       mode=validate \
       checkpoint="${{BEST_CKPT}}" \
       seed=0 \
       "$@" \
-      dataset.levels.1.uris.train=/scratch/shared-embeddings/train \
-      dataset.levels.1.uris.val=/scratch/shared-embeddings/val \
+      dataset.levels.1.uris.train="${{TRAIN_DIR}}" \
+      dataset.levels.1.uris.val="${{VAL_DIR}}" \
       datamodule.num_workers=0 \
-      ~datamodule.test \
+      '~datamodule.test' \
       trainer.accelerator=gpu \
       trainer.devices=1 \
-      trainer.default_root_dir="${{RUN_DIR}}/diag" \
+      +trainer.default_root_dir="${{RUN_DIR}}/diag" \
       hydra.run.dir="${{RUN_DIR}}/hydra_diag" \
       "metadata.run_name=E623 ${{ARM}} best-ckpt diagnostics seed 0" \
       > "${{RUN_DIR}}/diag.log" 2>&1
@@ -239,13 +256,13 @@ exit "${{FAIL}}"
                             "command": ["/bin/bash", "-c", script],
                             "resources": {
                                 "requests": {
-                                    "cpu": "16",
-                                    "memory": "64Gi",
+                                    "cpu": "12",
+                                    "memory": "48Gi",
                                     "nvidia.com/gpu": "1",
                                 },
                                 "limits": {
-                                    "cpu": "16",
-                                    "memory": "64Gi",
+                                    "cpu": "12",
+                                    "memory": "48Gi",
                                     "nvidia.com/gpu": "1",
                                 },
                             },
