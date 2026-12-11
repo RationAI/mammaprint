@@ -1,0 +1,986 @@
+{
+ "baseline": "E563 h1_residual90",
+ "blocked_factors": {
+  "blur_burden_within_format": "The I17 slide blur metric is not registered. The E473 retained PIQE table (E480 CSV SHA-256 6eb192b2...) exists only as an in-Job reconstruction (E543) and is not persisted at a pinned path.",
+  "recorded_grade": "No pinned source. The E489 recorded-grade join is a sealed local file with no recorded digest (E544 lists it as still to be located).",
+  "tumour_cell_fraction": "No pinned source. E141 and E149 joined the local assay workbook through sealed private files that are absent from this checkout and the PVC, and no workbook digest is recorded."
+ },
+ "bootstrap": {
+  "draws": 2000,
+  "seed": 20261205,
+  "unit": "normalized_family"
+ },
+ "cohorts": {
+  "grouped_oof_1428": {
+   "factors": {
+    "file_format": {
+     "mrxs": {
+      "families": 1183,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.8407802812035471,
+         0.8816414921973175
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.149046719416579,
+         0.16392716598112733
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.06217616580310881,
+         0.1477832512315271
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.03495896464646465,
+         0.11612903225806452
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.20300720603505434,
+         0.2510390689941812
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.861436542507565,
+       "balanced_accuracy": 0.7727192715303952,
+       "index_mae": 0.1564843487810848,
+       "recall_a": 0.7774244833068362,
+       "recall_b": 0.7680140597539543,
+       "strong_false_highs": 21,
+       "strong_false_lows": 11,
+       "strong_high_risk_eligible": 203,
+       "strong_high_risk_miss_rate": 0.10344827586206896,
+       "strong_high_risk_misses": 21,
+       "strong_low_risk_eligible": 152,
+       "strong_low_risk_flag_rate": 0.07236842105263158,
+       "strong_low_risk_flags": 11,
+       "strong_wrong_signs": 32,
+       "wrong_sign_rate": 0.2270450751252087,
+       "wrong_signs": 272
+      },
+      "slides": 1198,
+      "stratum_minus_rest": {
+       "delta_auroc": 0.0218899813389708,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.0295259471362013,
+         0.07845789165093779
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": -0.022152743929934493,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.040450952428489124,
+         -0.004130545920076672
+        ],
+        "undefined_draws": 0
+       }
+      }
+     },
+     "tiff": {
+      "families": 230,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.7849944326223334,
+         0.8875097850504555
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.16215201346207633,
+         0.1956642892605212
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.022222222222222223,
+         0.1956521739130435
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.0,
+         0.14705882352941177
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.2093939393939394,
+         0.32366827408321175
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.8395465611685942,
+       "balanced_accuracy": 0.7334905660377358,
+       "index_mae": 0.1786370927110193,
+       "recall_a": 0.75,
+       "recall_b": 0.7169811320754716,
+       "strong_false_highs": 4,
+       "strong_false_lows": 2,
+       "strong_high_risk_eligible": 43,
+       "strong_high_risk_miss_rate": 0.09302325581395349,
+       "strong_high_risk_misses": 4,
+       "strong_low_risk_eligible": 35,
+       "strong_low_risk_flag_rate": 0.05714285714285714,
+       "strong_low_risk_flags": 2,
+       "strong_wrong_signs": 6,
+       "wrong_sign_rate": 0.26521739130434785,
+       "wrong_signs": 61
+      },
+      "slides": 230,
+      "stratum_minus_rest": {
+       "delta_auroc": -0.0218899813389708,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.07845789165093782,
+         0.029525947136201294
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": 0.022152743929934493,
+       "delta_index_mae_ci": {
+        "ci95": [
+         0.004130545920076672,
+         0.04045095242848905
+        ],
+        "undefined_draws": 0
+       }
+      }
+     }
+    },
+    "tile_count_tertile": {
+     "t1_low": {
+      "families": 484,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.8330047571659303,
+         0.8972392038710759
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.14969266047595914,
+         0.17251400782722037
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.023255813953488372,
+         0.15117159971811128
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.017857142857142856,
+         0.1562911184210524
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.1915233633776091,
+         0.2648870636550308
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.8656081989247312,
+       "balanced_accuracy": 0.7727822580645161,
+       "index_mae": 0.1609722457760991,
+       "recall_a": 0.7580645161290323,
+       "recall_b": 0.7875,
+       "strong_false_highs": 7,
+       "strong_false_lows": 5,
+       "strong_high_risk_eligible": 87,
+       "strong_high_risk_miss_rate": 0.08045977011494253,
+       "strong_high_risk_misses": 7,
+       "strong_low_risk_eligible": 60,
+       "strong_low_risk_flag_rate": 0.08333333333333333,
+       "strong_low_risk_flags": 5,
+       "strong_wrong_signs": 12,
+       "wrong_sign_rate": 0.22745901639344263,
+       "wrong_signs": 111
+      },
+      "slides": 488,
+      "stratum_minus_rest": {
+       "delta_auroc": 0.011596590867373746,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.030104167351995045,
+         0.0519715956874478
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": 0.0013974317074419984,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.012858982369464957,
+         0.015580883681182019
+        ],
+        "undefined_draws": 0
+       }
+      }
+     },
+     "t2_middle": {
+      "families": 500,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.8366613985944393,
+         0.8971351431282144
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.15042079390591293,
+         0.17414476868238243
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.02564102564102564,
+         0.14130434782608695
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.012345679012345678,
+         0.11393309222423141
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.18951612903225806,
+         0.2628509039748487
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.8676948051948052,
+       "balanced_accuracy": 0.7735707919531449,
+       "index_mae": 0.16211123821458637,
+       "recall_a": 0.7992424242424242,
+       "recall_b": 0.7478991596638656,
+       "strong_false_highs": 7,
+       "strong_false_lows": 4,
+       "strong_high_risk_eligible": 88,
+       "strong_high_risk_miss_rate": 0.07954545454545454,
+       "strong_high_risk_misses": 7,
+       "strong_low_risk_eligible": 72,
+       "strong_low_risk_flag_rate": 0.05555555555555555,
+       "strong_low_risk_flags": 4,
+       "strong_wrong_signs": 11,
+       "wrong_sign_rate": 0.2250996015936255,
+       "wrong_signs": 113
+      },
+      "slides": 502,
+      "stratum_minus_rest": {
+       "delta_auroc": 0.014133855608248869,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.023398632400895215,
+         0.054354099436455104
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": 0.003175018366258414,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.01111462404624698,
+         0.01782020868516591
+        ],
+        "undefined_draws": 0
+       }
+      }
+     },
+     "t3_high": {
+      "families": 435,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.7992965713417514,
+         0.874006843196112
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.14535042795814737,
+         0.16880762580782321
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.0821917808219178,
+         0.23946336245320005
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.01639344262295082,
+         0.1509433962264151
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.21015453482736007,
+         0.2916666666666667
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.838974661415001,
+       "balanced_accuracy": 0.7502264254270489,
+       "index_mae": 0.15666777086944142,
+       "recall_a": 0.7593360995850622,
+       "recall_b": 0.7411167512690355,
+       "strong_false_highs": 11,
+       "strong_false_lows": 4,
+       "strong_high_risk_eligible": 71,
+       "strong_high_risk_miss_rate": 0.15492957746478872,
+       "strong_high_risk_misses": 11,
+       "strong_low_risk_eligible": 55,
+       "strong_low_risk_flag_rate": 0.07272727272727272,
+       "strong_low_risk_flags": 4,
+       "strong_wrong_signs": 15,
+       "wrong_sign_rate": 0.24885844748858446,
+       "wrong_signs": 109
+      },
+      "slides": 438,
+      "stratum_minus_rest": {
+       "delta_auroc": -0.02692573738207016,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.06956751442991246,
+         0.013025876520821683
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": -0.004882024607789609,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.01888927508612683,
+         0.009237618715941876
+        ],
+        "undefined_draws": 0
+       }
+      }
+     }
+    }
+   },
+   "families": 1413,
+   "heterogeneity": {
+    "file_format": {
+     "auroc": {
+      "holm_p": 1.0,
+      "observed": 6.474698942662606e-05,
+      "p": 0.39930034982508744
+     },
+     "exchangeable_family_cells": 2,
+     "index_mae": {
+      "holm_p": 0.09495252373813094,
+      "observed": 6.63106513641247e-05,
+      "p": 0.01899050474762619
+     }
+    },
+    "tile_count_tertile": {
+     "auroc": {
+      "holm_p": 1.0,
+      "observed": 0.00016388836640354441,
+      "p": 0.40379810094952523
+     },
+     "exchangeable_family_cells": 2,
+     "index_mae": {
+      "holm_p": 1.0,
+      "observed": 5.292992046099834e-06,
+      "p": 0.7916041979010495
+     }
+    }
+   },
+   "pooled_metrics": {
+    "auroc": 0.8579017264276227,
+    "balanced_accuracy": 0.7664541832669323,
+    "index_mae": 0.16005236776139636,
+    "recall_a": 0.7729083665338645,
+    "recall_b": 0.76,
+    "strong_false_highs": 25,
+    "strong_false_lows": 13,
+    "strong_high_risk_eligible": 246,
+    "strong_high_risk_misses": 25,
+    "strong_low_risk_eligible": 187,
+    "strong_low_risk_flags": 13,
+    "strong_wrong_signs": 38,
+    "wrong_signs": 333
+   },
+   "slides": 1428
+  },
+  "validation_304": {
+   "factors": {
+    "file_format": {
+     "mrxs": {
+      "families": 253,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.8063386002840602,
+         0.8960812693718543
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.16472191402300454,
+         0.19780295676811524
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.0,
+         0.11631326949384387
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.041666666666666664,
+         0.22730519480519462
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.1634104910977479,
+         0.2591093117408907
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.8517737534110643,
+       "balanced_accuracy": 0.7843587199206152,
+       "index_mae": 0.18097143242945132,
+       "recall_a": 0.8273381294964028,
+       "recall_b": 0.7413793103448276,
+       "strong_false_highs": 2,
+       "strong_false_lows": 6,
+       "strong_high_risk_eligible": 43,
+       "strong_high_risk_miss_rate": 0.046511627906976744,
+       "strong_high_risk_misses": 2,
+       "strong_low_risk_eligible": 47,
+       "strong_low_risk_flag_rate": 0.1276595744680851,
+       "strong_low_risk_flags": 6,
+       "strong_wrong_signs": 8,
+       "wrong_sign_rate": 0.21176470588235294,
+       "wrong_signs": 54
+      },
+      "slides": 255,
+      "stratum_minus_rest": {
+       "delta_auroc": 0.021807423444734297,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.09309642313579183,
+         0.1625222418396061
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": -0.029913816378380614,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.06886966013140873,
+         0.012371589927041442
+        ],
+        "undefined_draws": 0
+       }
+      }
+     },
+     "tiff": {
+      "families": 49,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.6954301075268817,
+         0.9367710950376854
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.1728960689569251,
+         0.24798206588729813
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.0,
+         0.3333333333333333
+        ],
+        "undefined_draws": 1
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.0,
+         0.42857142857142855
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.11538461538461539,
+         0.3488662790697673
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.82996632996633,
+       "balanced_accuracy": 0.7794612794612794,
+       "index_mae": 0.21088524880783194,
+       "recall_a": 0.8181818181818182,
+       "recall_b": 0.7407407407407407,
+       "strong_false_highs": 1,
+       "strong_false_lows": 1,
+       "strong_high_risk_eligible": 10,
+       "strong_high_risk_miss_rate": 0.1,
+       "strong_high_risk_misses": 1,
+       "strong_low_risk_eligible": 8,
+       "strong_low_risk_flag_rate": 0.125,
+       "strong_low_risk_flags": 1,
+       "strong_wrong_signs": 2,
+       "wrong_sign_rate": 0.22448979591836735,
+       "wrong_signs": 11
+      },
+      "slides": 49,
+      "stratum_minus_rest": {
+       "delta_auroc": -0.021807423444734297,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.16252224183960656,
+         0.09309642313579179
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": 0.029913816378380614,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.012371589927041442,
+         0.0688696601314087
+        ],
+        "undefined_draws": 0
+       }
+      }
+     }
+    },
+    "tile_count_tertile": {
+     "t1_low": {
+      "families": 94,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.7968474296836152,
+         0.939967280390417
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.15582709833439318,
+         0.209784295250134
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.0,
+         0.18524305555555523
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.0,
+         0.3333333333333333
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.13331632653061223,
+         0.29413312693498445
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.8722271517302572,
+       "balanced_accuracy": 0.7912599822537711,
+       "index_mae": 0.18297351849542345,
+       "recall_a": 0.8478260869565217,
+       "recall_b": 0.7346938775510204,
+       "strong_false_highs": 1,
+       "strong_false_lows": 2,
+       "strong_high_risk_eligible": 18,
+       "strong_high_risk_miss_rate": 0.05555555555555555,
+       "strong_high_risk_misses": 1,
+       "strong_low_risk_eligible": 16,
+       "strong_low_risk_flag_rate": 0.125,
+       "strong_low_risk_flags": 2,
+       "strong_wrong_signs": 3,
+       "wrong_sign_rate": 0.21052631578947367,
+       "wrong_signs": 20
+      },
+      "slides": 95,
+      "stratum_minus_rest": {
+       "delta_auroc": 0.026898752100284917,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.060822764359746116,
+         0.12103732788968855
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": -0.004101161906627404,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.038270080349580377,
+         0.02767944869490812
+        ],
+        "undefined_draws": 0
+       }
+      }
+     },
+     "t2_middle": {
+      "families": 104,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.8081719896740058,
+         0.9413956435944141
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.15739253187951893,
+         0.21180359078842256
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.0,
+         0.24
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.0,
+         0.3157894736842105
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.11537610619469027,
+         0.2719298245614035
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.8801020408163266,
+       "balanced_accuracy": 0.8099489795918368,
+       "index_mae": 0.18304061298904456,
+       "recall_a": 0.8035714285714286,
+       "recall_b": 0.8163265306122449,
+       "strong_false_highs": 2,
+       "strong_false_lows": 3,
+       "strong_high_risk_eligible": 21,
+       "strong_high_risk_miss_rate": 0.09523809523809523,
+       "strong_high_risk_misses": 2,
+       "strong_low_risk_eligible": 21,
+       "strong_low_risk_flag_rate": 0.14285714285714285,
+       "strong_low_risk_flags": 3,
+       "strong_wrong_signs": 5,
+       "wrong_sign_rate": 0.19047619047619047,
+       "wrong_signs": 20
+      },
+      "slides": 105,
+      "stratum_minus_rest": {
+       "delta_auroc": 0.04403314517296286,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.04935742758030121,
+         0.12869833917788673
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": -0.0042047543337905,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.03737069981764341,
+         0.029109735226224412
+        ],
+        "undefined_draws": 0
+       }
+      }
+     },
+     "t3_high": {
+      "families": 104,
+      "intervals": {
+       "auroc": {
+        "ci95": [
+         0.7096407738172057,
+         0.8830807453416148
+        ],
+        "undefined_draws": 0
+       },
+       "index_mae": {
+        "ci95": [
+         0.16701280899205756,
+         0.21665387604038577
+        ],
+        "undefined_draws": 0
+       },
+       "strong_high_risk_miss_rate": {
+        "ci95": [
+         0.0,
+         0.0
+        ],
+        "undefined_draws": 0
+       },
+       "strong_low_risk_flag_rate": {
+        "ci95": [
+         0.0,
+         0.2857142857142857
+        ],
+        "undefined_draws": 0
+       },
+       "wrong_sign_rate": {
+        "ci95": [
+         0.16346153846153846,
+         0.31958762886597936
+        ],
+        "undefined_draws": 0
+       }
+      },
+      "metrics": {
+       "auroc": 0.8011299435028248,
+       "balanced_accuracy": 0.7485875706214689,
+       "index_mae": 0.19114753692479758,
+       "recall_a": 0.8305084745762712,
+       "recall_b": 0.6666666666666666,
+       "strong_false_highs": 0,
+       "strong_false_lows": 2,
+       "strong_high_risk_eligible": 14,
+       "strong_high_risk_miss_rate": 0.0,
+       "strong_high_risk_misses": 0,
+       "strong_low_risk_eligible": 18,
+       "strong_low_risk_flag_rate": 0.1111111111111111,
+       "strong_low_risk_flags": 2,
+       "strong_wrong_signs": 2,
+       "wrong_sign_rate": 0.2403846153846154,
+       "wrong_signs": 25
+      },
+      "slides": 104,
+      "stratum_minus_rest": {
+       "delta_auroc": -0.06941827578489013,
+       "delta_auroc_ci": {
+        "ci95": [
+         -0.18071730245223558,
+         0.025250286516423984
+        ],
+        "undefined_draws": 0
+       },
+       "delta_index_mae": 0.008138793820223061,
+       "delta_index_mae_ci": {
+        "ci95": [
+         -0.0219332944991383,
+         0.039437264180000646
+        ],
+        "undefined_draws": 0
+       }
+      }
+     }
+    }
+   },
+   "families": 302,
+   "pooled_metrics": {
+    "auroc": 0.8506276332363288,
+    "balanced_accuracy": 0.7836728488902402,
+    "index_mae": 0.18579306730622977,
+    "recall_a": 0.8260869565217391,
+    "recall_b": 0.7412587412587412,
+    "strong_false_highs": 3,
+    "strong_false_lows": 7,
+    "strong_high_risk_eligible": 53,
+    "strong_high_risk_misses": 3,
+    "strong_low_risk_eligible": 55,
+    "strong_low_risk_flags": 7,
+    "strong_wrong_signs": 10,
+    "wrong_signs": 65
+   },
+   "slides": 304
+  }
+ },
+ "e563_replay": {
+  "bootstrap_draw_sha256": {
+   "grouped_oof_1428": "4f1e65da77eb55463b420dbaeae44eb8c4e866d2ed603497d05e8590248c4697",
+   "validation_304": "4c42aa739c51eeeea60bb2996450e8d0efb6a27dae9e19e37357517aed48f6d4"
+  },
+  "max_abs_difference": {
+   "grouped_oof_1428": 0.0,
+   "validation_304": 0.0
+  },
+  "residual90_tiles": 5002572,
+  "tolerance": 1e-10
+ },
+ "elapsed_seconds": 5.820837112143636,
+ "experiment": "E590",
+ "flags": [],
+ "holm": {
+  "family_size": 5,
+  "level": 0.05
+ },
+ "inputs": {
+  "e563_head_sha256": "e7ececb437c0beec755cdb82722dbdbed5d7a29f968868b8a75d68cc6928f16d",
+  "e563_manifest_sha256": "7486f55ac57a509cf1bbed48b7dbda5d92e5b8d4d5d8242aa0a289353e057d68",
+  "e563_pool_sha256": "1fc794708b679a3c749691c5e43038f76f5f5e9d6c781b9a1c91e5f03f75f40d",
+  "e563_predictions_sha256": "9c984d7d49d5cf9a21ad621109527297269f3720b3fc045ebdaa46fc5760522d",
+  "mapping_sha256": "90cfde842a21ff21db9e1664295ce21fab1784c4afabb84f60337b07f8d7a286",
+  "roster_sha256": "04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54"
+ },
+ "join_coverage": {
+  "grouped_oof_1428": {
+   "blur_burden_within_format": {
+    "available": 0,
+    "total": 1428
+   },
+   "file_format": {
+    "available": 1428,
+    "total": 1428
+   },
+   "recorded_grade": {
+    "available": 0,
+    "total": 1428
+   },
+   "tile_count_tertile": {
+    "available": 1428,
+    "total": 1428
+   },
+   "tumour_cell_fraction": {
+    "available": 0,
+    "total": 1428
+   }
+  },
+  "validation_304": {
+   "blur_burden_within_format": {
+    "available": 0,
+    "total": 304
+   },
+   "file_format": {
+    "available": 304,
+    "total": 304
+   },
+   "recorded_grade": {
+    "available": 0,
+    "total": 304
+   },
+   "tile_count_tertile": {
+    "available": 304,
+    "total": 304
+   },
+   "tumour_cell_fraction": {
+    "available": 0,
+    "total": 304
+   }
+  }
+ },
+ "minimum_reported_stratum_slides": 20,
+ "permutation": {
+  "permutations": 2000,
+  "seed": 20261205,
+  "statistic": "slide-weighted squared deviation of stratum metric from pooled",
+  "unit": "normalized_family"
+ },
+ "primary_cohort": "grouped_oof_1428",
+ "secondary": {
+  "tile_count_tertile_within_format_and_year": {
+   "auroc": {
+    "observed": 0.00016388836640354441,
+    "p": 0.39980009995002497
+   },
+   "exchangeable_family_cells": 8,
+   "index_mae": {
+    "observed": 5.292992046099834e-06,
+    "p": 0.8095952023988006
+   }
+  }
+ },
+ "strata": {
+  "file_format": {
+   "source": "development mapping path suffix and root",
+   "training_lock": {
+    "format_sha256": "baa15ae845c9d20b6891d317655100330a974c605a447522e71fee57ac52aea3",
+    "year_sha256": "0cfdc29f01ff8da97725503b850e146d2b71bd8488d8e48b1b01ff5f08b67949"
+   },
+   "validation_resolved": true
+  },
+  "tile_count_tertile": {
+   "rule": "t1 <= first cut < t2 <= second cut < t3",
+   "source": "E563 pooled-h1_residual90 counts",
+   "training_cut_points": [
+    2985.0,
+    2997.0
+   ]
+  }
+ },
+ "stratum_assignment_sha256": {
+  "grouped_oof_1428": {
+   "file_format": "baa15ae845c9d20b6891d317655100330a974c605a447522e71fee57ac52aea3",
+   "tile_count_tertile": "566fb060d230d293689aaeb1ce05eb3ed5bc94775443ed5715de8ed78d766ade"
+  },
+  "validation_304": {
+   "file_format": "92ce0c23f551e90086022982d30ee517b0096016643bc117d9ead42a097c97fa",
+   "tile_count_tertile": "c4d743c974aae2d8fb03bcbf9eda88102bd41d8a50c59eac16a99166ee564e09"
+  }
+ },
+ "test_inputs": []
+}
