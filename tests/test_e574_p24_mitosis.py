@@ -369,8 +369,8 @@ def chained_e574_study(tmp_path, monkeypatch):
                 {
                     "slide_id": sid,
                     "split": splits[idx],
-                    "positives": n_real + 3,
-                    "cancer_mm2": 3.0,
+                    "sample_mitoses": n_real + 3,
+                    "sample_cancer_mm2": 3.0,
                     "density_per_mm2": (n_real + 3) / 3.0,
                 }
             )

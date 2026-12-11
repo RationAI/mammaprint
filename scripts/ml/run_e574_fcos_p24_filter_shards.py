@@ -938,10 +938,11 @@ def run(
             exp_b = fcos_cfg.get("train_summary_bytes", {}).get(str(sh_key))
             with _open_artifact(base, "summary.parquet", scratch, exp_b) as sp:
                 for row in pq.read_table(
-                    sp, columns=["slide_id", "positives", "cancer_mm2"]
+                    sp,
+                    columns=["slide_id", "split", "sample_mitoses", "sample_cancer_mm2"],
                 ).to_pylist():
                     sid = str(row["slide_id"])
-                    if sid in roster and roster[sid]["split"] == "train":
+                    if row["split"] == "train" and sid in roster and roster[sid]["split"] == "train":
                         fcos_owners[sid] = (base, row)
         val_base = uri_tpl.format(run_id=fcos_cfg["val_run_id"])
         val_exp_b = fcos_cfg.get("val_summary_bytes", VAL_FCOS_SUMMARY_BYTES)
@@ -950,7 +951,8 @@ def run(
             if val_exp_sha and file_digest(sp) != val_exp_sha:
                 raise ValueError("Validation FCOS summary SHA-256 mismatch")
             for row in pq.read_table(
-                sp, columns=["slide_id", "split", "positives", "cancer_mm2"]
+                sp,
+                columns=["slide_id", "split", "sample_mitoses", "sample_cancer_mm2"],
             ).to_pylist():
                 sid = str(row["slide_id"])
                 if row["split"] == "val" and sid in roster and roster[sid]["split"] == "val":
@@ -1003,8 +1005,8 @@ def run(
                                 qc_root / f"ResidualArtifactsAndCoverage_coverage_mask_{tiff_name}"
                             ),
                             "epithelium_path": str(epi_root / tiff_name),
-                            "expected_positives": int(srow["positives"]),
-                            "expected_cancer_mm2": float(srow["cancer_mm2"]),
+                            "expected_positives": int(srow["sample_mitoses"]),
+                            "expected_cancer_mm2": float(srow["sample_cancer_mm2"]),
                             "out_fields": str(work / "out" / "fields" / f"{sid}.parquet"),
                             "out_candidates": str(work / "out" / "candidates" / f"{sid}.parquet"),
                             "review_dir": str(review_dir),
