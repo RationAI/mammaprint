@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = "kubas-cluster"
 NAMESPACE = "rationai-jobs-ns"
-JOB = "mammaprint-e624-h1-abmil-antigrok-a40-20261211"
+JOB = "mammaprint-e624-h1-abmil-antigrok-a40-20261211-r2"
 REPOSITORY = "https://github.com/RationAI/mammaprint.git"
 REMOTE_BASE = "857b0cd8d730dfa280e94d88d813b0acb642ff19"
 IMAGE = "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef"
@@ -82,10 +82,27 @@ nvidia-smi --query-gpu=name,memory.total --format=csv
 uv run --frozen python -c 'import torch; assert torch.cuda.is_available(), "CUDA unavailable"'
 mkdir -p /scratch/shared-embeddings/train /scratch/shared-embeddings/val {OUTPUT_ROOT}
 uv run --frozen python - <<'PY'
+from pathlib import Path
 import mlflow
-mlflow.artifacts.download_artifacts(artifact_uri="{train_uri}", dst_path="/scratch/shared-embeddings/train")
-mlflow.artifacts.download_artifacts(artifact_uri="{val_uri}", dst_path="/scratch/shared-embeddings/val")
+
+for split, uri in (("train", "{train_uri}"), ("val", "{val_uri}")):
+    out = Path(
+        mlflow.artifacts.download_artifacts(
+            artifact_uri=uri,
+            dst_path=f"/scratch/shared-embeddings/{{split}}",
+        )
+    )
+    parquets = list(out.glob("*.parquet"))
+    if not parquets:
+        nested = list(out.rglob("*.parquet"))
+        if not nested:
+            raise RuntimeError(f"No parquet files found under {{out}} for {{split}}")
+        out = nested[0].parent
+    print(f"Staged {{split}}: {{out}} ({{len(list(out.glob('*.parquet')))}} parquet files)", flush=True)
+    Path(f"/scratch/shared-embeddings/{{split}}_dir.txt").write_text(str(out), encoding="utf-8")
 PY
+TRAIN_DIR="$(cat /scratch/shared-embeddings/train_dir.txt)"
+VAL_DIR="$(cat /scratch/shared-embeddings/val_dir.txt)"
 run_arm() {{
   local ARM="$1"
   local RUN_DIR="/scratch/runs/${{ARM}}"
@@ -93,8 +110,8 @@ run_arm() {{
   OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
   uv run --frozen python -m scripts.ml.run_e624_h1_abmil_antigrok_diag \
     --arm "${{ARM}}" \
-    --train-dir /scratch/shared-embeddings/train \
-    --val-dir /scratch/shared-embeddings/val \
+    --train-dir "${{TRAIN_DIR}}" \
+    --val-dir "${{VAL_DIR}}" \
     --outer-fold 1 \
     --epochs 200 \
     --train-tile-cap 512 \
