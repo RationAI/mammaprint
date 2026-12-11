@@ -122,10 +122,27 @@ nvidia-smi --query-gpu=name,memory.total --format=csv
 uv run --frozen python -c 'import torch; assert torch.cuda.is_available(), "CUDA unavailable"'
 mkdir -p /scratch/shared-embeddings/train /scratch/shared-embeddings/val {OUTPUT_ROOT}
 uv run --frozen python - <<'PY'
+from pathlib import Path
 import mlflow
-mlflow.artifacts.download_artifacts(artifact_uri="{train_uri}", dst_path="/scratch/shared-embeddings/train")
-mlflow.artifacts.download_artifacts(artifact_uri="{val_uri}", dst_path="/scratch/shared-embeddings/val")
+
+for split, uri in (("train", "{train_uri}"), ("val", "{val_uri}")):
+    out = Path(
+        mlflow.artifacts.download_artifacts(
+            artifact_uri=uri,
+            dst_path=f"/scratch/shared-embeddings/{{split}}",
+        )
+    )
+    parquets = list(out.glob("*.parquet"))
+    if not parquets:
+        nested = list(out.rglob("*.parquet"))
+        if not nested:
+            raise RuntimeError(f"No parquet files found under {{out}} for {{split}}")
+        out = nested[0].parent
+    print(f"Staged {{split}}: {{out}} ({{len(list(out.glob('*.parquet')))}} parquet files)", flush=True)
+    Path(f"/scratch/shared-embeddings/{{split}}_dir.txt").write_text(str(out), encoding="utf-8")
 PY
+TRAIN_DIR="$(cat /scratch/shared-embeddings/train_dir.txt)"
+VAL_DIR="$(cat /scratch/shared-embeddings/val_dir.txt)"
 # Pre-warm torchscale + gigapath + gated Hugging Face weights once before launching parallel arms.
 uv pip install --no-deps {" ".join(f'"{dep}"' for dep in GIGAPATH_EXTRA_DEPS)} "{TORCHSCALE_PIP_SPEC}" "{GIGAPATH_PIP_SPEC}"
 uv run --no-sync python -c 'from scripts.ml.run_e626_gigapath_longnet_antigrok_diag import build_prov_gigapath_slide_encoder; build_prov_gigapath_slide_encoder()'
@@ -136,8 +153,8 @@ run_arm() {{
   OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 \
   uv run --no-sync python -m scripts.ml.run_e626_gigapath_longnet_antigrok_diag \
     --arm "${{ARM}}" \
-    --train-dir /scratch/shared-embeddings/train \
-    --val-dir /scratch/shared-embeddings/val \
+    --train-dir "${{TRAIN_DIR}}" \
+    --val-dir "${{VAL_DIR}}" \
     --outer-fold 1 \
     --epochs 30 \
     --grad-accum-slides 32 \

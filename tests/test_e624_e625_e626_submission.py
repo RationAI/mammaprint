@@ -315,8 +315,11 @@ class E624ABMILAntigrokTest(unittest.TestCase):
     def test_e624_manifest_policy_and_overlay(self) -> None:
         job = render_e624()
         _assert_cluster_policy(self, job)
-        self.assertEqual(job["metadata"]["name"], "mammaprint-e624-h1-abmil-antigrok-a40-20261211")
+        self.assertEqual(job["metadata"]["name"], "mammaprint-e624-h1-abmil-antigrok-a40-20261211-r2")
         pod = job["spec"]["template"]["spec"]
+        script = pod["containers"][0]["command"][2]
+        self.assertIn("train_dir.txt", script)
+        self.assertIn('--train-dir "${TRAIN_DIR}"', script)
         self.assertEqual(pod["nodeSelector"]["nvidia.com/gpu.product"], "NVIDIA-A40")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["nvidia.com/gpu"], "1")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["cpu"], "12")
@@ -411,8 +414,11 @@ class E625TransMILPPEGTest(unittest.TestCase):
     def test_e625_manifest_policy_and_overlay(self) -> None:
         job = render_e625()
         _assert_cluster_policy(self, job)
-        self.assertEqual(job["metadata"]["name"], "mammaprint-e625-h1-transmil-antigrok-a40-20261211")
+        self.assertEqual(job["metadata"]["name"], "mammaprint-e625-h1-transmil-antigrok-a40-20261211-r2")
         pod = job["spec"]["template"]["spec"]
+        script = pod["containers"][0]["command"][2]
+        self.assertIn("train_dir.txt", script)
+        self.assertIn('--train-dir "${TRAIN_DIR}"', script)
         self.assertEqual(pod["nodeSelector"]["nvidia.com/gpu.product"], "NVIDIA-A40")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["nvidia.com/gpu"], "1")
         self.assertEqual(pod["containers"][0]["resources"]["requests"]["cpu"], "12")
