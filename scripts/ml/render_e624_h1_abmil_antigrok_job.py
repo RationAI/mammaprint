@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = "kubas-cluster"
 NAMESPACE = "rationai-jobs-ns"
-JOB = "mammaprint-e624-h1-abmil-antigrok-a40-20261211-r2"
+JOB = "mammaprint-e624-h1-abmil-antigrok-a40-20261211-r3"
 REPOSITORY = "https://github.com/RationAI/mammaprint.git"
 REMOTE_BASE = "857b0cd8d730dfa280e94d88d813b0acb642ff19"
 IMAGE = "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef"
@@ -103,6 +103,18 @@ for split, uri in (("train", "{train_uri}"), ("val", "{val_uri}")):
 PY
 TRAIN_DIR="$(cat /scratch/shared-embeddings/train_dir.txt)"
 VAL_DIR="$(cat /scratch/shared-embeddings/val_dir.txt)"
+mkdir -p /scratch/memmap-embeddings/train /scratch/memmap-embeddings/val
+uv run --frozen python -m scripts.ml.grokking_fold_utils \
+  --convert-parquet-dir "${{TRAIN_DIR}}" \
+  --dst-dir /scratch/memmap-embeddings/train \
+  --workers 8
+uv run --frozen python -m scripts.ml.grokking_fold_utils \
+  --convert-parquet-dir "${{VAL_DIR}}" \
+  --dst-dir /scratch/memmap-embeddings/val \
+  --workers 8
+rm -rf /scratch/shared-embeddings/train /scratch/shared-embeddings/val
+TRAIN_DIR="/scratch/memmap-embeddings/train"
+VAL_DIR="/scratch/memmap-embeddings/val"
 run_arm() {{
   local ARM="$1"
   local RUN_DIR="/scratch/runs/${{ARM}}"
@@ -159,6 +171,7 @@ exit "${{FAIL}}"
                 ).hexdigest(),
                 PREFIX + "arms": ",".join(ARMS),
                 PREFIX + "parallel-arms": str(len(ARMS)),
+                PREFIX + "storage-cache": "shared-float32-npy-memmap",
                 PREFIX + "output-root": OUTPUT_ROOT,
             },
         },

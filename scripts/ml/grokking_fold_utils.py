@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from dataclasses import dataclass
 from pathlib import Path
+import sys
+from time import perf_counter
 from typing import Any
 
 import numpy as np
+import pyarrow as pa
 import pyarrow.parquet as pq
 import torch
 from sklearn.metrics import roc_auc_score
@@ -96,11 +101,20 @@ def load_fold_partitions(
             raise ValueError(f"Missing or non-finite index target for slide {slide_id}")
         split = row["split"]
         base_dir = train_dir if split == "train" else val_dir
-        path = base_dir / f"{slide_id}.parquet"
-        if not path.is_file():
-            raise FileNotFoundError(f"Missing embedding parquet for {slide_id}: {path}")
-        if pq.read_metadata(path).num_rows == 0:
-            raise ValueError(f"Empty embedding parquet for {slide_id}: {path}")
+        memmap_path = base_dir / f"{slide_id}.emb.npy"
+        if memmap_path.is_file():
+            path = memmap_path
+            mm = np.load(path, mmap_mode="r")
+            if mm.ndim != 2 or mm.shape[0] == 0 or mm.shape[1] == 0:
+                raise ValueError(f"Empty embedding memmap for {slide_id}: {path}")
+        else:
+            path = base_dir / f"{slide_id}.parquet"
+            if not path.is_file():
+                raise FileNotFoundError(
+                    f"Missing embedding parquet for {slide_id}: {path}"
+                )
+            if pq.read_metadata(path).num_rows == 0:
+                raise ValueError(f"Empty embedding parquet for {slide_id}: {path}")
         entry = SlideEntry(
             slide_id=slide_id,
             path=path,
@@ -163,24 +177,146 @@ def load_fold_partitions(
     )
 
 
+def arrow_embedding_column_to_numpy(
+    col: pa.Array | pa.ChunkedArray,
+    *,
+    dtype: np.dtype[Any] | type[np.floating[Any]] = np.float32,
+) -> np.ndarray:
+    """Zero-copy extract a list/fixed-size-list Arrow embedding column to a 2D ndarray."""
+    if col.null_count != 0:
+        raise ValueError(f"Unexpected {col.null_count} null embedding rows")
+    chunks = list(col.chunks) if isinstance(col, pa.ChunkedArray) else [col]
+    parts: list[np.ndarray] = []
+    expected_dim: int | None = None
+    for chunk in chunks:
+        n = len(chunk)
+        if n == 0:
+            continue
+        if pa.types.is_fixed_size_list(chunk.type):
+            dim = int(chunk.type.list_size)
+            vals = chunk.flatten().to_numpy(zero_copy_only=False)
+        elif pa.types.is_list(chunk.type) or pa.types.is_large_list(chunk.type):
+            offsets = chunk.offsets.to_numpy(zero_copy_only=False)
+            diffs = np.diff(offsets)
+            dim = int(diffs[0])
+            if not bool(np.all(diffs == dim)):
+                raise ValueError("Inconsistent embedding lengths in list column")
+            vals = chunk.flatten().to_numpy(zero_copy_only=False)
+        else:
+            raise TypeError(f"Unsupported embedding column type: {chunk.type}")
+        if dim <= 0 or vals.size != n * dim:
+            raise ValueError(
+                f"Malformed embedding buffer: got {vals.size} values for ({n}, {dim})"
+            )
+        if expected_dim is None:
+            expected_dim = dim
+        elif dim != expected_dim:
+            raise ValueError(
+                f"Mismatched embedding widths across chunks: {dim} vs {expected_dim}"
+            )
+        parts.append(np.asarray(vals, dtype=dtype).reshape(n, dim))
+    if not parts:
+        raise ValueError("Empty embedding column")
+    if len(parts) == 1:
+        return parts[0]
+    return np.concatenate(parts, axis=0)
+
+
 def read_bag_embeddings(
     path: Path,
     *,
     need_coords: bool = False,
 ) -> tuple[np.ndarray, np.ndarray | None]:
-    """Read float32 embeddings (N, D) and optional int64/float32 (x, y) coords (N, 2)."""
+    """Read float32 embeddings (N, D) and optional (x, y) coords (N, 2) via memmap or zero-copy PyArrow."""
+    if path.name.endswith(".emb.npy"):
+        emb = np.load(path, mmap_mode="r")
+        if emb.ndim != 2 or emb.shape[0] == 0:
+            raise ValueError(f"Empty embedding bag: {path}")
+        coords: np.ndarray | None = None
+        if need_coords:
+            coords_path = path.with_name(
+                path.name[: -len(".emb.npy")] + ".coords.npy"
+            )
+            if not coords_path.is_file():
+                raise FileNotFoundError(
+                    f"Missing memmap coordinates for {path}: {coords_path}"
+                )
+            coords = np.load(coords_path, mmap_mode="r")
+        return emb, coords
+
     columns = ["embedding", "x", "y"] if need_coords else ["embedding"]
-    table = pq.read_table(path, columns=columns)
-    emb_rows = table.column("embedding").to_pylist()
-    if not emb_rows:
+    table = pq.read_table(path, columns=columns, use_threads=False)
+    if table.num_rows == 0:
         raise ValueError(f"Empty embedding bag: {path}")
-    emb = np.asarray(emb_rows, dtype=np.float32)
-    coords: np.ndarray | None = None
+    emb = arrow_embedding_column_to_numpy(table.column("embedding"), dtype=np.float32)
+    coords = None
     if need_coords:
         xs = table.column("x").to_numpy(zero_copy_only=False).astype(np.float32)
         ys = table.column("y").to_numpy(zero_copy_only=False).astype(np.float32)
         coords = np.stack([xs, ys], axis=1)
     return emb, coords
+
+
+def numpy_to_tensor(arr: np.ndarray, device: torch.device) -> torch.Tensor:
+    """Convert a (possibly read-only memmap) float32 ndarray to a device Tensor cleanly."""
+    if not arr.flags.writeable or not arr.flags.c_contiguous or arr.dtype != np.float32:
+        arr = np.array(arr, dtype=np.float32, copy=True, order="C")
+    return torch.from_numpy(arr).to(device, non_blocking=True)
+
+
+def convert_parquet_dir_to_memmap(
+    src_dir: Path,
+    dst_dir: Path,
+    *,
+    include_coords: bool = True,
+    sort_raster: bool = False,
+    workers: int = 8,
+) -> int:
+    """Convert a directory of slide Parquets into shared float32 .emb.npy/.coords.npy memmap files."""
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    parquet_files = sorted(src_dir.glob("*.parquet"))
+    if not parquet_files:
+        raise FileNotFoundError(f"No parquet files found in {src_dir}")
+
+    def _convert_one(pq_path: Path) -> bool:
+        slide_id = pq_path.stem
+        emb_out = dst_dir / f"{slide_id}.emb.npy"
+        coords_out = dst_dir / f"{slide_id}.coords.npy"
+        if emb_out.is_file() and (not include_coords or coords_out.is_file()):
+            return True
+        if pq.read_metadata(pq_path).num_rows == 0:
+            np.save(emb_out, np.empty((0, 0), dtype=np.float32))
+            if include_coords:
+                np.save(coords_out, np.empty((0, 2), dtype=np.float32))
+            return False
+        emb, coords = read_bag_embeddings(pq_path, need_coords=include_coords)
+        if sort_raster:
+            if coords is None:
+                raise ValueError("sort_raster=True requires include_coords=True")
+            if len(coords) > 1:
+                order = np.lexsort((coords[:, 0], coords[:, 1]))
+                emb = emb[order]
+                coords = coords[order]
+        emb_tmp = dst_dir / f".{slide_id}.emb.tmp.npy"
+        np.save(emb_tmp, np.ascontiguousarray(emb, dtype=np.float32))
+        emb_tmp.replace(emb_out)
+        if include_coords and coords is not None:
+            coords_tmp = dst_dir / f".{slide_id}.coords.tmp.npy"
+            np.save(coords_tmp, np.ascontiguousarray(coords, dtype=np.float32))
+            coords_tmp.replace(coords_out)
+        return True
+
+    started = perf_counter()
+    with ThreadPoolExecutor(max_workers=max(workers, 1)) as pool:
+        results = list(pool.map(_convert_one, parquet_files))
+    nonempty = sum(1 for ok in results if ok)
+    print(
+        f"Converted {nonempty}/{len(parquet_files)} slides from {src_dir} -> {dst_dir} "
+        f"(include_coords={include_coords}, sort_raster={sort_raster}) in {perf_counter() - started:.1f}s",
+        file=sys.stderr,
+        flush=True,
+    )
+    return nonempty
 
 
 def module_l2_norm(module: nn.Module) -> float:
@@ -279,3 +415,26 @@ def detect_grokking(
         "post_memorization_mse_rel_drop": post_mem_mse_rel_drop,
         "grokking_detected": grokking_detected,
     }
+
+
+def _main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Convert a directory of slide Parquets into shared float32 .npy memmap caches."
+    )
+    parser.add_argument("--convert-parquet-dir", type=Path, required=True)
+    parser.add_argument("--dst-dir", type=Path, required=True)
+    parser.add_argument("--include-coords", action="store_true")
+    parser.add_argument("--sort-raster", action="store_true")
+    parser.add_argument("--workers", type=int, default=8)
+    args = parser.parse_args()
+    convert_parquet_dir_to_memmap(
+        args.convert_parquet_dir,
+        args.dst_dir,
+        include_coords=args.include_coords,
+        sort_raster=args.sort_raster,
+        workers=args.workers,
+    )
+
+
+if __name__ == "__main__":
+    _main()

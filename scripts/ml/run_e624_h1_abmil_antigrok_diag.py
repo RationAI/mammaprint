@@ -14,6 +14,7 @@ import argparse
 import copy
 import json
 import os
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,6 +42,7 @@ from scripts.ml.grokking_fold_utils import (
     evaluate_regression_metrics,
     load_fold_partitions,
     module_l2_norm,
+    numpy_to_tensor,
     read_bag_embeddings,
     total_grad_norm,
 )
@@ -166,7 +168,7 @@ def compute_fit_tile_mean(
 
     def _sum_count(entry: SlideEntry) -> tuple[np.ndarray, int]:
         emb, _ = read_bag_embeddings(entry.path, need_coords=False)
-        return emb.astype(np.float64, copy=False).sum(axis=0), len(emb)
+        return emb.sum(axis=0, dtype=np.float64), len(emb)
 
     total: np.ndarray | None = None
     count = 0
@@ -189,9 +191,9 @@ def _sample_bag_for_training(
 ) -> np.ndarray:
     if len(bag) > train_tile_cap:
         idx = rng.choice(len(bag), size=train_tile_cap, replace=False)
-        bag = bag[idx]
+        bag = np.array(bag[idx], dtype=np.float32, copy=True, order="C")
     else:
-        bag = bag.copy()
+        bag = np.array(bag, dtype=np.float32, copy=True, order="C")
     if replace_prob > 0.0:
         if fold_mean_tile is None:
             raise ValueError("fold_mean_tile is required when replace_prob > 0.")
@@ -220,7 +222,7 @@ def _evaluate_split(
 
     for i, entry in enumerate(entries):
         bag_np, _ = read_bag_embeddings(entry.path, need_coords=False)
-        bag = torch.from_numpy(bag_np).to(device, non_blocking=True)
+        bag = numpy_to_tensor(bag_np, device)
         tiles = model.encoder(bag)
         values, logits = model.aggregator.attention_inputs(tiles)
         weights = logits.float().softmax(dim=0)
@@ -345,7 +347,7 @@ def run_arm(
                     fold_mean_tile=fold_mean_tile,
                     rng=rng,
                 )
-                bag = torch.from_numpy(sampled).to(device, non_blocking=True)
+                bag = numpy_to_tensor(sampled, device)
                 target = torch.tensor(entry.target, dtype=torch.float32, device=device)
                 pred, _ = model(bag)
                 loss = (pred - target).square()
@@ -406,6 +408,17 @@ def run_arm(
                         }
                     )
                     + "\n"
+                )
+                traj_handle.flush()
+
+            if epoch == 0 or (epoch + 1) % 5 == 0 or epoch == epochs - 1:
+                print(
+                    f"[E624 {arm.name}] ep={epoch + 1}/{epochs} "
+                    f"train_mse={train_mse:.5f} ival_mse={ival_metrics['mse']:.5f} "
+                    f"ival_auc={ival_metrics['auroc']:.4f} ess={ival_metrics['attention_ess_frac']:.3f} "
+                    f"norm={n_tot:.2f} elapsed={perf_counter() - started:.1f}s",
+                    file=sys.stderr,
+                    flush=True,
                 )
     finally:
         if traj_handle is not None:
