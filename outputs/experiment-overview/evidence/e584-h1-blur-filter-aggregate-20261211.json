@@ -1,0 +1,206 @@
+{
+    "calibration": {
+        "absolute_floor": {
+            "floor": 300.0,
+            "quantile": 0.05,
+            "raw_quantile_value": 67.34384863439176
+        },
+        "calibration_stop": true,
+        "coverage": {
+            "train": {
+                "all": {
+                    "below_floor_only_fraction": 0.6061763410467013,
+                    "below_floor_only_tiles": 2504854,
+                    "below_floor_tiles": 2912853,
+                    "fallback_slides": 44,
+                    "relative_rule_tiles": 412596,
+                    "removed_fraction": 0.6757655691129707,
+                    "removed_tiles": 2792412,
+                    "slides": 1428,
+                    "slides_losing_over_half": 1108,
+                    "slides_with_below_floor_tiles": 1428,
+                    "tiles": 4132220
+                },
+                "by_source_format": {
+                    "mrxs": {
+                        "below_floor_only_fraction": 0.6731367520332866,
+                        "below_floor_only_tiles": 2335452,
+                        "below_floor_tiles": 2681878,
+                        "fallback_slides": 44,
+                        "relative_rule_tiles": 346429,
+                        "removed_fraction": 0.7369472772204458,
+                        "removed_tiles": 2556843,
+                        "slides": 1198,
+                        "slides_losing_over_half": 1045,
+                        "slides_with_below_floor_tiles": 1198,
+                        "tiles": 3469506
+                    },
+                    "tiff": {
+                        "below_floor_only_fraction": 0.2556185624568064,
+                        "below_floor_only_tiles": 169402,
+                        "below_floor_tiles": 230975,
+                        "fallback_slides": 0,
+                        "relative_rule_tiles": 66167,
+                        "removed_fraction": 0.3554610284376066,
+                        "removed_tiles": 235569,
+                        "slides": 230,
+                        "slides_losing_over_half": 63,
+                        "slides_with_below_floor_tiles": 230,
+                        "tiles": 662714
+                    }
+                },
+                "laplacian_variance_quantiles_by_source_format": {
+                    "mrxs": {
+                        "0.01": 40.584465535667135,
+                        "0.05": 63.75929096320032,
+                        "0.1": 81.37013285540382,
+                        "0.25": 122.69061157078805,
+                        "0.5": 191.70554807691562,
+                        "0.75": 287.70686999960077,
+                        "0.9": 399.38157712256395
+                    },
+                    "tiff": {
+                        "0.01": 92.97032361259365,
+                        "0.05": 143.12350071965034,
+                        "0.1": 178.54741231083423,
+                        "0.25": 255.12005563608463,
+                        "0.5": 370.27192987277573,
+                        "0.75": 510.2411159892124,
+                        "0.9": 645.4345916709121
+                    }
+                }
+            },
+            "val": {
+                "all": {
+                    "below_floor_only_fraction": 0.6159921503024064,
+                    "below_floor_only_tiles": 536130,
+                    "below_floor_tiles": 622201,
+                    "fallback_slides": 20,
+                    "relative_rule_tiles": 86904,
+                    "removed_fraction": 0.6573696619298859,
+                    "removed_tiles": 572143,
+                    "slides": 304,
+                    "slides_losing_over_half": 233,
+                    "slides_with_below_floor_tiles": 304,
+                    "tiles": 870352
+                },
+                "by_source_format": {
+                    "mrxs": {
+                        "below_floor_only_fraction": 0.6770447090094789,
+                        "below_floor_only_tiles": 497202,
+                        "below_floor_tiles": 570529,
+                        "fallback_slides": 19,
+                        "relative_rule_tiles": 73327,
+                        "removed_fraction": 0.7076695566682235,
+                        "removed_tiles": 519692,
+                        "slides": 255,
+                        "slides_losing_over_half": 215,
+                        "slides_with_below_floor_tiles": 255,
+                        "tiles": 734371
+                    },
+                    "tiff": {
+                        "below_floor_only_fraction": 0.28627528845941713,
+                        "below_floor_only_tiles": 38928,
+                        "below_floor_tiles": 51672,
+                        "fallback_slides": 1,
+                        "relative_rule_tiles": 13577,
+                        "removed_fraction": 0.3857230054198748,
+                        "removed_tiles": 52451,
+                        "slides": 49,
+                        "slides_losing_over_half": 18,
+                        "slides_with_below_floor_tiles": 49,
+                        "tiles": 135981
+                    }
+                },
+                "laplacian_variance_quantiles_by_source_format": {
+                    "mrxs": {
+                        "0.01": 39.08500612478165,
+                        "0.05": 60.86351816319566,
+                        "0.1": 77.9183033435159,
+                        "0.25": 118.76826285263341,
+                        "0.5": 188.49912450394,
+                        "0.75": 285.5191281962921,
+                        "0.9": 396.8521530488192
+                    },
+                    "tiff": {
+                        "0.01": 95.79277338117721,
+                        "0.05": 136.1005590451553,
+                        "0.1": 166.62660739681016,
+                        "0.25": 241.7900369458276,
+                        "0.5": 354.80834160144997,
+                        "0.75": 501.53104486389987,
+                        "0.9": 656.505301313865
+                    }
+                }
+            }
+        },
+        "floor_range": [
+            300.0,
+            500.0
+        ],
+        "labels_read": false,
+        "max_floor_extra_fraction": 0.2,
+        "random_controls": 5,
+        "random_seed": 20261211,
+        "rule": "drop the lowest floor(0.10 n) tiles per slide (ties by x then y) and every tile with variance strictly below the absolute floor; keep the E563 bag when nothing would remain",
+        "selection_masks_sha256": "3ec7ecb9f9bc91aa73381b71733b0c4f3ca54c4ff39cf4734b75434929c567c9",
+        "training_floor_extra_fraction": 0.6061763410467013
+    },
+    "elapsed_seconds": 63.58038476854563,
+    "experiment": "E584",
+    "primary_cohort": "grouped_oof_1428",
+    "score_inputs": {
+        "0": {
+            "shard_manifest_sha256": "df69d617bfc89de658eb5b3e0aaa6c0dfa504b9da0d22107cf11c93a72675e1e",
+            "slides": 217,
+            "tiles": 629545
+        },
+        "1": {
+            "shard_manifest_sha256": "5a11492ac75f799a8865a1db725fe64fe256e4b550a1b95fd8b45507d683309a",
+            "slides": 217,
+            "tiles": 620872
+        },
+        "2": {
+            "shard_manifest_sha256": "e13e01a9a7e3c91a0e9ad6716b3b9fc7f6c41fbc52ffb2ee3706e3b4affa3b56",
+            "slides": 217,
+            "tiles": 621890
+        },
+        "3": {
+            "shard_manifest_sha256": "472b675f6e3c1364ac0e7ff39ad2977b3cc2350d7403e11c2b0787df004a5587",
+            "slides": 217,
+            "tiles": 631160
+        },
+        "4": {
+            "shard_manifest_sha256": "ad53fec9bf7ad72a1964dd94ece7a94d193907afe6eab6b683915ba9206df79f",
+            "slides": 216,
+            "tiles": 625556
+        },
+        "5": {
+            "shard_manifest_sha256": "29869875824a7e22a757e592fc331436c53d974bf882d98a23e3d6c97a890048",
+            "slides": 216,
+            "tiles": 617017
+        },
+        "6": {
+            "shard_manifest_sha256": "ca6a80ac8a6debd8e6073e47e9875a3204db6e2443b9fb88b08841af42365b3c",
+            "slides": 216,
+            "tiles": 628550
+        },
+        "7": {
+            "shard_manifest_sha256": "e7de89104321d13fa7a4d59936d2cda6d26c0250f9cb91b46f4f24ef3f525bd0",
+            "slides": 216,
+            "tiles": 627982
+        }
+    },
+    "scored_coordinates": {
+        "train": {
+            "sha256": "1519444c284a380499a2340ad44106e0e4f5ed2bd94d8199c1b5d9dfd68b2f50",
+            "tiles": 4132220
+        },
+        "val": {
+            "sha256": "23538b4debd042cca42a837c6dda54aea3b7353fb6916f9f79946fe4dcfa9734",
+            "tiles": 870352
+        }
+    },
+    "status": "calibration_stop",
+    "test_inputs": []
+}
