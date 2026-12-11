@@ -1,0 +1,1077 @@
+{
+  "answer_fraction_denominator": 1428,
+  "answer_fraction_numerator": 662,
+  "archive_inputs": {
+    "h1_residual90": {
+      "train": {
+        "inventory_sha256": "d172caa762061f15c1926d8911f443af1e01852e8ddf65c4c5ed7517886f25f5",
+        "listed_bytes": 26293176348,
+        "members": 1428,
+        "uri": "mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_train"
+      },
+      "val": {
+        "inventory_sha256": "09817467dc291858398b95ac4ee0d81569b9fcc33be5e1bba00425ccdafc0ca9",
+        "listed_bytes": 5539564714,
+        "members": 304,
+        "uri": "mlflow-artifacts:/3/bd07838770304918a3571ed7151b8dc5/artifacts/cancer_mask_5_h_optimus_1_qc_residual90/embeddings_val"
+      }
+    },
+    "virchow2_residual90": {
+      "train": {
+        "inventory_sha256": "117fcc2149161bce1f48f96c1d6c92923598818e3affbe74f31b8efc8382ea55",
+        "listed_bytes": 43296210098,
+        "members": 1428,
+        "uri": "mlflow-artifacts:/3/00d04333a34c4fcca0d66f1ecce52316/artifacts/cancer_mask_5_qc_residual90/embeddings_train"
+      },
+      "val": {
+        "inventory_sha256": "5521246964fdda43ff31cecf605b7aee72aa9fbebf5d9406265b6cba6baf80cb",
+        "listed_bytes": 9121003007,
+        "members": 304,
+        "uri": "mlflow-artifacts:/3/00d04333a34c4fcca0d66f1ecce52316/artifacts/cancer_mask_5_qc_residual90/embeddings_val"
+      }
+    }
+  },
+  "cohorts": {
+    "grouped_oof_1428": {
+      "comparisons": {
+        "and_095_085_minus_cm5": {
+          "all_cases": {
+            "all_score_sign_disagreements": 177,
+            "delta_agreement": -0.011904761904761973,
+            "newly_answered": 0,
+            "newly_deferred": 0,
+            "paired_agreement_ci95": [
+              -0.030250742739700912,
+              0.006320224719101097
+            ],
+            "shared_answer_sign_disagreements": 177,
+            "shared_answers": 1428,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 25,
+                "candidate_misses": 27,
+                "misses_corrected_by_changed_call": 7,
+                "misses_introduced_by_changed_call": 9,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.024492305118768817,
+                    0.041498098201936354
+                  ],
+                  "delta": 0.008130081300813009
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 13,
+                "candidate_misses": 18,
+                "misses_corrected_by_changed_call": 5,
+                "misses_introduced_by_changed_call": 10,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.014563106796116505,
+                    0.06915431681220019
+                  ],
+                  "delta": 0.026737967914438502
+                }
+              }
+            }
+          },
+          "matched_coverage": {
+            "all_score_sign_disagreements": 177,
+            "delta_agreement": -0.03474320241691842,
+            "newly_answered": 143,
+            "newly_deferred": 143,
+            "paired_agreement_ci95": [
+              -0.05653426361828552,
+              -0.013681007654945633
+            ],
+            "shared_answer_sign_disagreements": 1,
+            "shared_answers": 519,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 1,
+                "candidate_misses": 8,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 1,
+                "misses_introduced_by_new_answer": 6,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 18,
+                "newly_deferred": 20,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.043478260869565216,
+                    0.058583558946591154
+                  ],
+                  "delta": 0.008130081300813009
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.00816326530612245,
+                    0.05405405405405406
+                  ],
+                  "delta": 0.028455284552845527
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 2,
+                "candidate_misses": 4,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 2,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 13,
+                "newly_deferred": 30,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.025766621081422258,
+                    0.15841719417843422
+                  ],
+                  "delta": 0.09090909090909091
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0273224043715847
+                  ],
+                  "delta": 0.0106951871657754
+                }
+              }
+            }
+          }
+        },
+        "cm5_and_equal_score_blend_minus_and_095_085": {
+          "all_cases": {
+            "all_score_sign_disagreements": 83,
+            "delta_agreement": 0.010504201680672232,
+            "newly_answered": 0,
+            "newly_deferred": 0,
+            "paired_agreement_ci95": [
+              -0.0020907018278084307,
+              0.02309347636885408
+            ],
+            "shared_answer_sign_disagreements": 83,
+            "shared_answers": 1428,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 27,
+                "candidate_misses": 26,
+                "misses_corrected_by_changed_call": 4,
+                "misses_introduced_by_changed_call": 3,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.02564102564102564,
+                    0.016597510373443983
+                  ],
+                  "delta": -0.0040650406504065045
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 18,
+                "candidate_misses": 12,
+                "misses_corrected_by_changed_call": 7,
+                "misses_introduced_by_changed_call": 1,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.06417112299465241,
+                    -0.005319148936170213
+                  ],
+                  "delta": -0.03208556149732621
+                }
+              }
+            }
+          },
+          "matched_coverage": {
+            "all_score_sign_disagreements": 83,
+            "delta_agreement": 0.0226586102719033,
+            "newly_answered": 69,
+            "newly_deferred": 69,
+            "paired_agreement_ci95": [
+              0.008898176687596368,
+              0.03768163782787468
+            ],
+            "shared_answer_sign_disagreements": 0,
+            "shared_answers": 593,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 8,
+                "candidate_misses": 4,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 4,
+                "newly_answered": 10,
+                "newly_deferred": 7,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.044715447154471545,
+                    0.02092050209205021
+                  ],
+                  "delta": -0.012195121951219513
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.03375527426160337,
+                    -0.0038314176245210726
+                  ],
+                  "delta": -0.016260162601626018
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 4,
+                "candidate_misses": 3,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 1,
+                "newly_answered": 14,
+                "newly_deferred": 5,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.09302928063622123,
+                    -0.005208333333333333
+                  ],
+                  "delta": -0.0481283422459893
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.01775147928994083,
+                    0.0
+                  ],
+                  "delta": -0.0053475935828877
+                }
+              }
+            }
+          }
+        },
+        "cm5_and_equal_score_blend_minus_cm5": {
+          "all_cases": {
+            "all_score_sign_disagreements": 94,
+            "delta_agreement": -0.001400560224089742,
+            "newly_answered": 0,
+            "newly_deferred": 0,
+            "paired_agreement_ci95": [
+              -0.014726766073669406,
+              0.012587632801068767
+            ],
+            "shared_answer_sign_disagreements": 94,
+            "shared_answers": 1428,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 25,
+                "candidate_misses": 26,
+                "misses_corrected_by_changed_call": 4,
+                "misses_introduced_by_changed_call": 5,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.02075122831993611,
+                    0.028458188153310086
+                  ],
+                  "delta": 0.0040650406504065045
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 13,
+                "candidate_misses": 12,
+                "misses_corrected_by_changed_call": 4,
+                "misses_introduced_by_changed_call": 3,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.03333333333333333,
+                    0.02197802197802198
+                  ],
+                  "delta": -0.0053475935828877
+                }
+              }
+            }
+          },
+          "matched_coverage": {
+            "all_score_sign_disagreements": 94,
+            "delta_agreement": -0.012084592145015116,
+            "newly_answered": 75,
+            "newly_deferred": 75,
+            "paired_agreement_ci95": [
+              -0.028361799332705502,
+              0.0038246588162112218
+            ],
+            "shared_answer_sign_disagreements": 0,
+            "shared_answers": 587,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 1,
+                "candidate_misses": 4,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 3,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 12,
+                "newly_deferred": 11,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.04247515788213462,
+                    0.03375885003218191
+                  ],
+                  "delta": -0.0040650406504065045
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.02734822964449539
+                  ],
+                  "delta": 0.012195121951219513
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 2,
+                "candidate_misses": 3,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 1,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 8,
+                "newly_deferred": 16,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.010869565217391304,
+                    0.0918381136238279
+                  ],
+                  "delta": 0.0427807486631016
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.017341040462427744
+                  ],
+                  "delta": 0.0053475935828877
+                }
+              }
+            }
+          }
+        }
+      },
+      "families": 1413,
+      "full_cohort_metrics": {
+        "and_095_085": {
+          "auroc": 0.8383493187742854,
+          "balanced_accuracy": 0.7543219713737642,
+          "index_mae": 0.16917578619711987,
+          "recall_a": 0.7649402390438247,
+          "recall_b": 0.7437037037037038,
+          "strong_false_highs": 27,
+          "strong_false_lows": 18,
+          "strong_high_risk_eligible": 246,
+          "strong_high_risk_misses": 27,
+          "strong_low_risk_eligible": 187,
+          "strong_low_risk_flags": 18,
+          "strong_wrong_signs": 45,
+          "wrong_signs": 350
+        },
+        "cm5": {
+          "auroc": 0.8579017264276227,
+          "balanced_accuracy": 0.7664541832669323,
+          "index_mae": 0.16005236776139506,
+          "recall_a": 0.7729083665338645,
+          "recall_b": 0.76,
+          "strong_false_highs": 25,
+          "strong_false_lows": 13,
+          "strong_high_risk_eligible": 246,
+          "strong_high_risk_misses": 25,
+          "strong_low_risk_eligible": 187,
+          "strong_low_risk_flags": 13,
+          "strong_wrong_signs": 38,
+          "wrong_signs": 333
+        },
+        "cm5_and_equal_score_blend": {
+          "auroc": 0.8558929713245783,
+          "balanced_accuracy": 0.7649727017854508,
+          "index_mae": 0.1612369415671598,
+          "recall_a": 0.7729083665338645,
+          "recall_b": 0.7570370370370371,
+          "strong_false_highs": 26,
+          "strong_false_lows": 12,
+          "strong_high_risk_eligible": 246,
+          "strong_high_risk_misses": 26,
+          "strong_low_risk_eligible": 187,
+          "strong_low_risk_flags": 12,
+          "strong_wrong_signs": 38,
+          "wrong_signs": 335
+        }
+      },
+      "matched_coverage": {
+        "and_095_085": {
+          "agreement": 0.8806646525679759,
+          "answered": 662,
+          "correct_answers": 583,
+          "coverage": 0.4635854341736695,
+          "deferred": 766,
+          "deferred_high_risk": 340,
+          "deferred_low_risk": 426,
+          "strong_directions": {
+            "strong_high_risk": {
+              "answered": 174,
+              "correct_answers": 166,
+              "deferred": 72,
+              "eligible": 246,
+              "misses": 8
+            },
+            "strong_low_risk": {
+              "answered": 116,
+              "correct_answers": 112,
+              "deferred": 71,
+              "eligible": 187,
+              "misses": 4
+            }
+          }
+        },
+        "cm5": {
+          "agreement": 0.9154078549848943,
+          "answered": 662,
+          "correct_answers": 606,
+          "coverage": 0.4635854341736695,
+          "deferred": 766,
+          "deferred_high_risk": 344,
+          "deferred_low_risk": 422,
+          "strong_directions": {
+            "strong_high_risk": {
+              "answered": 176,
+              "correct_answers": 175,
+              "deferred": 70,
+              "eligible": 246,
+              "misses": 1
+            },
+            "strong_low_risk": {
+              "answered": 133,
+              "correct_answers": 131,
+              "deferred": 54,
+              "eligible": 187,
+              "misses": 2
+            }
+          }
+        },
+        "cm5_and_equal_score_blend": {
+          "agreement": 0.9033232628398792,
+          "answered": 662,
+          "correct_answers": 598,
+          "coverage": 0.4635854341736695,
+          "deferred": 766,
+          "deferred_high_risk": 352,
+          "deferred_low_risk": 414,
+          "strong_directions": {
+            "strong_high_risk": {
+              "answered": 177,
+              "correct_answers": 173,
+              "deferred": 69,
+              "eligible": 246,
+              "misses": 4
+            },
+            "strong_low_risk": {
+              "answered": 125,
+              "correct_answers": 122,
+              "deferred": 62,
+              "eligible": 187,
+              "misses": 3
+            }
+          }
+        }
+      },
+      "slides": 1428
+    },
+    "validation_304": {
+      "comparisons": {
+        "and_095_085_minus_cm5": {
+          "all_cases": {
+            "all_score_sign_disagreements": 34,
+            "delta_agreement": -0.026315789473684292,
+            "newly_answered": 0,
+            "newly_deferred": 0,
+            "paired_agreement_ci95": [
+              -0.06270627062706269,
+              0.013158980371721415
+            ],
+            "shared_answer_sign_disagreements": 34,
+            "shared_answers": 304,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 3,
+                "candidate_misses": 7,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 4,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.017241379310344827,
+                    0.15217391304347827
+                  ],
+                  "delta": 0.07547169811320754
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 7,
+                "candidate_misses": 8,
+                "misses_corrected_by_changed_call": 2,
+                "misses_introduced_by_changed_call": 3,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.06,
+                    0.1
+                  ],
+                  "delta": 0.01818181818181818
+                }
+              }
+            }
+          },
+          "matched_coverage": {
+            "all_score_sign_disagreements": 34,
+            "delta_agreement": 0.0071428571428571175,
+            "newly_answered": 30,
+            "newly_deferred": 30,
+            "paired_agreement_ci95": [
+              -0.030828419728550903,
+              0.04803135521885513
+            ],
+            "shared_answer_sign_disagreements": 0,
+            "shared_answers": 110,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 0,
+                "candidate_misses": 0,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 2,
+                "newly_deferred": 4,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.04920081967213114,
+                    0.12962962962962962
+                  ],
+                  "delta": 0.03773584905660377
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 1,
+                "candidate_misses": 1,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 3,
+                "newly_deferred": 8,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.01818181818181818,
+                    0.20967741935483872
+                  ],
+                  "delta": 0.09090909090909091
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                }
+              }
+            }
+          }
+        },
+        "cm5_and_equal_score_blend_minus_and_095_085": {
+          "all_cases": {
+            "all_score_sign_disagreements": 22,
+            "delta_agreement": 0.03289473684210531,
+            "newly_answered": 0,
+            "newly_deferred": 0,
+            "paired_agreement_ci95": [
+              0.0032892040552200017,
+              0.06229508196721312
+            ],
+            "shared_answer_sign_disagreements": 22,
+            "shared_answers": 304,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 7,
+                "candidate_misses": 3,
+                "misses_corrected_by_changed_call": 4,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.15217391304347827,
+                    -0.017241379310344827
+                  ],
+                  "delta": -0.07547169811320754
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 8,
+                "candidate_misses": 6,
+                "misses_corrected_by_changed_call": 2,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.09615384615384616,
+                    0.0
+                  ],
+                  "delta": -0.03636363636363636
+                }
+              }
+            }
+          },
+          "matched_coverage": {
+            "all_score_sign_disagreements": 22,
+            "delta_agreement": -0.014285714285714235,
+            "newly_answered": 19,
+            "newly_deferred": 19,
+            "paired_agreement_ci95": [
+              -0.05284632034632037,
+              0.022235838779956385
+            ],
+            "shared_answer_sign_disagreements": 0,
+            "shared_answers": 121,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 0,
+                "candidate_misses": 0,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 1,
+                "newly_deferred": 1,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.05454545454545454,
+                    0.05172413793103448
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 1,
+                "candidate_misses": 1,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 6,
+                "newly_deferred": 1,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.18920083876980429,
+                    0.0
+                  ],
+                  "delta": -0.09090909090909091
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                }
+              }
+            }
+          }
+        },
+        "cm5_and_equal_score_blend_minus_cm5": {
+          "all_cases": {
+            "all_score_sign_disagreements": 12,
+            "delta_agreement": 0.006578947368421018,
+            "newly_answered": 0,
+            "newly_deferred": 0,
+            "paired_agreement_ci95": [
+              -0.016393442622950838,
+              0.02970297029702973
+            ],
+            "shared_answer_sign_disagreements": 12,
+            "shared_answers": 304,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 3,
+                "candidate_misses": 3,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 7,
+                "candidate_misses": 6,
+                "misses_corrected_by_changed_call": 2,
+                "misses_introduced_by_changed_call": 1,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 0,
+                "newly_deferred": 0,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.08333333333333333,
+                    0.04081632653061224
+                  ],
+                  "delta": -0.01818181818181818
+                }
+              }
+            }
+          },
+          "matched_coverage": {
+            "all_score_sign_disagreements": 12,
+            "delta_agreement": -0.0071428571428571175,
+            "newly_answered": 11,
+            "newly_deferred": 11,
+            "paired_agreement_ci95": [
+              -0.022778472744226248,
+              0.00399077375898558
+            ],
+            "shared_answer_sign_disagreements": 0,
+            "shared_answers": 129,
+            "strong_directions": {
+              "strong_high_risk": {
+                "baseline_misses": 0,
+                "candidate_misses": 0,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 1,
+                "newly_deferred": 3,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.03389830508474576,
+                    0.1111111111111111
+                  ],
+                  "delta": 0.03773584905660377
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                }
+              },
+              "strong_low_risk": {
+                "baseline_misses": 1,
+                "candidate_misses": 1,
+                "misses_corrected_by_changed_call": 0,
+                "misses_introduced_by_changed_call": 0,
+                "misses_introduced_by_new_answer": 0,
+                "misses_removed_by_deferral": 0,
+                "newly_answered": 2,
+                "newly_deferred": 2,
+                "paired_deferral_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    -0.07142857142857142,
+                    0.07276094276094257
+                  ],
+                  "delta": 0.0
+                },
+                "paired_miss_fraction_of_all_strong_cases": {
+                  "ci95": [
+                    0.0,
+                    0.0
+                  ],
+                  "delta": 0.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "families": 302,
+      "full_cohort_metrics": {
+        "and_095_085": {
+          "auroc": 0.8494114581071103,
+          "balanced_accuracy": 0.7584372149589541,
+          "index_mae": 0.18519976614698744,
+          "recall_a": 0.782608695652174,
+          "recall_b": 0.7342657342657343,
+          "strong_false_highs": 7,
+          "strong_false_lows": 8,
+          "strong_high_risk_eligible": 53,
+          "strong_high_risk_misses": 7,
+          "strong_low_risk_eligible": 55,
+          "strong_low_risk_flags": 8,
+          "strong_wrong_signs": 15,
+          "wrong_signs": 73
+        },
+        "cm5": {
+          "auroc": 0.8506276332363288,
+          "balanced_accuracy": 0.7836728488902402,
+          "index_mae": 0.18579306730610765,
+          "recall_a": 0.8260869565217391,
+          "recall_b": 0.7412587412587412,
+          "strong_false_highs": 3,
+          "strong_false_lows": 7,
+          "strong_high_risk_eligible": 53,
+          "strong_high_risk_misses": 3,
+          "strong_low_risk_eligible": 55,
+          "strong_low_risk_flags": 7,
+          "strong_wrong_signs": 10,
+          "wrong_signs": 65
+        },
+        "cm5_and_equal_score_blend": {
+          "auroc": 0.8582287277939453,
+          "balanced_accuracy": 0.7910567693176389,
+          "index_mae": 0.1826783716891745,
+          "recall_a": 0.8198757763975155,
+          "recall_b": 0.7622377622377622,
+          "strong_false_highs": 3,
+          "strong_false_lows": 6,
+          "strong_high_risk_eligible": 53,
+          "strong_high_risk_misses": 3,
+          "strong_low_risk_eligible": 55,
+          "strong_low_risk_flags": 6,
+          "strong_wrong_signs": 9,
+          "wrong_signs": 63
+        }
+      },
+      "matched_coverage": {
+        "and_095_085": {
+          "agreement": 0.9142857142857143,
+          "answered": 140,
+          "correct_answers": 128,
+          "coverage": 0.4605263157894737,
+          "deferred": 164,
+          "deferred_high_risk": 74,
+          "deferred_low_risk": 90,
+          "strong_directions": {
+            "strong_high_risk": {
+              "answered": 38,
+              "correct_answers": 38,
+              "deferred": 15,
+              "eligible": 53,
+              "misses": 0
+            },
+            "strong_low_risk": {
+              "answered": 26,
+              "correct_answers": 25,
+              "deferred": 29,
+              "eligible": 55,
+              "misses": 1
+            }
+          }
+        },
+        "cm5": {
+          "agreement": 0.9071428571428571,
+          "answered": 140,
+          "correct_answers": 127,
+          "coverage": 0.4605263157894737,
+          "deferred": 164,
+          "deferred_high_risk": 72,
+          "deferred_low_risk": 92,
+          "strong_directions": {
+            "strong_high_risk": {
+              "answered": 40,
+              "correct_answers": 40,
+              "deferred": 13,
+              "eligible": 53,
+              "misses": 0
+            },
+            "strong_low_risk": {
+              "answered": 31,
+              "correct_answers": 30,
+              "deferred": 24,
+              "eligible": 55,
+              "misses": 1
+            }
+          }
+        },
+        "cm5_and_equal_score_blend": {
+          "agreement": 0.9,
+          "answered": 140,
+          "correct_answers": 126,
+          "coverage": 0.4605263157894737,
+          "deferred": 164,
+          "deferred_high_risk": 73,
+          "deferred_low_risk": 91,
+          "strong_directions": {
+            "strong_high_risk": {
+              "answered": 38,
+              "correct_answers": 38,
+              "deferred": 15,
+              "eligible": 53,
+              "misses": 0
+            },
+            "strong_low_risk": {
+              "answered": 31,
+              "correct_answers": 30,
+              "deferred": 24,
+              "eligible": 55,
+              "misses": 1
+            }
+          }
+        }
+      },
+      "slides": 304
+    }
+  },
+  "experiment": "E567",
+  "primary_cohort": "grouped_oof_1428",
+  "tile_coverage": {
+    "train": {
+      "and_095_085": {
+        "slides_with_tiles": 1403,
+        "tiles": 567697
+      },
+      "cm5": {
+        "slides_with_tiles": 1428,
+        "tiles": 4132220
+      }
+    },
+    "val": {
+      "and_095_085": {
+        "slides_with_tiles": 298,
+        "tiles": 118618
+      },
+      "cm5": {
+        "slides_with_tiles": 304,
+        "tiles": 870352
+      }
+    }
+  },
+  "validation_fit_slides": 1427
+}
