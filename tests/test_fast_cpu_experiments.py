@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import base64
+import gzip
 import json
 from pathlib import Path
 
 import numpy as np
 
 from scripts.ml.fit_optimus_l1_benchmark import dual_predictions
+from scripts.ml.render_magnification_mask_screen_jobs import CONFIG_NAME, PAYLOAD_ENV
 from scripts.ml.render_e593_h1_pairwise_ranking_job import (
     render as render_e593_job,
+)
+from scripts.ml.render_e627_h1_format_alignment_job import (
+    render as render_e627_job,
 )
 from scripts.ml.run_e593_h1_pairwise_ranking import (
     fit_adam_trajectory,
@@ -18,6 +24,11 @@ from scripts.ml.run_e593_h1_pairwise_ranking import (
     pairwise_rank_loss_and_grad,
     scale_features,
     select_epochs_and_predict,
+)
+from scripts.ml.run_e627_h1_format_alignment import (
+    fit_and_apply_alignment,
+    ridge_predict_partition,
+    score_partition_arms,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +56,19 @@ def assert_job_policy_compliant(job: dict, *, expect_mlflow: bool = False) -> No
         assert "MLFLOW_TRACKING_URI" in env_names
     else:
         assert "MLFLOW_TRACKING_URI" not in env_names
+
+
+def assert_payload_contains_entry(job: dict, entry_path: str) -> dict[str, str]:
+    """Decode the job's gzip/base64 worker payload and confirm the entry module is packed."""
+    env = {
+        item["name"]: item["value"]
+        for item in job["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+    raw = gzip.decompress(base64.b64decode(env[PAYLOAD_ENV], validate=True))
+    files = json.loads(raw)
+    assert entry_path in files
+    assert CONFIG_NAME in files
+    return files
 
 
 def test_e593_pairwise_rank_and_linear_gradients_match_finite_diff() -> None:
@@ -153,10 +177,91 @@ def test_e593_harrell_c_index_and_select_epochs_smoke() -> None:
 def test_e593_rendered_manifest_policy_and_parity() -> None:
     job = render_e593_job()
     assert_job_policy_compliant(job, expect_mlflow=False)
+    assert_payload_contains_entry(job, "scripts/ml/run_e593_h1_pairwise_ranking.py")
     committed = json.loads(
         (
             ROOT
             / "outputs/experiment-overview/evidence/e593-h1-pairwise-ranking.job.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert job == committed
+
+
+def test_e627_alignment_transforms_are_exact_and_fold_honest() -> None:
+    rng = np.random.default_rng(123)
+    n_fit, n_held, d = 240, 60, 32
+    fmt_fit = np.array(["mrxs"] * 180 + ["tiff"] * 60, dtype="<U4")
+    fmt_held = np.array(["mrxs"] * 45 + ["tiff"] * 15, dtype="<U4")
+
+    x_fit = rng.normal(size=(n_fit, d))
+    x_held = rng.normal(size=(n_held, d))
+    shift = rng.normal(scale=1.5, size=d)
+    scale = rng.uniform(0.5, 2.0, size=d)
+    x_fit[fmt_fit == "tiff"] = x_fit[fmt_fit == "tiff"] * scale + shift
+    x_held[fmt_held == "tiff"] = x_held[fmt_held == "tiff"] * scale + shift
+
+    for method in ("mean", "mean_std", "coral_pca64"):
+        xf, xh, diag = fit_and_apply_alignment(x_fit, fmt_fit, x_held, fmt_held, method)
+        # MRXS rows must be untouched.
+        np.testing.assert_allclose(xf[fmt_fit == "mrxs"], x_fit[fmt_fit == "mrxs"])
+        np.testing.assert_allclose(xh[fmt_held == "mrxs"], x_held[fmt_held == "mrxs"])
+        # Fit-fold TIFF mean must match fit-fold MRXS mean.
+        np.testing.assert_allclose(
+            xf[fmt_fit == "tiff"].mean(axis=0),
+            xf[fmt_fit == "mrxs"].mean(axis=0),
+            atol=1e-10,
+        )
+        # Fold-honesty: perturbing held-out features cannot alter xf.
+        x_held_alt = x_held + 10.0
+        xf_alt, _, _ = fit_and_apply_alignment(
+            x_fit, fmt_fit, x_held_alt, fmt_held, method
+        )
+        np.testing.assert_array_equal(xf, xf_alt)
+        assert diag["mean_shift_l2"] > 0.0
+
+
+def test_e627_alignment_closes_synthetic_tiff_mae_gap() -> None:
+    rng = np.random.default_rng(2026)
+    n_fit, n_held, d = 300, 100, 48
+    fmt_fit = np.array(["mrxs"] * 220 + ["tiff"] * 80, dtype="<U4")
+    fmt_held = np.array(["mrxs"] * 70 + ["tiff"] * 30, dtype="<U4")
+    x_fit_clean = rng.normal(size=(n_fit, d))
+    x_held_clean = rng.normal(size=(n_held, d))
+    w_true = rng.normal(size=d) / np.sqrt(d)
+    y_fit = 0.6 * (x_fit_clean @ w_true) + 0.05 * rng.normal(size=n_fit)
+    y_held = 0.6 * (x_held_clean @ w_true) + 0.05 * rng.normal(size=n_held)
+
+    # Inject a systematic TIFF mean shift partially aligned with w_true.
+    shift = 2.0 * w_true + 0.5 * rng.normal(size=d) / np.sqrt(d)
+    x_fit = x_fit_clean.copy()
+    x_held = x_held_clean.copy()
+    x_fit[fmt_fit == "tiff"] += shift
+    x_held[fmt_held == "tiff"] += shift
+
+    _, base_held = ridge_predict_partition(x_fit, y_fit, x_held)
+    preds, _ = score_partition_arms(
+        x_fit, y_fit, fmt_fit, x_held, fmt_held, np.random.default_rng(9)
+    )
+    tiff_mask = fmt_held == "tiff"
+    base_tiff_mae = float(np.mean(np.abs(y_held[tiff_mask] - base_held[tiff_mask])))
+    mean_tiff_mae = float(
+        np.mean(np.abs(y_held[tiff_mask] - preds["format_mean_align"][tiff_mask]))
+    )
+    perm_tiff_mae = float(
+        np.mean(np.abs(y_held[tiff_mask] - preds["format_permuted_control"][tiff_mask]))
+    )
+    assert mean_tiff_mae < base_tiff_mae * 0.5
+    assert mean_tiff_mae < perm_tiff_mae * 0.5
+
+
+def test_e627_rendered_manifest_policy_and_parity() -> None:
+    job = render_e627_job()
+    assert_job_policy_compliant(job, expect_mlflow=False)
+    assert_payload_contains_entry(job, "scripts/ml/run_e627_h1_format_alignment.py")
+    committed = json.loads(
+        (
+            ROOT
+            / "outputs/experiment-overview/evidence/e627-h1-format-alignment.job.json"
         ).read_text(encoding="utf-8")
     )
     assert job == committed
