@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = "kubas-cluster"
 NAMESPACE = "rationai-jobs-ns"
-JOB = "mammaprint-e620-h1-attention-fixed-a40-20261211"
+JOB = "mammaprint-e620-h1-attention-fixed-a40-20261211-r2"
 REPOSITORY = "https://github.com/RationAI/mammaprint.git"
 REMOTE_BASE = "857b0cd8d730dfa280e94d88d813b0acb642ff19"
 IMAGE = "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef"
@@ -85,8 +85,8 @@ run_seed() {{
     ~datamodule.test \
     trainer.accelerator=gpu \
     trainer.devices=1 \
-    trainer.default_root_dir="${{RUN_DIR}}" \
-    trainer.callbacks.model_checkpoint.dirpath="${{RUN_DIR}}/checkpoints" \
+    +trainer.default_root_dir="${{RUN_DIR}}" \
+    ++trainer.callbacks.model_checkpoint.dirpath="${{RUN_DIR}}/checkpoints" \
     hydra.run.dir="${{RUN_DIR}}/hydra" \
     > "${{RUN_DIR}}/train.log" 2>&1
   local BEST_CKPT
@@ -104,7 +104,7 @@ run_seed() {{
       ~datamodule.test \
       trainer.accelerator=gpu \
       trainer.devices=1 \
-      trainer.default_root_dir="${{RUN_DIR}}/diag" \
+      +trainer.default_root_dir="${{RUN_DIR}}/diag" \
       hydra.run.dir="${{RUN_DIR}}/hydra_diag" \
       "metadata.run_name=E620 fixed attention diagnostics, seed ${{SEED}}" \
       > "${{RUN_DIR}}/diag.log" 2>&1

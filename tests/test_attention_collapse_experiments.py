@@ -160,7 +160,7 @@ class E620FixedAttentionMILTest(unittest.TestCase):
             if volume["name"] == "scratch":
                 self.assertNotIn("sizeLimit", volume["emptyDir"])
         self.assertEqual(
-            job["metadata"]["name"], "mammaprint-e620-h1-attention-fixed-a40-20261211"
+            job["metadata"]["name"], "mammaprint-e620-h1-attention-fixed-a40-20261211-r2"
         )
 
 
