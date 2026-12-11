@@ -526,6 +526,49 @@ def read_errors() -> tuple:
     return (OpenSlideError, OSError)
 
 
+class FreshReader:
+    """A slide handle that is reopened after every decoding error.
+
+    OpenSlide keeps the first read error on its handle and fails every later
+    call, so the fallback reads, and the next tiles of the same slide, need a
+    fresh handle. Geometry and properties are read once, at the first open.
+    """
+
+    def __init__(self, path: str, opener=open_slide):
+        self.path, self.opener = path, opener
+        self.handle = opener(path)
+        self.level_downsamples = tuple(float(d) for d in self.handle.level_downsamples)
+        self.properties = dict(getattr(self.handle, "properties", {}))
+        self.reopens = 0
+
+    def _call(self, name: str, *args):
+        try:
+            return getattr(self.handle, name)(*args)
+        except read_errors():
+            self.close()
+            self.handle = self.opener(self.path)
+            self.reopens += 1
+            raise
+
+    def read_region(self, location, level, size):
+        return self._call("read_region", location, level, size)
+
+    def read_tile(self, x, y, width, height, level):
+        return self._call("read_tile", x, y, width, height, level)
+
+    def close(self) -> None:
+        close = getattr(self.handle, "close", None)
+        if close is not None:
+            close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+        return False
+
+
 def render_tile(reader, x: int, y: int, level: int, extent: int):
     """The exact footprint at level 0 and an outlined context view at ``level``.
 
@@ -627,7 +670,7 @@ def build_packet(selection, geometry, coordinates, stage: Path, opener=open_slid
         by_slide.setdefault(panel["slide_id"], []).append(panel)
     for slide in sorted(by_slide):
         spec = geometry[slide]
-        with opener(spec["path"]) as reader:
+        with FreshReader(spec["path"], opener) as reader:
             for panel in by_slide[slide]:
                 folder = packet / "panels" / panel["code"]
                 folder.mkdir()

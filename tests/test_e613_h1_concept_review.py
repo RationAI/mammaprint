@@ -482,6 +482,44 @@ def test_undecodable_blocks_fall_back_to_recorded_reads():
     assert clean["context_source"] == "recorded_level"
 
 
+class StickySlide(CorruptSlide):
+    """Like OpenSlide, a handle fails every call after its first decoding error."""
+
+    opened = 0
+
+    def __init__(self, path):
+        super().__init__(path)
+        type(self).opened += 1
+        self.broken = False
+
+    def read_region(self, location, level, size):
+        self.broken = True
+        return super().read_region(location, level, size)
+
+    def read_tile(self, x, y, width, height, level):
+        if self.broken:
+            raise packet.read_errors()[0]("TIFFRGBAImageGet failed")
+        try:
+            return super().read_tile(x, y, width, height, level)
+        except packet.read_errors():
+            self.broken = True
+            raise
+
+
+def test_fallback_reads_reopen_a_handle_left_broken_by_a_decoding_error():
+    with pytest.raises(packet.read_errors()[0]):
+        packet.render_tile(StickySlide("x"), 32, 32, 1, 16)
+    StickySlide.opened = 0
+    with packet.FreshReader("x", StickySlide) as reader:
+        for _ in range(2):
+            hires, context, scale = packet.render_tile(reader, 32, 32, 1, 16)
+            assert np.asarray(hires)[0, 0, 0] == 181
+            assert context.size == (48, 48)
+            assert scale["hires_source"] == "recorded_level"
+            assert scale["context_source"] == "next_coarser_level"
+    assert reader.reopens == 4 and StickySlide.opened == 5
+
+
 def test_pipeline_end_to_end_on_synthetic_slides(tmp_path, monkeypatch):
     families, folds, target = synthetic(n_families=90, per_family=2, seed=8)
     n = len(families)  # 180 slides: 150 train, 30 validation

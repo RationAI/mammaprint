@@ -30,7 +30,9 @@ from scripts.ml.run_e613_h1_concept_review_packet import (
 
 
 # r1: the first attempt stopped on an undecodable level-0 block; reads now fall back.
-JOB = "mammaprint-e613-h1-concept-review-packet-20261211-r1"
+# r2: r1 fell back on the same OpenSlide handle, which keeps the error; reads now
+# reopen the slide after a decoding error.
+JOB = "mammaprint-e613-h1-concept-review-packet-20261211-r2"
 ENTRY = "scripts.ml.run_e613_h1_concept_review_packet"
 MANIFEST = "outputs/experiment-overview/evidence/e613-h1-concept-review-packet.job.json"
 PREFIX = "mammaprint.rationai.org/"
