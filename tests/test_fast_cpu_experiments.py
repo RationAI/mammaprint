@@ -9,13 +9,24 @@ from pathlib import Path
 
 import numpy as np
 
+import pyarrow as pa
+import pyarrow.parquet as pq
+
 from scripts.ml.fit_optimus_l1_benchmark import dual_predictions
 from scripts.ml.render_magnification_mask_screen_jobs import CONFIG_NAME, PAYLOAD_ENV
+from scripts.ml.render_e569_h1_p95_max_pooling_job import (
+    render as render_e569_job,
+)
 from scripts.ml.render_e593_h1_pairwise_ranking_job import (
     render as render_e593_job,
 )
 from scripts.ml.render_e627_h1_format_alignment_job import (
     render as render_e627_job,
+)
+from scripts.ml.run_e569_h1_p95_max_pooling import (
+    nested_block_ridge_predict,
+    pool_bag_statistics,
+    standardize_blocks,
 )
 from scripts.ml.run_e593_h1_pairwise_ranking import (
     fit_adam_trajectory,
@@ -262,6 +273,92 @@ def test_e627_rendered_manifest_policy_and_parity() -> None:
         (
             ROOT
             / "outputs/experiment-overview/evidence/e627-h1-format-alignment.job.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert job == committed
+
+
+def _write_embedding_bag(
+    path: Path,
+    embeddings: np.ndarray,
+    *,
+    residual_overlap: np.ndarray | None = None,
+    epithelium_overlap: np.ndarray | None = None,
+) -> None:
+    n = embeddings.shape[0]
+    arr = pa.FixedSizeListArray.from_arrays(
+        pa.array(embeddings.astype(np.float32).ravel(), type=pa.float32()),
+        embeddings.shape[1],
+    )
+    cols: dict[str, pa.Array] = {
+        "x": pa.array(np.arange(n, dtype=np.int64), type=pa.int64()),
+        "y": pa.array(np.arange(n, dtype=np.int64) * 224, type=pa.int64()),
+        "embedding": arr,
+    }
+    if residual_overlap is not None:
+        cols["residual_overlap"] = pa.array(residual_overlap, type=pa.float64())
+    if epithelium_overlap is not None:
+        cols["epithelium_overlap"] = pa.array(epithelium_overlap, type=pa.float64())
+    pq.write_table(pa.table(cols), path)
+
+
+def test_e569_pool_bag_statistics_and_nested_block_ridge(tmp_path: Path) -> None:
+    rng = np.random.default_rng(569)
+    bag = rng.normal(size=(50, 16)).astype(np.float32)
+    bag_path = tmp_path / "bag.parquet"
+    _write_embedding_bag(bag_path, bag)
+    mean, p95, hi, sd, count = pool_bag_statistics(bag_path, 16)
+    assert count == 50
+    np.testing.assert_allclose(mean, bag.mean(axis=0), atol=1e-6)
+    np.testing.assert_allclose(p95, np.percentile(bag, 95, axis=0), atol=1e-6)
+    np.testing.assert_allclose(hi, bag.max(axis=0), atol=1e-6)
+    np.testing.assert_allclose(sd, bag.std(axis=0, ddof=0), atol=1e-6)
+
+    # Single-tile bag must have zero SD and p95 == max == mean.
+    single = rng.normal(size=(1, 16)).astype(np.float32)
+    single_path = tmp_path / "single.parquet"
+    _write_embedding_bag(single_path, single)
+    m1, q1, hi1, sd1, c1 = pool_bag_statistics(single_path, 16)
+    assert c1 == 1
+    np.testing.assert_allclose(sd1, 0.0)
+    np.testing.assert_allclose(q1, m1)
+    np.testing.assert_allclose(hi1, m1)
+
+    # Fit-only block standardization + nested alpha selection.
+    n, d = 80, 16
+    b1 = rng.normal(scale=0.5, size=(n, d))
+    b2 = rng.normal(scale=5.0, size=(n, d))
+    fit_idx = np.arange(64)
+    held_idx = np.arange(64, 80)
+    z_fit, z_held = standardize_blocks((b1, b2), fit_idx, held_idx)
+    assert z_fit.shape == (64, 2 * d)
+    assert z_held.shape == (16, 2 * d)
+    # Each standardized block has unit centered energy on fit_idx.
+    assert abs(float(np.mean(np.sum(z_fit[:, :d] ** 2, axis=1))) - 1.0) < 1e-10
+    assert abs(float(np.mean(np.sum(z_fit[:, d:] ** 2, axis=1))) - 1.0) < 1e-10
+
+    w1 = rng.normal(size=d) / np.sqrt(d)
+    w2 = rng.normal(size=d) / np.sqrt(d)
+    y = 0.5 * (b1 @ w1) + 0.05 * (b2 @ w2) + 0.1 * rng.normal(size=n)
+    folds = np.arange(n) % 5
+    families = np.array([f"f{i}" for i in range(n)])
+    preds, info = nested_block_ridge_predict(
+        (b1, b2), y, families, folds, fit_idx, held_idx
+    )
+    assert preds.shape == (len(held_idx),)
+    assert np.isfinite(preds).all()
+    assert info["selected_alpha"] in {0.01, 0.1, 1.0, 10.0, 100.0}
+    assert len(info["block_weight_l2_norms"]) == 2
+
+
+def test_e569_rendered_manifest_policy_and_parity() -> None:
+    job = render_e569_job()
+    assert_job_policy_compliant(job, expect_mlflow=True)
+    assert_payload_contains_entry(job, "scripts/ml/run_e569_h1_p95_max_pooling.py")
+    committed = json.loads(
+        (
+            ROOT
+            / "outputs/experiment-overview/evidence/e569-h1-p95-max-pooling.job.json"
         ).read_text(encoding="utf-8")
     )
     assert job == committed
