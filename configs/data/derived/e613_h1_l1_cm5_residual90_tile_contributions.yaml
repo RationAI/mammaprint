@@ -1,0 +1,62 @@
+# Exact per-tile E563 ridge contributions and label-blind H-optimus-1 cluster labels
+# for every residual90 L1 CM5 train and validation tile (E613). Test tiles are absent.
+# Parent card: configs/data/embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml
+#   (produced by E562; 4,132,220 train and 870,352 validation tiles over 1,428 and
+#   304 slides).
+# Head: E563 normalized alpha 1 ridge on the slide mean. Each training tile uses the
+#   E563 fold head that excluded its family; each validation tile the family-purged
+#   validation head. contribution = (h - m) . w / n, effect = (h - m) . w, and a slide's
+#   contributions plus its head intercept give its E563 score up to float32 pooling.
+# Dictionary: MiniBatchKMeans, 16 clusters, seed 20261211, fitted on 500 seeded tiles
+#   from each of 400 seeded training slides; labels by nearest centroid.
+# <run_id> marks values that stay pending until the E613 contributions Job has run and
+#   its manifest has been verified. The files hold slide identifiers and stay on the
+#   protected volume; only aggregate.json may leave it.
+schema_version: 1
+name: e613_h1_l1_cm5_residual90_tile_contributions
+parent_card: ../embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml
+producer:
+  experiment: E613
+  job: mammaprint-e613-h1-concept-contributions-20261211
+  worker: scripts/ml/run_e613_h1_concept_contributions.py
+  e563_manifest_sha256: 7486f55ac57a509cf1bbed48b7dbda5d92e5b8d4d5d8242aa0a289353e057d68
+  e563_head_sha256: e7ececb437c0beec755cdb82722dbdbed5d7a29f968868b8a75d68cc6928f16d
+artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e613-h1-concept-contributions-20261211
+manifest_sha256: "<run_id>"
+
+artifacts:
+  tile_contributions:
+    file: tile-contributions.private.parquet
+    sha256: "<run_id>"
+    columns: [slide_id, split, head, x, y, cluster, effect, contribution, top_rank]
+  slide_scores:
+    file: slide-scores.private.parquet
+    sha256: "<run_id>"
+    columns: [slide_id, split, head, family, assay_index, tiles, e563_score,
+              full_score_float64, contribution_sum, intercept]
+  cluster_sums:
+    file: cluster-sums.private.npz
+    sha256: "<run_id>"
+  heads:
+    file: heads.npz
+    sha256: "<run_id>"
+  dictionary:
+    file: dictionary.npz
+    sha256: "<run_id>"
+  aggregate:
+    file: aggregate.json
+    sha256: "<run_id>"
+
+row_key: [slide_id, x, y]
+coordinate_units: level-1 pyramid pixels of the frozen L1 CM5 selection (224 px tiles)
+top_rank: rank by absolute contribution within the slide, ties by x then y; -1 outside the top 100
+clusters: 16
+splits:
+  train:
+    slides: 1428
+    tiles: 4132220
+    head: fold_1..fold_5 (grouped OOF)
+  val:
+    slides: 304
+    tiles: 870352
+    head: validation (family-purged refit)
