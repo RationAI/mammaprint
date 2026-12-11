@@ -14,11 +14,17 @@ from ml.models.aggregators import AttentionMIL
 from scripts.ml.render_e618_h1_lse_pooling_job import render as render_e618
 from scripts.ml.render_e619_h1_panther_pooling_job import render as render_e619
 from scripts.ml.render_e620_h1_attention_fixed_job import render as render_e620
+from scripts.ml.render_e621_h1_panther_ablation_job import render as render_e621
 from scripts.ml.run_e618_h1_lse_pooling import BETAS, anova_icc, beta_label, lse_pool
 from scripts.ml.run_e619_h1_panther_pooling import (
     fit_prototype_models,
     panther_encode,
     score_fold_matrix,
+)
+from scripts.ml.run_e621_h1_panther_ablation import (
+    block_gram_predictions,
+    nested_block_tuned_predictions,
+    panther_blocks,
 )
 
 
@@ -155,6 +161,65 @@ class E620FixedAttentionMILTest(unittest.TestCase):
                 self.assertNotIn("sizeLimit", volume["emptyDir"])
         self.assertEqual(
             job["metadata"]["name"], "mammaprint-e620-h1-attention-fixed-a40-20261211"
+        )
+
+
+class E621PantherAblationTest(unittest.TestCase):
+    def test_panther_blocks_and_nested_block_ridge_match_exact_concat(self) -> None:
+        rng = np.random.default_rng(11)
+        samples = rng.normal(size=(160, 24)).astype(np.float32)
+        models = fit_prototype_models(samples, proto_counts=(4,), pca_dim=8, seed=11)
+        blocks = panther_blocks(samples[:20], models[4], include_sd=True, random_seed=42)
+        self.assertEqual(blocks["pi"].shape, (4,))
+        self.assertEqual(blocks["shift"].shape, (4 * 24,))
+        self.assertEqual(blocks["sd"].shape, (4 * 24,))
+        self.assertEqual(blocks["random_shift"].shape, (4 * 24,))
+        self.assertTrue(np.isfinite(blocks["sd"]).all())
+        self.assertFalse(np.allclose(blocks["shift"], blocks["random_shift"]))
+
+        # Verify Gram decomposition matches E619 concat_mean predictions exactly.
+        bags = [samples[i : i + 10] for i in range(0, 120, 10)]
+        means = np.stack([b.mean(axis=0) for b in bags]).astype(np.float64)
+        pis = np.stack([panther_blocks(b, models[4])["pi"] for b in bags]).astype(np.float64)
+        shifts = np.stack([panther_blocks(b, models[4])["shift"] for b in bags]).astype(np.float64)
+        concat = np.concatenate([means, pis, shifts], axis=1)
+        target = rng.normal(size=12)
+        fit_idx = np.arange(10)
+        held_idx = np.array([10, 11])
+        direct = score_fold_matrix(concat, target, fit_idx, held_idx)
+        via_gram = block_gram_predictions(
+            means @ means.T,
+            pis @ pis.T + shifts @ shifts.T,
+            target,
+            fit_idx,
+            held_idx,
+            w_proto=1.0,
+            alpha=1.0,
+        )
+        np.testing.assert_allclose(via_gram, direct, atol=1e-11)
+
+        families = np.array([f"fam_{i}" for i in range(12)])
+        folds = np.array([i % 3 for i in range(12)])
+        tuned_preds, hp = nested_block_tuned_predictions(
+            means @ means.T,
+            pis @ pis.T + shifts @ shifts.T,
+            target,
+            families,
+            folds,
+            fit_idx,
+            held_idx,
+            weights=(0.5, 1.0),
+            alphas=np.array([0.5, 1.0]),
+        )
+        self.assertEqual(tuned_preds.shape, (2,))
+        self.assertTrue(np.isfinite(tuned_preds).all())
+        self.assertIn(hp["w_proto"], (0.5, 1.0))
+
+    def test_e621_manifest_renders_with_policy_compliance(self) -> None:
+        job = render_e621()
+        _assert_cluster_policy(self, job)
+        self.assertEqual(
+            job["metadata"]["name"], "mammaprint-e621-h1-panther-ablation-20261211"
         )
 
 
