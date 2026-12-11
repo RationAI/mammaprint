@@ -11,8 +11,16 @@ import pyarrow.parquet as pq
 from sklearn.decomposition import PCA
 from sklearn.mixture import GaussianMixture
 
-from preprocessing.slide_statistics import _matrix
-from scripts.ml.e595_ridge_core import BLOCK_ROWS, check_embedding_schema
+from preprocessing.slide_statistics import _matrix, load_membership
+from scripts.ml.e595_ridge_core import (
+    BLOCK_ROWS,
+    ROSTER_SHA256,
+    SPLIT_COUNTS,
+    check_embedding_schema,
+)
+from scripts.ml.magnification_mask_policies import load_reference_roster
+from scripts.ml.record_families import canonical_family
+from scripts.ml.run_l1_mask_pool_ridge import check_file
 
 
 if TYPE_CHECKING:
@@ -31,6 +39,68 @@ class PrototypeModel:
     pca: PCA
     gmm: GaussianMixture
     components: int
+
+
+@dataclass(frozen=True)
+class DevCohort:
+    """Verified development roster, targets, family groups, and split indices."""
+
+    roster: dict
+    ids: np.ndarray
+    splits: np.ndarray
+    records: np.ndarray
+    folds: np.ndarray
+    families: np.ndarray
+    target: np.ndarray
+    train_idx: np.ndarray
+    val_idx: np.ndarray
+
+
+def load_dev_cohort(
+    config: dict,
+    *,
+    expected_roster_sha256: str | None = None,
+    expected_split_counts: dict[str, int] | None = None,
+) -> DevCohort:
+    """Load and cryptographically verify the development roster and target mapping."""
+    roster = load_reference_roster(config)
+    if roster is None:
+        raise ValueError("Supply the pinned development roster")
+    expected_sha = (
+        ROSTER_SHA256 if expected_roster_sha256 is None else expected_roster_sha256
+    )
+    if config["reference_roster"]["sha256"] != expected_sha:
+        raise ValueError("Reference roster digest differs from pinned SHA-256")
+    mapping = load_membership(check_file(config["data_mapping"]), labels="dev")
+    ids = np.array(sorted(roster), dtype=object)
+    splits = np.array([roster[s]["split"] for s in ids], dtype=object)
+    records = np.array([roster[s]["record_num"] for s in ids], dtype=object)
+    folds = np.array([roster[s]["fold"] for s in ids], dtype=np.int64)
+    families = np.array([canonical_family(r) for r in records], dtype=object)
+    if any(
+        mapping[s].split != sp
+        or mapping[s].record_num != r
+        or mapping[s].target is None
+        for s, sp, r in zip(ids, splits, records, strict=True)
+    ):
+        raise ValueError("Development mapping differs from the frozen roster")
+    target = np.array([mapping[s].target for s in ids], dtype=np.float64)
+    train_idx = np.flatnonzero(splits == "train")
+    val_idx = np.flatnonzero(splits == "val")
+    counts = SPLIT_COUNTS if expected_split_counts is None else expected_split_counts
+    if len(train_idx) != counts["train"] or len(val_idx) != counts["val"]:
+        raise ValueError("Unexpected development roster split counts")
+    return DevCohort(
+        roster=roster,
+        ids=ids,
+        splits=splits,
+        records=records,
+        folds=folds,
+        families=families,
+        target=target,
+        train_idx=train_idx,
+        val_idx=val_idx,
+    )
 
 
 def sample_slide_mean_and_tiles(

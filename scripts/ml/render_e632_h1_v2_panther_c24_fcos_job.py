@@ -28,7 +28,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 )
 
 
-JOB = "mammaprint-e632-h1-v2-panther-c24-fcos-20261211"
+JOB = "mammaprint-e632-h1-v2-panther-c24-fcos-20261211-r2"
 ENTRY = "scripts.ml.run_e632_h1_v2_panther_c24_fcos"
 H1_CARD = "configs/data/embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml"
 V2_CARD = "configs/data/embedded/cancer_mask_5_qc_residual90/l1.yaml"

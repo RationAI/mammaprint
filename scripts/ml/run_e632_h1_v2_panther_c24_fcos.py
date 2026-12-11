@@ -28,14 +28,12 @@ import numpy as np
 import pyarrow.parquet as pq
 from threadpoolctl import threadpool_limits
 
-from preprocessing.slide_statistics import _matrix, _staged_file, load_membership
+from preprocessing.slide_statistics import _matrix, _staged_file
 from scripts.ml.e595_ridge_core import (
     ALPHA,
     BLOCK_ROWS,
     COHORTS,
     POOL_WORKERS,
-    ROSTER_SHA256,
-    SPLIT_COUNTS,
     STRONG,
     TOL,
     WIDTH,
@@ -49,22 +47,20 @@ from scripts.ml.e595_ridge_core import (
     purged_indices,
     refuse_unpublished,
 )
-from scripts.ml.magnification_mask_policies import load_reference_roster
 from scripts.ml.panther_core import (
     PCA_DIM,
     PROTO_SEED,
     SAMPLE_PER_SLIDE,
     PrototypeModel,
     fit_prototype_models,
+    load_dev_cohort,
     panther_blocks,
     sample_slide_mean_and_tiles,
 )
-from scripts.ml.record_families import canonical_family
 from scripts.ml.run_e628_h1_panther_epithelial_fcos import (
     fetch_fcos_densities,
     gram_ridge_with_inner_fcos,
 )
-from scripts.ml.run_l1_mask_pool_ridge import check_file
 
 
 EXPERIMENT = "E632"
@@ -126,8 +122,14 @@ def _sample_encoder_archive(
     def one(index: int) -> tuple[int, np.ndarray, np.ndarray, int]:
         slide = str(ids[index])
         split = str(splits[index])
-        path = _staged_file(archives[split], slide, scratch / f"{tag}_{split}")
-        m, s, c = sample_slide_mean_and_tiles(path, slide, width, SAMPLE_PER_SLIDE)
+        archive = archives[split]
+        info = archive.files[slide]
+        stage_dir = scratch / f"{tag}_{split}"
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        with _staged_file(
+            archive.uri, archive.directory, info["name"], info["bytes"], stage_dir
+        ) as path:
+            m, s, c = sample_slide_mean_and_tiles(path, slide, width, SAMPLE_PER_SLIDE)
         return index, m, s, c
 
     with ThreadPoolExecutor(max_workers=POOL_WORKERS) as pool:
@@ -157,9 +159,14 @@ def _encode_models_grams(
     def encode_one(index: int) -> tuple[int, list[np.ndarray], list[float]]:
         slide = str(ids[index])
         split = str(splits[index])
-        path = _staged_file(archives[split], slide, scratch / f"{tag}_{split}")
+        archive = archives[split]
+        info = archive.files[slide]
+        stage_dir = scratch / f"{tag}_{split}"
+        stage_dir.mkdir(parents=True, exist_ok=True)
         chunks: list[np.ndarray] = []
-        with pq.ParquetFile(path) as source:
+        with _staged_file(
+            archive.uri, archive.directory, info["name"], info["bytes"], stage_dir
+        ) as path, pq.ParquetFile(path) as source:
             check_embedding_schema(source.schema_arrow, width)
             for batch in source.iter_batches(
                 batch_size=BLOCK_ROWS, columns=["embedding"], use_threads=False
@@ -200,26 +207,17 @@ def _verify_receipts(receipts: dict, expected: dict, label: str) -> dict:
 
 def run(config: dict, scratch: Path) -> dict:
     started = perf_counter()
-    for key in ("reference_roster", "data_mapping"):
-        check_file(Path(config[key]["path"]), config[key]["sha256"])
-
     refuse_unpublished({"h1": config["h1_archive"], "v2": config["v2_archive"]})
 
-    roster_path = Path(config["reference_roster"]["path"])
-    if check_file(roster_path, ROSTER_SHA256) != config["reference_roster"]["sha256"]:
-        raise ValueError("Reference roster digest mismatch")
-    roster = load_reference_roster(roster_path)
-    membership = load_membership(Path(config["data_mapping"]["path"]))
-
-    ids = np.array(sorted(roster), dtype=object)
-    splits = np.array([roster[s]["split"] for s in ids], dtype=object)
-    target = np.array([roster[s]["index"] for s in ids], dtype=np.float64)
-    families = np.array([canonical_family(s, membership) for s in ids], dtype=object)
-    folds = np.array([roster[s]["fold"] for s in ids], dtype=np.int64)
-    train_idx = np.flatnonzero(splits == "train")
-    val_idx = np.flatnonzero(splits == "val")
-    if len(train_idx) != SPLIT_COUNTS["train"] or len(val_idx) != SPLIT_COUNTS["val"]:
-        raise ValueError("Unexpected development roster split counts")
+    cohort = load_dev_cohort(config)
+    roster = cohort.roster
+    ids = cohort.ids
+    splits = cohort.splits
+    target = cohort.target
+    families = cohort.families
+    folds = cohort.folds
+    train_idx = cohort.train_idx
+    val_idx = cohort.val_idx
 
     cv_splits = list(cross_validation(train_idx, folds, families, target))
     val_fit_idx = purged_indices(families, train_idx, val_idx)
