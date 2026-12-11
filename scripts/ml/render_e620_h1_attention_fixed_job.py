@@ -71,22 +71,28 @@ import mlflow
 mlflow.artifacts.download_artifacts(artifact_uri="{train_uri}", dst_path="/scratch/shared-embeddings/train")
 mlflow.artifacts.download_artifacts(artifact_uri="{val_uri}", dst_path="/scratch/shared-embeddings/val")
 PY
-for SEED in {' '.join(str(s) for s in SEEDS)}; do
-  RUN_DIR="/scratch/runs/seed_${{SEED}}"
+run_seed() {{
+  local SEED="$1"
+  local RUN_DIR="/scratch/runs/seed_${{SEED}}"
   mkdir -p "${{RUN_DIR}}"
+  OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 \
   uv run --frozen python -m ml.train \
     +experiment=ml/train_mil_h1_l1_residual90_attention_fixed \
     seed="${{SEED}}" \
     dataset.levels.1.uris.train=/scratch/shared-embeddings/train \
     dataset.levels.1.uris.val=/scratch/shared-embeddings/val \
+    datamodule.num_workers=0 \
     ~datamodule.test \
     trainer.accelerator=gpu \
     trainer.devices=1 \
     trainer.default_root_dir="${{RUN_DIR}}" \
     trainer.callbacks.model_checkpoint.dirpath="${{RUN_DIR}}/checkpoints" \
-    hydra.run.dir="${{RUN_DIR}}/hydra"
+    hydra.run.dir="${{RUN_DIR}}/hydra" \
+    > "${{RUN_DIR}}/train.log" 2>&1
+  local BEST_CKPT
   BEST_CKPT=$(find "${{RUN_DIR}}/checkpoints" -name '*.ckpt' ! -name 'last.ckpt' | head -n 1)
   if [ -n "${{BEST_CKPT}}" ]; then
+    OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 \
     uv run --frozen python -m ml.train \
       +experiment=ml/train_mil_h1_l1_residual90_attention_fixed \
       mode=validate \
@@ -94,14 +100,34 @@ for SEED in {' '.join(str(s) for s in SEEDS)}; do
       seed="${{SEED}}" \
       dataset.levels.1.uris.train=/scratch/shared-embeddings/train \
       dataset.levels.1.uris.val=/scratch/shared-embeddings/val \
+      datamodule.num_workers=0 \
       ~datamodule.test \
       trainer.accelerator=gpu \
       trainer.devices=1 \
       trainer.default_root_dir="${{RUN_DIR}}/diag" \
       hydra.run.dir="${{RUN_DIR}}/hydra_diag" \
-      "metadata.run_name=E620 fixed attention diagnostics, seed ${{SEED}}"
+      "metadata.run_name=E620 fixed attention diagnostics, seed ${{SEED}}" \
+      > "${{RUN_DIR}}/diag.log" 2>&1
+  fi
+}}
+PIDS=()
+for SEED in {' '.join(str(s) for s in SEEDS)}; do
+  run_seed "${{SEED}}" &
+  PIDS+=("$!")
+done
+FAIL=0
+for idx in "${{!PIDS[@]}}"; do
+  if ! wait "${{PIDS[$idx]}}"; then
+    echo "Seed index ${{idx}} failed; printing tail of logs:" >&2
+    tail -n 50 "/scratch/runs/seed_${{idx}}/train.log" "/scratch/runs/seed_${{idx}}/diag.log" 2>/dev/null >&2 || true
+    FAIL=1
   fi
 done
+for SEED in {' '.join(str(s) for s in SEEDS)}; do
+  echo "=== Seed ${{SEED}} summary ==="
+  tail -n 20 "/scratch/runs/seed_${{SEED}}/train.log" "/scratch/runs/seed_${{SEED}}/diag.log" 2>/dev/null || true
+done
+exit "${{FAIL}}"
 """
 
     # Requests equal limits. No ephemeral-storage, no scratch size limit, no deadline.
