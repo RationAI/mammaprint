@@ -22,7 +22,7 @@ producer:
   e563_manifest_sha256: 7486f55ac57a509cf1bbed48b7dbda5d92e5b8d4d5d8242aa0a289353e057d68
   e563_head_sha256: e7ececb437c0beec755cdb82722dbdbed5d7a29f968868b8a75d68cc6928f16d
 artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e613-h1-concept-contributions-20261211
-manifest_sha256: "<run_id>"
+manifest_sha256: ceb8bb60f33c07fff23b46582d7c100c182fdafec84e5607e0ce08162646b9e1  # verified 2026-12-11 from the Job aggregate; per-file digests are listed in that manifest
 
 artifacts:
   tile_contributions:

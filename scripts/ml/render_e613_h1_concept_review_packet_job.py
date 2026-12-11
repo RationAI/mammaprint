@@ -36,6 +36,10 @@ PREFIX = "mammaprint.rationai.org/"
 SCRATCH = "/scratch/artifacts"
 CONTRIBUTIONS_ROOT = "/contributions"
 PENDING = "<pending>"
+# Verified from the completed contributions Job (2026-12-11): exact replay, full coverage.
+VERIFIED_CONTRIBUTIONS_MANIFEST_SHA256 = (
+    "ceb8bb60f33c07fff23b46582d7c100c182fdafec84e5607e0ce08162646b9e1"
+)
 RESOURCES = {"cpu": "4", "memory": "8Gi"}
 REQUIREMENTS = (
     "numpy==2.4.4",

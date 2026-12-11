@@ -27,6 +27,9 @@ from scripts.ml.render_e613_h1_concept_contributions_job import MANIFEST as MANI
 from scripts.ml.render_e613_h1_concept_contributions_job import render as render_a
 from scripts.ml.render_e613_h1_concept_review_packet_job import JOB as PACKET_JOB
 from scripts.ml.render_e613_h1_concept_review_packet_job import MANIFEST as MANIFEST_B
+from scripts.ml.render_e613_h1_concept_review_packet_job import (
+    VERIFIED_CONTRIBUTIONS_MANIFEST_SHA256,
+)
 from scripts.ml.render_e613_h1_concept_review_packet_job import render as render_b
 from scripts.ml.render_magnification_mask_screen_jobs import ROOT
 
@@ -627,7 +630,14 @@ def test_pipeline_end_to_end_on_synthetic_slides(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize(
     ("render", "manifest", "job"),
-    ((render_a, MANIFEST_A, CONTRIBUTIONS_JOB), (render_b, MANIFEST_B, PACKET_JOB)),
+    (
+        (render_a, MANIFEST_A, CONTRIBUTIONS_JOB),
+        (
+            lambda: render_b(VERIFIED_CONTRIBUTIONS_MANIFEST_SHA256),
+            MANIFEST_B,
+            PACKET_JOB,
+        ),
+    ),
 )
 def test_offline_manifests_are_reproducible_and_follow_the_cluster_rules(
     render, manifest, job
