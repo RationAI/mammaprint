@@ -1,0 +1,78 @@
+# @package dataset.features.mitosis_p24_filtered
+# P24-filtered FCOS-x101 mitosis candidates and L0 field diagnostics (E574 stage 1).
+# Produced for the 1,732 development slides only (1,428 train, 304 val).
+# The test split is never opened, listed, scored, or stored. No assay labels are inputs.
+#
+# Inputs:
+#   - Frozen FCOS-x101 detector tables (fields.parquet, detections.parquet) for train
+#     (configs/data/features/mitosis_fcos_x101.yaml, 32 shards) and validation
+#     (MLflow run 2bac62f47e094d08872806075c6f7074; test run never referenced).
+#   - Source WSIs at OpenSlide level 0 (~0.24 um/px) under /mnt/data/MOU/breast/mammaprint
+#     or /mnt/projects/quality_control/resampled_mammaprint.
+#   - Frozen CM5 cancer heatmaps (MLflow run 70b1c915966d43e3b5be46668075bd93).
+#   - Production residual QC masks (/mnt/projects/mammaprint/qc_masks/ResidualArtifactsAndCoverage_coverage_mask_<tiff>).
+#   - Production epithelium heatmaps (/mnt/projects/mammaprint/epithelium_onnx_masks/<tiff>).
+#
+# Per-field outputs (fields/<slide_id>.parquet):
+#   gx, gy, x0, y0, sample, block, read_ok, cancer_mm2, residual_clean_fraction,
+#   clean_cancer_mm2, epi_gt127_clean_cancer_mm2, epi_nonzero_clean_cancer_mm2,
+#   laplacian_variance_l0, gray_mean_l0, l0_read_ok.
+# Per-candidate outputs (candidates/<slide_id>.parquet, all stored candidates score >= 0.2):
+#   field, x, y, score, in_cancer, cancer_value, roi_mean_rgb_sum, roi_p05_rgb_sum,
+#   roi_min_rgb_sum, otsu_threshold, otsu_largest_area_px, otsu_center_area_px,
+#   otsu_total_fg_px, otsu_fg_mean_rgb_sum, residual_clean_center, residual_clean_roi_frac,
+#   epithelium_value_center, epithelium_roi_frac_gt127, epithelium_roi_frac_nonzero,
+#   pass_residual, pass_dust, pass_contour, pass_epithelium_gt127, pass_epithelium_nonzero.
+#
+# Filter rules (Komura et al. 2025 P24 / PAGET + E574 preregistration):
+#   - Field residual90 gate: residual_clean_fraction > 0.90 (excluded from numerator & denominator otherwise).
+#   - Candidate residual gate: field passes residual90 AND residual_clean_center is True (pixel == 0).
+#   - P24 carbon-dust gate: 30 x 30 px L0 ROI has roi_mean_rgb_sum > 40 and otsu_fg_mean_rgb_sum > 40.
+#   - P24 Otsu contour gate: largest 8-connected dark foreground component in 30 x 30 px ROI >= 3 px.
+#   - Epithelium gate: 30 x 30 px ROI overlaps production epithelium heatmap p > 0.5 (>= 128/255).
+#   - L0 focus diagnostic: population variance of OpenCV BT.601 ksize-1 Laplacian on 1024 x 1024 L0 field.
+#
+# Produced by 8 CPU shard Jobs (round robin over sorted development roster), each publishing
+# an MLflow run in experiment 3 with tag workflow=e574-fcos-p24-filtered-mitosis.
+# Renderer: scripts/ml/render_e574_fcos_p24_filter_jobs.py
+# Worker: scripts/ml/run_e574_fcos_p24_filter_shards.py
+# Preregistration: outputs/experiment-overview/evidence/e574-p24-mitosis-preregistration.md
+# Status: planned (pending Stage 1 cluster run and verification; <run_id> placeholders remain).
+name: mitosis_fcos_x101_p24_filtered_l0
+level: 0
+splits: [train, val]
+source:
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
+  selection_digest: aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
+  selection_manifest_sha256: 5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b
+  roster_sha256: 04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54
+  heatmap_run_id: 70b1c915966d43e3b5be46668075bd93
+  fcos_train_card: configs/data/features/mitosis_fcos_x101.yaml
+  fcos_val_run_id: 2bac62f47e094d08872806075c6f7074
+  slides: {train: 1428, val: 304}
+filters:
+  score_threshold: 0.548
+  residual_field_clean_cutoff: 0.90
+  roi_size_px_l0: 30
+  dust_rgb_sum_cutoff: 40.0
+  otsu_min_contour_px: 3
+  epithelium_prob_cutoff: 0.5
+primary_feature: density_p24_full_per_mm2
+shard_runs:
+  "0": "<run_id>"
+  "1": "<run_id>"
+  "2": "<run_id>"
+  "3": "<run_id>"
+  "4": "<run_id>"
+  "5": "<run_id>"
+  "6": "<run_id>"
+  "7": "<run_id>"
+uris:
+  "0": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "1": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "2": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "3": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "4": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "5": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "6": "mlflow-artifacts:/3/<run_id>/artifacts"
+  "7": "mlflow-artifacts:/3/<run_id>/artifacts"
