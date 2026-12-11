@@ -13,7 +13,7 @@ Order of work:
    within 1e-10 before scoring any mitosis arm.
 3. Load per-slide FCOS ``fields.parquet`` and ``detections.parquet`` across all
    32 training shards and the validation run, verifying exact reproduction of
-   every slide's ``summary.parquet`` positives and ``cancer_mm2``.
+   every slide's ``summary.parquet`` ``sample_mitoses`` and ``sample_cancer_mm2``.
 4. Extract label-blind slide summaries covering:
    - A3a: area-scaling saturation curve (2.5 to ~15.5 mm2, 5 seeded draws)
    - A3b: unused 3 seeded blocks (~15-16 mm2), block-max hotspot, field p90/max,
@@ -290,11 +290,22 @@ def load_fcos_tables(
             summary_sha = file_digest(summary_path)
             rows = pq.read_table(
                 summary_path,
-                columns=["slide_id", "positives", "cancer_mm2", "density_per_mm2"],
+                columns=[
+                    "slide_id",
+                    "split",
+                    "sample_mitoses",
+                    "sample_cancer_mm2",
+                    "density_per_mm2",
+                ],
             ).to_pylist()
         for row in rows:
             sid = str(row["slide_id"])
-            if sid in owners or sid not in roster or roster[sid]["split"] != "train":
+            if (
+                row["split"] != "train"
+                or sid in owners
+                or sid not in roster
+                or roster[sid]["split"] != "train"
+            ):
                 raise ValueError(f"Unexpected or duplicate training FCOS slide: {sid}")
             owners[sid] = (base, row)
         receipts["train_shards"][str(shard)] = {
@@ -313,7 +324,13 @@ def load_fcos_tables(
             raise ValueError("Validation FCOS summary.parquet SHA-256 mismatch")
         val_rows = pq.read_table(
             val_summary_path,
-            columns=["slide_id", "split", "positives", "cancer_mm2", "density_per_mm2"],
+            columns=[
+                "slide_id",
+                "split",
+                "sample_mitoses",
+                "sample_cancer_mm2",
+                "density_per_mm2",
+            ],
         ).to_pylist()
     for row in val_rows:
         sid = str(row["slide_id"])
@@ -366,12 +383,25 @@ def load_fcos_tables(
         sample_ok = sample & read_ok
         rec_pos = int(pos_per_field[sample_ok].sum())
         rec_area = float(area[sample_ok].sum())
-        if rec_pos != int(summary_row["positives"]) or not math.isclose(
-            rec_area, float(summary_row["cancer_mm2"]), rel_tol=1e-9, abs_tol=1e-9
+        exp_pos = int(summary_row["sample_mitoses"])
+        exp_area = float(summary_row["sample_cancer_mm2"])
+        exp_density = float(summary_row["density_per_mm2"])
+        density_ok = (
+            (rec_area == 0.0 and math.isnan(exp_density))
+            or (
+                rec_area > 0.0
+                and math.isfinite(exp_density)
+                and math.isclose(rec_pos / rec_area, exp_density, rel_tol=1e-9, abs_tol=1e-9)
+            )
+        )
+        if (
+            rec_pos != exp_pos
+            or not math.isclose(rec_area, exp_area, rel_tol=1e-9, abs_tol=1e-9)
+            or not density_ok
         ):
             raise ValueError(
                 f"FCOS per-field recount differs from summary.parquet on {sid}: "
-                f"({rec_pos}, {rec_area}) vs ({summary_row['positives']}, {summary_row['cancer_mm2']})"
+                f"({rec_pos}, {rec_area}) vs ({exp_pos}, {exp_area}, d={exp_density})"
             )
         return {
             "gx": gx,

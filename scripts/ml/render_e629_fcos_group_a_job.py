@@ -45,7 +45,7 @@ from scripts.ml.run_e629_fcos_group_a_analysis import (
 )
 
 
-JOB = "mammaprint-e629-fcos-group-a-analysis-20261211"
+JOB = "mammaprint-e629-fcos-group-a-analysis-20261211-r2"
 ENTRY = "scripts.ml.run_e629_fcos_group_a_analysis"
 E563_WITNESS = (
     "outputs/experiment-overview/evidence/"

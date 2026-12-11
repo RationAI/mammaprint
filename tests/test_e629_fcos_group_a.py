@@ -336,8 +336,8 @@ def synthetic_e629_study(tmp_path, monkeypatch):
                 {
                     "slide_id": sid,
                     "split": splits[idx],
-                    "positives": pos_sample,
-                    "cancer_mm2": area_sample,
+                    "sample_mitoses": pos_sample,
+                    "sample_cancer_mm2": area_sample,
                     "density_per_mm2": pos_sample / area_sample,
                 }
             )
@@ -470,3 +470,49 @@ def test_e629_manifest_matches_committed_file_and_cluster_rules():
     w.refuse_test_or_invalid_runs(cfg)
     assert len(cfg["fcos"]["train_shard_runs"]) == 32
     assert json.loads((ROOT / MANIFEST).read_text()) == job
+
+
+def test_fcos_summary_schema_matches_mitosis_fcos_producer(tmp_path):
+    """Regression test: load_fcos_tables must match preprocessing/mitosis_fcos.py:summarize."""
+    from preprocessing.mitosis_fcos import summarize
+
+    fields = [
+        {"gx": 0, "gy": 0, "x0": 0, "y0": 0, "cancer_mm2": 0.5, "sample": True, "block": -1, "read_ok": True},
+        {"gx": 1, "gy": 0, "x0": 1024, "y0": 0, "cancer_mm2": 0.4, "sample": True, "block": 0, "read_ok": True},
+        {"gx": 2, "gy": 0, "x0": 2048, "y0": 0, "cancer_mm2": 0.6, "sample": False, "block": 0, "read_ok": True},
+    ]
+    detections = [
+        {"field": 0, "x": 100.0, "y": 100.0, "w": 20.0, "h": 20.0, "score": 0.85, "label": 1, "in_cancer": True, "cancer_value": 200},
+        {"field": 1, "x": 1100.0, "y": 100.0, "w": 20.0, "h": 20.0, "score": 0.40, "label": 1, "in_cancer": True, "cancer_value": 200},
+        {"field": 2, "x": 2100.0, "y": 100.0, "w": 20.0, "h": 20.0, "score": 0.90, "label": 1, "in_cancer": True, "cancer_value": 200},
+    ]
+    tr_run = "a" * 32
+    va_run = "b" * 32
+    for rid, sid, split in ((tr_run, "S001", "train"), (va_run, "S002", "val")):
+        rdir = tmp_path / rid
+        sdir = rdir / "slides" / sid
+        sdir.mkdir(parents=True)
+        pq.write_table(pa.Table.from_pylist(fields), sdir / "fields.parquet")
+        pq.write_table(pa.Table.from_pylist(detections), sdir / "detections.parquet")
+        row = summarize({"slide_id": sid, "split": split}, 0.25, fields, detections)
+        assert "sample_mitoses" in row and "sample_cancer_mm2" in row
+        assert "positives" not in row
+        pq.write_table(pa.Table.from_pylist([row]), rdir / "summary.parquet")
+
+    roster = {
+        "S001": {"split": "train", "record_num": "R1", "fold": 0},
+        "S002": {"split": "val", "record_num": "R2", "fold": -1},
+    }
+    fcos_cfg = {
+        "uri_template": str(tmp_path / "{run_id}"),
+        "train_shard_runs": {"0": tr_run},
+        "train_summary_bytes": {"0": (tmp_path / tr_run / "summary.parquet").stat().st_size},
+        "val_run_id": va_run,
+        "val_summary_bytes": (tmp_path / va_run / "summary.parquet").stat().st_size,
+        "val_summary_sha256": file_digest(tmp_path / va_run / "summary.parquet"),
+    }
+    loaded, receipts = w.load_fcos_tables(fcos_cfg, roster, tmp_path / "scratch")
+    assert set(loaded) == {"S001", "S002"}
+    assert int(loaded["S001"]["pos"].sum()) == 2
+    assert receipts["val"]["slides"] == 1
+
