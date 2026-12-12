@@ -41,7 +41,7 @@ PREFIX = "mammaprint.rationai.org/"
 def build_overlay(root: Path = ROOT, base_commit: str = REMOTE_BASE) -> tuple[str, str]:
     """Build a base64+gzip git diff overlay from ``base_commit`` to HEAD for E631 files."""
     patch = subprocess.check_output(
-        ["git", "diff", base_commit, "HEAD", "--", *OVERLAY_PATHS],
+        ["git", "diff", "--full-index", base_commit, "HEAD", "--", *OVERLAY_PATHS],
         cwd=root,
     )
     if not patch:
