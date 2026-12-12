@@ -19,9 +19,9 @@
 #   selection order) and metadata/shard_manifest.json (per-slide split, tile counts, coordinate and file SHA-256,
 #   and coordinate-parity gate records).
 # Renderer: scripts/ml/render_e573_prov_gigapath_embed_jobs.py. Worker: scripts/ml/run_e573_prov_gigapath_embed.py.
-# Status: in_progress. Shards 0-2 finished and verified (1,299/1,732 slides, 3,743,430/5,002,572 tiles, 23.82 GB,
-#   6/6 coordinate-parity gates matched, metadata/shard_manifest.json verified). Shard 3 is running on kub-as2
-#   (MLflow run 2bb0964fc9984413ad5fe1d568c50bb8, 364/433 slides uploaded); shard 3 keeps <run_id> until complete.
+# Status: published. All 4 shards completed with 0 restarts and verified in MLflow experiment 3 (1,732 dev slides =
+#   1,428 train + 304 val; 5,002,572 residual90 tiles = 4,132,220 train + 870,352 val; 31.83 GB; 8/8 coordinate-parity
+#   gates matched; 0 duplicates; test_inputs=[]; schema x:int64, y:int64, embedding:fixed_size_list<float>[1536]).
 name: l1_cancer_mask_5_prov_gigapath_qc_residual90_embed
 level: 1
 stride: 224
@@ -47,9 +47,9 @@ shard_runs:
   "0": "7f2e49755da64adcbef0b8b3b0c021dc"
   "1": "2bf196c6b5584e649a3145059ce3f928"
   "2": "6992dc0af58648f7899376934c95f52c"
-  "3": "<run_id>"
+  "3": "2bb0964fc9984413ad5fe1d568c50bb8"
 uris:
   "0": "mlflow-artifacts:/3/7f2e49755da64adcbef0b8b3b0c021dc/artifacts/embeddings"
   "1": "mlflow-artifacts:/3/2bf196c6b5584e649a3145059ce3f928/artifacts/embeddings"
   "2": "mlflow-artifacts:/3/6992dc0af58648f7899376934c95f52c/artifacts/embeddings"
-  "3": "mlflow-artifacts:/3/<run_id>/artifacts/embeddings"
+  "3": "mlflow-artifacts:/3/2bb0964fc9984413ad5fe1d568c50bb8/artifacts/embeddings"

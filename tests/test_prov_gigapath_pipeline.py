@@ -172,12 +172,29 @@ class ProvGigaPathLongNetUtilitiesTest(unittest.TestCase):
                     build_prov_gigapath_slide_encoder(weights_path=bad_ckpt)
 
     def test_resolve_gigapath_tile_card_sharded_and_split(self) -> None:
-        with self.assertRaises(ValueError):
-            resolve_gigapath_tile_card(root=ROOT, allow_placeholder=False)
-        draft = resolve_gigapath_tile_card(root=ROOT, allow_placeholder=True)
-        self.assertTrue(draft["pending"])
-        self.assertEqual(draft["layout"], "sharded")
-        self.assertEqual(len(draft["shards"]), 4)
+        published = resolve_gigapath_tile_card(root=ROOT, allow_placeholder=False)
+        self.assertFalse(published["pending"])
+        self.assertEqual(published["layout"], "sharded")
+        self.assertEqual(len(published["shards"]), 4)
+        for uri in published["shards"].values():
+            self.assertNotIn("<run_id>", uri)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            draft_card = Path(tmp) / "l1.yaml"
+            draft_card.write_text(
+                'shard_runs:\n  "0": "<run_id>"\n  "1": "a"\n  "2": "b"\n  "3": "c"\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                resolve_gigapath_tile_card(
+                    root=ROOT, card_path=draft_card, allow_placeholder=False
+                )
+            draft = resolve_gigapath_tile_card(
+                root=ROOT, card_path=draft_card, allow_placeholder=True
+            )
+            self.assertTrue(draft["pending"])
+            self.assertEqual(draft["layout"], "sharded")
+            self.assertEqual(len(draft["shards"]), 4)
 
 
 class E573ManifestAndGateTest(unittest.TestCase):
@@ -212,14 +229,11 @@ class E573ManifestAndGateTest(unittest.TestCase):
         self.assertEqual(manifest, committed)
 
     def test_e573_ridge_manifest_refuses_unpublished_and_matches_committed(self) -> None:
-        with self.assertRaises(ValueError):
-            render_e573_ridge(require_published=True)
-        job = render_e573_ridge(require_published=False)
+        job = render_e573_ridge(require_published=True)
         _assert_cluster_policy(self, job)
-        self.assertEqual(
-            job["metadata"]["annotations"]["mammaprint.rationai.org/submission-blocked"],
-            "unpublished-e573-prov-gigapath-card",
-        )
+        ann = job["metadata"]["annotations"]
+        self.assertEqual(ann["mammaprint.rationai.org/input-cards-published"], "true")
+        self.assertNotIn("mammaprint.rationai.org/submission-blocked", ann)
         pod = job["spec"]["template"]["spec"]
         self.assertEqual(pod["nodeSelector"]["kubernetes.io/arch"], "amd64")
         self.assertTrue(pod["containers"][0]["securityContext"]["readOnlyRootFilesystem"])
@@ -233,6 +247,24 @@ class E573ManifestAndGateTest(unittest.TestCase):
             ).read_text(encoding="utf-8")
         )
         self.assertEqual(job, committed)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_card = (
+                Path(tmp)
+                / "configs/data/embedded/cancer_mask_5_qc_residual90_prov_gigapath/l1.yaml"
+            )
+            fake_card.parent.mkdir(parents=True)
+            fake_card.write_text(
+                'shard_runs:\n  "0": "<run_id>"\n  "1": "a"\n  "2": "b"\n  "3": "c"\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                render_e573_ridge(require_published=True, root=Path(tmp))
+            draft = render_e573_ridge(require_published=False, root=Path(tmp))
+            self.assertEqual(
+                draft["metadata"]["annotations"]["mammaprint.rationai.org/submission-blocked"],
+                "unpublished-e573-prov-gigapath-card",
+            )
 
     def test_e573_layout_and_coordinate_parity_gate(self) -> None:
         good_mod = SimpleNamespace(
@@ -275,15 +307,11 @@ class E573ManifestAndGateTest(unittest.TestCase):
 
 class E579FrozenSlideEncoderAndRidgeTest(unittest.TestCase):
     def test_e579_manifest_refuses_unpublished_and_matches_committed(self) -> None:
-        with self.assertRaises(ValueError):
-            render_e579_slide(require_published=True)
-        job = render_e579_slide(require_published=False)
+        job = render_e579_slide(require_published=True)
         _assert_cluster_policy(self, job)
         ann = job["metadata"]["annotations"]
-        self.assertEqual(
-            ann["mammaprint.rationai.org/submission-blocked"],
-            "unpublished-e573-prov-gigapath-card",
-        )
+        self.assertEqual(ann["mammaprint.rationai.org/input-cards-published"], "true")
+        self.assertNotIn("mammaprint.rationai.org/submission-blocked", ann)
         self.assertEqual(
             ann["mammaprint.rationai.org/encoder"],
             f"prov-gigapath/prov-gigapath@{GIGAPATH_HF_REVISION}",
@@ -307,6 +335,24 @@ class E579FrozenSlideEncoderAndRidgeTest(unittest.TestCase):
             ).read_text(encoding="utf-8")
         )
         self.assertEqual(job, committed)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_card = (
+                Path(tmp)
+                / "configs/data/embedded/cancer_mask_5_qc_residual90_prov_gigapath/l1.yaml"
+            )
+            fake_card.parent.mkdir(parents=True)
+            fake_card.write_text(
+                'shard_runs:\n  "0": "<run_id>"\n  "1": "a"\n  "2": "b"\n  "3": "c"\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                render_e579_slide(require_published=True, root=Path(tmp))
+            draft = render_e579_slide(require_published=False, root=Path(tmp))
+            self.assertEqual(
+                draft["metadata"]["annotations"]["mammaprint.rationai.org/submission-blocked"],
+                "unpublished-e573-prov-gigapath-card",
+            )
 
     def test_e579_end_to_end_synthetic_cpu_extract_publish_and_ridge(self) -> None:
         rng = np.random.default_rng(7)

@@ -660,19 +660,12 @@ class E626ProvGigaPathLPFTTest(unittest.TestCase):
             GIGAPATH_HF_REVISION,
         )
 
-        # Must refuse by default while E573 (I06) dataset card holds <run_id> placeholders.
-        with self.assertRaises(ValueError):
-            render_e626()
-
-        # Placeholder draft succeeds, marks submission-blocked, uses per-job HF secret & pinned gigapath.
-        job = render_e626(allow_placeholder=True)
+        # Published E573 (I06) dataset card renders cleanly with allow_placeholder=False.
+        job = render_e626()
         _assert_cluster_policy(self, job)
         ann = job["metadata"]["annotations"]
-        self.assertEqual(
-            ann["mammaprint.rationai.org/submission-blocked"],
-            "unpublished-e573-prov-gigapath-uris",
-        )
-        self.assertEqual(ann["mammaprint.rationai.org/input-cards-published"], "false")
+        self.assertNotIn("mammaprint.rationai.org/submission-blocked", ann)
+        self.assertEqual(ann["mammaprint.rationai.org/input-cards-published"], "true")
         self.assertEqual(ann["mammaprint.rationai.org/input-card-layout"], "sharded")
         self.assertEqual(ann["mammaprint.rationai.org/gigapath-code-commit"], GIGAPATH_CODE_COMMIT)
         self.assertIn(GIGAPATH_HF_REVISION, ann["mammaprint.rationai.org/encoder"])
@@ -702,7 +695,7 @@ class E626ProvGigaPathLPFTTest(unittest.TestCase):
             ),
         )
 
-        # Committed draft manifest matches live renderer byte-for-byte.
+        # Committed published manifest matches live renderer byte-for-byte.
         committed = json.loads(
             (
                 ROOT
@@ -711,27 +704,23 @@ class E626ProvGigaPathLPFTTest(unittest.TestCase):
         )
         self.assertEqual(job, committed)
 
-        # With a valid published sharded E573 card OR split card, render_e626() succeeds without allow_placeholder.
+        # Placeholder cards are still refused by default and marked submission-blocked in draft mode.
         with tempfile.TemporaryDirectory() as tmp:
-            sharded_card = Path(tmp) / "sharded.yaml"
-            sharded_card.write_text(
-                "shard_runs:\n"
-                "  0: 0123456789abcdef0123456789abcdef\n"
-                "  1: 1123456789abcdef0123456789abcdef\n"
-                "  2: 2123456789abcdef0123456789abcdef\n"
-                "  3: 3123456789abcdef0123456789abcdef\n",
+            draft_card = Path(tmp) / "draft.yaml"
+            draft_card.write_text(
+                'shard_runs:\n  "0": "<run_id>"\n  "1": "a"\n  "2": "b"\n  "3": "c"\n',
                 encoding="utf-8",
             )
-            pub_sharded = render_e626(card_path=sharded_card, allow_placeholder=False)
-            self.assertNotIn(
-                "mammaprint.rationai.org/submission-blocked",
-                pub_sharded["metadata"]["annotations"],
+            with self.assertRaises(ValueError):
+                render_e626(card_path=draft_card, allow_placeholder=False)
+            draft_job = render_e626(card_path=draft_card, allow_placeholder=True)
+            self.assertEqual(
+                draft_job["metadata"]["annotations"]["mammaprint.rationai.org/submission-blocked"],
+                "unpublished-e573-prov-gigapath-uris",
             )
             self.assertEqual(
-                pub_sharded["metadata"]["annotations"][
-                    "mammaprint.rationai.org/input-card-layout"
-                ],
-                "sharded",
+                draft_job["metadata"]["annotations"]["mammaprint.rationai.org/input-cards-published"],
+                "false",
             )
 
             split_card = Path(tmp) / "split.yaml"
