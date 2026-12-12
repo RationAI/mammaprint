@@ -729,7 +729,8 @@ def pool_gigapath_shards(
             h.update(np.asarray((len(ordered),), dtype="<i8").tobytes())
             h.update(ordered.astype("<i8", copy=False).tobytes())
             tiles += len(ordered)
-        if {"tiles": tiles, "sha256": h.hexdigest()} != witnesses[split]:
+        expected_sha = witnesses[split].get("sha256") or witnesses[split].get("coordinate_sha256")
+        if tiles != int(witnesses[split]["tiles"]) or h.hexdigest() != expected_sha:
             raise ValueError(f"Prov-GigaPath coordinate witness mismatch on {split}")
     return means, receipts
 

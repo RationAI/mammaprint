@@ -9,8 +9,10 @@ from scripts.ml import (
     encoder_stacking_core as core,
     render_e638_published_encoder_stacking_job as render_e638,
     render_e639_new_encoder_stacking_job as render_e639,
+    render_e640_h1_gigapath_stacking_job as render_e640,
     run_e638_published_encoder_stacking as run_e638,
     run_e639_new_encoder_stacking as run_e639,
+    run_e640_h1_gigapath_stacking as run_e640,
 )
 
 
@@ -177,7 +179,7 @@ def test_e639_manifest_is_safe_blocked_draft():
     ann = job["metadata"]["annotations"]
     assert ann["mammaprint.rationai.org/input-cards-published"] == "false"
     blocked = ann["mammaprint.rationai.org/submission-blocked"]
-    assert "prov_gigapath" in blocked
+    assert "prov_gigapath" not in blocked
     assert "midnight_12k" in blocked
     assert "midnight_12k_spectra" in blocked
     with pytest.raises(ValueError, match="Unpublished dataset cards block E639"):
@@ -309,6 +311,134 @@ def test_sha256_lock_constants_match_canonical_locks():
     assert hex64.fullmatch(run_e638.ROSTER_SHA256)
     assert run_e638.ROSTER_SHA256 == e551.ROSTER_SHA256
     assert run_e639.ROSTER_SHA256 == e551.ROSTER_SHA256
+    assert run_e640.ROSTER_SHA256 == e551.ROSTER_SHA256
+
+
+def test_pool_gigapath_shards_local_parquet(tmp_path):
+    """End-to-end test of pool_gigapath_shards on local 4-shard Parquet bags + shard_manifest.json."""
+    import hashlib
+    import json
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    shards = {}
+    slides_spec = [
+        ("0", "s1", "train", [224, 0], [0, 0], [[2, 0, 0, 0], [4, 0, 0, 0]]),
+        ("1", "s2", "train", [0], [0], [[1, 3, 0, 0]]),
+        ("2", "s3", "val", [0], [224], [[6, 2, 0, 0]]),
+        ("3", "s4", "val", [224], [224], [[8, 4, 0, 0]]),
+    ]
+    for sid, slide, split, xs, ys, embs in slides_spec:
+        base = tmp_path / f"shard{sid}"
+        (base / "embeddings").mkdir(parents=True)
+        (base / "metadata").mkdir(parents=True)
+        p = base / "embeddings" / f"{slide}.parquet"
+        table = pa.table(
+            {
+                "x": pa.array(xs, type=pa.int64()),
+                "y": pa.array(ys, type=pa.int64()),
+                "embedding": pa.FixedSizeListArray.from_arrays(
+                    pa.array(np.asarray(embs, dtype=np.float32).ravel(), type=pa.float32()),
+                    4,
+                ),
+            }
+        )
+        pq.write_table(table, p)
+        manifest = {
+            "slides": [
+                {
+                    "slide_id": slide,
+                    "split": split,
+                    "tiles": len(xs),
+                    "bytes": p.stat().st_size,
+                    "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                }
+            ]
+        }
+        (base / "metadata" / "shard_manifest.json").write_text(
+            json.dumps(manifest), encoding="utf-8"
+        )
+        shards[sid] = str(base)
+
+    roster = {slide: {"split": split} for _, slide, split, *_ in slides_spec}
+    h_tr = hashlib.sha256()
+    for arr in ([[0, 0], [224, 0]], [[0, 0]]):
+        a = np.asarray(arr, dtype="<i8")
+        h_tr.update(np.asarray((len(a),), dtype="<i8").tobytes())
+        h_tr.update(a.tobytes())
+    h_va = hashlib.sha256()
+    for arr in ([[0, 224]], [[224, 224]]):
+        a = np.asarray(arr, dtype="<i8")
+        h_va.update(np.asarray((len(a),), dtype="<i8").tobytes())
+        h_va.update(a.tobytes())
+    witnesses = {
+        "train": {"tiles": 3, "sha256": h_tr.hexdigest()},
+        "val": {"tiles": 2, "sha256": h_va.hexdigest()},
+    }
+    means, receipts = core.pool_gigapath_shards(
+        shards,
+        ["s1", "s2", "s3", "s4"],
+        roster,
+        np.array([2, 1, 1, 1]),
+        witnesses,
+        tmp_path / "scratch",
+        width=4,
+    )
+    assert np.allclose(means[0], [3.0, 0.0, 0.0, 0.0])
+    assert np.allclose(means[3], [8.0, 4.0, 0.0, 0.0])
+    assert set(receipts) == {"0", "1", "2", "3"}
+
+
+def test_e640_score_all_arms_and_manifest_gating():
+    import json
+
+    target, folds, families, train_idx, val_idx, x_a, x_b, x_c = _synthetic_cohort()
+    preds, meta = run_e640.score_all_arms(
+        {
+            "h1_residual90": x_a,
+            "virchow2_residual90": x_b,
+            "prov_gigapath_residual90": x_c,
+        },
+        target,
+        folds,
+        families,
+        train_idx,
+        val_idx,
+    )
+    assert set(preds["grouped_oof_1428"]) == {
+        "h1_residual90",
+        "virchow2_residual90",
+        "prov_gigapath_residual90",
+        "h1_gigapath_nested_kernel",
+        "h1_gigapath_score_stack",
+        "h1_gigapath_v2_nested_simplex_kernel",
+        "h1_gigapath_v2_score_stack",
+    }
+    assert "h1_gigapath_nested_kernel" in meta
+    out = run_e640.evaluate_cohort(
+        "grouped_oof_1428",
+        target[train_idx],
+        families[train_idx],
+        preds["grouped_oof_1428"],
+        "h1_residual90",
+        (("h1_residual90", "prov_gigapath_residual90"),),
+    )
+    json.dumps(out, allow_nan=False, sort_keys=True)
+
+    # All 4 E573 Prov-GigaPath shards are now published -> manifest must be submission-ready
+    manifest = render_e640.render()
+    _assert_kubas_job_constraints(manifest)
+    ann = manifest["metadata"]["annotations"]
+    assert manifest["metadata"]["name"] == "mammaprint-e640-h1-gigapath-stacking-20261212"
+    assert ann["mammaprint.rationai.org/experiment"] == "E640"
+    assert ann["mammaprint.rationai.org/test-split-accessed"] == "false"
+    assert ann["mammaprint.rationai.org/submission-ready"] == "true"
+    assert ann["mammaprint.rationai.org/pending-upstream"] == "none"
+    with pytest.raises(ValueError, match="Unpublished placeholder"):
+        run_e640.require_published_gigapath(
+            {"shards": {"0": "mlflow-artifacts:/3/" + "a" * 32 + "/artifacts", "1": "mlflow-artifacts:/3/" + "b" * 32 + "/artifacts", "2": "mlflow-artifacts:/3/" + "c" * 32 + "/artifacts", "3": "mlflow-artifacts:/3/<run_id>/artifacts"}}
+        )
+
 
 
 
