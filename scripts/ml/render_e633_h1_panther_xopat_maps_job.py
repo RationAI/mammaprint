@@ -29,15 +29,13 @@ from scripts.ml.run_e633_h1_panther_xopat_maps import (
 )
 
 
-JOB = "mammaprint-e633-h1-panther-xopat-maps-20261211-r2"
+JOB = "mammaprint-e633-h1-panther-xopat-maps-20261212-r3"
 ENTRY = "scripts.ml.run_e633_h1_panther_xopat_maps"
 CARD = "configs/data/embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml"
 E563_WITNESS = "outputs/experiment-overview/evidence/e563-h1-l1-cm5-residual90-ridge-aggregate-20261210.json"
 PREFIX = "mammaprint.rationai.org/"
 SCRATCH = "/scratch/artifacts"
 EXTRA_REQUIREMENTS = (
-    "scikit-learn",
-    "pandas",
     "tifffile",
     "openslide-python==1.4.3",
     "openslide-bin==4.0.1.2",
@@ -96,7 +94,8 @@ def render(root: Path = ROOT) -> dict:
     )
     protected = (
         'if ! "$@" 2>/scratch/worker/e633.private.stderr; then '
-        "printf '%s\\n' 'E633 PANTHER xOpat maps worker failed.' >&2; exit 1; fi"
+        'stage=$(cat /scratch/artifacts/e633.stage 2>/dev/null || echo startup); '
+        "printf 'E633 PANTHER xOpat maps worker failed at stage %s.\\n' \"$stage\" >&2; exit 1; fi"
     )
     settings = _cpu_settings("4", payload, mlflow=True)
     settings.update(

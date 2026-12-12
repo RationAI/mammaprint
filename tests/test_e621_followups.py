@@ -252,7 +252,7 @@ class E633PantherXopatMapsTest(unittest.TestCase):
     def test_e633_manifest_renders_and_complies_with_policy(self) -> None:
         job = render_e633_h1_panther_xopat_maps_job.render()
         self.assertEqual(
-            job["metadata"]["name"], "mammaprint-e633-h1-panther-xopat-maps-20261211-r2"
+            job["metadata"]["name"], "mammaprint-e633-h1-panther-xopat-maps-20261212-r3"
         )
         _assert_policy_compliant_job(self, job)
         mounts = {
@@ -263,6 +263,58 @@ class E633PantherXopatMapsTest(unittest.TestCase):
         self.assertTrue(
             mounts["/mnt/projects/quality_control/resampled_mammaprint"]["readOnly"]
         )
+
+    def test_verify_cm5_selection_manifest_checks_file_sha_and_canonical_digest(self) -> None:
+        import hashlib
+
+        from scripts.ml.run_e633_h1_panther_xopat_maps import (
+            verify_cm5_selection_manifest,
+        )
+
+        body = {
+            "level": 1,
+            "slides": [
+                {
+                    "slide_id": "S1",
+                    "split": "train",
+                    "level": 1,
+                    "tile_extent_x": 224,
+                    "tile_extent_y": 224,
+                    "path": "/mnt/data/MOU/breast/mammaprint/S1.mrxs",
+                }
+            ],
+        }
+        body_digest = hashlib.sha256(
+            json.dumps(body, sort_keys=True, allow_nan=False).encode("utf-8")
+        ).hexdigest()
+        manifest = {**body, "digest": body_digest}
+        with tempfile.TemporaryDirectory() as tmp:
+            mpath = Path(tmp) / "manifest.json"
+            raw = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+            mpath.write_bytes(raw)
+            file_sha = hashlib.sha256(raw).hexdigest()
+            self.assertNotEqual(file_sha, body_digest)
+            geom = verify_cm5_selection_manifest(
+                mpath,
+                {"S1"},
+                expected_file_sha256=file_sha,
+                expected_digest=body_digest,
+            )
+            self.assertEqual(geom["S1"]["extent"], 224)
+            with self.assertRaises(ValueError):
+                verify_cm5_selection_manifest(
+                    mpath,
+                    {"S1"},
+                    expected_file_sha256="0" * 64,
+                    expected_digest=body_digest,
+                )
+            with self.assertRaises(ValueError):
+                verify_cm5_selection_manifest(
+                    mpath,
+                    {"S1"},
+                    expected_file_sha256=file_sha,
+                    expected_digest="0" * 64,
+                )
 
 
 class EndToEndSyntheticRunTest(unittest.TestCase):
@@ -507,6 +559,10 @@ class EndToEndSyntheticRunTest(unittest.TestCase):
             self.assertGreaterEqual(summary["gallery_slides"], 2)
             self.assertTrue((tmp / "out633" / "panther_c24_xopat_report.html").is_file())
             self.assertTrue((tmp / "out633" / "prototype-attribution-summary.json").is_file())
+            self.assertEqual(
+                (tmp / "scratch633" / "e633.stage").read_text(encoding="utf-8"), "done"
+            )
+            fake_mlflow.set_tracking_uri.assert_called_once()
 
 
 if __name__ == "__main__":

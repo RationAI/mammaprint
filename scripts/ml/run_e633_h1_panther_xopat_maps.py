@@ -81,6 +81,9 @@ TOP_PROTOS_PER_SIGN = 3
 HIGH_RISK_COLORS = ("#d62828", "#f77f00", "#9d4edd")
 LOW_RISK_COLORS = ("#1d70b8", "#2a9d8f", "#00b4d8")
 CM5_SELECTION_RUN = "6d2c5bc4b2de4f2b9ef5987a163f2518"
+CM5_SELECTION_MANIFEST_SHA256 = (
+    "5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b"
+)
 CM5_SELECTION_DIGEST = (
     "aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d"
 )
@@ -456,21 +459,30 @@ for the top-3 High-Risk and top-3 Low-Risk morphological prototypes.</p>
 """
 
 
-def _load_verified_cm5_geometry(work: Path, slides: set[str]) -> dict[str, dict]:
-    """Fetch pinned CM5 selection manifest and resolve read-only WSI paths."""
-    from mlflow.artifacts import download_artifacts
-
-    manifest_path = Path(
-        download_artifacts(
-            run_id=CM5_SELECTION_RUN,
-            artifact_path="selection/manifest.json",
-            dst_path=str(work),
-        )
-    )
-    digest = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
-    if digest != CM5_SELECTION_DIGEST:
-        raise ValueError("CM5 selection manifest SHA-256 mismatch")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+def verify_cm5_selection_manifest(
+    manifest_path: Path,
+    slides: set[str],
+    *,
+    expected_file_sha256: str | None = CM5_SELECTION_MANIFEST_SHA256,
+    expected_digest: str = CM5_SELECTION_DIGEST,
+    wsi_roots: tuple[Path, ...] = WSI_ROOTS,
+) -> dict[str, dict]:
+    """Verify pinned CM5 selection manifest (file SHA-256 + canonical body digest)."""
+    raw = manifest_path.read_bytes()
+    if (
+        expected_file_sha256 is not None
+        and hashlib.sha256(raw).hexdigest() != expected_file_sha256
+    ):
+        raise ValueError("CM5 selection manifest file SHA-256 mismatch")
+    manifest = json.loads(raw.decode("utf-8"))
+    body = {k: v for k, v in manifest.items() if k != "digest"}
+    recomputed = hashlib.sha256(
+        json.dumps(body, sort_keys=True, allow_nan=False).encode("utf-8")
+    ).hexdigest()
+    if manifest.get("digest") != recomputed or recomputed != expected_digest:
+        raise ValueError("CM5 selection manifest canonical digest mismatch")
+    if manifest.get("level") != 1:
+        raise ValueError("Expected level-1 CM5 selection manifest")
     rows = {r["slide_id"]: r for r in manifest["slides"] if r["slide_id"] in slides}
     if set(rows) != slides:
         raise ValueError("Pinned CM5 selection manifest lacks gallery slides")
@@ -478,7 +490,7 @@ def _load_verified_cm5_geometry(work: Path, slides: set[str]) -> dict[str, dict]
     for slide, row in rows.items():
         path = Path(row["path"])
         if (
-            not any(path.is_relative_to(root) for root in WSI_ROOTS)
+            not any(path.is_relative_to(root) for root in wsi_roots)
             or ".." in path.parts
         ):
             raise ValueError("Gallery WSI lies outside mounted read-only WSI roots")
@@ -494,12 +506,35 @@ def _load_verified_cm5_geometry(work: Path, slides: set[str]) -> dict[str, dict]
     return geometry
 
 
+def _load_verified_cm5_geometry(work: Path, slides: set[str]) -> dict[str, dict]:
+    """Fetch pinned CM5 selection manifest and resolve read-only WSI paths."""
+    from mlflow.artifacts import download_artifacts
+
+    work.mkdir(parents=True, exist_ok=True)
+    manifest_path = Path(
+        download_artifacts(
+            run_id=CM5_SELECTION_RUN,
+            artifact_path="selection/manifest.json",
+            dst_path=str(work),
+        )
+    )
+    return verify_cm5_selection_manifest(manifest_path, slides)
+
+
+def _record_stage(scratch: Path, stage: str) -> None:
+    """Write a non-identifying pipeline stage name for privacy-safe error reporting."""
+    scratch.mkdir(parents=True, exist_ok=True)
+    (scratch / "e633.stage").write_text(stage, encoding="utf-8")
+
+
 def run(config: dict, scratch: Path, output_dir: Path) -> dict:
     import mlflow
 
     started = perf_counter()
+    _record_stage(scratch, "startup")
     refuse_unpublished({"h1": config["archive"]})
     cohort = load_dev_cohort(config)
+    _record_stage(scratch, "cohort_loaded")
     roster = cohort.roster
     ids = cohort.ids
     target = cohort.target
@@ -602,6 +637,7 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
     }
     if max(e563_diff.values()) > TOL:
         raise ValueError(f"E563 replay failed: {e563_diff}")
+    _record_stage(scratch, "oof_complete")
 
     # Global training C=24 dictionary + primal head for unified gallery prototype indices.
     all_tiles = np.concatenate(sample_list, axis=0)
@@ -664,17 +700,7 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
     proto_rows.sort(key=lambda r: r["hr_minus_lr_contrib"])
     top_hr_protos = [r["prototype"] for r in proto_rows[:TOP_PROTOS_PER_SIGN]]
     top_lr_protos = [r["prototype"] for r in proto_rows[-TOP_PROTOS_PER_SIGN:][::-1]]
-
-    gallery = select_gallery_slides(
-        train_ids, train_families, train_target, e563_oof, e621_oof
-    )
-    geom_map = _load_verified_cm5_geometry(
-        scratch / "cm5_selection", {g["slide_id"] for g in gallery}
-    )
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    overlays_root = output_dir / "overlays"
-    overlays_root.mkdir(parents=True, exist_ok=True)
+    _record_stage(scratch, "global_c24_complete")
 
     tracking_uri = os.environ.get(
         "MLFLOW_TRACKING_URI", "http://mlflow-s3.rationai-mlflow"
@@ -683,9 +709,23 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
     experiment_id = str(config.get("mlflow_experiment_id", "3"))
     xopat_url = str(config.get("xopat_url", DEFAULT_XOPAT_URL))
 
+    gallery = select_gallery_slides(
+        train_ids, train_families, train_target, e563_oof, e621_oof
+    )
+    _record_stage(scratch, "cm5_geometry_fetch")
+    geom_map = _load_verified_cm5_geometry(
+        scratch / "cm5_selection", {g["slide_id"] for g in gallery}
+    )
+    _record_stage(scratch, "cm5_geometry_verified")
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    overlays_root = output_dir / "overlays"
+    overlays_root.mkdir(parents=True, exist_ok=True)
+
     with mlflow.start_run(
         experiment_id=experiment_id, run_name="E633-panther-c24-xopat-maps"
     ) as active_run:
+        _record_stage(scratch, "overlays_rendering")
         run_id = active_run.info.run_id
         mlflow.set_tags(
             {
@@ -704,19 +744,31 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
             wsi_geom = SlideGeometry.from_wsi(wsi, NOMINAL_L1_MPP)
 
             info = train_archive.files[slide]
+            xs_list, ys_list, emb_list = [], [], []
             with _staged_file(
                 train_archive.uri,
                 train_archive.directory,
                 info["name"],
                 info["bytes"],
                 stage_dir,
-            ) as bag_path:
-                table = pq.read_table(bag_path, columns=["x", "y", "embedding"])
+            ) as bag_path, pq.ParquetFile(bag_path) as source:
+                check_embedding_schema(source.schema_arrow, WIDTH)
+                for batch in source.iter_batches(
+                    batch_size=BLOCK_ROWS,
+                    columns=["x", "y", "embedding"],
+                    use_threads=False,
+                ):
+                    xs_list.append(batch["x"].to_numpy())
+                    ys_list.append(batch["y"].to_numpy())
+                    emb_list.append(_matrix(batch["embedding"], WIDTH))
             frame = pd.DataFrame(
-                {"x": table["x"].to_numpy(), "y": table["y"].to_numpy()}
+                {
+                    "x": np.concatenate(xs_list, axis=0),
+                    "y": np.concatenate(ys_list, axis=0),
+                }
             )
             rects = tile_rectangles(frame, int(g_info["extent"]), wsi_geom)
-            matrix = _matrix(table["embedding"], WIDTH)
+            matrix = np.concatenate(emb_list, axis=0)
             resp, tile_contrib = tile_prototype_attributions(
                 matrix, global_model, global_head
             )
@@ -813,11 +865,13 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
         report_path = output_dir / "panther_c24_xopat_report.html"
         report_path.write_text(report_html, encoding="utf-8")
 
+        _record_stage(scratch, "mlflow_logging")
         mlflow.log_artifacts(str(overlays_root), artifact_path=f"{ARTIFACT_ROOT}/overlays")
         mlflow.log_artifact(str(report_path), artifact_path=f"{ARTIFACT_ROOT}/report")
         mlflow.set_tag(
             "report.artifact", f"{ARTIFACT_ROOT}/report/panther_c24_xopat_report.html"
         )
+        _record_stage(scratch, "done")
 
     summary = {
         "experiment": EXPERIMENT,
