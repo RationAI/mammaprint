@@ -564,6 +564,149 @@ class EndToEndSyntheticRunTest(unittest.TestCase):
             )
             fake_mlflow.set_tracking_uri.assert_called_once()
 
+    def test_e636_helpers_manifest_and_run_end_to_end(self) -> None:
+        from unittest import mock
+
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        from scripts.ml import panther_core
+        from scripts.ml import render_e636_h1_panther_multiscale_epi_fcos_job as ren636
+        from scripts.ml import run_e628_h1_panther_epithelial_fcos as r628
+        from scripts.ml import run_e636_h1_panther_multiscale_epi_fcos as r636
+
+        # 1. Manifest compliance
+        job = ren636.render()
+        self.assertEqual(
+            job["metadata"]["name"],
+            "mammaprint-e636-h1-panther-multiscale-epi-fcos-20261212",
+        )
+        _assert_policy_compliant_job(self, job)
+
+        # 2. Energy-balanced multi-scale Gram scale invariance
+        rng = np.random.default_rng(77)
+        a = rng.normal(size=(10, 6))
+        b = rng.normal(size=(10, 6))
+        ga, gb = a @ a.T, b @ b.T
+        fit = np.arange(7)
+        g1 = r636.average_energy_balanced_grams([ga, gb], fit)
+        g2 = r636.average_energy_balanced_grams([ga, 9.0 * gb], fit)
+        # Scale invariance up to mean-energy rescaling factor
+        ratio = np.trace(g2[np.ix_(fit, fit)]) / np.trace(g1[np.ix_(fit, fit)])
+        np.testing.assert_allclose(g2, g1 * ratio, rtol=1e-10, atol=1e-10)
+
+        # 3. Exact recovery of linear & interaction OLS
+        h1 = rng.normal(size=40)
+        z = rng.uniform(0.0, 2.0, size=40)
+        y_int = 0.1 + 0.8 * h1 - 0.15 * z - 0.25 * (h1 * z)
+        beta_int = r636.fit_ols_fcos_interaction(h1, z, y_int)
+        np.testing.assert_allclose(
+            r636.apply_ols_fcos_interaction(beta_int, h1, z), y_int, atol=1e-10
+        )
+
+        # 4. Full end-to-end synthetic run()
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            base_cfg, _, _ = self._build_fixture(tmp)
+
+            # Build parent bags with x, y, embedding, residual_overlap, epithelium_overlap
+            class _FakeParentArchive:
+                def __init__(self, tables: dict[str, pa.Table]):
+                    self._tables = tables
+
+                def table(self, slide: str, scratch: Path, columns: list[str]) -> pa.Table:
+                    return self._tables[slide].select(columns)
+
+            tables_by_split: dict[str, dict[str, pa.Table]] = {"train": {}, "val": {}}
+            for i in range(20):
+                sid = f"S_TR_{i:02d}"
+                emb = rng.normal(loc=-0.3 if i % 2 == 0 else 0.3, scale=0.8, size=(16, 8)).astype(np.float32)
+                xs = (np.arange(16, dtype=np.int64) * 224)
+                ys = np.zeros(16, dtype=np.int64)
+                tables_by_split["train"][sid] = pa.table(
+                    {
+                        "x": pa.array(xs, type=pa.int64()),
+                        "y": pa.array(ys, type=pa.int64()),
+                        "embedding": pa.FixedSizeListArray.from_arrays(pa.array(emb.ravel(), type=pa.float32()), 8),
+                        "residual_overlap": pa.array(np.full(16, 0.95, dtype=np.float64)),
+                        "epithelium_overlap": pa.array(rng.uniform(0.0, 1.0, size=16).astype(np.float64)),
+                    }
+                )
+            for i in range(6):
+                sid = f"S_VA_{i:02d}"
+                emb = rng.normal(loc=-0.3 if i % 2 == 0 else 0.3, scale=0.8, size=(16, 8)).astype(np.float32)
+                xs = (np.arange(16, dtype=np.int64) * 224)
+                ys = np.zeros(16, dtype=np.int64)
+                tables_by_split["val"][sid] = pa.table(
+                    {
+                        "x": pa.array(xs, type=pa.int64()),
+                        "y": pa.array(ys, type=pa.int64()),
+                        "embedding": pa.FixedSizeListArray.from_arrays(pa.array(emb.ravel(), type=pa.float32()), 8),
+                        "residual_overlap": pa.array(np.full(16, 0.95, dtype=np.float64)),
+                        "epithelium_overlap": pa.array(rng.uniform(0.0, 1.0, size=16).astype(np.float64)),
+                    }
+                )
+            fake_archives = {sp: _FakeParentArchive(tbls) for sp, tbls in tables_by_split.items()}
+            fake_receipts = {
+                "train": {
+                    "uri": "mlflow-artifacts:/3/" + "a" * 32 + "/artifacts/embeddings/train",
+                    "inventory_sha256": "inv_tr",
+                },
+                "val": {
+                    "uri": "mlflow-artifacts:/3/" + "b" * 32 + "/artifacts/embeddings/val",
+                    "inventory_sha256": "inv_va",
+                },
+            }
+            cfg636 = {
+                **base_cfg,
+                "archive": {
+                    "uris": {"train": fake_receipts["train"]["uri"], "val": fake_receipts["val"]["uri"]},
+                    "inventory": fake_receipts,
+                },
+                "fcos": {},
+                "verify_parent_counts": False,
+                "witness": {
+                    "e563": {
+                        "grouped_oof_1428": {"arm_metrics": {"h1_residual90": {"auroc": 0.0, "index_mae": 0.0}}},
+                        "validation_304": {"arm_metrics": {"h1_residual90": {"auroc": 0.0, "index_mae": 0.0}}},
+                    },
+                    "e565": {
+                        "grouped_oof_1428": {"arm_metrics": {"epithelial_weighted": {"auroc": 0.0, "index_mae": 0.0}}},
+                        "validation_304": {"arm_metrics": {"epithelial_weighted": {"auroc": 0.0, "index_mae": 0.0}}},
+                    },
+                },
+            }
+            _ = pq  # keep import symmetry
+            with (
+                mock.patch.object(panther_core, "ROSTER_SHA256", base_cfg["reference_roster"]["sha256"]),
+                mock.patch.object(panther_core, "SPLIT_COUNTS", {"train": 20, "val": 6}),
+                mock.patch.object(r628, "WIDTH", 8),
+                mock.patch.object(r636, "WIDTH", 8),
+                mock.patch.object(r636, "SCALES", (2, 3, 4)),
+                mock.patch.object(r636, "PCA_DIM", 4),
+                mock.patch.object(r636, "TOL", 10.0),
+                mock.patch.object(r636, "open_archives", return_value=(fake_archives, fake_receipts)),
+                mock.patch.object(
+                    r636,
+                    "fetch_fcos_densities",
+                    return_value=(np.linspace(0.5, 4.0, 20), np.linspace(0.5, 3.0, 6)),
+                ),
+            ):
+                res636 = r636.run(cfg636, tmp / "scratch636")
+            self.assertEqual(res636["experiment"], "E636")
+            self.assertEqual(
+                (tmp / "scratch636" / "e636.stage").read_text(encoding="utf-8"), "done"
+            )
+            oof_arms = res636["cohorts"]["grouped_oof_1428"]["arm_metrics"]
+            for arm in (
+                "panther_c24_epi",
+                "panther_c24_epi_plus_fcos_lin",
+                "panther_c24_epi_plus_fcos_inter",
+                "panther_ms_c16_24_32_epi_plus_fcos_lin",
+                "panther_ms_c16_24_32_epi_plus_fcos_inter",
+            ):
+                self.assertIn(arm, oof_arms)
+
 
 if __name__ == "__main__":
     unittest.main()
