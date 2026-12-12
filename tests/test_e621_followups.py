@@ -707,6 +707,119 @@ class EndToEndSyntheticRunTest(unittest.TestCase):
             ):
                 self.assertIn(arm, oof_arms)
 
+    def test_e637_kernels_manifest_and_run_end_to_end(self) -> None:
+        from unittest import mock
+
+        from scripts.ml import (
+            panther_core,
+        )
+        from scripts.ml import (
+            render_e637_h1_panther_geometry_kernels_job as ren637,
+        )
+        from scripts.ml import (
+            run_e637_h1_panther_geometry_kernels as r637,
+        )
+
+        # Kernel helper invariants: L2 normalization, cosine scale invariance, RBF & poly2 PSD,
+        # centered-variance blending, and scaled block kernel addition.
+        rng = np.random.default_rng(637)
+        x = rng.normal(size=(12, 6))
+        x_norm = r637.l2_normalize_rows(x)
+        np.testing.assert_allclose(np.linalg.norm(x_norm, axis=1), 1.0, atol=1e-6)
+        g = x @ x.T
+        k_cos = r637.cosine_kernel(g)
+        np.testing.assert_allclose(np.diag(k_cos), 1.0, atol=1e-12)
+        np.testing.assert_allclose(k_cos, r637.cosine_kernel(17.5 * g), atol=1e-12)
+        fit_idx = np.arange(8)
+        k_rbf, sigma2 = r637.rbf_kernel_median_heuristic(g, fit_idx)
+        self.assertGreater(sigma2, 0.0)
+        np.testing.assert_allclose(np.diag(k_rbf), 1.0, atol=1e-12)
+        self.assertGreaterEqual(float(np.linalg.eigvalsh(k_rbf).min()), -1e-10)
+        k_poly2 = r637.poly2_kernel(k_cos)
+        self.assertGreaterEqual(float(np.linalg.eigvalsh(k_poly2).min()), -1e-10)
+        k_blend = r637.blend_centered_kernels(g, 99.0 * k_rbf, fit_idx, weight_b=0.5)
+        k_blend2 = r637.blend_centered_kernels(0.03 * g, k_rbf, fit_idx, weight_b=0.5)
+        np.testing.assert_allclose(k_blend, k_blend2, atol=1e-12)
+        k_add = r637.add_scaled_block_kernel(g, g, 42.0 * k_rbf, fit_idx, ratio=0.25)
+        k_add2 = r637.add_scaled_block_kernel(g, g, k_rbf, fit_idx, ratio=0.25)
+        np.testing.assert_allclose(k_add, k_add2, atol=1e-12)
+
+        # Rendered manifest complies with AGENTS.md Job policy.
+        job = ren637.render()
+        _assert_policy_compliant_job(self, job)
+        self.assertEqual(job["metadata"]["name"], ren637.JOB)
+
+        # Synthetic end-to-end run() exercises Pass 1, Pass 2 memmaps, all 22 arms,
+        # FCOS inner-OOF stacking, paired contrasts, and memmap cleanup.
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            base_cfg, make_bags, fake_staged = self._build_fixture(tmp)
+            h1_arc, h1_inv, h1_spec = make_bags("h1_e637", 8)
+            cfg637 = {
+                **base_cfg,
+                "archive": h1_spec,
+                "fcos": {},
+                "witness": {
+                    "e563": {
+                        "grouped_oof_1428": {
+                            "arm_metrics": {
+                                "h1_residual90": {"auroc": 0.0, "index_mae": 0.0}
+                            }
+                        },
+                        "validation_304": {
+                            "arm_metrics": {
+                                "h1_residual90": {"auroc": 0.0, "index_mae": 0.0}
+                            }
+                        },
+                    }
+                },
+            }
+            scratch637 = tmp / "scratch637"
+            with (
+                mock.patch.object(
+                    panther_core, "ROSTER_SHA256", base_cfg["reference_roster"]["sha256"]
+                ),
+                mock.patch.object(panther_core, "SPLIT_COUNTS", {"train": 20, "val": 6}),
+                mock.patch.object(r637, "WIDTH", 8),
+                mock.patch.object(r637, "PROTO_C", 3),
+                mock.patch.object(r637, "PCA_DIM", 4),
+                mock.patch.object(r637, "TOL", 10.0),
+                mock.patch.object(r637, "_staged_file", fake_staged),
+                mock.patch.object(
+                    r637, "open_archives", return_value=(h1_arc, h1_inv)
+                ),
+                mock.patch.object(
+                    r637,
+                    "fetch_fcos_densities",
+                    return_value=(np.linspace(0.5, 4.0, 20), np.linspace(0.5, 3.0, 6)),
+                ),
+            ):
+                res637 = r637.run(cfg637, scratch637, threads=1)
+            self.assertEqual(res637["experiment"], "E637")
+            self.assertEqual(
+                (scratch637 / "e637.stage").read_text(encoding="utf-8"), "done"
+            )
+            self.assertFalse((scratch637 / "e637_blocks").exists())
+            oof_arms = res637["cohorts"]["grouped_oof_1428"]["arm_metrics"]
+            for arm in (
+                "eucl_uniform",
+                "sph_uniform",
+                "eucl_panther_c24",
+                "sph_panther_c24",
+                "sph_panther_c24_random_control",
+                "eucl_plus_sph_panther_c24",
+                "eucl_panther_c24_sd_25",
+                "eucl_panther_c24_sd_eq",
+                "eucl_panther_c24_cos",
+                "eucl_panther_c24_rbf",
+                "eucl_panther_c24_lin_plus_rbf",
+                "eucl_panther_c24_poly2",
+                "eucl_panther_c24_plus_fcos",
+                "eucl_panther_c24_lin_plus_rbf_plus_fcos",
+                "eucl_panther_c24_poly2_plus_fcos",
+            ):
+                self.assertIn(arm, oof_arms)
+
 
 if __name__ == "__main__":
     unittest.main()
