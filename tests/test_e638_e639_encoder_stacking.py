@@ -296,3 +296,19 @@ def test_evaluate_cohort_handles_variable_length_multislide_family_draws():
     assert "delta_index_mae_ci" in serialized_639
 
 
+def test_sha256_lock_constants_match_canonical_locks():
+    """Guard against truncated/mismatched SHA-256 constants (E638-r2/r3 FIT_SHA typo)."""
+    import re
+    from scripts.ml import run_e551_midnight_encoder_swap as e551
+
+    hex64 = re.compile(r"^[0-9a-f]{64}$")
+    for name in ("FORMAT_SHA", "FIT_SHA", "HELD_SHA", "YEAR_SHA"):
+        val = getattr(core, name)
+        assert hex64.fullmatch(val), f"{name} is not a 64-char hex SHA-256: {val!r}"
+        assert val == getattr(e551, name), f"{name} drifted from E551 canonical lock"
+    assert hex64.fullmatch(run_e638.ROSTER_SHA256)
+    assert run_e638.ROSTER_SHA256 == e551.ROSTER_SHA256
+    assert run_e639.ROSTER_SHA256 == e551.ROSTER_SHA256
+
+
+
