@@ -30,7 +30,7 @@ from scripts.ml.run_e638_published_encoder_stacking import (
 )
 
 
-JOB = "mammaprint-e638-published-encoder-stacking-20261212"
+JOB = "mammaprint-e638-published-encoder-stacking-20261212-r2"
 ENTRY = "scripts.ml.run_e638_published_encoder_stacking"
 EVIDENCE = ROOT / "outputs/experiment-overview/evidence"
 E563_WITNESS = EVIDENCE / "e563-h1-l1-cm5-residual90-ridge-aggregate-20261210.json"

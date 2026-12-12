@@ -20,7 +20,7 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.stats import pearsonr, spearmanr
 from sklearn.metrics import roc_auc_score
 
-from preprocessing.slide_statistics import _matrix, _staged_file, file_digest
+from preprocessing.slide_statistics import _local_dir, _matrix, _staged_file, file_digest
 from scripts.ml.pool_magnification_masks import Archive, coordinates
 
 from scripts.ml.e595_ridge_core import (
@@ -566,7 +566,7 @@ def _residual90_bag_mean(path: Path, width: int) -> tuple[np.ndarray, np.ndarray
         mask = res > RESIDUAL_CUTOFF
         if not mask.any():
             continue
-        xy = coordinates(batch, STRIDE)[mask]
+        xy = coordinates(pa.Table.from_batches([batch]), STRIDE, str(path))[mask]
         emb = _matrix(batch["embedding"], width)[mask]
         if not np.isfinite(emb).all():
             raise ValueError("Nonfinite tile embedding")
@@ -595,8 +595,11 @@ def pool_residual90_archive(
     scratch.mkdir(parents=True, exist_ok=True)
 
     def one(slide: str):
-        split = roster[slide]["split"]
-        with _staged_file(archives[split], f"{slide}.parquet", scratch) as local:
+        archive = archives[roster[slide]["split"]]
+        info = archive.files[slide]
+        with _staged_file(
+            archive.uri, archive.directory, info["name"], info["bytes"], scratch
+        ) as local:
             return _residual90_bag_mean(local, width)
 
     means = np.empty((len(order), width), dtype=np.float32)
@@ -617,9 +620,10 @@ def pool_residual90_archive(
             if roster[slide]["split"] != split:
                 continue
             xy = xy_by_slide[slide]
-            h.update(np.asarray((len(xy),), dtype="<i8").tobytes())
-            h.update(xy.astype("<i8", copy=False).tobytes())
-            tiles += len(xy)
+            ordered = xy[np.lexsort((xy[:, 1], xy[:, 0]))]
+            h.update(np.asarray((len(ordered),), dtype="<i8").tobytes())
+            h.update(ordered.astype("<i8", copy=False).tobytes())
+            tiles += len(ordered)
         digests[split] = {"tiles": tiles, "coordinate_sha256": h.hexdigest()}
         if digests[split] != witnesses[split]:
             raise ValueError(f"Residual90 coordinate witness mismatch on {split}")
@@ -639,41 +643,58 @@ def pool_gigapath_shards(
     import json as _json
 
     scratch.mkdir(parents=True, exist_ok=True)
-    index: dict[str, tuple[Archive, str, str, int]] = {}
+    owners: dict[str, tuple[Archive, dict]] = {}
     receipts = {}
-    for shard, uri in sorted(shards.items(), key=lambda kv: int(kv[0])):
-        archive = Archive(uri)
-        with _staged_file(archive, "metadata/shard_manifest.json", scratch) as local:
+    for shard, base in sorted(shards.items(), key=lambda kv: int(kv[0])):
+        meta = f"{base}/metadata"
+        with _staged_file(
+            meta, _local_dir(meta), "shard_manifest.json", None, scratch
+        ) as local:
             manifest = _json.loads(local.read_bytes())
-        receipts[shard] = {"uri": uri, "slides": len(manifest["slides"])}
-        for row in manifest["slides"]:
-            slide = row["slide_id"]
-            if slide in index:
-                raise ValueError(f"Duplicate slide {slide} across shards")
-            index[slide] = (archive, f"embeddings/{slide}.parquet", row["parquet_sha256"], int(row["tile_count"]))
-    if set(index) != set(order):
+            manifest_sha = file_digest(local)
+        archive = Archive.open(f"{base}/embeddings")
+        rows = {row["slide_id"]: row for row in manifest["slides"]}
+        if set(archive.files) != set(rows) or any(
+            archive.files[s]["bytes"] != rows[s]["bytes"] for s in rows
+        ):
+            raise ValueError(f"E573 shard {shard} listing differs from its manifest")
+        for slide, row in rows.items():
+            if slide in owners or slide not in roster or row["split"] != roster[slide]["split"]:
+                raise ValueError("E573 shard slides overlap or leave the development roster")
+            owners[slide] = (archive, row)
+        receipts[shard] = {
+            "uri": base,
+            "slides": len(rows),
+            "tiles": sum(int(row["tiles"]) for row in rows.values()),
+            "bytes": sum(int(row["bytes"]) for row in rows.values()),
+            "shard_manifest_sha256": manifest_sha,
+        }
+    if set(owners) != set(order):
         raise ValueError("Prov-GigaPath shards do not cover the exact development roster")
 
     def one(slide: str):
-        archive, member, expected_sha, expected_rows = index[slide]
-        with _staged_file(archive, member, scratch) as local:
-            if file_digest(local) != expected_sha:
+        archive, row = owners[slide]
+        info = archive.files[slide]
+        with _staged_file(
+            archive.uri, archive.directory, info["name"], info["bytes"], scratch
+        ) as local:
+            if file_digest(local) != row["sha256"]:
                 raise ValueError(f"SHA-256 mismatch on Prov-GigaPath {slide}")
             source = pq.ParquetFile(local)
             check_embedding_schema(source.schema_arrow, width)
             total = np.zeros(width, dtype=np.float64)
             xy_parts = []
-            rows = 0
+            rows_seen = 0
             for batch in source.iter_batches(batch_size=BLOCK_ROWS, columns=["x", "y", "embedding"]):
-                xy_parts.append(coordinates(batch, STRIDE))
+                xy_parts.append(coordinates(pa.Table.from_batches([batch]), STRIDE, str(local)))
                 emb = _matrix(batch["embedding"], width)
                 if not np.isfinite(emb).all():
                     raise ValueError(f"Nonfinite Prov-GigaPath embedding on {slide}")
                 total += emb.astype(np.float64).sum(axis=0)
-                rows += len(batch)
-            if rows != expected_rows:
+                rows_seen += len(batch)
+            if rows_seen != int(row["tiles"]):
                 raise ValueError(f"Row count mismatch on Prov-GigaPath {slide}")
-            return np.vstack(xy_parts), (total / rows).astype(np.float32)
+            return np.vstack(xy_parts), (total / rows_seen).astype(np.float32)
 
     means = np.empty((len(order), width), dtype=np.float32)
     xy_by_slide = {}
@@ -692,9 +713,10 @@ def pool_gigapath_shards(
             if roster[slide]["split"] != split:
                 continue
             xy = xy_by_slide[slide]
-            h.update(np.asarray((len(xy),), dtype="<i8").tobytes())
-            h.update(xy.astype("<i8", copy=False).tobytes())
-            tiles += len(xy)
+            ordered = xy[np.lexsort((xy[:, 1], xy[:, 0]))]
+            h.update(np.asarray((len(ordered),), dtype="<i8").tobytes())
+            h.update(ordered.astype("<i8", copy=False).tobytes())
+            tiles += len(ordered)
         if {"tiles": tiles, "sha256": h.hexdigest()} != witnesses[split]:
             raise ValueError(f"Prov-GigaPath coordinate witness mismatch on {split}")
     return means, receipts

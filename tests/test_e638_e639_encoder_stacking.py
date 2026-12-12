@@ -201,3 +201,56 @@ def test_e639_worker_refuses_unpublished_config():
     }
     with pytest.raises(ValueError):
         run_e639.refuse_unpublished_new_encoders(cfg)
+
+
+def test_pool_residual90_archive_local_parquet(tmp_path):
+    import hashlib
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    train_dir = tmp_path / "train"
+    val_dir = tmp_path / "val"
+    train_dir.mkdir()
+    val_dir.mkdir()
+
+    def write_bag(path, xs, ys, res, embs):
+        table = pa.table(
+            {
+                "x": pa.array(xs, type=pa.int64()),
+                "y": pa.array(ys, type=pa.int64()),
+                "residual_overlap": pa.array(res, type=pa.float64()),
+                "embedding": pa.FixedSizeListArray.from_arrays(
+                    pa.array(np.asarray(embs, dtype=np.float32).ravel(), type=pa.float32()),
+                    4,
+                ),
+            }
+        )
+        pq.write_table(table, path)
+
+    write_bag(train_dir / "s1.parquet", [224, 0, 448], [0, 0, 0], [0.95, 0.99, 0.50], [[2, 0, 0, 0], [4, 0, 0, 0], [99, 0, 0, 0]])
+    write_bag(val_dir / "s2.parquet", [0], [224], [0.92], [[6, 2, 0, 0]])
+
+    roster = {"s1": {"split": "train"}, "s2": {"split": "val"}}
+    h_tr = hashlib.sha256()
+    h_tr.update(np.asarray((2,), dtype="<i8").tobytes())
+    h_tr.update(np.asarray([[0, 0], [224, 0]], dtype="<i8").tobytes())
+    h_va = hashlib.sha256()
+    h_va.update(np.asarray((1,), dtype="<i8").tobytes())
+    h_va.update(np.asarray([[0, 224]], dtype="<i8").tobytes())
+    witnesses = {
+        "train": {"tiles": 2, "coordinate_sha256": h_tr.hexdigest()},
+        "val": {"tiles": 1, "coordinate_sha256": h_va.hexdigest()},
+    }
+    means, receipts, digests = core.pool_residual90_archive(
+        {"width": 4, "uris": {"train": str(train_dir), "val": str(val_dir)}},
+        ["s1", "s2"],
+        roster,
+        np.array([2, 1]),
+        witnesses,
+        tmp_path / "scratch",
+    )
+    assert np.allclose(means[0], [3.0, 0.0, 0.0, 0.0])
+    assert np.allclose(means[1], [6.0, 2.0, 0.0, 0.0])
+    assert digests == witnesses
+    assert receipts["train"]["members"] == 1
+
