@@ -254,3 +254,45 @@ def test_pool_residual90_archive_local_parquet(tmp_path):
     assert digests == witnesses
     assert receipts["train"]["members"] == 1
 
+
+def test_evaluate_cohort_handles_variable_length_multislide_family_draws():
+    """Reproduces the E638-r2 crash: multi-slide same-class families yield variable-length draws."""
+    import json
+
+    rng = np.random.default_rng(7)
+    n = 40
+    target = np.linspace(-0.8, 0.8, n)
+    # Create 4 multi-slide same-class families (mirroring 1,428 slides in 1,413 families)
+    families = np.array([f"2024/{i}" for i in range(n)], dtype=object)
+    families[1] = families[0]
+    families[2] = families[0]
+    families[4] = families[3]
+    families[-2] = families[-1]
+    families[-4] = families[-3]
+    target[1], target[2], target[4] = -0.7, -0.6, -0.5
+    target[-2], target[-4] = 0.7, 0.6
+
+    arm_preds = {
+        "h1_residual90": target + rng.normal(0, 0.25, size=n),
+        "virchow2_residual90": target + rng.normal(0, 0.28, size=n),
+        "h0_residual90": target + rng.normal(0, 0.27, size=n),
+        "h1_v2_nested_kernel": target + rng.normal(0, 0.24, size=n),
+        "h1_v2_pca256_equal_concat": target + rng.normal(0, 0.24, size=n),
+        "h1_v2_pca512_equal_concat": target + rng.normal(0, 0.24, size=n),
+    }
+    pairs = (("h1_residual90", "virchow2_residual90"), ("h1_residual90", "h0_residual90"))
+    out_638 = run_e638.evaluate_cohort(
+        "grouped_oof_1428", target, families, arm_preds, "h1_residual90", pairs
+    )
+    out_639 = run_e639.evaluate_cohort(
+        "grouped_oof_1428", target, families, arm_preds, "h1_residual90", pairs
+    )
+    assert out_638["bootstrap_draw_sha256"] == out_639["bootstrap_draw_sha256"]
+    assert len(out_638["bootstrap_draw_sha256"]) == 64
+    # Must be strictly JSON-serializable with allow_nan=False
+    serialized_638 = json.dumps(out_638, allow_nan=False, sort_keys=True)
+    serialized_639 = json.dumps(out_639, allow_nan=False, sort_keys=True)
+    assert "h1_v2_pca256_equal_concat_minus_h1_v2_nested_kernel" in serialized_638
+    assert "delta_index_mae_ci" in serialized_639
+
+

@@ -447,11 +447,21 @@ def error_overlap_table(
     }
 
 
+def draws_digest(draws: list[np.ndarray]) -> str:
+    """Order- and length-preserving SHA-256 for variable-length family bootstrap draws."""
+    h = hashlib.sha256()
+    for draw in draws:
+        arr = np.asarray(draw, dtype="<i8")
+        h.update(np.asarray((len(arr),), dtype="<i8").tobytes())
+        h.update(arr.tobytes())
+    return h.hexdigest()
+
+
 def paired_contrast(
     target: np.ndarray,
     candidate: np.ndarray,
     baseline: np.ndarray,
-    draws: np.ndarray,
+    draws: list[np.ndarray],
     role: str,
 ) -> dict:
     """Paired normalized-family bootstrap contrast for AUROC, MAE, and misses."""
@@ -462,7 +472,9 @@ def paired_contrast(
     delta_auc = cand_auc - base_auc
     cand_ae = np.abs(candidate - target)
     base_ae = np.abs(baseline - target)
-    delta_mae = cand_ae[draws].mean(axis=1) - base_ae[draws].mean(axis=1)
+    delta_mae = np.array(
+        [cand_ae[d].mean() - base_ae[d].mean() for d in draws], dtype=np.float64
+    )
 
     shr = target <= -STRONG
     base_miss = shr & (baseline >= 0)

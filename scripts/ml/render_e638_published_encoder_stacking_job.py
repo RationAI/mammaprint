@@ -30,7 +30,7 @@ from scripts.ml.run_e638_published_encoder_stacking import (
 )
 
 
-JOB = "mammaprint-e638-published-encoder-stacking-20261212-r2"
+JOB = "mammaprint-e638-published-encoder-stacking-20261212-r3"
 ENTRY = "scripts.ml.run_e638_published_encoder_stacking"
 EVIDENCE = ROOT / "outputs/experiment-overview/evidence"
 E563_WITNESS = EVIDENCE / "e563-h1-l1-cm5-residual90-ridge-aggregate-20261210.json"
@@ -93,7 +93,7 @@ def render(root: Path = ROOT) -> dict:
     paths = _minimal_package(ENTRY, root)
     payload, archive_sha = _package_payload(paths, config_text)
     command = ["uv", "run", "--no-project", "--python", "3.12"]
-    for requirement in dict.fromkeys((*RUNTIME, *POOL_REQUIREMENTS, "scikit-learn")):
+    for requirement in dict.fromkeys((*RUNTIME, *POOL_REQUIREMENTS)):
         command.extend(("--with", requirement))
     command.extend(
         (
@@ -109,7 +109,7 @@ def render(root: Path = ROOT) -> dict:
         )
     )
     protected = (
-        'if ! "$@" 2>/scratch/worker/e638.private.stderr; then '
+        f'if ! "$@" 2>/fit-output/.{JOB}.private.stderr; then '
         "printf '%s\\n' 'E638 published encoder stacking worker failed.' >&2; exit 1; fi"
     )
     settings = _cpu_settings(RESOURCES["cpu"], payload, mlflow=True)

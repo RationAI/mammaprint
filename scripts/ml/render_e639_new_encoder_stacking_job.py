@@ -120,7 +120,7 @@ def render(*, require_published: bool = False, root: Path = ROOT) -> dict:
     paths = _minimal_package(ENTRY, root)
     payload, archive_sha = _package_payload(paths, config_text)
     command = ["uv", "run", "--no-project", "--python", "3.12"]
-    for requirement in dict.fromkeys((*RUNTIME, *POOL_REQUIREMENTS, "scikit-learn")):
+    for requirement in dict.fromkeys((*RUNTIME, *POOL_REQUIREMENTS)):
         command.extend(("--with", requirement))
     command.extend(
         (

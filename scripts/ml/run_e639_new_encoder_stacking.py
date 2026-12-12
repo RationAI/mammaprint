@@ -23,6 +23,7 @@ from threadpoolctl import threadpool_limits
 from preprocessing.slide_statistics import file_digest, load_membership, write_json
 from scripts.ml.e595_ridge_core import point_estimates
 from scripts.ml.encoder_stacking_core import (
+    draws_digest,
     error_overlap_table,
     fit_kernel_ridge,
     fit_pca_concat_ridge,
@@ -83,7 +84,7 @@ def evaluate_cohort(
     overlap_pairs: tuple[tuple[str, str], ...],
 ) -> dict:
     draws = stratified_record_draws(target >= 0, families, DRAWS, SEED)
-    draw_sha = hashlib.sha256(np.ascontiguousarray(draws).tobytes()).hexdigest()
+    draw_sha = draws_digest(draws)
     metrics = {arm: point_estimates(target, pred) for arm, pred in arm_preds.items()}
     contrasts = {}
     for arm, pred in arm_preds.items():
