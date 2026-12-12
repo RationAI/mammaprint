@@ -115,15 +115,31 @@ class E635IdentityAttentionOOFTest(unittest.TestCase):
         _assert_cluster_policy(self, job)
         self.assertEqual(
             job["metadata"]["name"],
-            "mammaprint-e635-h1-identity-attention-oof-mig10-20261212",
+            "mammaprint-e635-h1-identity-attention-oof-mig10-20261212-r2",
         )
         pod = job["spec"]["template"]["spec"]
         self.assertNotIn("nodeSelector", pod)
-        reqs = pod["containers"][0]["resources"]["requests"]
+        container = pod["containers"][0]
+        reqs = container["resources"]["requests"]
         self.assertEqual(reqs["nvidia.com/mig-1g.10gb"], "1")
         self.assertEqual(reqs["cpu"], "8")
         self.assertEqual(reqs["memory"], "36Gi")
-        script = pod["containers"][0]["command"][2]
+        env = {e["name"]: e for e in container["env"]}
+        self.assertEqual(env["MLFLOW_TRACKING_URI"]["value"], "http://mlflow-s3.rationai-mlflow")
+        self.assertEqual(env["HOME"]["value"], "/scratch")
+        self.assertEqual(env["GIT_CONFIG_GLOBAL"]["value"], "/scratch/gitconfig")
+        self.assertEqual(env["UV_CACHE_DIR"]["value"], "/scratch/uv-cache")
+        self.assertEqual(
+            env["VCS_USER"]["valueFrom"]["secretKeyRef"],
+            {"name": "gitlab-deploy-token", "key": "username"},
+        )
+        self.assertEqual(
+            env["VCS_PASSWORD"]["valueFrom"]["secretKeyRef"],
+            {"name": "gitlab-deploy-token", "key": "password"},
+        )
+        self.assertNotIn("mlflow-credentials", json.dumps(job))
+        self.assertNotIn("gitlab-token", json.dumps(job))
+        script = container["command"][2]
         self.assertIn("--convert-parquet-dir", script)
         self.assertIn("--aggregate", script)
         _assert_overlay_applies_cleanly(
@@ -140,7 +156,7 @@ class E635IdentityAttentionOOFTest(unittest.TestCase):
         committed = json.loads(
             (
                 ROOT
-                / "outputs/experiment-overview/evidence/e635-h1-identity-attention-oof-mig10.job.json"
+                / "outputs/experiment-overview/evidence/e635-h1-identity-attention-oof-mig10-r2.job.json"
             ).read_text(encoding="utf-8")
         )
         self.assertEqual(job, committed)

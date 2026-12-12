@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 CONTEXT = "kubas-cluster"
 NAMESPACE = "rationai-jobs-ns"
-JOB = "mammaprint-e635-h1-identity-attention-oof-mig10-20261212"
+JOB = "mammaprint-e635-h1-identity-attention-oof-mig10-20261212-r2"
 REPOSITORY = "https://github.com/RationAI/mammaprint.git"
 REMOTE_BASE = "857b0cd8d730dfa280e94d88d813b0acb642ff19"
 IMAGE = "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef"
@@ -229,50 +229,31 @@ uv run --frozen python -m scripts.ml.run_e635_h1_identity_attention_oof \
                                 },
                                 {
                                     "name": "MLFLOW_TRACKING_URI",
-                                    "value": "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz",
+                                    "value": "http://mlflow-s3.rationai-mlflow",
+                                },
+                                {"name": "MLFLOW_TRACKING_USERNAME", "value": "kissmi"},
+                                {"name": "MLFLOW_HTTP_REQUEST_TIMEOUT", "value": "600"},
+                                {
+                                    "name": "HTTPS_PROXY",
+                                    "value": "http://proxy.ics.muni.cz:3128",
                                 },
                                 {
-                                    "name": "MLFLOW_TRACKING_USERNAME",
-                                    "valueFrom": {
-                                        "secretKeyRef": {
-                                            "name": "mlflow-credentials",
-                                            "key": "MLFLOW_TRACKING_USERNAME",
-                                        }
-                                    },
+                                    "name": "NO_PROXY",
+                                    "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow",
                                 },
+                                {"name": "TMPDIR", "value": "/scratch"},
+                                {"name": "HOME", "value": "/scratch"},
+                                {"name": "UV_CACHE_DIR", "value": "/scratch/uv-cache"},
                                 {
-                                    "name": "MLFLOW_TRACKING_PASSWORD",
-                                    "valueFrom": {
-                                        "secretKeyRef": {
-                                            "name": "mlflow-credentials",
-                                            "key": "MLFLOW_TRACKING_PASSWORD",
-                                        }
-                                    },
-                                },
-                                {
-                                    "name": "AWS_ACCESS_KEY_ID",
-                                    "valueFrom": {
-                                        "secretKeyRef": {
-                                            "name": "mlflow-credentials",
-                                            "key": "AWS_ACCESS_KEY_ID",
-                                        }
-                                    },
-                                },
-                                {
-                                    "name": "AWS_SECRET_ACCESS_KEY",
-                                    "valueFrom": {
-                                        "secretKeyRef": {
-                                            "name": "mlflow-credentials",
-                                            "key": "AWS_SECRET_ACCESS_KEY",
-                                        }
-                                    },
+                                    "name": "GIT_CONFIG_GLOBAL",
+                                    "value": "/scratch/gitconfig",
                                 },
                                 {
                                     "name": "VCS_USER",
                                     "valueFrom": {
                                         "secretKeyRef": {
-                                            "name": "gitlab-token",
-                                            "key": "VCS_USER",
+                                            "name": "gitlab-deploy-token",
+                                            "key": "username",
                                         }
                                     },
                                 },
@@ -280,8 +261,8 @@ uv run --frozen python -m scripts.ml.run_e635_h1_identity_attention_oof \
                                     "name": "VCS_PASSWORD",
                                     "valueFrom": {
                                         "secretKeyRef": {
-                                            "name": "gitlab-token",
-                                            "key": "VCS_PASSWORD",
+                                            "name": "gitlab-deploy-token",
+                                            "key": "password",
                                         }
                                     },
                                 },
