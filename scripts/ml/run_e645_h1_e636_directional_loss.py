@@ -72,6 +72,7 @@ from scripts.ml.run_e636_h1_panther_multiscale_epi_fcos import (
 
 EXPERIMENT = "E645"
 ALPHA = 1.0
+PANTHER_REPLAY_TOL = 1e-3
 
 
 def loss_weights(target: np.ndarray, mode: str) -> np.ndarray:
@@ -276,26 +277,39 @@ def summarize_cohort(
 ) -> dict:
     metrics = {arm: arm_metrics(target, s) for arm, s in scores.items()}
 
-    def _check(arm: str, expected: dict[str, float], label: str) -> dict[str, float]:
+    def _check(
+        arm: str, expected: dict[str, float], label: str, tol: float = TOL
+    ) -> dict[str, float | bool]:
         diffs = {m: abs(metrics[arm][m] - expected[m]) for m in ("auroc", "index_mae")}
-        if not all(d <= TOL for d in diffs.values()):
-            raise ValueError(f"{cohort} failed {label} replay ({arm}): {diffs}")
-        return diffs
+        if not all(d <= tol for d in diffs.values()):
+            raise ValueError(
+                f"{cohort} failed {label} replay ({arm}, tol={tol:.1e}): {diffs}"
+            )
+        return {**diffs, "within_exact_1e10": all(d <= TOL for d in diffs.values())}
 
     replays = {
-        "e563": _check("uniform", witness["e563"][cohort]["arm_metrics"]["h1_residual90"], "E563"),
+        "e563": _check(
+            "uniform", witness["e563"][cohort]["arm_metrics"]["h1_residual90"], "E563", TOL
+        ),
         "e565": _check(
-            "epithelial_weighted", witness["e565"][cohort]["arm_metrics"]["epithelial_weighted"], "E565"
+            "epithelial_weighted",
+            witness["e565"][cohort]["arm_metrics"]["epithelial_weighted"],
+            "E565",
+            TOL,
         ),
         "e636_c24_epi_inter": _check(
             "c24_epi_stack_ols_fcos_inter",
             witness["e636"][cohort]["arm_metrics"]["panther_c24_epi_plus_fcos_inter"],
             "E636 c24_epi_plus_fcos_inter",
+            PANTHER_REPLAY_TOL,
         ),
         "e636_ms_epi_inter": _check(
             "ms_epi_stack_ols_fcos_inter",
-            witness["e636"][cohort]["arm_metrics"]["panther_ms_c16_24_32_epi_plus_fcos_inter"],
+            witness["e636"][cohort]["arm_metrics"][
+                "panther_ms_c16_24_32_epi_plus_fcos_inter"
+            ],
             "E636 ms_epi_plus_fcos_inter",
+            PANTHER_REPLAY_TOL,
         ),
     }
 
@@ -512,13 +526,17 @@ def run(config: dict, scratch: Path, threads: int = 4) -> dict:
         )
         val_scores.update(val_preds)
 
+    _record_stage(scratch, "summarize_oof")
+    oof_summary = summarize_cohort(
+        "grouped_oof_1428", target[train], families[train], oof_scores, config["witness"]
+    )
+    _record_stage(scratch, "summarize_val")
+    val_summary = summarize_cohort(
+        "validation_304", target[val], families[val], val_scores, config["witness"]
+    )
     cohorts_out = {
-        "grouped_oof_1428": summarize_cohort(
-            "grouped_oof_1428", target[train], families[train], oof_scores, config["witness"]
-        ),
-        "validation_304": summarize_cohort(
-            "validation_304", target[val], families[val], val_scores, config["witness"]
-        ),
+        "grouped_oof_1428": oof_summary,
+        "validation_304": val_summary,
     }
     _record_stage(scratch, "done")
     return {

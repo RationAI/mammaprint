@@ -31,7 +31,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 )
 
 
-JOB = "mammaprint-e645-h1-e636-directional-loss-20261213"
+JOB = "mammaprint-e645-h1-e636-directional-loss-20261213-r2"
 ENTRY = "scripts.ml.run_e645_h1_e636_directional_loss"
 E636_WITNESS = "outputs/experiment-overview/evidence/e636-h1-panther-multiscale-epi-fcos-results-20261212.json"
 PREFIX = "mammaprint.rationai.org/"
@@ -151,7 +151,8 @@ def render(root: Path = ROOT) -> dict:
     protected = (
         'if ! "$@" 2>/scratch/worker/e645.private.stderr; then '
         'stage=$(cat /scratch/artifacts/e645.stage 2>/dev/null || echo startup); '
-        "printf 'E645 directional WLS worker failed at stage %s.\\n' \"$stage\" >&2; exit 1; fi"
+        'err=$(tail -n 1 /scratch/worker/e645.private.stderr 2>/dev/null | cut -c1-160 || true); '
+        "printf 'E645 directional WLS worker failed at stage %s (%s).\\n' \"$stage\" \"$err\" >&2; exit 1; fi"
     )
     settings = _cpu_settings(RESOURCES["cpu"], payload, mlflow=True)
     settings.update(

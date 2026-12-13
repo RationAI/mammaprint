@@ -292,6 +292,7 @@ class E645Tests(unittest.TestCase):
             patch.object(e645, "PCA_DIM", 4),
             patch.object(e645, "SCALES", (2, 3, 4)),
             patch.object(e645, "TOL", 10.0),
+            patch.object(e645, "PANTHER_REPLAY_TOL", 10.0),
             patch.object(e645, "DRAWS", 50),
             patch.object(e645, "refuse_unpublished"),
             patch.object(e645, "load_dev_cohort", return_value=cohort),
