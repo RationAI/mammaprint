@@ -1,0 +1,35 @@
+# Training-fitted H-optimus-1 K16 semi-NMF dictionary and archived-validation codes.
+# Parent E562 H-optimus-1 revision 73eae5560d9850d978f7289a1585a91a90dd7cf1.
+# L1 CM5 Residual90 uses 224 px tiles and the inherited 3,000-tile per-slide cap.
+# E647 fits on up to 500 tiles each from 400 seeded training slides, with
+# validation families excluded, and transforms the 304 validation bags only.
+# Native validation tile keys and all H&E stay on the protected PROJECTS volume.
+schema_version: 1
+name: e647_h1_l1_cm5_residual90_k16_concepts
+parent_card: ../embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml
+producer:
+  experiment: E647
+  job: mammaprint-e647-h1-k16-concept-naming-20261213
+  worker: scripts/ml/run_e647_h1_concept_naming.py
+  e563_manifest_sha256: 7486f55ac57a509cf1bbed48b7dbda5d92e5b8d4d5d8242aa0a289353e057d68
+  protocol_sha: 91606c72f5e9c148479cb74c7b33512537857054
+# Replace <run_id> with the verified successful output directory name.
+artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/<run_id>
+uris:
+  val: /mnt/projects/mammaprint/magnification-mask-screen/<run_id>/validation-coefficients.private.parquet
+artifacts:
+  dictionary:
+    file: dictionary.npz
+    arrays: [atoms, center]
+  validation_coefficients:
+    file: validation-coefficients.private.parquet
+    columns: [slide_id, x, y, coefficients]
+  naming_report:
+    file: naming_k16.html
+row_key: [slide_id, x, y]
+coordinate_units: pixels at the recorded L1 CM5 tile level
+components: 16
+splits:
+  val:
+    slides: 304
+    tiles: 870352

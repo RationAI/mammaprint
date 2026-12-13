@@ -78,7 +78,11 @@ PART_CHARS = 72 * 1024
 
 
 def package_payload(
-    files: tuple[str, ...], config: str, *, preserve_newlines: bool = False
+    files: tuple[str, ...],
+    config: str,
+    *,
+    preserve_newlines: bool = False,
+    extra_files: dict[str, str] | None = None,
 ) -> tuple[dict, str]:
     members = {
         name: (
@@ -88,6 +92,7 @@ def package_payload(
         )
         for name in files
     }
+    members.update(extra_files or {})
     members[CONFIG_NAME] = config
     content = gzip.compress(json.dumps(members, sort_keys=True).encode(), mtime=0)
     encoded = base64.b64encode(content).decode()
@@ -100,7 +105,9 @@ def package_payload(
     return parts, hashlib.sha256(content).hexdigest()
 
 
-def bootstrap(worker: list[str], parts: tuple[str, ...], digest: str) -> str:
+def bootstrap(
+    worker: list[str], parts: tuple[str, ...], digest: str, *, scratch="/scratch/e492"
+) -> str:
     decode = (
         "import base64, gzip, hashlib, json, os\n"
         "from pathlib import Path\n"
@@ -120,7 +127,7 @@ def bootstrap(worker: list[str], parts: tuple[str, ...], digest: str) -> str:
             "set -euo pipefail",
             "umask 077",
             "unset MLFLOW_RUN_ID",
-            "mkdir -p /scratch/worker /scratch/e492",
+            shlex.join(("mkdir", "-p", "/scratch/worker", scratch)),
             "cd /scratch/worker",
             shlex.join(("python3", "-c", decode)),
             shlex.join(("unset", *parts)),

@@ -35,7 +35,7 @@ E563_ROOT = "/e563"
 RESOURCES = {"cpu": "4", "memory": "16Gi"}
 
 
-def render():
+def input_config():
     inputs = {key: FILES[key] for key in ("reference_roster", "data_mapping")}
     config = {
         key: {"path": f"/fit-input/{filename}", "sha256": checksum}
@@ -67,6 +67,13 @@ def render():
         != recorded["matched_tile_sets"]["residual90_tiles"]
     ):
         raise ValueError("The residual90 tile witnesses disagree")
+    return config, source
+
+
+def render():
+    config, source = input_config()
+    recorded = json.loads(source)
+    inputs = {key: FILES[key] for key in ("reference_roster", "data_mapping")}
     config_text = json.dumps(config, sort_keys=True)
     paths = (
         *PACKAGE,
