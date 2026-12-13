@@ -1,0 +1,72 @@
+{
+  "arm": "panther_c24_epi_plus_fcos_inter",
+  "artifacts": {
+    "naming_c24.html": "0339580c5854eea48d8491bb8cc65fb42c56e15778f2b8f585b8f4c8057ed255",
+    "representatives.private.json": "1ad6ae9a38720fc3b7ec2897899e68ec77699ae3fe21ffdb63dc5dd0f0625d63"
+  },
+  "dictionary_sha256": "fc5e15ce7c5e7c0eeafcb1a061f828b8f3dd4053569a34fa92586cda5c208acb",
+  "examples_per_prototype": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+  ],
+  "experiment": "E648",
+  "fit_slides": 1427,
+  "packet_id": "abf616981585aebfa86be974dddcaa4e957e204c30ec410a55617bb83cd19117",
+  "replay": {
+    "training_oof": {
+      "auroc": 0.0,
+      "balanced_accuracy": 0.0,
+      "index_mae": 7.216449660063518e-16,
+      "recall_a": 0.0,
+      "recall_b": 0.0,
+      "strong_false_highs": 0,
+      "strong_false_lows": 0,
+      "strong_high_risk_eligible": 0,
+      "strong_high_risk_misses": 0,
+      "strong_low_risk_eligible": 0,
+      "strong_low_risk_flags": 0,
+      "strong_wrong_signs": 0,
+      "wrong_signs": 0
+    },
+    "validation": {
+      "auroc": 0.0,
+      "balanced_accuracy": 0.0,
+      "index_mae": 3.3029134982598407e-15,
+      "recall_a": 0.0,
+      "recall_b": 0.0,
+      "strong_false_highs": 0,
+      "strong_false_lows": 0,
+      "strong_high_risk_eligible": 0,
+      "strong_high_risk_misses": 0,
+      "strong_low_risk_eligible": 0,
+      "strong_low_risk_flags": 0,
+      "strong_wrong_signs": 0,
+      "wrong_signs": 0
+    }
+  },
+  "review_slides": 304,
+  "review_split": "val",
+  "test_inputs": []
+}
