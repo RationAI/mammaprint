@@ -1,0 +1,117 @@
+{
+  "expected": {
+    "slides": {
+      "test": 308,
+      "train": 1428,
+      "val": 304
+    },
+    "tiles": {
+      "test": 897840,
+      "train": 4156719,
+      "val": 874536
+    }
+  },
+  "reference_run_id": "82ac4250c48a47dd936bafc836f30bb4",
+  "runs": {
+    "E549": {
+      "complete": 2040,
+      "missing_or_invalid": 0,
+      "parquet_receipt_sets_equal": true,
+      "parquets": 2040,
+      "passed": true,
+      "receipts": 2040,
+      "run_id": "d3147a0b31b44c2c9a61f40b96341343",
+      "run_metadata": {
+        "cuda": "13.0",
+        "cudnn": 91900,
+        "device": "NVIDIA A40",
+        "encoder": "midnight_12k",
+        "encoder_revision": "adc6b15679c981cce6f9b018bbad09d16eeeda9f",
+        "feature_dim": 3072,
+        "manifest_digest": "aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d",
+        "model_id": "kaiko-ai/midnight",
+        "normalization": "midnight-rgb-fp32-v1",
+        "precision": "fp32",
+        "runtime_id": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef@git:b5d0fd18e45bba87475ae92980f47e8aa3e329ea",
+        "torch": "2.11.0+cu130"
+      },
+      "same_slides_split_tiles_digest_as_reference": true,
+      "sample": {
+        "finite": 16,
+        "residual_float64": 16,
+        "scores_and_order_match_reference": 16,
+        "sha256_match": 16,
+        "slides": 16,
+        "tiles": 42890,
+        "width_3072": 16
+      },
+      "size_mismatches": 0,
+      "slides_by_split": {
+        "test": 308,
+        "train": 1428,
+        "val": 304
+      },
+      "status": "FINISHED",
+      "tiles_by_split": {
+        "test": 897840,
+        "train": 4156719,
+        "val": 874536
+      },
+      "unexpected": 0,
+      "zero_eligible_same_as_reference": true,
+      "zero_eligible_tiles": 2
+    },
+    "E550": {
+      "complete": 2040,
+      "missing_or_invalid": 0,
+      "parquet_receipt_sets_equal": true,
+      "parquets": 2040,
+      "passed": true,
+      "receipts": 2040,
+      "run_id": "7ef91c5d98b04701903c08cdcb29f630",
+      "run_metadata": {
+        "cuda": "13.0",
+        "cudnn": 91900,
+        "device": "NVIDIA A40",
+        "encoder": "midnight_12k_spectra",
+        "encoder_revision": "49d0fe82391949964e7248abc0596a50b57a9247",
+        "feature_dim": 3072,
+        "manifest_digest": "aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d",
+        "model_id": "medarc/Midnight-12k-SPECTRA",
+        "normalization": "midnight-rgb-fp32-v1",
+        "precision": "fp32",
+        "runtime_id": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef@git:b5d0fd18e45bba87475ae92980f47e8aa3e329ea",
+        "torch": "2.11.0+cu130"
+      },
+      "same_slides_split_tiles_digest_as_reference": true,
+      "sample": {
+        "finite": 16,
+        "residual_float64": 16,
+        "scores_and_order_match_reference": 16,
+        "sha256_match": 16,
+        "slides": 16,
+        "tiles": 42890,
+        "width_3072": 16
+      },
+      "size_mismatches": 0,
+      "slides_by_split": {
+        "test": 308,
+        "train": 1428,
+        "val": 304
+      },
+      "status": "FINISHED",
+      "tiles_by_split": {
+        "test": 897840,
+        "train": 4156719,
+        "val": 874536
+      },
+      "unexpected": 0,
+      "zero_eligible_same_as_reference": true,
+      "zero_eligible_tiles": 2
+    }
+  },
+  "sampled_development_slides": {
+    "train": 8,
+    "val": 8
+  }
+}
