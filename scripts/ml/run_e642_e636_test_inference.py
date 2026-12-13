@@ -65,6 +65,15 @@ TEST = "test-predictions.private.npz"
 TEST_SLIDES = 308
 
 
+class ReplayMismatchError(ValueError):
+    def __init__(self, component: str, differences):
+        super().__init__(f"Archived E636 {component} did not replay")
+        self.component = component
+        self.max_abs_delta = (
+            float(np.max(differences)) if np.isfinite(differences).all() else None
+        )
+
+
 def mark(scratch: Path, stage: str) -> None:
     (scratch / "stage").write_text(stage, encoding="utf-8")
 
@@ -142,13 +151,14 @@ def design_gram(means, blocks):
 def check_replay(actual, expected):
     differences = {name: abs(value - expected[name]) for name, value in actual.items()}
     if any(not np.isfinite(delta) or delta > TOL for delta in differences.values()):
-        raise ValueError("Archived E636 metrics did not replay")
+        raise ReplayMismatchError("metrics", list(differences.values()))
     return differences
 
 
 def check_beta(beta, expected):
-    if not np.allclose(beta["interaction"], expected, atol=TOL, rtol=0):
-        raise ValueError("Archived E636 FCOS interaction coefficients did not replay")
+    differences = np.abs(np.asarray(beta["interaction"]) - expected)
+    if not np.isfinite(differences).all() or np.max(differences) > TOL:
+        raise ReplayMismatchError("FCOS interaction coefficients", differences)
 
 
 def score_development(config, cohort, archives, scratch):
@@ -166,13 +176,15 @@ def score_development(config, cohort, archives, scratch):
     oof = np.full(len(train), np.nan, dtype=np.float64)
 
     for fold, fit, held in cross_validation(train, folds, families, target):
-        mark(scratch, f"oof-fold-{fold}")
+        mark(scratch, f"oof-fold-{fold}-fit-prototypes")
         model = fit_multiscale_prototypes(
             np.concatenate([samples[i] for i in fit]), (C,)
         )[C]
+        mark(scratch, f"oof-fold-{fold}-encode")
         _, blocks, _, _ = encode_cohort(
             cohort.ids[train], cohort.splits[train], archives, scratch, model
         )
+        mark(scratch, f"oof-fold-{fold}-fit-interaction")
         gram = design_gram(means[train], blocks)
         _, _, score, beta = gram_ridge_with_fcos_modes(
             gram,
@@ -184,11 +196,13 @@ def score_development(config, cohort, archives, scratch):
             np.searchsorted(train, fit),
             np.searchsorted(train, held),
         )
+        mark(scratch, f"oof-fold-{fold}-interaction-check")
         check_beta(beta, receipts["oof_beta"][str(fold)])
         oof[np.searchsorted(train, held)] = score
         del blocks
     if not np.isfinite(oof).all():
         raise ValueError("Incomplete E636 grouped OOF scores")
+    mark(scratch, "oof-metrics-check")
     oof_deltas = check_replay(arm_metrics(target[train], oof), receipts["oof_metrics"])
 
     mark(scratch, "validation-replay")
@@ -197,9 +211,11 @@ def score_development(config, cohort, archives, scratch):
         C
     ]
     idx = np.r_[fit, val]
+    mark(scratch, "validation-encode")
     _, blocks, _, _ = encode_cohort(
         cohort.ids[idx], cohort.splits[idx], archives, scratch, model
     )
+    mark(scratch, "validation-fit-interaction")
     gram = design_gram(means[idx], blocks)
     fit_local, val_local = np.arange(len(fit)), np.arange(len(fit), len(idx))
     val_h1, _, val_score, beta = gram_ridge_with_fcos_modes(
@@ -212,6 +228,7 @@ def score_development(config, cohort, archives, scratch):
         fit_local,
         val_local,
     )
+    mark(scratch, "validation-replay-check")
     check_beta(beta, receipts["validation_beta"])
     val_deltas = check_replay(
         arm_metrics(target[val], val_score), receipts["validation_metrics"]
@@ -365,8 +382,26 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     os.umask(0o077)
-    with threadpool_limits(limits=int(os.environ.get("OMP_NUM_THREADS", "4"))):
-        result = run(json.loads(args.config.read_bytes()), args.output, args.scratch)
+    try:
+        with threadpool_limits(limits=int(os.environ.get("OMP_NUM_THREADS", "4"))):
+            result = run(
+                json.loads(args.config.read_bytes()), args.output, args.scratch
+            )
+    except Exception as exc:
+        try:
+            stage = (args.scratch / "stage").read_text(encoding="utf-8")
+        except OSError:
+            stage = "startup"
+        diagnostic = {
+            "experiment": EXPERIMENT,
+            "stage": stage,
+            "error_type": type(exc).__name__,
+        }
+        if isinstance(exc, ReplayMismatchError):
+            diagnostic.update(component=exc.component, max_abs_delta=exc.max_abs_delta)
+        # Exception messages and tracebacks can contain slide identifiers and paths.
+        print(json.dumps(diagnostic, sort_keys=True), flush=True)
+        raise
     print(json.dumps(result, indent=2, sort_keys=True))
 
 

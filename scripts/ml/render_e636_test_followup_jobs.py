@@ -45,6 +45,10 @@ BASENAMES = {
     "inference": "e642-e636-test-inference",
     "abstention": "e643-e636-abstention",
 }
+JOB_NAMES = {
+    stage: f"mammaprint-{base}-20261213-r2" for stage, base in BASENAMES.items()
+}
+E636_REPLAY_NODE = "kub-cs1.priv.cerit-sc.cz"
 ENTRIES = {
     "inference": "scripts.ml.run_e642_e636_test_inference",
     "abstention": "scripts.ml.run_e643_e636_abstention",
@@ -144,7 +148,6 @@ def inference_config() -> dict:
 
 def render(stage: str) -> dict:
     base = BASENAMES[stage]
-    job_name = f"mammaprint-{base}-20261213"
     config = inference_config()
     needs_mlflow = stage == "inference"
     if not needs_mlflow:
@@ -194,11 +197,9 @@ def render(stage: str) -> dict:
         PREFIX + "e636-arm": ARM,
     }
     if not needs_mlflow:
-        annotations[PREFIX + "depends-on"] = (
-            f"mammaprint-{BASENAMES['inference']}-20261213"
-        )
+        annotations[PREFIX + "depends-on"] = JOB_NAMES["inference"]
     job = _cpu_manifest(
-        job_name,
+        JOB_NAMES[stage],
         annotations,
         RESOURCES[stage],
         settings,
@@ -210,6 +211,24 @@ def render(stage: str) -> dict:
     )
     pod = job["spec"]["template"]["spec"]
     pod["nodeSelector"] = {"kubernetes.io/arch": "amd64"}
+    if needs_mlflow:
+        pod["affinity"] = {
+            "nodeAffinity": {
+                "requiredDuringSchedulingIgnoredDuringExecution": {
+                    "nodeSelectorTerms": [
+                        {
+                            "matchFields": [
+                                {
+                                    "key": "metadata.name",
+                                    "operator": "In",
+                                    "values": [E636_REPLAY_NODE],
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
     container = pod["containers"][0]
     container["securityContext"]["readOnlyRootFilesystem"] = True
     container["volumeMounts"] = [

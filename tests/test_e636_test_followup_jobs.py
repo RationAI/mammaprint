@@ -3,9 +3,12 @@
 import base64
 import gzip
 import hashlib
+import io
 import json
 import subprocess
+import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -17,8 +20,10 @@ from preprocessing.slide_statistics import digest, file_digest
 from scripts.ml.e595_ridge_core import dual_predictions
 from scripts.ml.render_e636_test_followup_jobs import (
     BASENAMES,
+    E636_REPLAY_NODE,
     ENTRIES,
     EVIDENCE,
+    JOB_NAMES,
     render,
 )
 from scripts.ml.render_magnification_mask_screen_jobs import CONFIG_NAME, PAYLOAD_ENV
@@ -31,25 +36,97 @@ from scripts.ml.run_e642_e636_test_inference import (
     OOF,
     TEST,
     apply_head,
+    check_beta,
     design_gram,
+)
+from scripts.ml.run_e642_e636_test_inference import (
+    main as run_inference_cli,
 )
 from scripts.ml.run_e643_e636_abstention import lock_operating_points, run
 
 
 class E636FollowupTests(unittest.TestCase):
+    def test_inference_failure_emits_safe_diagnostics(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = root / "config.json"
+            config.write_text("{}", encoding="utf-8")
+            scratch = root / "scratch"
+            scratch.mkdir()
+            (scratch / "stage").write_text(
+                "oof-fold-1-interaction-check", encoding="utf-8"
+            )
+            args = [
+                "inference",
+                "--config",
+                str(config),
+                "--scratch",
+                str(scratch),
+                "--output",
+                str(root / "output"),
+            ]
+            stdout = io.StringIO()
+            with (
+                patch.object(sys, "argv", args),
+                patch(
+                    "scripts.ml.run_e642_e636_test_inference.run",
+                    side_effect=ValueError("private-slide-path"),
+                ),
+                redirect_stdout(stdout),
+                self.assertRaises(ValueError),
+            ):
+                run_inference_cli()
+            self.assertEqual(
+                json.loads(stdout.getvalue()),
+                {
+                    "experiment": "E642",
+                    "stage": "oof-fold-1-interaction-check",
+                    "error_type": "ValueError",
+                },
+            )
+
+            def mismatched_beta(*_args):
+                check_beta({"interaction": [0.0, 0.1, 0.5, 0.1]}, [0.0, 0.1, 0.4, 0.1])
+
+            stdout = io.StringIO()
+            with (
+                patch.object(sys, "argv", args),
+                patch(
+                    "scripts.ml.run_e642_e636_test_inference.run",
+                    side_effect=mismatched_beta,
+                ),
+                redirect_stdout(stdout),
+                self.assertRaises(ValueError),
+            ):
+                run_inference_cli()
+            self.assertAlmostEqual(json.loads(stdout.getvalue())["max_abs_delta"], 0.1)
+
     def test_rendered_jobs_and_handoff(self):
         configs = {}
         for stage, name in BASENAMES.items():
             job = render(stage)
             self.assertEqual(
-                job, json.loads((EVIDENCE / f"{name}.job.json").read_bytes())
+                job, json.loads((EVIDENCE / f"{name}-r2.job.json").read_bytes())
             )
+            self.assertEqual(job["metadata"]["name"], JOB_NAMES[stage])
             self.assertEqual(job["metadata"]["namespace"], "rationai-jobs-ns")
             annotations = job["metadata"]["annotations"]
             self.assertEqual(
                 annotations["mammaprint.rationai.org/target-context"], "kubas-cluster"
             )
             pod = job["spec"]["template"]["spec"]
+            if stage == "inference":
+                terms = pod["affinity"]["nodeAffinity"][
+                    "requiredDuringSchedulingIgnoredDuringExecution"
+                ]["nodeSelectorTerms"]
+                self.assertEqual(
+                    terms[0]["matchFields"][0]["values"], [E636_REPLAY_NODE]
+                )
+            else:
+                self.assertEqual(
+                    annotations["mammaprint.rationai.org/depends-on"],
+                    JOB_NAMES["inference"],
+                )
             container = pod["containers"][0]
             self.assertNotIn("activeDeadlineSeconds", job["spec"])
             self.assertNotIn("activeDeadlineSeconds", pod)
