@@ -10,7 +10,7 @@
 # Input: 224 x 224 RGB, mean/std 0.5, FP32, no resizing. The test split is embedded for
 # card parity only; E507 reserves it.
 # Experiment: E549. The all URI was verified on 2026-12-13 (2,040 Parquets, 5,929,095 tiles).
-# Split placeholders stay until the split archives are published and verified.
+# Splits were published byte for byte on 2026-12-13 and verified against the inventory.
 defaults:
   - /data/levels/l1@_here_
   - _self_
@@ -19,6 +19,6 @@ name: l1_cancer_mask_5_midnight_12k_embed
 stride: 224
 uris:
   all: "mlflow-artifacts:/3/d3147a0b31b44c2c9a61f40b96341343/artifacts/embeddings"
-  train: "mlflow-artifacts:/3/<run_id>/artifacts/l1_cancer_mask_5_midnight_12k_embed_train"
-  val: "mlflow-artifacts:/3/<run_id>/artifacts/l1_cancer_mask_5_midnight_12k_embed_val"
-  test: "mlflow-artifacts:/3/<run_id>/artifacts/l1_cancer_mask_5_midnight_12k_embed_test"
+  train: "mlflow-artifacts:/3/d3147a0b31b44c2c9a61f40b96341343/artifacts/embeddings_train"
+  val: "mlflow-artifacts:/3/d3147a0b31b44c2c9a61f40b96341343/artifacts/embeddings_val"
+  test: "mlflow-artifacts:/3/d3147a0b31b44c2c9a61f40b96341343/artifacts/embeddings_test"
