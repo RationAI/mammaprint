@@ -1,0 +1,279 @@
+{
+  "arm": "panther_c24_epi_plus_fcos_inter",
+  "artifacts": {
+    "report.md": "c37fdc8b1e91b4dbbf184188cdf4610f6d9eeb8e5601a498eb9705f858076bd5",
+    "risk-coverage.csv": "fb265fe6083b0657152eef5439e27242bb49c0c72aeeaa3b8bd379c37e2c266b",
+    "risk-coverage.png": "004105ff963bb1fdb60ba1ffc5de1f55eac04040103d4ecba1649acb30abf0ad",
+    "thresholds.json": "36f770193afb94f8b73e85dde85452144dc3253c128704c377ab98938d3536fd"
+  },
+  "cohorts": {
+    "test": {
+      "all_scores": {
+        "auroc": 0.8761204126500931,
+        "balanced_accuracy": 0.7765939455437172,
+        "index_mae": 0.15711213081237374,
+        "recall_a": 0.8271604938271605,
+        "recall_b": 0.726027397260274,
+        "strong_false_highs": 5,
+        "strong_false_lows": 0,
+        "strong_high_risk_eligible": 46,
+        "strong_high_risk_misses": 5,
+        "strong_low_risk_eligible": 53,
+        "strong_low_risk_flags": 0,
+        "strong_wrong_signs": 5,
+        "wrong_signs": 68
+      },
+      "families": 306,
+      "operating_points": {
+        "all": {
+          "agreement_answered": 0.7792207792207793,
+          "agreement_answered_ci": [
+            0.7337662337662337,
+            0.8246753246753247
+          ],
+          "agreement_deferred": null,
+          "answered": 308,
+          "coverage": 1.0,
+          "coverage_ci": [
+            1.0,
+            1.0
+          ],
+          "deferred": 0,
+          "high_risk_answered": 146,
+          "low_risk_answered": 162,
+          "slides": 308,
+          "strong_high_risk_answered": 46,
+          "strong_high_risk_deferred": 0,
+          "strong_high_risk_wrong_answered": 5,
+          "strong_low_risk_answered": 53,
+          "strong_low_risk_deferred": 0,
+          "strong_low_risk_wrong_answered": 0,
+          "threshold": 0.0,
+          "wrong_answered": 68
+        },
+        "oof_85%": {
+          "agreement_answered": 0.8502202643171806,
+          "agreement_answered_ci": [
+            0.8035694791016844,
+            0.8942731277533039
+          ],
+          "agreement_deferred": 0.5802469135802469,
+          "answered": 227,
+          "coverage": 0.737012987012987,
+          "coverage_ci": [
+            0.6870762175838078,
+            0.7850337366216844
+          ],
+          "deferred": 81,
+          "high_risk_answered": 103,
+          "low_risk_answered": 124,
+          "slides": 308,
+          "strong_high_risk_answered": 39,
+          "strong_high_risk_deferred": 7,
+          "strong_high_risk_wrong_answered": 1,
+          "strong_low_risk_answered": 48,
+          "strong_low_risk_deferred": 5,
+          "strong_low_risk_wrong_answered": 0,
+          "threshold": 0.0662862513972346,
+          "wrong_answered": 34
+        },
+        "oof_90%": {
+          "agreement_answered": 0.9299363057324841,
+          "agreement_answered_ci": [
+            0.8895705521472392,
+            0.967948717948718
+          ],
+          "agreement_deferred": 0.6225165562913907,
+          "answered": 157,
+          "coverage": 0.5097402597402597,
+          "coverage_ci": [
+            0.4527687296416938,
+            0.564935064935065
+          ],
+          "deferred": 151,
+          "high_risk_answered": 73,
+          "low_risk_answered": 84,
+          "slides": 308,
+          "strong_high_risk_answered": 34,
+          "strong_high_risk_deferred": 12,
+          "strong_high_risk_wrong_answered": 1,
+          "strong_low_risk_answered": 39,
+          "strong_low_risk_deferred": 14,
+          "strong_low_risk_wrong_answered": 0,
+          "threshold": 0.1304865041703832,
+          "wrong_answered": 11
+        },
+        "oof_95%": {
+          "agreement_answered": 0.9620253164556962,
+          "agreement_answered_ci": [
+            0.9166666666666666,
+            1.0
+          ],
+          "agreement_deferred": 0.7161572052401747,
+          "answered": 79,
+          "coverage": 0.2564935064935065,
+          "coverage_ci": [
+            0.2077922077922078,
+            0.3042071197411003
+          ],
+          "deferred": 229,
+          "high_risk_answered": 34,
+          "low_risk_answered": 45,
+          "slides": 308,
+          "strong_high_risk_answered": 21,
+          "strong_high_risk_deferred": 25,
+          "strong_high_risk_wrong_answered": 1,
+          "strong_low_risk_answered": 26,
+          "strong_low_risk_deferred": 27,
+          "strong_low_risk_wrong_answered": 0,
+          "threshold": 0.24571560810682455,
+          "wrong_answered": 3
+        }
+      },
+      "slides": 308
+    },
+    "training_oof": {
+      "all_scores": {
+        "auroc": 0.871421966455167,
+        "balanced_accuracy": 0.7903349564704146,
+        "index_mae": 0.15517597827990398,
+        "recall_a": 0.795484727755644,
+        "recall_b": 0.7851851851851852,
+        "strong_false_highs": 21,
+        "strong_false_lows": 11,
+        "strong_high_risk_eligible": 246,
+        "strong_high_risk_misses": 21,
+        "strong_low_risk_eligible": 187,
+        "strong_low_risk_flags": 11,
+        "strong_wrong_signs": 32,
+        "wrong_signs": 299
+      },
+      "families": 1413,
+      "operating_points": {
+        "all": {
+          "agreement_answered": 0.7906162464985994,
+          "agreement_answered_ci": [
+            0.7689604083810546,
+            0.8117597640288333
+          ],
+          "agreement_deferred": null,
+          "answered": 1428,
+          "coverage": 1.0,
+          "coverage_ci": [
+            1.0,
+            1.0
+          ],
+          "deferred": 0,
+          "high_risk_answered": 675,
+          "low_risk_answered": 753,
+          "slides": 1428,
+          "strong_high_risk_answered": 246,
+          "strong_high_risk_deferred": 0,
+          "strong_high_risk_wrong_answered": 21,
+          "strong_low_risk_answered": 187,
+          "strong_low_risk_deferred": 0,
+          "strong_low_risk_wrong_answered": 11,
+          "threshold": 0.0,
+          "wrong_answered": 299
+        },
+        "oof_85%": {
+          "agreement_answered": 0.8503649635036497,
+          "agreement_answered_ci": [
+            0.828753306878307,
+            0.8712729825390951
+          ],
+          "agreement_deferred": 0.5933734939759037,
+          "answered": 1096,
+          "coverage": 0.7675070028011205,
+          "coverage_ci": [
+            0.7449013828757328,
+            0.7887046538941497
+          ],
+          "deferred": 332,
+          "high_risk_answered": 521,
+          "low_risk_answered": 575,
+          "slides": 1428,
+          "strong_high_risk_answered": 220,
+          "strong_high_risk_deferred": 26,
+          "strong_high_risk_wrong_answered": 8,
+          "strong_low_risk_answered": 173,
+          "strong_low_risk_deferred": 14,
+          "strong_low_risk_wrong_answered": 5,
+          "threshold": 0.0662862513972346,
+          "wrong_answered": 164
+        },
+        "oof_90%": {
+          "agreement_answered": 0.9006134969325154,
+          "agreement_answered_ci": [
+            0.8793480759708566,
+            0.9205970179572601
+          ],
+          "agreement_deferred": 0.6443719412724307,
+          "answered": 815,
+          "coverage": 0.5707282913165266,
+          "coverage_ci": [
+            0.5451348819672757,
+            0.5957898417372102
+          ],
+          "deferred": 613,
+          "high_risk_answered": 394,
+          "low_risk_answered": 421,
+          "slides": 1428,
+          "strong_high_risk_answered": 191,
+          "strong_high_risk_deferred": 55,
+          "strong_high_risk_wrong_answered": 2,
+          "strong_low_risk_answered": 153,
+          "strong_low_risk_deferred": 34,
+          "strong_low_risk_wrong_answered": 3,
+          "threshold": 0.1304865041703832,
+          "wrong_answered": 81
+        },
+        "oof_95%": {
+          "agreement_answered": 0.9503916449086162,
+          "agreement_answered_ci": [
+            0.9269659383579091,
+            0.9706744063324538
+          ],
+          "agreement_deferred": 0.7320574162679426,
+          "answered": 383,
+          "coverage": 0.26820728291316526,
+          "coverage_ci": [
+            0.24596596635512546,
+            0.2907956021498125
+          ],
+          "deferred": 1045,
+          "high_risk_answered": 215,
+          "low_risk_answered": 168,
+          "slides": 1428,
+          "strong_high_risk_answered": 141,
+          "strong_high_risk_deferred": 105,
+          "strong_high_risk_wrong_answered": 0,
+          "strong_low_risk_answered": 77,
+          "strong_low_risk_deferred": 110,
+          "strong_low_risk_wrong_answered": 1,
+          "threshold": 0.24571560810682455,
+          "wrong_answered": 19
+        }
+      },
+      "slides": 1428
+    }
+  },
+  "experiment": "E643",
+  "family_bootstrap_draws": 2000,
+  "family_bootstrap_seed": 20261205,
+  "inference_manifest_sha256": "41b3d717c3e4e285f336d8ce8d76c000f04d642d8c9912924abf4276173fb360",
+  "primary_test_cohort": "test",
+  "test_family_overlap_families": 0,
+  "thresholds": {
+    "arm": "panther_c24_epi_plus_fcos_inter",
+    "margins": {
+      "all": 0.0,
+      "oof_85%": 0.0662862513972346,
+      "oof_90%": 0.1304865041703832,
+      "oof_95%": 0.24571560810682455
+    },
+    "oof_predictions_sha256": "4823f25e0c0a82f1b4b61dfe5e317ede3e9cac18f589743854f556c989da38c0",
+    "primary_operating_point": "oof_90%",
+    "source_cohort": "record_grouped_oof_v1"
+  }
+}
