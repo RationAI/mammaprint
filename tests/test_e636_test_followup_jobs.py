@@ -1,0 +1,198 @@
+"""Offline checks for the E636 test inference and abstention handoff."""
+
+import base64
+import gzip
+import hashlib
+import json
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import numpy as np
+
+from preprocessing.slide_statistics import digest, file_digest
+from scripts.ml.e595_ridge_core import dual_predictions
+from scripts.ml.render_e636_test_followup_jobs import (
+    BASENAMES,
+    ENTRIES,
+    EVIDENCE,
+    render,
+)
+from scripts.ml.render_magnification_mask_screen_jobs import CONFIG_NAME, PAYLOAD_ENV
+from scripts.ml.run_e628_h1_panther_epithelial_fcos import ALPHA_ONE
+from scripts.ml.run_e636_h1_panther_multiscale_epi_fcos import (
+    apply_ols_fcos_interaction,
+)
+from scripts.ml.run_e642_e636_test_inference import (
+    ARM,
+    OOF,
+    TEST,
+    apply_head,
+    design_gram,
+)
+from scripts.ml.run_e643_e636_abstention import lock_operating_points, run
+
+
+class E636FollowupTests(unittest.TestCase):
+    def test_rendered_jobs_and_handoff(self):
+        configs = {}
+        for stage, name in BASENAMES.items():
+            job = render(stage)
+            self.assertEqual(
+                job, json.loads((EVIDENCE / f"{name}.job.json").read_bytes())
+            )
+            self.assertEqual(job["metadata"]["namespace"], "rationai-jobs-ns")
+            annotations = job["metadata"]["annotations"]
+            self.assertEqual(
+                annotations["mammaprint.rationai.org/target-context"], "kubas-cluster"
+            )
+            pod = job["spec"]["template"]["spec"]
+            container = pod["containers"][0]
+            self.assertNotIn("activeDeadlineSeconds", job["spec"])
+            self.assertNotIn("activeDeadlineSeconds", pod)
+            self.assertEqual(pod["volumes"][1]["emptyDir"], {})
+            for resources in container["resources"].values():
+                self.assertEqual(resources.keys(), {"cpu", "memory"})
+            env = {row["name"]: row["value"] for row in container["env"]}
+            archive = base64.b64decode(env[PAYLOAD_ENV], validate=True)
+            self.assertLess(len(env[PAYLOAD_ENV]), 120 * 1024)
+            self.assertEqual(
+                hashlib.sha256(archive).hexdigest(),
+                annotations["mammaprint.rationai.org/source-payload-sha256"],
+            )
+            files = json.loads(gzip.decompress(archive))
+            self.assertIn(ENTRIES[stage].replace(".", "/") + ".py", files)
+            config = json.loads(files[CONFIG_NAME])
+            self.assertEqual(
+                digest(config),
+                annotations["mammaprint.rationai.org/input-config-sha256"],
+            )
+            configs[stage] = config
+            subprocess.run(
+                ["bash", "-n"], input=container["args"][0], text=True, check=True
+            )
+
+        self.assertEqual(
+            configs["abstention"]["inference_config_sha256"],
+            digest(configs["inference"]),
+        )
+        self.assertEqual(
+            configs["abstention"]["inference_directory"],
+            f"/fit-output/{BASENAMES['inference']}",
+        )
+        self.assertNotIn("test", configs["abstention"])
+        self.assertEqual(len(configs["inference"]["fcos"]["train_shards"]), 32)
+
+    def test_cross_gram_matches_archived_scoring_formula(self):
+        rng = np.random.default_rng(42)
+        means, blocks = rng.normal(size=(8, 3)), rng.normal(size=(8, 6))
+        targets, density = rng.normal(size=8), rng.random(8)
+        beta = np.array([0.04, 1.03, -0.08, -0.12])
+        gram = design_gram(means, blocks)
+        fit, assess = np.arange(6), np.arange(6, 8)
+        scores, dual, intercept, variance = dual_predictions(
+            gram, targets, fit, assess, ALPHA_ONE
+        )
+        head = (dual[:, 0], intercept, variance, gram[:6, :6].mean(axis=0), beta)
+        actual = apply_head(
+            means[6:], blocks[6:], means[:6], blocks[:6], head, density[6:]
+        )
+        expected = apply_ols_fcos_interaction(beta, scores[:, 0], np.log1p(density[6:]))
+        np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=0)
+
+    def test_margin_selection_keeps_ties_and_handles_unattainable_target(self):
+        targets = np.ones(8)
+        scores = np.array([0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, -0.2])
+        result = lock_operating_points(targets, scores)
+        self.assertEqual(
+            result, {"all": 0.0, "oof_85%": 0.2, "oof_90%": 0.3, "oof_95%": 0.3}
+        )
+        self.assertIsNone(lock_operating_points(-targets, scores)["oof_95%"])
+
+    def test_abstention_locks_before_reading_test_labels_and_artifact(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inference = root / "inference"
+            inference.mkdir()
+            scratch = root / "scratch"
+            output = root / "report"
+            oof_scores = np.array([0.6, -0.6, 0.1, -0.1])
+            target = np.array([0.5, -0.5, -0.4, 0.4])
+            train_ids = np.array(["a", "b", "c", "d"])
+            test_ids = np.array([f"test-{n:03}" for n in range(308)])
+            np.savez(inference / OOF, scores=oof_scores, ids=train_ids)
+            np.savez(
+                inference / TEST,
+                ids=test_ids,
+                scores=np.resize(oof_scores, len(test_ids)),
+                family_disjoint=np.r_[False, np.ones(307, dtype=bool)],
+            )
+            receipt = {
+                "experiment": "E642",
+                "arm": ARM,
+                "config_sha256": "pinned",
+                "test_labels_opened": False,
+                "test_family_disjoint_slides": 307,
+                "test_family_overlap_families": 1,
+                "artifacts": {
+                    name: file_digest(inference / name) for name in (OOF, TEST)
+                },
+            }
+            (inference / "manifest.json").write_text(
+                json.dumps(receipt), encoding="utf-8"
+            )
+            cohort = SimpleNamespace(
+                ids=train_ids,
+                target=target,
+                train_idx=np.arange(len(train_ids)),
+                families=train_ids,
+            )
+
+            def load_test_labels(_path, *, labels):
+                self.assertEqual(labels, "test")
+                self.assertTrue((scratch / "thresholds.json").is_file())
+                return {
+                    slide: SimpleNamespace(split="test", target=value, record_num=slide)
+                    for slide, value in zip(
+                        test_ids, np.resize(target, len(test_ids)), strict=True
+                    )
+                }
+
+            config = {
+                "inference_directory": str(inference),
+                "inference_config_sha256": "pinned",
+                "data_mapping": {},
+            }
+            with (
+                patch(
+                    "scripts.ml.run_e643_e636_abstention.load_dev_cohort",
+                    return_value=cohort,
+                ),
+                patch("scripts.ml.run_e643_e636_abstention.check_file"),
+                patch(
+                    "scripts.ml.run_e643_e636_abstention.load_membership",
+                    side_effect=load_test_labels,
+                ),
+                patch("scripts.ml.run_e643_e636_abstention.DRAWS", 20),
+            ):
+                result = run(config, output, scratch)
+            self.assertEqual(result["primary_test_cohort"], "test_family_disjoint")
+            self.assertEqual(result["cohorts"]["test"]["slides"], 308)
+            self.assertEqual(result["thresholds"]["margins"]["oof_90%"], 0.6)
+            self.assertEqual(
+                result["cohorts"]["test"]["operating_points"]["oof_90%"]["answered"],
+                154,
+            )
+            self.assertEqual(
+                set(result["artifacts"]),
+                {
+                    "report.md",
+                    "risk-coverage.csv",
+                    "risk-coverage.png",
+                    "thresholds.json",
+                },
+            )
+            self.assertTrue((output / "aggregate.json").is_file())
