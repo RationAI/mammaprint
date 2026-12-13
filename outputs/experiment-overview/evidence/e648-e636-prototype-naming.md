@@ -1,0 +1,11 @@
+# E648 prototype naming review
+
+Show a pathologist the 24 statistical prototypes used by the E636 interaction model from the E642 test replay. The review asks whether each set of examples shows a recognizable histological pattern. The model also uses a slide mean and an image-derived mitotic density. Prototype membership and signed effect on the predicted index are distinct quantities.
+
+Reconstruct the same C24 PCA and GMM dictionary on the family-purged 1,427-slide training fit. Require the registered E636 development metrics and FCOS coefficients to replay within `1e-10` through the E642 development worker. Use the same CPU node as the successful replay. Use the 304 archival validation bags for the review examples. The worker reads these pre-existing bags and frozen native H&E material. It excludes historical test inputs from the payload and execution path.
+
+For each retained Residual90 validation tile, find the component with the greatest posterior membership. Within that component, rank by squared Mahalanobis distance to its center in the fitted PCA space. This uses the component's diagonal covariance to account for its spread. Show up to eight nearest tiles per prototype, with at most one tile per normalized accession family per prototype. Use deterministic slide and coordinate order for distance ties. The selection uses tile embeddings and family keys.
+
+The standalone `naming_c24.html` embeds each tile footprint and expandable, outlined H&E context. It lets the reviewer download a JSON file with a name, consistency rating, and notes for every prototype. Slide identifiers, coordinates, membership probabilities, distances and image-scale provenance stay in a private companion file. The report presents the examples without assay labels, model scores, or attribution direction. Record replay deltas, the dictionary and packet hashes, example counts per prototype, and artifact digests in the aggregate. Report shortages where fewer than eight eligible families exist for a prototype.
+
+The locally rendered Job targets `kubas-cluster` in `rationai-jobs-ns` with four CPUs and 16 GiB memory. It mounts native and resampled slides read-only and writes the packet to the protected projects volume. Submission requires explicit approval.
