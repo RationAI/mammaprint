@@ -31,7 +31,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 )
 
 
-JOB = "mammaprint-e644-h1-e597-opening-panther-fcos-20261213"
+JOB = "mammaprint-e644-h1-e597-opening-panther-fcos-20261213-r2"
 ENTRY = "scripts.ml.run_e644_h1_e597_opening_panther_fcos"
 SELECTION_URI = (
     "mlflow-artifacts:/3/6d2c5bc4b2de4f2b9ef5987a163f2518/artifacts/selection"
@@ -185,7 +185,8 @@ def render(root: Path = ROOT) -> dict:
     protected = (
         'if ! "$@" 2>/scratch/worker/e644.private.stderr; then '
         'stage=$(cat /scratch/artifacts/e644.stage 2>/dev/null || echo startup); '
-        "printf 'E644 opening+PANTHER+FCOS worker failed at stage %s.\\n' \"$stage\" >&2; exit 1; fi"
+        'err=$(tail -n 1 /scratch/worker/e644.private.stderr 2>/dev/null | cut -c1-160 || true); '
+        "printf 'E644 opening+PANTHER+FCOS worker failed at stage %s (%s).\\n' \"$stage\" \"$err\" >&2; exit 1; fi"
     )
     settings = _cpu_settings(RESOURCES["cpu"], payload, mlflow=True)
     settings.update(
