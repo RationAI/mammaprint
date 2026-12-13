@@ -1,0 +1,52 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mammaprint-e648-review-download-20261213",
+    "namespace": "rationai-jobs-ns",
+    "annotations": {
+      "mammaprint.rationai.org/target-context": "kubas-cluster",
+      "mammaprint.rationai.org/scope": "read-only download of the E648 HTML and checksum receipt"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "template": {
+      "spec": {
+        "restartPolicy": "Never",
+        "automountServiceAccountToken": false,
+        "nodeSelector": {"kubernetes.io/arch": "amd64"},
+        "securityContext": {"runAsNonRoot": true, "seccompProfile": {"type": "RuntimeDefault"}},
+        "volumes": [{"name": "review", "persistentVolumeClaim": {"claimName": "projects-rw", "readOnly": true}}],
+        "containers": [{
+          "name": "review-download",
+          "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+          "command": ["/bin/sh", "-c"],
+          "args": ["test -r /review.html && test -r /receipt.json && sleep 300"],
+          "securityContext": {
+            "runAsUser": 1000,
+            "runAsGroup": 1000,
+            "allowPrivilegeEscalation": false,
+            "capabilities": {"drop": ["ALL"]},
+            "readOnlyRootFilesystem": true
+          },
+          "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "100m", "memory": "128Mi"}},
+          "volumeMounts": [
+            {
+              "name": "review",
+              "mountPath": "/review.html",
+              "subPath": "mammaprint/magnification-mask-screen/e648-e636-prototype-naming/naming_c24.html",
+              "readOnly": true
+            },
+            {
+              "name": "review",
+              "mountPath": "/receipt.json",
+              "subPath": "mammaprint/magnification-mask-screen/e648-e636-prototype-naming/aggregate.json",
+              "readOnly": true
+            }
+          ]
+        }]
+      }
+    }
+  }
+}
