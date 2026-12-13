@@ -1,0 +1,58 @@
+{
+  "arm": "panther_c24_epi_plus_fcos_inter",
+  "artifacts": {
+    "test-predictions.private.npz": "317835261a60f1bb9093d225e825c9707fed56e7d0fd515afbf22c2ef6512eeb",
+    "training-oof.private.npz": "4823f25e0c0a82f1b4b61dfe5e317ede3e9cac18f589743854f556c989da38c0"
+  },
+  "config_sha256": "61c5e016099eb53525a208bb44aae888508644f89f7ce6cacd57cb259849960b",
+  "experiment": "E642",
+  "fit_slides": 1427,
+  "oof_slides": 1428,
+  "replay_deltas": {
+    "training_oof": {
+      "auroc": 0.0,
+      "balanced_accuracy": 0.0,
+      "index_mae": 7.216449660063518e-16,
+      "recall_a": 0.0,
+      "recall_b": 0.0,
+      "strong_false_highs": 0,
+      "strong_false_lows": 0,
+      "strong_high_risk_eligible": 0,
+      "strong_high_risk_misses": 0,
+      "strong_low_risk_eligible": 0,
+      "strong_low_risk_flags": 0,
+      "strong_wrong_signs": 0,
+      "wrong_signs": 0
+    },
+    "validation": {
+      "auroc": 0.0,
+      "balanced_accuracy": 0.0,
+      "index_mae": 3.3029134982598407e-15,
+      "recall_a": 0.0,
+      "recall_b": 0.0,
+      "strong_false_highs": 0,
+      "strong_false_lows": 0,
+      "strong_high_risk_eligible": 0,
+      "strong_high_risk_misses": 0,
+      "strong_low_risk_eligible": 0,
+      "strong_low_risk_flags": 0,
+      "strong_wrong_signs": 0,
+      "wrong_signs": 0
+    }
+  },
+  "test_archive_inventory_sha256": "693d72bca48d595a9eaaba22652b2accef17bb1c2ae23b75fe51eeff38c23d7a",
+  "test_family_disjoint_slides": 308,
+  "test_family_overlap_families": 0,
+  "test_inputs": {
+    "archive_uri": "mlflow-artifacts:/3/859fac2062e84837b3c2cbe66d4c165a/artifacts/l1_cancer_mask_5_h_optimus_1_embed_test",
+    "fcos": {
+      "bytes": 22053,
+      "run_id": "3a6ae288a51a4a438e0c0b524074d594",
+      "sha256": "bf803203afe5fd6581cdd69af1cccc52d74c799a77e65956783c7329bbd79dbd"
+    }
+  },
+  "test_labels_opened": false,
+  "test_parent_tiles": 897840,
+  "test_residual90_tiles": 890725,
+  "test_slides": 308
+}
