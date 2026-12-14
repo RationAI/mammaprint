@@ -31,16 +31,13 @@ JOB_NAME = f"mammaprint-{BASE}-20261214"
 ENTRY = "scripts.ml.run_e653_c16_validation_refinement_ci"
 
 
-def render():
-    job = json.loads(
-        (EVIDENCE / "e652-c16-validation-abstention.job.json").read_bytes()
-    )
+def job_config():
     original = json.loads(E636_RESULTS.read_bytes())
     if original["experiment"] != "E636" or original["test_inputs"]:
         raise ValueError("Expected the development-only E636 evidence")
     dev = inference_config()
     val = original["cohorts"]["validation_304"]
-    config = {
+    return {
         **{
             key: dev[key]
             for key in ("reference_roster", "data_mapping", "archive", "fcos")
@@ -52,30 +49,33 @@ def render():
             "bootstrap_draw_sha256": val["bootstrap_draw_sha256"],
         },
     }
+
+
+def render_job(job, config, *, name, base, entry, scope, extra_mounts=()):
     payload, archive_sha = _package_payload(
-        _minimal_package(ENTRY), json.dumps(config, sort_keys=True)
+        _minimal_package(entry), json.dumps(config, sort_keys=True)
     )
     command = ["uv", "run", "--no-project", "--python", "3.12"]
     for requirement in dict.fromkeys((*RUNTIME, *POOL_REQUIREMENTS)):
         command.extend(("--with", requirement))
     command.extend(
-        ("python", "-m", ENTRY, "--config", CONFIG_NAME, "--scratch", SCRATCH)
+        ("python", "-m", entry, "--config", CONFIG_NAME, "--scratch", SCRATCH)
     )
     protected = (
         'if ! "$@" 2>/scratch/worker/worker.private.stderr; then '
         "stage=$(cat /scratch/artifacts/stage 2>/dev/null || echo startup); "
-        'printf "E653 failed at stage %s.\n" "$stage" >&2; exit 1; fi'
+        f'printf "{base.split("-", 1)[0].upper()} failed at stage %s.\n" "$stage" >&2; exit 1; fi'
     )
-    job["metadata"]["name"] = JOB_NAME
+    job["metadata"]["name"] = name
     job["metadata"]["annotations"] = {
         PREFIX + "target-context": CONTEXT,
-        PREFIX + "scope": "c16-validation-only-paired-auroc-intervals",
+        PREFIX + "scope": scope,
         PREFIX + "source-payload-sha256": archive_sha,
         PREFIX + "input-config-sha256": digest(config),
         PREFIX + "output": "aggregate-contrasts-stdout",
     }
     template = job["spec"]["template"]
-    template["metadata"]["labels"]["app"] = JOB_NAME
+    template["metadata"]["labels"]["app"] = name
     container = template["spec"]["containers"][0]
     settings = _cpu_settings("4", payload, mlflow=True)
     settings.update(
@@ -90,11 +90,11 @@ def render():
         "/scratch",
     }
     container.update(
-        name=BASE,
+        name=base,
         env=[{"name": name, "value": value} for name, value in settings.items()],
         args=[
             _worker_bootstrap(
-                ["/bin/bash", "-c", protected, BASE, *command], archive_sha, SCRATCH
+                ["/bin/bash", "-c", protected, base, *command], archive_sha, SCRATCH
             )
         ],
         resources={
@@ -104,9 +104,24 @@ def render():
             mount
             for mount in container["volumeMounts"]
             if mount["mountPath"] in required_mounts
-        ],
+        ]
+        + list(extra_mounts),
     )
     return job
+
+
+def render():
+    job = json.loads(
+        (EVIDENCE / "e652-c16-validation-abstention.job.json").read_bytes()
+    )
+    return render_job(
+        job,
+        job_config(),
+        name=JOB_NAME,
+        base=BASE,
+        entry=ENTRY,
+        scope="c16-validation-only-paired-auroc-intervals",
+    )
 
 
 def main():
