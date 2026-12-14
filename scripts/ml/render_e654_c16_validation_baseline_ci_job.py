@@ -55,7 +55,7 @@ def render():
         name=JOB_NAME,
         base=BASE,
         entry=ENTRY,
-        scope="c16-validation-auroc-intervals-versus-mean-pooled-ridge",
+        scope="c16-validation-auroc-intervals-versus-mean-pooled-ridge-and-preceding-model",
         extra_mounts=mounts,
     )
 

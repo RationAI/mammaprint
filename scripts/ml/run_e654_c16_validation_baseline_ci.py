@@ -66,10 +66,14 @@ def run(config, scratch):
     )
     draws = stratified_record_draws(target >= 0, families, DRAWS, SEED)
     summary["arm_metrics"]["uniform"] = metrics
-    summary["contrasts"] = {
-        f"{arm}_minus_uniform": paired_contrast(target, scores[arm], baseline, draws)
-        for arm in ARMS[-2:]
-    }
+    summary["contrasts"].update(
+        {
+            f"{arm}_minus_uniform": paired_contrast(
+                target, scores[arm], baseline, draws
+            )
+            for arm in ARMS[-2:]
+        }
+    )
     return {
         "experiment": "E654",
         "source_experiment": "E636",
