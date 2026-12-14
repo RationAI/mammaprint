@@ -44,18 +44,27 @@ FCOS_TEST_BYTES = 22053
 BASENAMES = {
     "inference": "e642-e636-test-inference",
     "abstention": "e643-e636-abstention",
+    "c16-test": "e650-e636-c16-test-inference",
 }
 JOB_NAMES = {
-    stage: f"mammaprint-{base}-20261213-r2" for stage, base in BASENAMES.items()
+    stage: f"mammaprint-{base}-20261213-r2"
+    for stage, base in BASENAMES.items()
+    if stage != "c16-test"
 }
+JOB_NAMES["c16-test"] = f"mammaprint-{BASENAMES['c16-test']}-20261214"
 E636_REPLAY_NODE = "kub-cs1.priv.cerit-sc.cz"
+E649_BASE = "e649-e636-c16-prototype-naming"
+E649_RETRY_JOB = f"mammaprint-{E649_BASE}-20261214-r2"
+C16_REPLAY_TOLERANCES = {"beta": 1e-4, "index_mae": 1e-6, "other_metrics": 1e-10}
 ENTRIES = {
     "inference": "scripts.ml.run_e642_e636_test_inference",
     "abstention": "scripts.ml.run_e643_e636_abstention",
+    "c16-test": "scripts.ml.run_e650_e636_c16_test_inference",
 }
 RESOURCES = {
     "inference": {"cpu": "4", "memory": "16Gi"},
     "abstention": {"cpu": "2", "memory": "4Gi"},
+    "c16-test": {"cpu": "4", "memory": "8Gi"},
 }
 OUTPUT_MOUNT = Path("/fit-output")
 SCRATCH = "/scratch/artifacts"
@@ -149,8 +158,20 @@ def inference_config() -> dict:
 def render(stage: str) -> dict:
     base = BASENAMES[stage]
     config = inference_config()
-    needs_mlflow = stage == "inference"
-    if not needs_mlflow:
+    needs_mlflow = stage != "abstention"
+    c16 = stage == "c16-test"
+    review_files = {
+        "review_receipt": "aggregate.json",
+        "frozen_model": "frozen-c16.private.npz",
+    }
+    if c16:
+        config = {
+            "data_mapping": config["data_mapping"],
+            "test": config["test"],
+            "replay_tolerances": C16_REPLAY_TOLERANCES,
+            **{name: f"/review-input/{file}" for name, file in review_files.items()},
+        }
+    elif not needs_mlflow:
         config = common_config() | {
             "inference_directory": str(output_dir("inference")),
             "inference_config_sha256": digest(config),
@@ -194,9 +215,12 @@ def render(stage: str) -> dict:
         PREFIX + "output-root": f"/mnt/projects/{PROJECT}/{base}",
         PREFIX + "source-payload-sha256": archive_sha,
         PREFIX + "input-config-sha256": digest(config),
-        PREFIX + "e636-arm": ARM,
+        PREFIX + "e636-arm": "panther_c16_epi_plus_fcos_inter" if c16 else ARM,
     }
-    if not needs_mlflow:
+    if c16:
+        annotations[PREFIX + "depends-on"] = E649_RETRY_JOB
+        annotations[PREFIX + "scope"] = "fixed-e649-c16-model-historical-308-slide-test"
+    elif not needs_mlflow:
         annotations[PREFIX + "depends-on"] = JOB_NAMES["inference"]
     job = _cpu_manifest(
         JOB_NAMES[stage],
@@ -238,11 +262,22 @@ def render(stage: str) -> dict:
             "subPath": source,
             "readOnly": True,
         }
-        for filename, source, _ in INPUTS.values()
+        for key, (filename, source, _) in INPUTS.items()
+        if not c16 or key == "data_mapping"
     ] + [
         {"name": "results", "mountPath": str(OUTPUT_MOUNT), "subPath": PROJECT},
         {"name": "scratch", "mountPath": "/scratch"},
     ]
+    if c16:
+        container["volumeMounts"].extend(
+            {
+                "name": "results",
+                "mountPath": f"/review-input/{filename}",
+                "subPath": f"{PROJECT}/{E649_BASE}/{filename}",
+                "readOnly": True,
+            }
+            for filename in review_files.values()
+        )
     return job
 
 

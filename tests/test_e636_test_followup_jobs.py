@@ -17,7 +17,7 @@ from unittest.mock import patch
 import numpy as np
 
 from preprocessing.slide_statistics import digest, file_digest
-from scripts.ml.e595_ridge_core import dual_predictions
+from scripts.ml.e595_ridge_core import WIDTH, dual_predictions
 from scripts.ml.render_e636_test_followup_jobs import (
     BASENAMES,
     E636_REPLAY_NODE,
@@ -27,7 +27,11 @@ from scripts.ml.render_e636_test_followup_jobs import (
     render,
 )
 from scripts.ml.render_magnification_mask_screen_jobs import CONFIG_NAME, PAYLOAD_ENV
-from scripts.ml.run_e628_h1_panther_epithelial_fcos import ALPHA_ONE
+from scripts.ml.run_e628_h1_panther_epithelial_fcos import (
+    ALPHA_ONE,
+    fit_prototype_model,
+    weighted_panther_proto_block,
+)
 from scripts.ml.run_e636_h1_panther_multiscale_epi_fcos import (
     apply_ols_fcos_interaction,
 )
@@ -43,6 +47,8 @@ from scripts.ml.run_e642_e636_test_inference import (
     main as run_inference_cli,
 )
 from scripts.ml.run_e643_e636_abstention import lock_operating_points, run
+from scripts.ml.run_e649_e636_c16_prototype_naming import freeze_model
+from scripts.ml.run_e650_e636_c16_test_inference import load_frozen_model
 
 
 class E636FollowupTests(unittest.TestCase):
@@ -103,7 +109,8 @@ class E636FollowupTests(unittest.TestCase):
 
     def test_rendered_jobs_and_handoff(self):
         configs = {}
-        for stage, name in BASENAMES.items():
+        for stage in ("inference", "abstention"):
+            name = BASENAMES[stage]
             job = render(stage)
             self.assertEqual(
                 job, json.loads((EVIDENCE / f"{name}-r2.job.json").read_bytes())
@@ -162,6 +169,76 @@ class E636FollowupTests(unittest.TestCase):
         )
         self.assertNotIn("test", configs["abstention"])
         self.assertEqual(len(configs["inference"]["fcos"]["train_shards"]), 32)
+
+    def test_c16_inference_uses_the_frozen_review_model(self):
+        job = render("c16-test")
+        archived = EVIDENCE / "e650-e636-c16-test-inference.job.json"
+        self.assertEqual(job, json.loads(archived.read_bytes()))
+        pod = job["spec"]["template"]["spec"]
+        container = pod["containers"][0]
+        review_mounts = {
+            entry["mountPath"]: entry
+            for entry in container["volumeMounts"]
+            if entry["mountPath"].startswith("/review-input/")
+        }
+        self.assertEqual(
+            set(review_mounts),
+            {"/review-input/aggregate.json", "/review-input/frozen-c16.private.npz"},
+        )
+        self.assertTrue(all(entry["readOnly"] for entry in review_mounts.values()))
+        env = {row["name"]: row["value"] for row in container["env"]}
+        files = json.loads(gzip.decompress(base64.b64decode(env[PAYLOAD_ENV])))
+        config = json.loads(files[CONFIG_NAME])
+        self.assertTrue(config["test"]["archive_uri"].endswith("_test"))
+        self.assertNotIn("witness", config)
+        self.assertNotIn("archive", config)
+        self.assertNotIn("activeDeadlineSeconds", job["spec"])
+        self.assertEqual(pod["volumes"][1]["emptyDir"], {})
+        subprocess.run(
+            ["bash", "-n"], input=container["args"][0], text=True, check=True
+        )
+
+    def test_frozen_c16_model_keeps_prototype_probabilities_and_ridge_scores(self):
+        rng = np.random.default_rng(42)
+        tiles = rng.normal(size=(128, WIDTH)).astype(np.float32)
+        bags = tiles.reshape(8, 16, WIDTH)
+        model = fit_prototype_model(tiles, 16)
+
+        def encode_bags(prototypes):
+            return np.stack(
+                [
+                    weighted_panther_proto_block(
+                        bag, prototypes.gmm.predict_proba(prototypes.pca.transform(bag))
+                    )[0]
+                    for bag in bags
+                ]
+            ).astype(np.float64)
+
+        means = bags.mean(axis=1).astype(np.float64)
+        blocks = encode_bags(model)
+        target, density = rng.normal(size=8), rng.random(8)
+        beta = np.array([0.04, 1.03, -0.08, -0.12])
+        fit, val = np.arange(6), np.arange(6, 8)
+        gram = design_gram(means, blocks)
+        ridge = dual_predictions(gram, target, fit, val, ALPHA_ONE)[0][:, 0]
+        expected = apply_ols_fcos_interaction(beta, ridge, density[val])
+        artifact = freeze_model(
+            model, means, blocks, target, gram, fit, val, density, beta, expected
+        )
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model.npz"
+            np.savez_compressed(path, **artifact)
+            restored, head = load_frozen_model(path)
+        restored_blocks = encode_bags(restored)
+        np.testing.assert_array_equal(restored_blocks, blocks)
+        h1 = (
+            means[val] @ head["mean_weights"]
+            + restored_blocks[val] @ head["prototype_weights"]
+        )
+        actual = apply_ols_fcos_interaction(
+            head["fcos_beta"], h1 + head["ridge_offset"], density[val]
+        )
+        np.testing.assert_allclose(actual, expected, atol=1e-10, rtol=0)
 
     def test_cross_gram_matches_archived_scoring_formula(self):
         rng = np.random.default_rng(42)

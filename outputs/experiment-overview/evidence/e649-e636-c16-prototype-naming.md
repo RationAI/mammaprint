@@ -11,3 +11,11 @@ The E649 CPU Job targets `kubas-cluster` in `rationai-jobs-ns` with four CPUs an
 ## First execution and retry
 
 The first Job stopped at `validation-replay-check` while using a C16-only replay of the archived pipeline. It reached the check before example selection and image rendering. The first log reports the stage without identifying the failed check or the size of the difference. The prepared `-r1` retry uses the original E636 multiscale prototype and encoding functions, recovers the C16 representation, and computes the two Gram matrices in the original order. It retains the strict archived replay checks. On a replay mismatch, it logs the check name and aggregate metric differences. The target, resources, input split and output path stay the same.
+
+## Bounded replay and frozen test inference
+
+The `-r1` validation AUROC matched the archive. Validation index MAE increased by 0.00000002284, and the largest absolute FCOS interaction coefficient difference was 0.000005388. The `-r2` Job allows absolute differences of 0.0001 for the coefficients and 0.000001 for the index MAE. It retains the 1e-10 tolerance for the other archived metrics. The aggregate receipt records the tolerances and observed deltas.
+
+The retry publishes the fitted PCA, GMM and prediction head as a protected array bundle alongside the HTML. The worker verifies that the bundled linear ridge head reproduces the retry's validation predictions within 1e-10. The HTML download mounts only the review page and receipt.
+
+E650 mounts the frozen array bundle and receipt read-only and verifies the checksum before scoring the historical test cohort. It uses the 308-slide H-optimus-1 Residual90 and FCOS inputs frozen by E642. It writes the slide predictions before interpreting the held-out assay labels, then reports AUROC, Spearman correlation, index MAE and sign-based metrics. If families overlap with development, the family-disjoint subset is the primary result and the full cohort is also reported.

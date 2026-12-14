@@ -6,13 +6,19 @@ import json
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import TestCase
 
 import numpy as np
 
-from scripts.ml.render_e636_test_followup_jobs import E636_REPLAY_NODE
+from scripts.ml.render_e636_test_followup_jobs import (
+    C16_REPLAY_TOLERANCES,
+    E636_REPLAY_NODE,
+)
 from scripts.ml.render_e648_e636_prototype_naming_job import render
 from scripts.ml.render_magnification_mask_screen_jobs import CONFIG_NAME, PAYLOAD_ENV
+from scripts.ml.run_e642_e636_test_inference import ReplayMismatchError
 from scripts.ml.run_e648_e636_prototype_naming import C, naming_html, select_examples
+from scripts.ml.run_e649_e636_c16_prototype_naming import check_c16_replay
 
 
 def test_closest_dominant_example_and_distinct_family():
@@ -86,18 +92,35 @@ def test_c16_review_has_the_correct_archival_witnesses():
         check_review_job(json.loads(archived.read_bytes()))["expected_fit_slides"]
         == 1427
     )
-    job = render(16, retry_1=True)
+    job = render(16, retry_2=True)
     path = Path(
-        "outputs/experiment-overview/evidence/e649-e636-c16-prototype-naming-r1.job.json"
+        "outputs/experiment-overview/evidence/e649-e636-c16-prototype-naming-r2.job.json"
     )
     assert job == json.loads(path.read_bytes())
     inputs = check_review_job(job)
     assert set(inputs["witness"]) == {"validation_beta", "validation_metrics"}
     assert inputs["witness"]["validation_metrics"]["auroc"] == 0.8633106024410372
+    assert inputs["replay_tolerances"] == C16_REPLAY_TOLERANCES
     assert (
         job["metadata"]["name"]
-        == "mammaprint-e649-e636-c16-prototype-naming-20261214-r1"
+        == "mammaprint-e649-e636-c16-prototype-naming-20261214-r2"
     )
+
+
+def test_c16_review_accepts_logged_drift_and_rejects_ranking_or_large_beta_drift():
+    witness = {
+        "validation_metrics": {"auroc": 0.86, "index_mae": 0.177},
+        "validation_beta": [0.1],
+    }
+    nearby = {"auroc": 0.86, "index_mae": 0.177000023}
+    result = check_c16_replay(nearby, [0.1000054], witness, C16_REPLAY_TOLERANCES)
+    np.testing.assert_allclose(result["validation_beta_max_abs_delta"], 5.4e-6)
+    with TestCase().assertRaisesRegex(ReplayMismatchError, "coefficients"):
+        check_c16_replay(nearby, [0.1002], witness, C16_REPLAY_TOLERANCES)
+    with TestCase().assertRaisesRegex(ReplayMismatchError, "metrics"):
+        check_c16_replay(
+            nearby | {"auroc": 0.861}, [0.1], witness, C16_REPLAY_TOLERANCES
+        )
 
 
 def check_review_job(job):

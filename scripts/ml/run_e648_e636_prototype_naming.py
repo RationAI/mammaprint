@@ -28,6 +28,7 @@ from scripts.ml.run_e647_h1_concept_naming import representative_images
 
 EXPERIMENT = "E648"
 EXAMPLES = 8
+C16_FROZEN_MODEL = "frozen-c16.private.npz"
 
 
 def nearest_tiles(model, vectors, coordinates):
@@ -199,7 +200,17 @@ def run(config: dict, output: Path, scratch: Path):
 
 
 def publish_review(
-    model, cohort, archives, output, scratch, *, experiment, arm, fit_slides, replay
+    model,
+    cohort,
+    archives,
+    output,
+    scratch,
+    *,
+    experiment,
+    arm,
+    fit_slides,
+    replay,
+    frozen_model=None,
 ):
     components = len(model.gmm.means_)
     dictionary = hashlib.sha256()
@@ -273,6 +284,8 @@ def publish_review(
             stage / "representatives.private.json",
             {"rows": private_key, "tile_scales": scales},
         )
+        if frozen_model is not None:
+            np.savez_compressed(stage / C16_FROZEN_MODEL, **frozen_model)
         summary["artifacts"] = {p.name: file_digest(p) for p in sorted(stage.iterdir())}
         write_json(stage / "aggregate.json", summary)
         if output.exists() or output.is_symlink():
