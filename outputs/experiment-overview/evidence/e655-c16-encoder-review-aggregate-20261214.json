@@ -97,6 +97,54 @@
       "start_time": "2026-12-14T09:56:31Z",
       "state": "Complete",
       "uid": "c9ebb803-30e5-46a8-9581-3a0b8f2a4bd5"
+    },
+    "virchow2": {
+      "created_at": "2026-12-14T09:56:31Z",
+      "finish_time": "2026-12-14T10:04:44Z",
+      "manifest_sha256": "b8329ca10471292f25b75e249ba553481dedba7684ced41f71fb0a57b7906d99",
+      "name": "mammaprint-e655-c16-review-virchow2-20261214",
+      "receipt": {
+        "artifacts": {
+          "naming_c16.html": "816a67d73e91e7d04d6e092926cc64d9bbed79649c2c49e022615f8b0be229b9",
+          "prototypes.private.npz": "8af2af56d14f5349d96ad5002ce80d3468f7633fb98328c7a8c529e900341ece",
+          "representatives.private.json": "4acf351136c0b8eda09421d9c2fbcaeec7e50f95dd3b3b8666fdff4152dab70b"
+        },
+        "encoder": "virchow2",
+        "examples_per_prototype": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "experiment": "E655",
+        "fit_slides": 1427,
+        "gmm_converged": true,
+        "gmm_iterations": 52,
+        "packet_code": "B",
+        "packet_id": "468db900e305c5a85ff602641536e7c4df120228d15354fccbcbe352d36578f4",
+        "residual90_coordinate_sha256": {
+          "train": "1519444c284a380499a2340ad44106e0e4f5ed2bd94d8199c1b5d9dfd68b2f50",
+          "val": "23538b4debd042cca42a837c6dda54aea3b7353fb6916f9f79946fe4dcfa9734"
+        },
+        "review_slides": 304,
+        "review_split": "val",
+        "test_inputs": []
+      },
+      "start_time": "2026-12-14T09:56:31Z",
+      "state": "Complete",
+      "uid": "d306792e-5fd7-4329-9783-6e103284f656"
     }
   },
   "namespace": "rationai-jobs-ns"
