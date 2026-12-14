@@ -27,7 +27,7 @@ from scripts.ml.run_e657_c16_encoder_stacking import OOF, TIFF, VALIDATION
 
 
 BASE = "e657-c16-encoder-stacking"
-JOB = f"mammaprint-{BASE}-20261214"
+JOB = f"mammaprint-{BASE}-20261214-r1"
 ENTRY = "scripts.ml.run_e657_c16_encoder_stacking"
 V2_CARD = "configs/data/embedded/cancer_mask_5_qc_residual90/l1.yaml"
 E656_RESULTS = EVIDENCE / "e656-pca-encoder-controls-aggregate-20261214.json"

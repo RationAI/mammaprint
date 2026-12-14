@@ -276,39 +276,66 @@ def score_partition(split, cohort, log_density, mean_grams, prototype_blocks):
     return scores, baseline_beta
 
 
-def summarize(cohort, target, families, scores, witness, betas, tolerances):
-    metrics = {arm: arm_metrics(target, pred) for arm, pred in scores.items()}
-    if (
-        not all(np.isfinite(pred).all() for pred in scores.values())
-        or len(target) != witness["slides"]
-    ):
-        raise ValueError("The fixed assessment population was not scored completely")
-    replays = {}
-    if "h1_metrics" in witness:
-        deltas = {
-            key: abs(metrics[H1][key] - value)
-            for key, value in witness["h1_metrics"].items()
-        }
-        for key, difference in deltas.items():
-            tolerance = tolerances[
-                "index_mae" if key == "index_mae" else "other_metrics"
-            ]
-            if not np.isfinite(difference) or difference > tolerance:
-                raise ValueError(f"{cohort} H1 C16 replay failed for {key}")
-        if set(betas) != set(witness["h1_betas"]):
-            raise ValueError(f"{cohort} H1 replay partitions differ from E636")
-        beta_delta = max(
-            float(np.max(np.abs(np.asarray(beta) - witness["h1_betas"][label])))
-            for label, beta in betas.items()
-        )
-        if not np.isfinite(beta_delta) or beta_delta > tolerances["beta"]:
-            raise ValueError(f"{cohort} H1 C16 FCOS coefficient replay failed")
-        replays = {"metric_absolute_deltas": deltas, "max_abs_beta_delta": beta_delta}
-
+def verify_assessment(cohort, target, families, witness):
     draws = cohort_draws(target, families)
     draw_sha = draw_digest(draws)
+    if len(target) != witness["slides"]:
+        raise ValueError(f"{cohort} assessment population differs from the witness")
     if draw_sha != witness["bootstrap_draw_sha256"]:
         raise ValueError(f"{cohort} paired bootstrap draws changed")
+    return draws
+
+
+def replay_summary(metrics, witness, betas, tolerances):
+    """Keep archived replay status explicit alongside within-run paired results."""
+    if "h1_metrics" not in witness:
+        return {}
+    if set(betas) != set(witness["h1_betas"]):
+        raise ValueError("H1 replay partitions differ from E636")
+
+    deltas = {
+        key: abs(metrics[key] - value) for key, value in witness["h1_metrics"].items()
+    }
+    beta_deltas = {
+        label: float(np.max(np.abs(np.asarray(beta) - witness["h1_betas"][label])))
+        for label, beta in betas.items()
+    }
+    metric_failures = [
+        key
+        for key, difference in deltas.items()
+        if not np.isfinite(difference)
+        or difference
+        > tolerances["index_mae" if key == "index_mae" else "other_metrics"]
+    ]
+    beta_failures = [
+        label
+        for label, difference in beta_deltas.items()
+        if not np.isfinite(difference) or difference > tolerances["beta"]
+    ]
+    return {
+        "passed": not (metric_failures or beta_failures),
+        "absolute_tolerances": tolerances,
+        "expected_metrics": witness["h1_metrics"],
+        "metric_absolute_deltas": {
+            key: value if np.isfinite(value) else None for key, value in deltas.items()
+        },
+        "beta_max_absolute_delta_by_partition": {
+            key: value if np.isfinite(value) else None
+            for key, value in beta_deltas.items()
+        },
+        "metrics_outside_tolerance": metric_failures,
+        "beta_partitions_outside_tolerance": beta_failures,
+    }
+
+
+def summarize(cohort, target, families, scores, witness, betas, tolerances, draws):
+    if set(scores) != set(ARMS) or any(
+        pred.shape != target.shape or not np.isfinite(pred).all()
+        for pred in scores.values()
+    ):
+        raise ValueError(f"{cohort} assessment population was not scored completely")
+    metrics = {arm: arm_metrics(target, pred) for arm, pred in scores.items()}
+    replays = replay_summary(metrics[H1], witness, betas, tolerances)
     contrasts = {
         f"{arm}_minus_{baseline}": (
             paired_contrast(target, scores[arm], scores[baseline], draws)
@@ -324,7 +351,7 @@ def summarize(cohort, target, families, scores, witness, betas, tolerances):
     return {
         "slides": len(target),
         "families": len(set(families)),
-        "bootstrap_draw_sha256": draw_sha,
+        "bootstrap_draw_sha256": witness["bootstrap_draw_sha256"],
         "e636_replay": replays,
         "arm_metrics": metrics,
         "contrasts": contrasts,
@@ -347,6 +374,19 @@ def run(config: dict, scratch: Path) -> dict:
     refuse_unpublished(sources)
     cohort = load_dev_cohort(config)
     splits = partitions(cohort, Path(config["data_mapping"]["path"]))
+    held_tiff = next(split.held for split in splits if split.cohort == TIFF)
+    rows_by_cohort = {
+        OOF: cohort.train_idx,
+        VALIDATION: cohort.val_idx,
+        TIFF: held_tiff,
+    }
+    draws_by_cohort = {}
+    for name, rows in rows_by_cohort.items():
+        mark(scratch, f"verify-{name}-assessment")
+        draws_by_cohort[name] = verify_assessment(
+            name, cohort.target[rows], cohort.families[rows], config["witnesses"][name]
+        )
+    mark(scratch, "open-development-archives")
     archives, inventories = {}, {}
     for encoder, source in sources.items():
         archives[encoder], inventories[encoder] = open_archives(source, cohort.roster)
@@ -374,15 +414,10 @@ def run(config: dict, scratch: Path) -> dict:
             results[split.cohort][arm][split.held] = values
         betas[split.cohort][split.label] = beta
 
-    mark(scratch, "verify-replays-and-pair-results")
-    held_tiff = next(split.held for split in splits if split.cohort == TIFF)
-    rows_by_cohort = {
-        OOF: cohort.train_idx,
-        VALIDATION: cohort.val_idx,
-        TIFF: held_tiff,
-    }
-    summaries = {
-        name: summarize(
+    summaries = {}
+    for name, rows in rows_by_cohort.items():
+        mark(scratch, f"summarize-{name}")
+        summaries[name] = summarize(
             name,
             cohort.target[rows],
             cohort.families[rows],
@@ -390,13 +425,16 @@ def run(config: dict, scratch: Path) -> dict:
             config["witnesses"][name],
             betas[name],
             config["replay_tolerances"],
+            draws_by_cohort[name],
         )
-        for name, rows in rows_by_cohort.items()
-    }
+    replay_passed = all(
+        summaries[name]["e636_replay"]["passed"] for name in (OOF, VALIDATION)
+    )
     return {
         "experiment": EXPERIMENT,
         "primary_cohort": OOF,
         "primary_contrast": f"{FULL}_minus_{H1}",
+        "e636_replay_passed": replay_passed,
         "stack_encoder_weights": [0.5, 0.5],
         "slide_pca_rank_per_encoder": PCA_RANK,
         "archive_inputs": inventories,

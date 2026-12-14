@@ -22,3 +22,7 @@ Fit the additional, unwhitened slide PCA separately per encoder on the outer fit
 ## Prepared workload
 
 The [local manifest](e657-c16-encoder-stacking.job.json) targets one CPU pod on Kubas in `rationai-jobs-ns`, with 4 CPUs and 16 GiB RAM. It uses the node from the bounded E649 replay to reduce numerical drift. It reads the pinned development archives, roster, labels, and FCOS feature receipts, and reports aggregate metrics to stdout. The paired bags are streamed in two passes and kept in scratch only while reading them. The workload is prepared pending explicit submission approval.
+
+## Retry
+
+The approved first attempt scored all partitions and exited at verification before publishing metrics. Its log exposes the stage only. The [prepared retry](e657-c16-encoder-stacking-r1.job.json) verifies the cohort counts and bootstrap draws before reading the tile archives. It reports the archived replay status, metric differences, and per-fold coefficient differences alongside the contrasts against the concurrently fit H-optimus-1 arm. If the replay falls outside the original bounds, the paired results are diagnostic and the stack is ineligible for advancement. The retry uses the same inputs, fit procedure, model arms, and resources.
