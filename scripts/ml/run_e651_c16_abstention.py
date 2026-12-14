@@ -24,7 +24,7 @@ def coverage_counts(target, scores):
     return np.column_stack((endpoints + 1, np.cumsum(correct)[endpoints])).tolist()
 
 
-def aggregate(config):
+def load_test_predictions(config):
     predictions = Path(config["predictions"]["path"])
     mapping_path = Path(config["data_mapping"]["path"])
     for spec, path in (
@@ -52,6 +52,11 @@ def aggregate(config):
         or not np.isfinite(target).all()
     ):
         raise ValueError("Incomplete E650 test scores or labels")
+    return ids, target, scores, mapping
+
+
+def aggregate(config):
+    ids, target, scores, _ = load_test_predictions(config)
     points = coverage_counts(target, scores)
     if points[-1] != [len(ids), len(ids) - config["wrong_signs"]]:
         raise ValueError("The answer-all point differs from E650")
