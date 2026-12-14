@@ -11,10 +11,10 @@ producer:
   job: mammaprint-e658-k16-review-midnight-12k-spectra-20261214
   worker: scripts/ml/run_e658_encoder_concept_review.py
   protocol_sha: 91606c72f5e9c148479cb74c7b33512537857054
-# Replace <run_id> after verifying the successful output directory and artifact checksums.
-artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/<run_id>
+# Published after the protected output manifest and artifact checksums were verified.
+artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/e658-k16-review-midnight-12k-spectra
 uris:
-  val: /mnt/projects/mammaprint/magnification-mask-screen/<run_id>/validation-coefficients.private.parquet
+  val: /mnt/projects/mammaprint/magnification-mask-screen/e658-k16-review-midnight-12k-spectra/validation-coefficients.private.parquet
 artifacts:
   dictionary:
     file: dictionary.npz
