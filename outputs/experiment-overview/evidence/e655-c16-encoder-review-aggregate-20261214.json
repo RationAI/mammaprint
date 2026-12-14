@@ -1,0 +1,103 @@
+{
+  "cluster": "kubas-cluster",
+  "experiment": "E655",
+  "jobs": {
+    "h-optimus-0": {
+      "created_at": "2026-12-14T09:56:28Z",
+      "finish_time": "2026-12-14T10:03:31Z",
+      "manifest_sha256": "9612f78af4a742041386058213e5a0c3827ebd3d40c65bc5168bf23592add8af",
+      "name": "mammaprint-e655-c16-review-h-optimus-0-20261214",
+      "receipt": {
+        "artifacts": {
+          "naming_c16.html": "21de1d8c67a7f1ef5257459a479bc8c3383b59f01ece1cb102466cc975d1c78e",
+          "prototypes.private.npz": "5f28d6732bf535aa2846b6a9257895b2d23454bf73d59a02ecdb078c5ac16251",
+          "representatives.private.json": "528ba65668d88dcb033fca23c73993245f8c7368f571dcb4d429671d95ee8c1b"
+        },
+        "encoder": "h-optimus-0",
+        "examples_per_prototype": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "experiment": "E655",
+        "fit_slides": 1427,
+        "gmm_converged": true,
+        "gmm_iterations": 37,
+        "packet_code": "A",
+        "packet_id": "039cceb6d67c493a202b5e9799300ecb3ee4f1d106d8d5ef4ed2456f194c38d2",
+        "residual90_coordinate_sha256": {
+          "train": "1519444c284a380499a2340ad44106e0e4f5ed2bd94d8199c1b5d9dfd68b2f50",
+          "val": "23538b4debd042cca42a837c6dda54aea3b7353fb6916f9f79946fe4dcfa9734"
+        },
+        "review_slides": 304,
+        "review_split": "val",
+        "test_inputs": []
+      },
+      "start_time": "2026-12-14T09:56:28Z",
+      "state": "Complete",
+      "uid": "d7dbb5e0-18d1-4349-9e90-9dd588b11ce2"
+    },
+    "prov-gigapath": {
+      "created_at": "2026-12-14T09:56:31Z",
+      "finish_time": "2026-12-14T10:02:44Z",
+      "manifest_sha256": "81158f51a80be76fddadb74b3d6dfb6978d805d98475c35e9c6f84b7cea2f152",
+      "name": "mammaprint-e655-c16-review-prov-gigapath-20261214",
+      "receipt": {
+        "artifacts": {
+          "naming_c16.html": "01bd7f987f49a7449377641289b02622394cbd566fbd89c851ff4795e68d7d2d",
+          "prototypes.private.npz": "5bbb96d9531614fb008068b61d64be76570c0012dd53677f5ffb55b199784a02",
+          "representatives.private.json": "f1cd232e0927d7e29225af8294fba854c1a29d22472a0a95243a8a6699d79674"
+        },
+        "encoder": "prov-gigapath",
+        "examples_per_prototype": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "experiment": "E655",
+        "fit_slides": 1427,
+        "gmm_converged": true,
+        "gmm_iterations": 18,
+        "packet_code": "C",
+        "packet_id": "d94b8eba982160c442f48bfffcc3dcc5b489823b3ed757ac7022ca06114a37d4",
+        "residual90_coordinate_sha256": {
+          "train": "1519444c284a380499a2340ad44106e0e4f5ed2bd94d8199c1b5d9dfd68b2f50",
+          "val": "23538b4debd042cca42a837c6dda54aea3b7353fb6916f9f79946fe4dcfa9734"
+        },
+        "review_slides": 304,
+        "review_split": "val",
+        "test_inputs": []
+      },
+      "start_time": "2026-12-14T09:56:31Z",
+      "state": "Complete",
+      "uid": "c9ebb803-30e5-46a8-9581-3a0b8f2a4bd5"
+    }
+  },
+  "namespace": "rationai-jobs-ns"
+}
