@@ -1,0 +1,158 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mammaprint-e658-review-download-20261214",
+    "namespace": "rationai-jobs-ns",
+    "annotations": {
+      "mammaprint.rationai.org/target-context": "kubas-cluster",
+      "mammaprint.rationai.org/scope": "read-only transfer of six E658 semi-NMF HTML files and checksum manifests"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "template": {
+      "spec": {
+        "restartPolicy": "Never",
+        "automountServiceAccountToken": false,
+        "nodeSelector": {
+          "kubernetes.io/arch": "amd64"
+        },
+        "securityContext": {
+          "runAsNonRoot": true,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          },
+          "fsGroup": 1000
+        },
+        "volumes": [
+          {
+            "name": "review",
+            "persistentVolumeClaim": {
+              "claimName": "projects-rw",
+              "readOnly": true
+            }
+          },
+          {
+            "name": "handoff",
+            "emptyDir": {
+              "medium": "Memory"
+            }
+          }
+        ],
+        "containers": [
+          {
+            "name": "review-download",
+            "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+            "command": [
+              "/bin/sh",
+              "-c"
+            ],
+            "args": [
+              "set -eu\ntest -r /review/h-optimus-0.html\ntest -r /review/h-optimus-0.json\ntest -r /review/h-optimus-1.html\ntest -r /review/h-optimus-1.json\ntest -r /review/midnight-12k.html\ntest -r /review/midnight-12k.json\ntest -r /review/midnight-12k-spectra.html\ntest -r /review/midnight-12k-spectra.json\ntest -r /review/prov-gigapath.html\ntest -r /review/prov-gigapath.json\ntest -r /review/virchow2.html\ntest -r /review/virchow2.json\nwhile [ ! -e /handoff/finished ]; do sleep 2; done\n"
+            ],
+            "securityContext": {
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "resources": {
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "review",
+                "mountPath": "/review/h-optimus-0.html",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-h-optimus-0/naming_k16.html",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/h-optimus-0.json",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-h-optimus-0/manifest.json",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/h-optimus-1.html",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-h-optimus-1/naming_k16.html",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/h-optimus-1.json",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-h-optimus-1/manifest.json",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/midnight-12k.html",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-midnight-12k/naming_k16.html",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/midnight-12k.json",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-midnight-12k/manifest.json",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/midnight-12k-spectra.html",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-midnight-12k-spectra/naming_k16.html",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/midnight-12k-spectra.json",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-midnight-12k-spectra/manifest.json",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/prov-gigapath.html",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-prov-gigapath/naming_k16.html",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/prov-gigapath.json",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-prov-gigapath/manifest.json",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/virchow2.html",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-virchow2/naming_k16.html",
+                "readOnly": true
+              },
+              {
+                "name": "review",
+                "mountPath": "/review/virchow2.json",
+                "subPath": "mammaprint/magnification-mask-screen/e658-k16-review-virchow2/manifest.json",
+                "readOnly": true
+              },
+              {
+                "name": "handoff",
+                "mountPath": "/handoff"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
