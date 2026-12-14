@@ -1,0 +1,33 @@
+# Training-fitted midnight-12k-spectra semi-NMF dictionary and private archived-validation codes.
+# E658 reuses the matched L1 CM5 Residual90 coordinates and the E647 K16 method.
+# The same seeded sample selects up to 500 tiles from each of 400 eligible training
+# slides. Validation families are excluded and only validation tiles receive codes.
+# Native tile keys stay on the protected PROJECTS volume.
+schema_version: 1
+name: e658_l1_cm5_residual90_semi_nmf_k16_midnight_12k_spectra
+parent_card: ../../embedded/cancer_mask_5_midnight_12k_spectra/l1.yaml
+producer:
+  experiment: E658
+  job: mammaprint-e658-k16-review-midnight-12k-spectra-20261214
+  worker: scripts/ml/run_e658_encoder_concept_review.py
+  protocol_sha: 91606c72f5e9c148479cb74c7b33512537857054
+# Replace <run_id> after verifying the successful output directory and artifact checksums.
+artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/<run_id>
+uris:
+  val: /mnt/projects/mammaprint/magnification-mask-screen/<run_id>/validation-coefficients.private.parquet
+artifacts:
+  dictionary:
+    file: dictionary.npz
+    arrays: [atoms, center]
+  validation_coefficients:
+    file: validation-coefficients.private.parquet
+    columns: [slide_id, x, y, coefficients]
+  naming_report:
+    file: naming_k16.html
+row_key: [slide_id, x, y]
+coordinate_units: pixels at the recorded L1 CM5 tile level
+components: 16
+splits:
+  val:
+    slides: 304
+    tiles: 870352

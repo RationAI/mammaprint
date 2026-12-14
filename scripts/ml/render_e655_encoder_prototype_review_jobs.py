@@ -64,13 +64,14 @@ def archive_config(encoder, card):
                 for shard, uri in bases.items()
             }
         }
-    if encoder == "virchow2":
+    if encoder in ("virchow2", "h-optimus-1"):
         witness = json.loads(
             (
                 EVIDENCE / "e563-h1-l1-cm5-residual90-ridge-aggregate-20261210.json"
             ).read_bytes()
         )
-        inventory = witness["archive_inputs"]["virchow2_residual90"]
+        arm = "virchow2_residual90" if encoder == "virchow2" else "h1_residual90"
+        inventory = witness["archive_inputs"][arm]
     elif encoder == "h-optimus-0":
         witness = json.loads(
             (
@@ -96,19 +97,31 @@ def archive_config(encoder, card):
 def render(encoder):
     code, directory, width, filter_parent = ENCODERS[encoder]
     card = ROOT / "configs/data/embedded" / directory / "l1.yaml"
-    roster_name, roster_source, roster_sha = INPUTS["reference_roster"]
-    roster_mount = f"/fit-input/{roster_name}"
+    roster_name, _, roster_sha = INPUTS["reference_roster"]
     config = {
-        "reference_roster": {"path": roster_mount, "sha256": roster_sha},
+        "reference_roster": {"path": f"/fit-input/{roster_name}", "sha256": roster_sha},
         "archive": archive_config(encoder, card)
         | {"width": width, "filter_parent": filter_parent},
         "encoder": encoder,
         "packet_code": code,
     }
-    base = f"e655-c16-review-{encoder}"
+    return render_review_job(
+        f"e655-c16-review-{encoder}",
+        ENTRY,
+        config,
+        card,
+        "family-purged-c16-fit-and-validation-prototype-review",
+    )
+
+
+def render_review_job(base, entry, config, card, scope, *, extra_files=None):
+    roster_name, roster_source, _ = INPUTS["reference_roster"]
+    roster_mount = f"/fit-input/{roster_name}"
     job_name = f"mammaprint-{base}-20261214"
     payload, archive_sha = package_payload(
-        _minimal_package(ENTRY), json.dumps(config, sort_keys=True)
+        _minimal_package(entry),
+        json.dumps(config, sort_keys=True),
+        extra_files=extra_files,
     )
     command = ["uv", "run", "--no-project", "--python", "3.12"]
     for requirement in dict.fromkeys((*RUNTIME, *WSI_RUNTIME)):
@@ -117,7 +130,7 @@ def render(encoder):
         (
             "python",
             "-m",
-            ENTRY,
+            entry,
             "--config",
             CONFIG_NAME,
             "--scratch",
@@ -129,7 +142,7 @@ def render(encoder):
     protected = (
         'if ! "$@" 2>/scratch/worker/worker.private.stderr; then '
         "stage=$(cat /scratch/artifacts/stage 2>/dev/null || echo startup); "
-        'printf "E655 failed at stage %s.\n" "$stage" >&2; exit 1; fi'
+        f'printf "{base.partition("-")[0].upper()} failed at stage %s.\n" "$stage" >&2; exit 1; fi'
     )
     settings = _cpu_settings(RESOURCES["cpu"], "", mlflow=True)
     del settings[PAYLOAD_ENV]
@@ -143,7 +156,7 @@ def render(encoder):
     )
     annotations = {
         PREFIX + "target-context": CONTEXT,
-        PREFIX + "scope": "family-purged-c16-fit-and-validation-prototype-review",
+        PREFIX + "scope": scope,
         PREFIX + "output-root": f"/mnt/projects/{PROJECT}/{base}",
         PREFIX + "source-payload-sha256": archive_sha,
         PREFIX + "input-config-sha256": digest(config),
