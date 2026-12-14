@@ -243,5 +243,32 @@
       "uid": "d306792e-5fd7-4329-9783-6e103284f656"
     }
   },
-  "namespace": "rationai-jobs-ns"
+  "namespace": "rationai-jobs-ns",
+  "retrieval": {
+    "completion_time": "2026-12-14T10:10:24Z",
+    "job": "mammaprint-e655-review-download-20261214",
+    "uid": "26f80101-02dd-4c07-93dd-438377970079",
+    "verified_local_html": {
+      "h-optimus-0": {
+        "bytes": 28871324,
+        "sha256": "21de1d8c67a7f1ef5257459a479bc8c3383b59f01ece1cb102466cc975d1c78e"
+      },
+      "midnight-12k": {
+        "bytes": 29632828,
+        "sha256": "82ee0e6b5a86edef2eeb9ec435689572214591fc9d9bbdf601d2c7532d7e04e9"
+      },
+      "midnight-12k-spectra": {
+        "bytes": 28207748,
+        "sha256": "8c3303f71c004e2fbe7a91271cf79ff927e6135c844e4baa019aca823e503430"
+      },
+      "prov-gigapath": {
+        "bytes": 27503264,
+        "sha256": "01bd7f987f49a7449377641289b02622394cbd566fbd89c851ff4795e68d7d2d"
+      },
+      "virchow2": {
+        "bytes": 28632940,
+        "sha256": "816a67d73e91e7d04d6e092926cc64d9bbed79649c2c49e022615f8b0be229b9"
+      }
+    }
+  }
 }
