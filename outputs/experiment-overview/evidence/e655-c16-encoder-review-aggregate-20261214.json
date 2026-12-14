@@ -50,6 +50,102 @@
       "state": "Complete",
       "uid": "d7dbb5e0-18d1-4349-9e90-9dd588b11ce2"
     },
+    "midnight-12k": {
+      "created_at": "2026-12-14T09:56:30Z",
+      "finish_time": "2026-12-14T10:05:51Z",
+      "manifest_sha256": "46041dbe7092bb43eb3a26950afe0a75f8a2d1fafc8e5064c7741ad73075c8bd",
+      "name": "mammaprint-e655-c16-review-midnight-12k-20261214",
+      "receipt": {
+        "artifacts": {
+          "naming_c16.html": "82ee0e6b5a86edef2eeb9ec435689572214591fc9d9bbdf601d2c7532d7e04e9",
+          "prototypes.private.npz": "49f04a4e921891c75cfe5768bb5d6f1f1a5d3c900a64e4ca5d8ccae2f3f52452",
+          "representatives.private.json": "872158364d059117ff4a4bc22b36f3e664e3c8cb13811e4d4e73c3195a3d91c5"
+        },
+        "encoder": "midnight-12k",
+        "examples_per_prototype": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "experiment": "E655",
+        "fit_slides": 1427,
+        "gmm_converged": true,
+        "gmm_iterations": 14,
+        "packet_code": "D",
+        "packet_id": "ae8f2afdfe2a8797517e4514ebe09b95694de09ff450d7f614a94b0b20395e80",
+        "residual90_coordinate_sha256": {
+          "train": "1519444c284a380499a2340ad44106e0e4f5ed2bd94d8199c1b5d9dfd68b2f50",
+          "val": "23538b4debd042cca42a837c6dda54aea3b7353fb6916f9f79946fe4dcfa9734"
+        },
+        "review_slides": 304,
+        "review_split": "val",
+        "test_inputs": []
+      },
+      "start_time": "2026-12-14T09:56:30Z",
+      "state": "Complete",
+      "uid": "ffe63078-2992-4f36-a6b5-83522f7a2cbd"
+    },
+    "midnight-12k-spectra": {
+      "created_at": "2026-12-14T09:56:29Z",
+      "finish_time": "2026-12-14T10:05:36Z",
+      "manifest_sha256": "b3745835a4728442e819c4e394c19fe38b8f9ee187ea8131b66f8c7b88ae1360",
+      "name": "mammaprint-e655-c16-review-midnight-12k-spectra-20261214",
+      "receipt": {
+        "artifacts": {
+          "naming_c16.html": "8c3303f71c004e2fbe7a91271cf79ff927e6135c844e4baa019aca823e503430",
+          "prototypes.private.npz": "4194bdbfd3070bd89f7e310b2d89fac1581da6d95dc25add8c88ccc65f11c2e8",
+          "representatives.private.json": "0177f670e41c838a8f54f372a71df2966e0eb81beaf0bbe9c0e9ac2f2294d002"
+        },
+        "encoder": "midnight-12k-spectra",
+        "examples_per_prototype": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "experiment": "E655",
+        "fit_slides": 1427,
+        "gmm_converged": true,
+        "gmm_iterations": 35,
+        "packet_code": "E",
+        "packet_id": "d4fb549d7320341d50ee23fd35e026cbd2a7fb7e5a09f8f29fb3aef86bd83904",
+        "residual90_coordinate_sha256": {
+          "train": "1519444c284a380499a2340ad44106e0e4f5ed2bd94d8199c1b5d9dfd68b2f50",
+          "val": "23538b4debd042cca42a837c6dda54aea3b7353fb6916f9f79946fe4dcfa9734"
+        },
+        "review_slides": 304,
+        "review_split": "val",
+        "test_inputs": []
+      },
+      "start_time": "2026-12-14T09:56:29Z",
+      "state": "Complete",
+      "uid": "37663169-debc-4700-bfe5-78dc4d20115b"
+    },
     "prov-gigapath": {
       "created_at": "2026-12-14T09:56:31Z",
       "finish_time": "2026-12-14T10:02:44Z",
