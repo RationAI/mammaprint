@@ -861,5 +861,36 @@
       "uid": "b329db4e-71e0-4623-b6bd-1969b30f7cdf"
     }
   },
-  "namespace": "rationai-jobs-ns"
+  "namespace": "rationai-jobs-ns",
+  "retrieval": {
+    "completion_time": "2026-12-14T10:47:31Z",
+    "job": "mammaprint-e658-review-download-20261214",
+    "uid": "9b7ed5d8-0a99-4c03-956d-840136498425",
+    "verified_local_html": {
+      "h-optimus-0": {
+        "bytes": 29178351,
+        "sha256": "451abab92590bce311ccb82b07b59f00f57b731373a289f2d658788f6ae9b8a6"
+      },
+      "h-optimus-1": {
+        "bytes": 29646799,
+        "sha256": "58f7cb95235832a008fbcc68edbb8a3087aace8a60947fa1cc654b860236e4c0"
+      },
+      "midnight-12k": {
+        "bytes": 29343315,
+        "sha256": "3fe0e38a04323359dab032a813ea67143cd9edc5c62e2b31bc3e835362a25dc6"
+      },
+      "midnight-12k-spectra": {
+        "bytes": 29162159,
+        "sha256": "3bf4c56bac1ab99b26786ef46c0aca3dc4c28adbf244da250d73dd495bf9e577"
+      },
+      "prov-gigapath": {
+        "bytes": 29247467,
+        "sha256": "ae3a5ee1af53c09bf44a0665b257693294cbc1b82da568d3142b9d7093351e2a"
+      },
+      "virchow2": {
+        "bytes": 29978611,
+        "sha256": "0377f4cb87dede222193089cd6b1e45efa7d9b82bca5e693a143f51d9956080d"
+      }
+    }
+  }
 }
