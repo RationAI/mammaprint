@@ -32,7 +32,7 @@ JOB_NAME = f"mammaprint-{BASE}-20261213"
 ENTRY = "scripts.ml.run_e648_e636_prototype_naming"
 
 
-def render(components=24):
+def render(components=24, *, retry_1=False):
     # E642 replay was verified on this exact node and runtime.
     job = json.loads(E642_JOB.read_bytes())
     if job["metadata"]["name"] != JOB_NAMES["inference"]:
@@ -52,6 +52,8 @@ def render(components=24):
         experiment = "E649"
         base = "e649-e636-c16-prototype-naming"
         job_name = f"mammaprint-{base}-20261214"
+        if retry_1:
+            job_name += "-r1"
         entry = "scripts.ml.run_e649_e636_c16_prototype_naming"
         evidence = json.loads(E636_RESULTS.read_bytes())
         config["witness"] = {
@@ -62,7 +64,7 @@ def render(components=24):
                 C16_ARM
             ],
         }
-    elif components == 24:
+    elif components == 24 and not retry_1:
         experiment, base, job_name, entry = "E648", BASE, JOB_NAME, ENTRY
         config["witness"] = inference_config()["witness"]
     else:
@@ -156,9 +158,12 @@ def render(components=24):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--components", type=int, choices=(16, 24), default=24)
+    parser.add_argument(
+        "--retry-1", action="store_true", help="Render the revised C16 replay"
+    )
     parser.add_argument("--write", type=Path)
     args = parser.parse_args()
-    text = json.dumps(render(args.components), indent=2) + "\n"
+    text = json.dumps(render(args.components, retry_1=args.retry_1), indent=2) + "\n"
     if args.write:
         args.write.write_text(text, encoding="utf-8")
     else:

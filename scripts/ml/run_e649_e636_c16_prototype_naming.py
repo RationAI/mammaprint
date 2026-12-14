@@ -3,24 +3,24 @@
 import argparse
 import json
 import os
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from scripts.ml.e595_ridge_core import POOL_WORKERS, arm_metrics, purged_indices
+from scripts.ml.e595_ridge_core import arm_metrics, purged_indices
 from scripts.ml.run_e628_h1_panther_epithelial_fcos import fetch_fcos_densities
 from scripts.ml.run_e636_h1_panther_multiscale_epi_fcos import (
+    SCALES,
+    _encode_fold_multiscale,
     fit_multiscale_prototypes,
     gram_ridge_with_fcos_modes,
 )
 from scripts.ml.run_e642_e636_test_inference import (
+    ReplayMismatchError,
     check_beta,
     check_replay,
-    design_gram,
     dev_samples,
-    encode,
     mark,
 )
 from scripts.ml.run_e648_e636_prototype_naming import open_review_inputs, publish_review
@@ -39,19 +39,21 @@ def run(config, output, scratch):
         raise ValueError("The C16 fit roster differs from archived E636")
     mark(scratch, "validation-fit-prototypes")
     means, samples = dev_samples(cohort, archives, scratch)
-    model = fit_multiscale_prototypes(np.concatenate([samples[i] for i in fit]), (C,))[
-        C
-    ]
+    models = fit_multiscale_prototypes(
+        np.concatenate([samples[i] for i in fit]), SCALES
+    )
     del samples
     idx = np.r_[fit, val]
-
-    def prototype_block(index):
-        slide, split = cohort.ids[index], cohort.splits[index]
-        return encode(archives[split], slide, scratch, model)[1]
-
     mark(scratch, "validation-encode")
-    with ThreadPoolExecutor(max_workers=POOL_WORKERS) as pool:
-        blocks = np.asarray(list(pool.map(prototype_block, idx)), dtype=np.float64)
+    blocks, _ = _encode_fold_multiscale(
+        idx, cohort.ids, cohort.splits, archives, models, scratch
+    )
+    c16 = blocks.pop("c16_epi").astype(np.float64)
+    del blocks
+    # Match the archived E636 full-roster mean Gram and separate prototype Gram.
+    mean_gram = (means @ means.T)[np.ix_(idx, idx)]
+    prototype_gram = c16 @ c16.T
+    del c16, means
     train_density, val_density = fetch_fcos_densities(
         cohort.ids[train], cohort.ids[val], config["fcos"]
     )
@@ -59,8 +61,8 @@ def run(config, output, scratch):
     densities[train], densities[val] = train_density, val_density
     mark(scratch, "validation-fit-interaction")
     _, _, scores, beta = gram_ridge_with_fcos_modes(
-        design_gram(means[idx], blocks),
-        None,
+        mean_gram,
+        prototype_gram,
         cohort.target[idx],
         np.log1p(densities[idx]),
         cohort.families[idx],
@@ -68,14 +70,30 @@ def run(config, output, scratch):
         np.arange(len(fit)),
         np.arange(len(fit), len(idx)),
     )
-    del blocks, means
     mark(scratch, "validation-replay-check")
-    check_beta(beta, config["witness"]["validation_beta"])
-    deltas = check_replay(
-        arm_metrics(cohort.target[val], scores), config["witness"]["validation_metrics"]
-    )
+    metrics = arm_metrics(cohort.target[val], scores)
+    try:
+        check_beta(beta, config["witness"]["validation_beta"])
+        deltas = check_replay(metrics, config["witness"]["validation_metrics"])
+    except ReplayMismatchError as exc:
+        print(
+            json.dumps(
+                {
+                    "experiment": EXPERIMENT,
+                    "stage": "validation-replay-check",
+                    "failed_check": exc.component,
+                    "max_abs_delta": exc.max_abs_delta,
+                    "validation_auroc_delta": metrics["auroc"]
+                    - config["witness"]["validation_metrics"]["auroc"],
+                    "validation_mae_delta": metrics["index_mae"]
+                    - config["witness"]["validation_metrics"]["index_mae"],
+                }
+            ),
+            flush=True,
+        )
+        raise
     return publish_review(
-        model,
+        models[C],
         cohort,
         archives,
         output,

@@ -79,16 +79,24 @@ def test_archived_c24_job_pins_replay_inputs():
 
 
 def test_c16_review_has_the_correct_archival_witnesses():
-    job = render(16)
-    path = Path(
+    archived = Path(
         "outputs/experiment-overview/evidence/e649-e636-c16-prototype-naming.job.json"
+    )
+    assert (
+        check_review_job(json.loads(archived.read_bytes()))["expected_fit_slides"]
+        == 1427
+    )
+    job = render(16, retry_1=True)
+    path = Path(
+        "outputs/experiment-overview/evidence/e649-e636-c16-prototype-naming-r1.job.json"
     )
     assert job == json.loads(path.read_bytes())
     inputs = check_review_job(job)
     assert set(inputs["witness"]) == {"validation_beta", "validation_metrics"}
     assert inputs["witness"]["validation_metrics"]["auroc"] == 0.8633106024410372
     assert (
-        job["metadata"]["name"] == "mammaprint-e649-e636-c16-prototype-naming-20261214"
+        job["metadata"]["name"]
+        == "mammaprint-e649-e636-c16-prototype-naming-20261214-r1"
     )
 
 
