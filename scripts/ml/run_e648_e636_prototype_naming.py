@@ -34,8 +34,12 @@ def nearest_tiles(model, vectors, coordinates):
     """Find each component's closest dominantly assigned tile in this slide."""
     projected = model.pca.transform(vectors)
     posterior = model.gmm.predict_proba(projected)
-    if not np.isfinite(posterior).all() or posterior.shape != (len(vectors), C):
-        raise ValueError("Invalid C24 responsibilities")
+    components = len(model.gmm.means_)
+    if not np.isfinite(posterior).all() or posterior.shape != (
+        len(vectors),
+        components,
+    ):
+        raise ValueError("Invalid prototype responsibilities")
     dominant = posterior.argmax(axis=1)
     for component in np.unique(dominant):
         eligible = np.flatnonzero(dominant == component)
@@ -55,7 +59,7 @@ def nearest_tiles(model, vectors, coordinates):
 
 def select_examples(model, bags):
     """Rank exemplars by center distance, with at most one per family per prototype."""
-    best = [{} for _ in range(C)]
+    best = [{} for _ in model.gmm.means_]
     for slide, family, vectors, coordinates in bags:
         for component, distance, x, y, posterior in nearest_tiles(
             model, vectors, coordinates
@@ -94,9 +98,9 @@ def select_examples(model, bags):
     )
 
 
-def naming_html(selected, pictures, packet_id):
+def naming_html(selected, pictures, packet_id, *, components=C, experiment=EXPERIMENT):
     sections = []
-    for component in range(C):
+    for component in range(components):
         exemplars = selected[selected.prototype == component]
         images = []
         for index, row in exemplars.iterrows():
@@ -121,7 +125,7 @@ def naming_html(selected, pictures, packet_id):
 </fieldset>""")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>E636 prototype review</title>
+<title>E636 C{components} prototype review</title>
 <style>
 body{{font:16px system-ui;color:#172635;max-width:1600px;margin:24px auto;padding:0 20px}}
 fieldset{{border:1px solid #bcc9d5;border-radius:6px;margin:22px 0;padding:16px}}legend{{font-weight:700}}
@@ -130,7 +134,7 @@ img{{display:block;max-width:100%;height:auto}}summary{{cursor:pointer}}label{{d
 flex-direction:column;vertical-align:top;margin:4px 12px 4px 0;gap:4px}}input,select,textarea,button{{font:inherit}}
 .actions{{position:sticky;top:0;background:white;padding:10px 0;border-bottom:1px solid #bcc9d5;z-index:1}}
 </style></head><body>
-<h1>E636 prototype review</h1>
+<h1>E636 C{components} prototype review</h1>
 <p>Review the examples for each prototype. Suggest a short histological name when a pattern recurs.
 Choose mixed or unclear if the examples vary or are difficult to interpret. Expand the surrounding tissue when context helps.</p>
 <p>Download your labels before closing the page.</p>
@@ -150,7 +154,7 @@ document.getElementById('download').addEventListener('click', () => {{
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'e648-prototype-labels.json';
+  link.download = '{experiment.lower()}-prototype-labels.json';
   document.body.append(link);
   link.click();
   link.remove();
@@ -160,7 +164,7 @@ document.getElementById('download').addEventListener('click', () => {{
 </script></body></html>"""
 
 
-def run(config: dict, output: Path, scratch: Path):
+def open_review_inputs(config: dict, output: Path, scratch: Path):
     if output.exists() or output.is_symlink():
         raise FileExistsError("Use a new protected output directory")
     if set(config["archive"]["uris"]) != {"train", "val"} or "test" in config:
@@ -171,11 +175,33 @@ def run(config: dict, output: Path, scratch: Path):
     archives, inventories = open_archives(config["archive"], cohort.roster)
     if inventories != config["archive"]["inventory"]:
         raise ValueError("Development archive inventory changed")
+    return cohort, archives
+
+
+def run(config: dict, output: Path, scratch: Path):
+    cohort, archives = open_review_inputs(config, output, scratch)
     _, replay, model, fit, _, _, _ = score_development(
         config, cohort, archives, scratch
     )
     if len(fit) != config["expected_fit_slides"]:
         raise ValueError("The fit roster differs from the E642 replay")
+    return publish_review(
+        model,
+        cohort,
+        archives,
+        output,
+        scratch,
+        experiment=EXPERIMENT,
+        arm=ARM,
+        fit_slides=len(fit),
+        replay=replay,
+    )
+
+
+def publish_review(
+    model, cohort, archives, output, scratch, *, experiment, arm, fit_slides, replay
+):
+    components = len(model.gmm.means_)
     dictionary = hashlib.sha256()
     for array in (
         model.pca.mean_,
@@ -213,25 +239,35 @@ def run(config: dict, output: Path, scratch: Path):
     if set(pictures) != set(selected.index):
         raise ValueError("Missing representative images")
     summary = {
-        "experiment": EXPERIMENT,
-        "arm": ARM,
+        "experiment": experiment,
+        "arm": arm,
         "dictionary_sha256": dictionary.hexdigest(),
         "packet_id": packet_id,
-        "fit_slides": len(fit),
+        "fit_slides": fit_slides,
         "review_split": "val",
         "review_slides": len(cohort.val_idx),
         "test_inputs": [],
         "replay": replay,
         "examples_per_prototype": [
-            int((selected.prototype == component).sum()) for component in range(C)
+            int((selected.prototype == component).sum())
+            for component in range(components)
         ],
     }
     mark(scratch, "publish-review")
-    with TemporaryDirectory(prefix=".e648-", dir=output.parent) as temp:
+    with TemporaryDirectory(
+        prefix=f".{experiment.lower()}-", dir=output.parent
+    ) as temp:
         stage = Path(temp) / "result"
         stage.mkdir(mode=0o700)
-        (stage / "naming_c24.html").write_text(
-            naming_html(selected, pictures, packet_id), encoding="utf-8"
+        (stage / f"naming_c{components}.html").write_text(
+            naming_html(
+                selected,
+                pictures,
+                packet_id,
+                components=components,
+                experiment=experiment,
+            ),
+            encoding="utf-8",
         )
         write_json(
             stage / "representatives.private.json",

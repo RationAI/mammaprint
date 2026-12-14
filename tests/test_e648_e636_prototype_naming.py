@@ -59,14 +59,40 @@ def test_closest_dominant_example_and_distinct_family():
     assert "Show surrounding tissue" in html
     assert "private-" not in html
     assert "posterior" not in html
+    c16_html = naming_html(
+        selected,
+        dict.fromkeys(selected.index, ("image", "context")),
+        "packet16",
+        components=16,
+        experiment="E649",
+    )
+    assert c16_html.count("data-prototype=") == 16
+    assert "e649-prototype-labels.json" in c16_html
 
 
-def test_job_matches_checked_in_manifest_and_pins_replay_inputs():
-    job = render()
+def test_archived_c24_job_pins_replay_inputs():
     path = Path(
         "outputs/experiment-overview/evidence/e648-e636-prototype-naming.job.json"
     )
+    inputs = check_review_job(json.loads(path.read_bytes()))
+    assert len(inputs["witness"]["oof_beta"]) == 5
+
+
+def test_c16_review_has_the_correct_archival_witnesses():
+    job = render(16)
+    path = Path(
+        "outputs/experiment-overview/evidence/e649-e636-c16-prototype-naming.job.json"
+    )
     assert job == json.loads(path.read_bytes())
+    inputs = check_review_job(job)
+    assert set(inputs["witness"]) == {"validation_beta", "validation_metrics"}
+    assert inputs["witness"]["validation_metrics"]["auroc"] == 0.8633106024410372
+    assert (
+        job["metadata"]["name"] == "mammaprint-e649-e636-c16-prototype-naming-20261214"
+    )
+
+
+def check_review_job(job):
     pod = job["spec"]["template"]["spec"]
     assert E636_REPLAY_NODE in json.dumps(pod["affinity"])
     assert (
@@ -91,6 +117,6 @@ def test_job_matches_checked_in_manifest_and_pins_replay_inputs():
     inputs = json.loads(payload[CONFIG_NAME])
     assert set(inputs["archive"]["uris"]) == {"train", "val"}
     assert inputs["expected_fit_slides"] == 1427
-    assert len(inputs["witness"]["oof_beta"]) == 5
     assert "test" not in inputs and "inference_directory" not in inputs
     subprocess.run(["bash", "-n"], input=container["args"][0], text=True, check=True)
+    return inputs

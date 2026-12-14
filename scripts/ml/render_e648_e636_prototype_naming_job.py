@@ -1,4 +1,4 @@
-"""Render the E648 prototype review Job locally."""
+"""Render the E636 prototype review Jobs locally."""
 
 import argparse
 import json
@@ -11,13 +11,20 @@ from scripts.ml.render_e613_h1_concept_review_packet_job import (
     REQUIREMENTS as WSI_RUNTIME,
 )
 from scripts.ml.render_e628_h1_panther_epithelial_fcos_job import _minimal_package
-from scripts.ml.render_e636_test_followup_jobs import JOB_NAMES, PREFIX, SCRATCH
+from scripts.ml.render_e636_test_followup_jobs import (
+    E636_RESULTS,
+    JOB_NAMES,
+    PREFIX,
+    SCRATCH,
+    inference_config,
+)
 from scripts.ml.render_e646_e636_validation_abstention_job import E642_JOB, job_config
 from scripts.ml.render_magnification_mask_screen_jobs import (
     CONFIG_NAME,
     PAYLOAD_ENV,
     _cpu_settings,
 )
+from scripts.ml.run_e649_e636_c16_prototype_naming import ARM as C16_ARM
 
 
 BASE = "e648-e636-prototype-naming"
@@ -25,7 +32,7 @@ JOB_NAME = f"mammaprint-{BASE}-20261213"
 ENTRY = "scripts.ml.run_e648_e636_prototype_naming"
 
 
-def render():
+def render(components=24):
     # E642 replay was verified on this exact node and runtime.
     job = json.loads(E642_JOB.read_bytes())
     if job["metadata"]["name"] != JOB_NAMES["inference"]:
@@ -41,12 +48,27 @@ def render():
             "expected_fit_slides",
         )
     }
-    # Use the development-only replay witnesses from the approved E642 recipe.
-    from scripts.ml.render_e636_test_followup_jobs import inference_config
-
-    config["witness"] = inference_config()["witness"]
+    if components == 16:
+        experiment = "E649"
+        base = "e649-e636-c16-prototype-naming"
+        job_name = f"mammaprint-{base}-20261214"
+        entry = "scripts.ml.run_e649_e636_c16_prototype_naming"
+        evidence = json.loads(E636_RESULTS.read_bytes())
+        config["witness"] = {
+            "validation_beta": evidence["fcos_betas"]["validation_304"][
+                "panther_c16_epi"
+            ]["interaction"],
+            "validation_metrics": evidence["cohorts"]["validation_304"]["arm_metrics"][
+                C16_ARM
+            ],
+        }
+    elif components == 24:
+        experiment, base, job_name, entry = "E648", BASE, JOB_NAME, ENTRY
+        config["witness"] = inference_config()["witness"]
+    else:
+        raise ValueError("The review supports the archived E636 C16 and C24 fits")
     payload, archive_sha = package_payload(
-        _minimal_package(ENTRY), json.dumps(config, sort_keys=True)
+        _minimal_package(entry), json.dumps(config, sort_keys=True)
     )
     command = ["uv", "run", "--no-project", "--python", "3.12"]
     for requirement in dict.fromkeys((*RUNTIME, *WSI_RUNTIME)):
@@ -55,19 +77,19 @@ def render():
         (
             "python",
             "-m",
-            ENTRY,
+            entry,
             "--config",
             CONFIG_NAME,
             "--scratch",
             SCRATCH,
             "--output",
-            f"/fit-output/{BASE}",
+            f"/fit-output/{base}",
         )
     )
     protected = (
         'if ! "$@" 2>/scratch/worker/worker.private.stderr; then '
         "stage=$(cat /scratch/artifacts/stage 2>/dev/null || echo startup); "
-        'printf "E648 failed at stage %s.\n" "$stage" >&2; exit 1; fi'
+        f'printf "{experiment} failed at stage %s.\n" "$stage" >&2; exit 1; fi'
     )
     template = job["spec"]["template"]
     pod = template["spec"]
@@ -82,18 +104,18 @@ def render():
         PYTHONDONTWRITEBYTECODE="1",
         GIT_TERMINAL_PROMPT="0",
     )
-    job["metadata"]["name"] = JOB_NAME
+    job["metadata"]["name"] = job_name
     job["metadata"]["annotations"].update(
         {
             PREFIX
-            + "scope": "e636-c24-development-replay-and-validation-naming-review",
-            PREFIX + "output-root": f"/mnt/projects/{PROJECT}/{BASE}",
+            + "scope": f"e636-c{components}-development-replay-and-validation-naming-review",
+            PREFIX + "output-root": f"/mnt/projects/{PROJECT}/{base}",
             PREFIX + "source-payload-sha256": archive_sha,
             PREFIX + "input-config-sha256": digest(config),
             PREFIX + "e642-manifest-sha256": validation["inference_manifest_sha256"],
         }
     )
-    template["metadata"]["labels"]["app"] = JOB_NAME
+    template["metadata"]["labels"]["app"] = job_name
     pod["volumes"].append(
         {
             "name": "wsi-data",
@@ -117,11 +139,11 @@ def render():
         ]
     )
     container.update(
-        name=BASE,
+        name=base,
         env=[{"name": name, "value": value} for name, value in settings.items()],
         args=[
             bootstrap(
-                ["/bin/bash", "-c", protected, BASE, *command],
+                ["/bin/bash", "-c", protected, base, *command],
                 tuple(payload),
                 archive_sha,
                 scratch=SCRATCH,
@@ -133,9 +155,10 @@ def render():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--components", type=int, choices=(16, 24), default=24)
     parser.add_argument("--write", type=Path)
     args = parser.parse_args()
-    text = json.dumps(render(), indent=2) + "\n"
+    text = json.dumps(render(args.components), indent=2) + "\n"
     if args.write:
         args.write.write_text(text, encoding="utf-8")
     else:
