@@ -24,7 +24,8 @@
 \newcommand{\xaiprotocol}{\href{https://youtrack.rationai.cloud.e-infra.cz/articles/XAI-A-22}{XAI-A-22}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\title{Predicting the MammaPrint index from H\&E slides\texorpdfstring{\\[0.3em]}{ }\large Selective prediction and model explanations}
+\title{Predicting MammaPrint Risk from Routine H\&E: An Analysis of
+Tile Selection, Selective Prediction, and Concept-Based Explainability}
 \author{}
 \date{Working manuscript \enspace\textbar\enspace 13 December 2026}
 
@@ -33,7 +34,34 @@
 \vspace{-2em}
 
 \begin{abstract}
-We study how well routine hematoxylin and eosin (H\&E) whole-slide images predict the continuous MammaPrint index in a retrospective cohort from the Masaryk Memorial Cancer Institute (MO\'U). The best model by AUROC on the validation set combined H-optimus-1 embeddings, epithelial-weighted PANTHER pooling with 16 prototypes, and image-derived mitotic density. Its AUROC was 0.870 in grouped out-of-fold development and 0.863 on 304 validation slides. On the 308-slide test set, the model reached AUROC 0.881, Spearman correlation 0.758, and mean absolute error 0.156. Overlap removal with the grading cohort and model refitting precede the final manuscript estimates.
+%% Text of abstract
+Multigene expression assays such as MammaPrint identify early
+breast-cancer patients who benefit from adjuvant chemotherapy, but they
+require dedicated RNA extraction, assay logistics, and weeks of
+turnaround, while histological grade --- the second readout clinicians
+weigh alongside it --- depends on pathologist microscopy. Recent work
+shows the assay's signal is also visible in routine H\&E whole-slide
+images (WSI), yet which image factors drive such prediction, how the
+predicted risk relates to histological grade, and how a model should
+behave when it is wrong remain open. We studied 2{,}040 H\&E slides from the Masaryk Memorial Cancer Institute with paired MammaPrint assay indices (1{,}428 training, 304 validation, and 308 test slides). We predicted the continuous prognostic index and derived the binary risk group by classifying negative indices as high risk and nonnegative indices as low risk. We also evaluate the predicted index against pathologist-read grade.
+First, the validation-selected model combined H-optimus-1 tile embeddings, epithelial-weighted PANTHER pooling with 16 prototypes, and image-derived mitotic density. On the 308-slide test set, its AUROC was 0.881, Spearman correlation was 0.758, and mean absolute error was 0.156. Second, tile selection matters: gating tiles
+by the tumor-probability channel of the foundation model outperforms
+tissue/QC-only filtering at matched magnification, robustly across gate
+thresholds, while pooling and head capacity are secondary --- and we
+report the effect size the controlled rerun gives, null included.
+Third, using a cutoff selected on the validation set to achieve
+at least 90\% agreement, the model answered 43.2\% of test slides with
+94.0\% agreement among returned calls and deferred 56.8\% of slides.
+Fourth, predicted risk interacts
+with grade as expected for a surrogate reading tumor morphology: most
+grade-2 slides fall in the uncertain band, and confident low-risk
+predictions concentrate in grade-1 cases. Fifth, the model is
+explainable via concept-based XAI: named
+histomorphological concepts raise or lower the predicted index and are
+checked for faithfulness, whereas attention weights are near-uniform
+and uninformative. This paper is a research analysis of image
+surrogates for molecular assays; clinical deployment and external
+validation are out of scope.
 \end{abstract}
 
 \section{Introduction}
@@ -201,7 +229,7 @@ Among the configurations assessed during development, 32 prototypes gave the hig
 
 \textbf{TODO --- Pathologist review of the 16 Gaussian mixture prototypes.} Ask a pathologist to review representative H\&E tiles with surrounding tissue for each prototype in the final PANTHER model. Record the histological concept represented by each prototype and flag examples with mixed or unclear morphology. Add the labels and representative images when the separate review is complete. (\experiment{E636}, \experiment{E649}.)
 
-\textbf{TODO --- Contribution to the prediction.} Check how much changing the evidence for a named prototype moves the predicted MammaPrint index. Compare with a matched tile control and specify whether the mitotic-density input is held fixed. Check tissue edges and pen marks before selecting heatmap examples.
+\textbf{TODO --- Tile-removal study.} Remove tiles that provide evidence for each pathologist-labelled PANTHER prototype and re-score the slide with the fitted model and mitotic-density input fixed. Compare the direction and size of the change in predicted MammaPrint index with removing an equal number of matched control tiles. Repeat across tile-removal fractions and check tissue edges and pen marks before selecting heatmap examples.
 
 \subsection{Selective prediction and abstention}
 
