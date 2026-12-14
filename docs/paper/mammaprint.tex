@@ -1,0 +1,274 @@
+% Build from the repository root:
+%   .venv/bin/python docs/paper/plot_sweep.py
+%   .venv/bin/python docs/paper/plot_encoder_comparison.py
+%   .venv/bin/python docs/paper/plot_model_refinements.py
+%   .venv/bin/python docs/paper/plot_abstention.py --receipt outputs/experiment-overview/evidence/e652-c16-validation-abstention-result-20261214.json
+%   tectonic --outdir outputs/paper-draft docs/paper/mammaprint.tex
+%   open -a Preview outputs/paper-draft/mammaprint.pdf
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=blue]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\newcommand{\experiment}[1]{\href{../experiment-overview/index.html\##1}{\texttt{#1}}}
+\newcommand{\brc}{\href{https://youtrack.rationai.cloud.e-infra.cz/articles/BRC-A-73}{BRC-A-73}}
+\newcommand{\xaiprotocol}{\href{https://youtrack.rationai.cloud.e-infra.cz/articles/XAI-A-22}{XAI-A-22}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Predicting the MammaPrint index from H\&E slides\texorpdfstring{\\[0.3em]}{ }\large Selective prediction and model explanations}
+\author{}
+\date{Working manuscript \enspace\textbar\enspace 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\begin{abstract}
+We study how well routine hematoxylin and eosin (H\&E) whole-slide images predict the continuous MammaPrint index in a retrospective cohort from the Masaryk Memorial Cancer Institute (MO\'U). The best model by AUROC on the validation set combined H-optimus-1 embeddings, epithelial-weighted PANTHER pooling with 16 prototypes, and image-derived mitotic density. Its AUROC was 0.870 in grouped out-of-fold development and 0.863 on 304 validation slides. On the 308-slide test set, the model reached AUROC 0.881, Spearman correlation 0.758, and mean absolute error 0.156. Overlap removal with the grading cohort and model refitting precede the final manuscript estimates.
+\end{abstract}
+
+\section{Introduction}
+
+The continuous MammaPrint index lets us examine how much information an H\&E model captures across the score range and how often the inferred low- or high-risk group agrees with the assay. Alongside performance and ablation results, we examine where errors arise and which tissue features contribute to the score. The endpoint is the measured MammaPrint index and its derived risk group.
+
+\section{Cohort and methods}
+
+\subsection{Cohort and endpoints}
+
+The study cohort comprised 2,040 H\&E slides with a paired MammaPrint reference index, split into 1,428 training, 304 validation, and 308 test slides. We classified negative assay indices as high risk and nonnegative indices as low risk. We report AUROC for the assay-derived risk group and mean absolute error (MAE) and Spearman correlation for the continuous index where available. We also used the validation set during model development. (\brc, \experiment{E562}, \experiment{E563}, \experiment{E491}, \experiment{E507}.)
+
+A high-risk miss occurs when the assay index is below zero and the predicted index is at or above zero. A strong high-risk miss is the same error on the prespecified subset of slides with assay index at or below $-0.30$. (\experiment{E563}, \experiment{E636}.)
+
+\subsection{Virchow2 hyperparameter sweep}
+
+We retrospectively ranked 1,512 runs covering 504 configurations and three seeds per configuration. All runs used frozen Virchow2~\cite{zimmermann-virchow2} embeddings. The grid varied the mask, resolution (L2--L5), pooling (mean, max, attention, or transformer), prediction head (linear or multilayer perceptron, MLP), and training objective (binary cross-entropy, continuous-index regression, or joint). Transformer pooling appears at L4 and L5 in the grid. We ranked configurations by mean validation F1 for the low-risk group across seeds, using each run's first minimum-validation-loss checkpoint. We computed one-factor contrasts by subtracting the logged three-seed means for configurations that differed in one recorded setting. Validation membership could differ across mask and resolution settings. (\experiment{MP-SWEEP-OCT17-SEEDS}, \experiment{MP-SWEEP-VAL-DASHBOARD}, \experiment{MP-SWEEP-VAL-SELECTION}.)
+
+\subsection{Matched encoder comparison}
+
+After the sweep, we adopted Residual90, which retains tiles with more than 90\% clean area. We compared the tile encoders H-optimus-1~\cite{scalbert-hoptimus1}, H-optimus-0~\cite{saillard-hoptimus0}, Virchow2~\cite{zimmermann-virchow2}, and Prov-GigaPath~\cite{xu-gigapath} using the same L1 CM5 Residual90 tile coordinates, slide-level mean pooling, and ridge recipe. Grouped out-of-fold (OOF) evaluation used the same five partitions of the 1,428 training slides, representing 1,413 normalized accession families. We also compared single refits on the validation set. (\experiment{E561}, \experiment{E563}, \experiment{E587}, \experiment{E638}, \experiment{E573}.)
+
+\subsection{Model refinements}
+
+We used the H-optimus-1 mean-pooled ridge from the encoder comparison as the baseline. We first weighted the slide mean by epithelial overlap. We then adapted the \mbox{PANTHER}~\cite{song-panther} slide representation by fitting a 64-dimensional principal-component projection and a diagonal Gaussian mixture to sampled training tiles. We also weighted the prototype proportions and within-prototype means by epithelial overlap. Ridge regression combines the slide mean with the prototype proportions and weighted deviations of each prototype mean from the slide mean to predict the continuous assay index. (\experiment{E563}, \experiment{E636}.)
+
+\textbf{Mitotic density and score fusion.} We used the frozen FCOS~\cite{tian-fcos} mitotic figure detector from the MIDOG 2025 Track~1 baseline~\cite{banerjee-midog}, trained on MIDOG++~\cite{aubreville-midogpp}. The detector uses a ResNeXt-101 backbone and the released \texttt{FCOS\_x101.ckpt} weights from FCOS Inference CLI v1.0.0~\cite{ammeling-fcos-release}. We calculated mitotic density as the number of detected mitotic figures with scores above 0.548 and centres within the tumour mask, divided by the sampled tumour area in square millimetres. The linear fusion model combines the ridge score and \(\log(1+\mathrm{density})\). The final refinement adds their interaction. We fitted the fusion coefficients using training-only out-of-fold ridge scores, with the prototype representation held fixed within the fit cohort. (\experiment{E636}.)
+
+\subsection{Model selection, test evaluation, and abstention}
+
+For grouped OOF evaluation, we fitted the prototype representation and regression stages separately in each of the five outer folds. For validation, we refitted on 1,427 of the 1,428 training slides, excluding one slide from an accession family that also appeared in validation. We selected the configuration with the highest validation AUROC. E649 reconstructed that 16-prototype fit, verified its results on all 304 validation slides within numerical replay tolerances, and froze its parameters before E650 scored the test set. E650 saved predictions before loading the test assay labels. (\experiment{E636}, \experiment{E649}, \experiment{E650}.)
+
+To evaluate abstention, we returned a risk call when the absolute predicted index met or exceeded a cutoff. We defined coverage as the fraction of slides with a returned call and agreement as the fraction of returned calls matching the assay. We selected the cutoff that maximized validation coverage while achieving at least 90\% observed agreement, keeping all slides tied at the cutoff. We applied this cutoff unchanged to the test scores from the same frozen fit. Confidence intervals use 2,000 label-stratified accession-family bootstrap draws at the fixed cutoff. (\experiment{E650}, \experiment{E652}.)
+
+\section{Results}
+
+\subsection{Validation-ranked Virchow2 sweep}
+
+\begin{table}[htbp]
+\centering
+\caption{Top configurations by mean validation F1 across three seeds. SD describes variation across seeds. E025 retains tiles with epithelial overlap above 0.25. EAN5 intersects E025 with the cancer mask at threshold 0.5.}
+\label{tab:sweep-ranking}
+\begin{tabular}{@{}rlllllrr@{}}
+\toprule
+Rank & Level & Mask & Pooling & Head & Objective & F1 & Seed SD \\
+\midrule
+1 & L3 & E025 & Mean & Linear & Regression & 0.78914 & 0.00493 \\
+2 & L2 & E025 & Attention & Linear & BCE & 0.78843 & 0.00724 \\
+3 & L2 & E025 & Mean & Linear & Regression & 0.78461 & 0.01451 \\
+4 & L2 & EAN5 & Attention & Linear & BCE & 0.78425 & 0.01191 \\
+5 & L2 & E025 & Mean & Linear & Joint & 0.78411 & 0.00780 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thirteen configurations were within 0.01 F1 of the leader. The two highest-ranked configurations differed by 0.00072 F1 and used different levels, pooling methods, and objectives (Table~\ref{tab:sweep-ranking}). The L2 CM5 linear attention regression configuration achieved the lowest mean validation MAE among the 168 regression configurations (0.18718). The corresponding mean-pooling configuration was close at 0.18729. Across regression runs, median checkpoint validation MAE was 0.22418 at L5, 0.20924 at L4, 0.19551 at L3, and 0.19061 at L2. (\experiment{MP-SWEEP-VAL-DASHBOARD}, \experiment{MP-SWEEP-VAL-SELECTION}.)
+
+\paragraph{One-factor comparisons.} Table~\ref{tab:sweep-contrasts} shows selected contrasts from 3,348 matched configuration pairs. Estimating effects on shared slides and patient-level uncertainty would require the original validation predictions. (\experiment{MP-SWEEP-VAL-DASHBOARD}.)
+
+\begin{table}[htbp]
+\centering
+\caption{Selected one-factor changes in validation F1, in percentage points. The change is the second setting minus the first. Wins count configurations where the second setting scored higher.}
+\label{tab:sweep-contrasts}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Change & Median change & Pairs & Wins \\
+\midrule
+L5 to L2 & $+4.76$ & 108 & 94 \\
+L3 to L2 & $+0.89$ & 108 & 76 \\
+Max to mean pooling & $+4.13$ & 144 & 129 \\
+Transformer to mean pooling (L4/L5) & $+6.80$ & 72 & 72 \\
+Mean to attention pooling & $+0.25$ & 144 & 83 \\
+Tissue to cancer mask at 0.5 & $+1.09$ & 84 & 66 \\
+Cancer mask at 0.5 to 0.9 & $+0.09$ & 84 & 44 \\
+Linear to MLP head & $-0.44$ & 252 & 102 \\
+BCE to regression & $-0.42$ & 168 & 65 \\
+BCE to joint loss & $-0.02$ & 168 & 79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Combinations of settings.} The median change from mean to attention pooling was $-0.10$ F1 percentage points at L2 and $+0.83$ points at L4. Head choice also depended on pooling. With max pooling, switching from a linear head to an MLP changed median F1 by $-2.92$ points across 72 matched configurations. With transformer pooling at L4/L5, the corresponding change was $+3.38$ points across 36 configurations. Among max-pooled models, the median change from BCE to regression was $+0.35$ points for linear heads and $-24.59$ points for MLP heads (24 pairs each). Eighteen max-pooled MLP regression configurations scored at or below 0.50 F1. (\experiment{MP-SWEEP-VAL-DASHBOARD}.)
+
+Across all configurations using each mask, the 0.9 cancer mask (CM9) had the highest median F1 (0.744). E025 had a median of 0.723 and accounted for 13 of the top 25 configurations. These summaries describe typical performance across the tested settings and the settings represented at the top of the ranking. (\experiment{MP-SWEEP-VAL-DASHBOARD}.)
+
+Figure~\ref{fig:virchow-sweep} shows seed variability among the leading configurations, the distribution of one-factor changes, and how the pooling--objective combination performed with each head type. Supplementary Figures~\ref{fig:sweep-masks} and~\ref{fig:sweep-resolution} show the mask distributions and the resolution-by-pooling matrix.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{../../outputs/paper-draft/sweep-figure.pdf}
+\caption{Validation performance of the Virchow2 sweep. (A) Top 25 configurations by mean validation F1. (B) Differences in validation F1 across configuration pairs that differ in one setting. Diamonds and bars show medians and interquartile ranges. Arrows count changes outside $\pm12$ F1 percentage points. Validation membership could differ across mask and resolution settings. (C) Configuration means by pooling and objective for each head type. Down arrows count scores below F1 0.50. All scores contribute to the summaries. The transformer results cover L4 and L5.}
+\label{fig:virchow-sweep}
+\end{figure}
+
+\paragraph{Tile quality control.} After the sweep, a pathologist reviewing the model's explanation maps flagged inked margins, folds, and debris. We adopted Residual90, which retains tiles with more than 90\% clean area. Retraining the L2 CM5 linear attention regressor with this filter yielded a validation MSE of 0.0545, close to the range of 0.0547--0.0556 across the original seeds. In paired CM5 ridge comparisons, validation AUROC changed by $-0.00039$ at L2 and $-0.00017$ at L3. The sweep results above use the original tile selections. The subsequent encoder comparison and main model refinements use Residual90. (\experiment{MP-CM5-L2-TILE-REMOVAL-COUNTERFACTUALS}, \experiment{MP-QC-GPU-RETRAIN-NOV15}, \experiment{E86}, \experiment{E561}.)
+
+\FloatBarrier
+\subsection{Comparison of tile encoders}
+
+H-optimus-1 reached an OOF AUROC of 0.85790, compared with 0.84795 for H-optimus-0, 0.84188 for Virchow2, and 0.83273 for Prov-GigaPath. Against Virchow2, H-optimus-1 improved AUROC by 0.0160 (paired 95\% CI 0.0080--0.0245) and lowered MAE by 0.0081. H-optimus-1 supplied the embeddings for the subsequent model refinements. (\experiment{E563}, \experiment{E587}, \experiment{E638}, \experiment{E573}.)
+
+The encoder ranking was the same on the validation set (Figure~\ref{fig:encoder-comparison}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../../outputs/paper-draft/encoder-comparison.pdf}
+\caption{AUROC by tile encoder on matched L1 CM5 Residual90 tiles. The forest plot shows each encoder's grouped out-of-fold (OOF) AUROC minus H-optimus-1 on the same 1,428 training slides. The paired 95\% confidence intervals use 2,000 bootstrap draws over normalized accession families. The right column reports descriptive AUROC on the 304 validation slides after refitting on 1,427 eligible training slides. The Prov-GigaPath result uses mean-pooled tile embeddings. (\experiment{E638}, \experiment{E573}.)}
+\label{fig:encoder-comparison}
+\end{figure}
+
+\FloatBarrier
+\textbf{TODO --- Pathologist review of concepts across encoders.} Fit a concept dictionary for each encoder using the same method and matched H\&E tile locations. Ask a pathologist to label representative examples in a blinded review using a common atlas and the \xaiprotocol{} protocol. Compare which concepts have the same histological interpretation and which identify the same tissue regions. Allow mixed, unclear, and artefact labels. (\experiment{MP-K16-CONCEPT-DICTIONARY}, \experiment{E647}.)
+
+\subsection{Model refinements and ablations}
+
+The 16-prototype E636 experiment measured the following progression on the same grouped training folds. (\experiment{E636}.)
+
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Configuration & OOF AUROC & OOF MAE \\
+\midrule
+Mean-pooled H-optimus-1 ridge (E563) & 0.85790 & 0.16005 \\
+Epithelial-weighted mean & 0.85934 & 0.15952 \\
+With PANTHER pooling (16 prototypes) & 0.86401 & 0.15769 \\
+With FCOS mitotic density & 0.86938 & 0.15616 \\
+With score--density interaction & 0.86975 & 0.15593 \\
+\bottomrule
+\end{tabularx}
+
+AUROC rose across the refinement sequence in grouped OOF and on the validation set. In grouped OOF, the final model missed 148 of 675 assay-high-risk slides and 20 of 246 strong high-risk slides. The mean-pooled baseline missed 162 and 25, respectively. Adding the linear mitotic-density term raised AUROC and increased both miss counts. Adding the score--density interaction reduced both counts in grouped OOF. (\experiment{E636}.)
+
+On the validation set, AUROC rose from 0.85063 for the mean-pooled ridge to 0.86331 for the final model, a gain of 1.27 percentage points (paired 95\% CI $-0.22$ to $+2.83$, Figure~\ref{fig:refinements-risk-misses}). Adding mitotic density by linear fusion increased AUROC by 0.49 points over the 16-prototype model (paired 95\% CI $-0.34$ to $+1.43$). Adding the score--density interaction increased AUROC by a further 0.06 points (paired 95\% CI $-0.25$ to $+0.35$). All baseline and stepwise intervals include zero. Among 143 assay-high-risk slides, misses increased from 37 for the mean-pooled ridge to 38 for the final model. Among 53 strong high-risk slides, misses increased from three to five. (\experiment{E628}, \experiment{E636}, \experiment{E653}, \experiment{E654}.)
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../../outputs/paper-draft/model-refinements-risk-misses.pdf}
+\caption{AUROC and high-risk miss counts on the 304-slide validation set after refitting each configuration on 1,427 eligible training slides. Dots and whiskers show AUROC changes and paired 95\% confidence intervals against the mean-pooled ridge, which is at zero. The stepwise column reports each configuration's change against the preceding row. Intervals use 2,000 paired, label-stratified accession-family bootstrap draws. (\experiment{E628}, \experiment{E636}, \experiment{E653}, \experiment{E654}.)}
+\label{fig:refinements-risk-misses}
+\end{figure}
+
+Controlled comparisons showed that prototype pooling improved on the mean ridge and on a matched random-assignment control. Epithelial weighting improved the mean ridge by 0.00143 AUROC (paired 95\% CI 0.00026--0.00264). Its increment atop 16-prototype pooling was 0.00044 in the earlier factorial comparison (95\% CI $-0.00053$ to $+0.00145$). Adding mitotic density to the E636 16-prototype score improved AUROC by 0.00537 in grouped OOF, with a further 0.00037 from the interaction. (\experiment{E619}, \experiment{E621}, \experiment{E565}, \experiment{E628}, \experiment{E636}.)
+
+\paragraph{Approaches with limited gains.} In an L1 Virchow2 comparison, raising the cancer-mask threshold from 0.5 to 0.9 changed OOF AUROC by $-0.0024$ (95\% CI $-0.0080$ to $+0.0031$). The H-optimus-1 ridge using 200 random tiles per slide changed OOF AUROC by $-0.0026$ (95\% CI $-0.0055$ to $0.0000$). An earlier attention comparison found no consistent advantage over mean pooling on the validation set. An earlier Virchow2 ridge experiment favored the continuous index over a softened binary target. Report tissue-versus-cancer comparisons with slide and tile retention, and evaluate Ki-67 on matched cases. (\experiment{E85}, \experiment{E575}, \experiment{MP-H1-L1-MIL}, \experiment{E18}.)
+
+\textbf{TODO --- Report approaches we tried and dropped.} Review the experiment register for additional approaches that reduced performance, yielded little or uncertain improvement, or failed during training. For evaluable runs, report the comparator, evaluation split, metric change, and any available paired confidence interval. For failed runs, document what failed and any verified cause.
+
+\FloatBarrier
+\subsection{Performance of the best model}
+
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+Evaluation & Slides & AUROC & Spearman $\rho$ & MAE & Strong misses \\
+\midrule
+Grouped training OOF (\experiment{E636}) & 1,428 & 0.86975 & -- & 0.15593 & 20/246 \\
+Validation set (\experiment{E649}) & 304 & 0.86331 & -- & 0.17740 & 5/53 \\
+Test set (\experiment{E650}) & 308 & 0.88064 & 0.75789 & 0.15591 & 4/46 \\
+\bottomrule
+\end{tabularx}
+
+The 16-prototype configuration improved AUROC over the mean-pooled ridge by 0.01185 in grouped OOF and by 0.01268 on the validation set. E649 reproduced the validation AUROC and sign-based metrics. The change in validation MAE was $3.44\times10^{-7}$. The 308 test slides represented 306 normalized accession families, none shared with development. At the zero cutoff, balanced accuracy was 0.78687. The model missed 37 of the 146 assay-high-risk slides, including four of the 46 strong high-risk slides. (\experiment{E636}, \experiment{E649}, \experiment{E650}.)
+
+Among the configurations assessed during development, 32 prototypes gave the highest grouped OOF AUROC (0.87155), and 16 gave the highest AUROC on the validation set. The 24-prototype variant improved grouped OOF AUROC by 0.01352 relative to the mean-pooled ridge (paired 95\% CI 0.00758--0.01942). (\experiment{E636}.)
+
+\textbf{TODO --- Review strong high-risk misses on the test set.} Ask a pathologist to review the four test slides with an assay index at or below $-0.30$ that the final model called low risk at the zero cutoff. Record the assay index, predicted index, and relevant histological findings for each slide. (\experiment{E650}.)
+
+\textbf{TODO --- Pathologist review of the 16 Gaussian mixture prototypes.} Ask a pathologist to review representative H\&E tiles with surrounding tissue for each prototype in the final PANTHER model. Record the histological concept represented by each prototype and flag examples with mixed or unclear morphology. Add the labels and representative images when the separate review is complete. (\experiment{E636}, \experiment{E649}.)
+
+\textbf{TODO --- Contribution to the prediction.} Check how much changing the evidence for a named prototype moves the predicted MammaPrint index. Compare with a matched tile control and specify whether the mitotic-density input is held fixed. Check tissue edges and pen marks before selecting heatmap examples.
+
+\subsection{Selective prediction and abstention}
+
+The 90\% validation agreement target selected a cutoff of 0.16569 (Figure~\ref{fig:abstention}). The model answered 135 of 304 validation slides (44.4\%), with 122 of 135 calls agreeing with the assay (90.4\%). (\experiment{E652}.)
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{../../outputs/paper-draft/abstention-validation-targets-c16.pdf}
+\caption{Agreement targets and coverage on the validation set for the 16-prototype model. The step curve gives the maximum coverage at each minimum agreement target. The highlighted 90\% target selected an absolute predicted index cutoff of 0.16569. (\experiment{E652}.)}
+\label{fig:abstention}
+\end{figure}
+
+\FloatBarrier
+At that fixed cutoff, the model retained 133 of 308 test slides (43.2\%, 95\% CI 37.8--48.9\%) and deferred 175. Among the retained slides, 125 of 133 calls agreed with the assay (94.0\%, 95\% CI 89.9--97.7\%). There were four high-risk misses among returned calls, including one strong high-risk miss. Fifteen of the 46 strong high-risk test slides were deferred. (\experiment{E650}, \experiment{E652}.)
+
+\textbf{TODO} Review with Ruda the four test slides with high-risk misses at the cutoff selected for the 90\% validation agreement target, starting with the strong miss. For each slide, record the assay index, predicted index, and relevant histological regions. (\experiment{E652}.)
+
+\subsection{Relationship to histological grade}
+
+\textbf{TODO} Add the grading analysis when available.
+
+\section{Discussion}
+
+The 16-prototype model discriminated the assay-derived risk groups and ranked continuous MammaPrint indices on the MO\'U test set. The matched encoder comparison favored H-optimus-1 with tile coordinates, pooling, and the regression recipe held fixed. The refinement sequence then showed gains from modeling within-slide heterogeneity with prototypes and from incorporating image-derived mitotic density. At the zero cutoff, gains in AUROC accompanied fewer strong high-risk misses in grouped OOF and more on the validation set. Reporting both endpoints shows how the score ranking and errors at the cutoff changed. (\experiment{E638}, \experiment{E636}, \experiment{E650}.)
+
+The abstention analysis quantified how often the model deferred and which errors remained among the returned calls. The planned prototype review addresses which tissue structures the lead model represents and how much the named prototypes contribute to the predicted index. (\experiment{E652}, \experiment{E649}.)
+
+\textbf{TODO} Review the full publications and available supplements for the published MammaPrint comparisons. For each study, verify the cohort size and unit, reference endpoint, evaluation split, reported metric, and whether external validation evaluated MammaPrint prediction. Use these details to qualify the comparison with the MO\'U test results.
+
+Yan et al. reported AUROC $0.824\pm0.03$ in repeated patient-level cross-validation of paired MammaPrint cases and used external cohorts for prognostic analyses. Carretero-Barrio et al. cited an AUC of 0.86 across a study of 380 whole-slide images in a conference abstract that did not describe the performance split. Agendia reported a correlation of $r=0.954$ in its ESMO announcement. Correlation and AUROC quantify different aspects of performance. (\cite{yan,carretero,agendia}.)
+
+The published estimates provide context for the observed discrimination. Differences in case selection, grouping, and evaluation design limit cross-study ranking. The current estimates come from one institution and the validation set was used for model selection. The frozen refit was evaluated on a test set that had been used in earlier analyses. The endpoint is the measured assay index. Transportability and performance against observed recurrence outcomes require separate evaluation. (\experiment{E643}, \experiment{E649}, \experiment{E650}.)
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.3em}
+\bibitem{zimmermann-virchow2} Zimmermann E, Vorontsov E, Viret J, et al. Virchow2: Scaling Self-Supervised Mixed Magnification Models in Pathology. arXiv:2408.00738, 2024. \href{https://arxiv.org/abs/2408.00738}{Preprint}. \href{https://huggingface.co/paige-ai/Virchow2}{Model card}.
+\bibitem{scalbert-hoptimus1} Scalbert M, Saillard C, Peeters T, et al. H-optimus-1: A foundation model for computational histopathology. \textit{Cancer Research}. 2026, 86(8 Suppl), abstract LB174. \href{https://doi.org/10.1158/1538-7445.AM2026-LB174}{DOI}. \href{https://huggingface.co/bioptimus/H-optimus-1/tree/73eae5560d9850d978f7289a1585a91a90dd7cf1}{Checkpoint revision}.
+\bibitem{saillard-hoptimus0} Saillard C, Jenatton R, Llinares-L\'opez F, et al. H-optimus-0. Bioptimus software and model weights, 2024. \href{https://github.com/bioptimus/releases/tree/main/models/h-optimus/v0}{Software release}. \href{https://huggingface.co/bioptimus/H-optimus-0/tree/c0891d98f28e4c6554bae192a6ddd71751e0c03b}{Checkpoint revision}.
+\bibitem{xu-gigapath} Xu H, Usuyama N, Bagga J, et al. A whole-slide foundation model for digital pathology from real-world data. \textit{Nature}. 2024, 630, 181--188. \href{https://doi.org/10.1038/s41586-024-07441-w}{DOI}. \href{https://huggingface.co/prov-gigapath/prov-gigapath/tree/64f9e26c15019f2d4f6d9113c6822f88bb16b01b}{Checkpoint revision}.
+\bibitem{song-panther} Song AH, Chen RJ, Ding T, Williamson DFK, Jaume G, Mahmood F. Morphological Prototyping for Unsupervised Slide Representation Learning in Computational Pathology. \textit{IEEE/CVF Conference on Computer Vision and Pattern Recognition}. 2024, pp. 11566--11578. \href{https://doi.org/10.1109/CVPR52733.2024.01099}{DOI}.
+\bibitem{tian-fcos} Tian Z, Shen C, Chen H, He T. FCOS: Fully Convolutional One-Stage Object Detection. \textit{IEEE/CVF International Conference on Computer Vision}. 2019. \href{https://doi.org/10.1109/ICCV.2019.00972}{DOI}.
+\bibitem{banerjee-midog} Banerjee S, Ammeling J, Weiss V, et al. Mitosis Domain Generalization (MIDOG) Challenge 2025 Baselines. \textit{Mitotic Figure Detection and Atypia Classification in Whole Slide Images}. Lecture Notes in Computer Science, vol. 16519. Springer, 2026, pp. 1--11. \href{https://doi.org/10.1007/978-3-032-25180-0_1}{DOI}.
+\bibitem{aubreville-midogpp} Aubreville M, Wilm F, Stathonikos N, et al. A comprehensive multi-domain dataset for mitotic figure detection. \textit{Scientific Data}. 2023, 10, 484. \href{https://doi.org/10.1038/s41597-023-02327-4}{DOI}.
+\bibitem{ammeling-fcos-release} Ammeling J. FCOS Inference CLI, v1.0.0. GitHub software and model weights. \href{https://github.com/jonas-amme/FCOS_Inference_CLI/releases/tag/v1.0.0}{Versioned release}.
+\bibitem{yan} Yan C et al. Predicting MammaPrint recurrence risk from breast cancer pathological images using a weakly supervised transformer. \textit{Advanced Science}. Published online 2025. \href{https://doi.org/10.1002/advs.202510307}{Article and supplement}.
+\bibitem{carretero} Carretero-Barrio I et al. MammaPrint prediction from haematoxylin-eosin whole-slide images: preliminary interpretability analysis. European Congress of Pathology, 2025. \href{https://www.espcongress.org/wp-content/uploads/2025/08/ECP2025_Abstract-Book.pdf#page=329}{Abstract E-PS-08-016}.
+\bibitem{agendia} Van 't Veer L et al. AI driven digital pathology for the 70 gene recurrence signature: development and validation in early stage breast cancer. ESMO, 2026. \href{https://agendia.com/agendia-unveils-clinical-validation-of-ai-driven-digital-pathology-approach/}{LBA20 results announcement}.
+\end{thebibliography}
+
+\clearpage
+\section*{Supplementary figures}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{supplement.\arabic{figure}}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{../../outputs/paper-draft/sweep-s1-masks.pdf}
+\caption{Validation F1 by mask. Each mask contributes 84 configurations. Dots show their three-seed means, the dark mark and bar show the median and interquartile range, and the orange diamond marks the highest F1. The right panel counts each mask's appearances among the top 25 configurations across the sweep. CM5 and CM9 use cancer thresholds of 0.5 and 0.9. E025 retains tiles with epithelial overlap above 0.25. EAN5 and EOR5 are the intersection and union of E025 and CM5, respectively. Validation membership could differ by mask.}
+\label{fig:sweep-masks}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{../../outputs/paper-draft/sweep-s2-resolution-pooling.pdf}
+\caption{Validation F1 by resolution and pooling. Each populated cell shows the median three-seed F1 among 36 configurations across masks, heads, and objectives. L2 and L3 transformer configurations are outside the published grid.}
+\label{fig:sweep-resolution}
+\end{figure}
+
+\end{document}
