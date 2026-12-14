@@ -1,0 +1,49 @@
+{
+  "experiment": "E650",
+  "arm": "panther_c16_epi_plus_fcos_inter",
+  "config_sha256": "3fdb01bdae09e9500af71121db2e298b6216192568c78cf6e6335f3a213eb2fb",
+  "source_review_packet_id": "4d3cb88c269062024493f5a1a5a9dfea7d58c64420b3bf6aafcd38a79d7cb53d",
+  "frozen_model_sha256": "d6128d38c2704d0467d72f0ffa6d168ddef46d359da239f9f9b1be5132325f17",
+  "test_archive_inventory_sha256": "693d72bca48d595a9eaaba22652b2accef17bb1c2ae23b75fe51eeff38c23d7a",
+  "test_inputs": {
+    "archive_uri": "mlflow-artifacts:/3/859fac2062e84837b3c2cbe66d4c165a/artifacts/l1_cancer_mask_5_h_optimus_1_embed_test",
+    "fcos": {
+      "bytes": 22053,
+      "run_id": "3a6ae288a51a4a438e0c0b524074d594",
+      "sha256": "bf803203afe5fd6581cdd69af1cccc52d74c799a77e65956783c7329bbd79dbd"
+    },
+    "kept_tiles": 890725,
+    "parent_tiles": 897840
+  },
+  "test_family_overlap_families": 0,
+  "primary_test_cohort": "test",
+  "cohorts": {
+    "test": {
+      "slides": 308,
+      "families": 306,
+      "metrics": {
+        "auroc": 0.88064434297311,
+        "index_mae": 0.15591182685808175,
+        "balanced_accuracy": 0.786867918146457,
+        "recall_a": 0.8271604938271605,
+        "recall_b": 0.7465753424657534,
+        "wrong_signs": 65,
+        "strong_wrong_signs": 5,
+        "strong_false_lows": 1,
+        "strong_false_highs": 4,
+        "strong_high_risk_eligible": 46,
+        "strong_high_risk_misses": 4,
+        "strong_low_risk_eligible": 53,
+        "strong_low_risk_flags": 1,
+        "spearman": 0.7578892635928743
+      }
+    }
+  },
+  "artifacts": {
+    "test-predictions.private.npz": "53acb5a35b54fa5ad4cc584daac66bc98b805ed2b5a9579003de4bbc7222fea6"
+  },
+  "execution": {
+    "job_uid": "8770b7e9-eedf-4a6f-9e3e-a29902f29534",
+    "job_completed_utc": "2026-12-14T08:37:16Z"
+  }
+}
