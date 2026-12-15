@@ -1,0 +1,25 @@
+{
+  "experiment": "E652",
+  "arm": "panther_c16_epi_plus_fcos_inter",
+  "cohort": "archived_val_304",
+  "job": "mammaprint-c16-validation-scatter",
+  "job_uid": "016135c6-a114-44a4-9e7c-954234729047",
+  "job_submitted_utc": "2026-12-15T13:01:36Z",
+  "job_completed_utc": "2026-12-15T13:02:16Z",
+  "manifest_sha256": "0478df15d9a464a09f714072a11bd487ac884cbcc102ebdf2f9d4298549e886c",
+  "frozen_model_sha256": "d6128d38c2704d0467d72f0ffa6d168ddef46d359da239f9f9b1be5132325f17",
+  "slides": 304,
+  "gt_sd": 0.31422392794912296,
+  "prediction_sd": 0.2292959733841787,
+  "pearson": 0.7134019687644333,
+  "calibration_slope": 0.9776358717656628,
+  "auroc": 0.8633106024410372,
+  "mae": 0.17739977216413613,
+  "png_sha256": "4b5368da04acdcb0cce002a75d8f0540d70df7f1a1cc04d368002b61ce918fa1",
+  "png_size": [
+    1159,
+    1168
+  ],
+  "verified_against": "E652 frozen-model validation receipt",
+  "test_inputs": []
+}
