@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MammaPrint catalogue pilot</title>
+<style>
+body {font: 16px system-ui, sans-serif; color: #202630; margin: 2rem auto; padding: 0 1rem; max-width: 62rem}
+[hidden] {display: none !important}
+h1 {margin-bottom: .5rem}
+fieldset {border: 1px solid #c7ced7; padding: 1rem; margin: 1rem 0; border-radius: .4rem}
+label {display: block; margin: .55rem 0}
+img {display: block; max-width: 100%; height: auto; margin: .8rem 0}
+#tile {width: 224px}
+#context {width: 672px}
+input, textarea, button {font: inherit}
+textarea {display: block; width: min(100%, 40rem); min-height: 3rem}
+button {padding: .4rem .65rem; margin: .15rem .5rem .15rem 0}
+#status {min-height: 1.5em}
+</style>
+<h1>MammaPrint catalogue pilot</h1>
+<p>Tick all features you can see in the tile. Choose <b>None of these</b> if none apply.
+Choose <b>Other</b> and describe any feature missing from the list.</p>
+<p>Opening the surrounding tissue locks your tile-only answers for that tile.
+With context, tick only features you can identify in the outlined tile.</p>
+<p>Use the same browser and device to resume. Export a copy of the CSV before closing the page.</p>
+<p id="status" role="status"></p>
+<main id="review" hidden>
+  <h2 id="progress"></h2>
+  <img id="tile" alt="Tile to label">
+  <fieldset id="tileFields"><legend>Visible in the tile alone</legend>
+    <div id="tileChoices"></div>
+    <label><input id="none" type="checkbox"> None of these</label>
+    <label><input id="other" type="checkbox"> Other</label>
+    <label id="otherLabel" hidden>Describe the feature <textarea id="otherText"></textarea></label>
+  </fieldset>
+  <button id="openContext">Show surrounding tissue</button>
+  <div id="contextReview" hidden>
+    <img id="context" alt="Surrounding tissue with the tile outlined">
+    <fieldset><legend>Visible in the tile with context</legend><div id="contextChoices"></div></fieldset>
+  </div>
+  <label>Comment <textarea id="notes"></textarea></label>
+  <button id="previous">Previous tile</button>
+  <button id="next">Next tile</button>
+  <button id="export">Export answers CSV</button>
+</main>
+<script type="application/json" id="packet">null</script>
+<script>
+const packet = JSON.parse(document.getElementById("packet").textContent);
+const byId = id => document.getElementById(id);
+function start() {
+  const key = "xai-a22-pilot:" + packet.id;
+  const blank = () => ({tile: [], context: [], none: false, other: false, text: "", notes: "", locked: false, seconds: 0, completed: false});
+  let state = {index: 0, rows: packet.parts.map(blank)};
+  let storage = true;
+  try { state = JSON.parse(localStorage.getItem(key)) || state; } catch { storage = false; }
+  const save = () => {
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch { storage = false; }
+  };
+  const current = () => state.rows[state.index];
+  const status = text => byId("status").textContent = text;
+  let since = document.hidden ? null : performance.now();
+  function recordTime() {
+    if (since !== null && !current().completed) current().seconds += (performance.now() - since) / 1000;
+    since = document.hidden ? null : performance.now();
+    save();
+  }
+  document.addEventListener("visibilitychange", recordTime);
+  window.addEventListener("pagehide", recordTime);
+  function renderChoices(element, row, phase) {
+    element.replaceChildren();
+    for (const feature of packet.features) {
+      if (phase === "context" && row.tile.includes(feature.id)) continue;
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = row[phase].includes(feature.id);
+      box.disabled = phase === "tile" && row.locked;
+      box.addEventListener("change", () => {
+        row[phase] = box.checked ? [...row[phase], feature.id] : row[phase].filter(id => id !== feature.id);
+        if (phase === "tile" && box.checked) row.none = byId("none").checked = false;
+        save();
+      });
+      const label = document.createElement("label");
+      label.append(box, " " + feature.name + ". " + feature.definition);
+      element.append(label);
+    }
+  }
+  function show() {
+    const row = current();
+    const part = packet.parts[state.index];
+    byId("progress").textContent = "Tile " + (state.index + 1) + " of " + packet.parts.length;
+    byId("tile").src = part.tile;
+    byId("context").removeAttribute("src");
+    if (row.locked) byId("context").src = part.context;
+    byId("contextReview").hidden = !row.locked;
+    byId("openContext").hidden = row.locked;
+    byId("tileFields").disabled = row.locked;
+    byId("otherLabel").hidden = !row.other;
+    byId("none").checked = row.none;
+    byId("other").checked = row.other;
+    byId("otherText").value = row.text;
+    byId("notes").value = row.notes;
+    byId("previous").disabled = state.index === 0;
+    byId("next").textContent = state.index + 1 === packet.parts.length ? "Finish" : "Next tile";
+    renderChoices(byId("tileChoices"), row, "tile");
+    renderChoices(byId("contextChoices"), row, "context");
+    status(storage ? "" : "This browser cannot save progress locally. Export before closing.");
+  }
+  function valid() {
+    const row = current();
+    if ((!row.none && !row.tile.length && !row.other) || (row.other && !row.text.trim())) {
+      status("Record a tile-only answer. If you choose Other, describe what you see.");
+      return false;
+    }
+    return true;
+  }
+  byId("none").addEventListener("change", event => {
+    const row = current();
+    row.none = event.target.checked;
+    if (row.none) {
+      row.tile = [];
+      row.other = false;
+    }
+    show();
+    save();
+  });
+  byId("other").addEventListener("change", event => {
+    const row = current();
+    row.other = event.target.checked;
+    if (row.other) row.none = byId("none").checked = false;
+    byId("otherLabel").hidden = !row.other;
+    save();
+  });
+  byId("otherText").addEventListener("input", event => { current().text = event.target.value; save(); });
+  byId("notes").addEventListener("input", event => { current().notes = event.target.value; save(); });
+  byId("openContext").addEventListener("click", () => {
+    if (!valid()) return;
+    current().locked = true;
+    save();
+    show();
+  });
+  byId("previous").addEventListener("click", () => { recordTime(); state.index--; save(); show(); });
+  byId("next").addEventListener("click", () => {
+    if (!valid()) return;
+    recordTime();
+    current().completed = true;
+    if (state.index + 1 === packet.parts.length) {
+      save();
+      const remaining = state.rows.filter(row => !row.completed).length;
+      status(remaining ? remaining + " tiles still need answers. Use Previous tile to revisit them." : "All tiles completed. Export your CSV.");
+      return;
+    }
+    state.index++;
+    save();
+    show();
+  });
+  byId("export").addEventListener("click", () => {
+    recordTime();
+    const columns = ["packet_id", "part_id", "tile_only", "with_context", "none", "other", "comment", "seconds", "complete"];
+    const rows = state.rows.map((row, i) => [
+      packet.id, packet.parts[i].id, JSON.stringify(row.tile), JSON.stringify(row.context), row.none,
+      row.other ? row.text : "", row.notes, Math.round(row.seconds), row.completed,
+    ]);
+    const csv = [columns, ...rows].map(row => row.map(value =>
+      '"' + String(value).replaceAll('"', '""') + '"').join(",")).join("\r\n") + "\r\n";
+    const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "mammaprint-pilot-" + packet.id + ".csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status("CSV exported.");
+  });
+  byId("review").hidden = false;
+  show();
+}
+if (packet) start();
+else byId("status").textContent = "The analyst will add the draft catalogue and the 30 development tiles.";
+</script>
+</html>

@@ -1,0 +1,23 @@
+# Development-only pathology catalogue pilot for XAI-A-22.
+# E562 L1 CM5 Residual90 validation footprints, 224 px at the recorded L1 scale.
+# Sample 30 tiles with seed 20261216, at most one per validation slide.
+# The catalogue draft must be received before the draw.
+schema_version: 1
+name: e660_xai_a22_catalogue_pilot
+parent_card: ../embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml
+producer:
+  experiment: E660
+  worker: scripts/ml/run_e660_catalogue_pilot.py
+uris:
+  val: /mnt/projects/mammaprint/magnification-mask-screen/<run_id>/sample.private.json
+artifacts:
+  reader_packet:
+    file: pilot.html
+  draw:
+    file: sample.private.json
+  receipt:
+    file: receipt.json
+splits:
+  val:
+    slides: 30
+    tiles: 30

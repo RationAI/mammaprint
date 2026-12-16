@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MammaPrint histology catalogue</title>
+<style>
+body {font: 16px system-ui, sans-serif; color: #202630; margin: 2rem auto; padding: 0 1rem; max-width: 62rem}
+h1 {margin-bottom: .5rem}
+fieldset {border: 1px solid #c7ced7; padding: 1rem; margin: 1rem 0; border-radius: .4rem}
+label {display: block; margin: .55rem 0}
+input, textarea, select, button {font: inherit}
+textarea, input {box-sizing: border-box; display: block; width: 100%; max-width: 46rem}
+textarea {min-height: 3rem}
+button {padding: .4rem .65rem; margin: .15rem .5rem .15rem 0}
+#status {min-height: 1.5em}
+</style>
+<h1>MammaPrint histology catalogue</h1>
+<p>Draft the features from your practice and the literature. Use one row per feature.
+Include tissue types such as fat and blood, and technical findings such as folds,
+tears, blur, blank areas and pen marks. Include relevant whole-slide features and
+mark their visibility.</p>
+<p>In the expected effect field, a higher MammaPrint index means lower predicted risk.</p>
+<form id="catalogue">
+  <div id="features"></div>
+  <button type="button" id="add">Add feature</button>
+  <button type="submit">Download catalogue CSV</button>
+</form>
+<p id="status" role="status"></p>
+<template id="row">
+  <fieldset>
+    <legend>Feature</legend>
+    <label>Name <input name="feature" required maxlength="120"></label>
+    <label>Definition <textarea name="definition" required maxlength="500"></textarea></label>
+    <label>Catalogue group <input name="group" required maxlength="120"
+      placeholder="Use technical for artefacts or other tissue for other tissue types"></label>
+    <label>Visibility <select name="visibility" required>
+      <option value="">Choose</option><option value="tile">Visible in the tile</option>
+      <option value="context">Visible with context</option>
+      <option value="whole_slide">Whole slide only</option>
+    </select></label>
+    <label>Relation to the reference standard <textarea name="reference_relation" required maxlength="500"></textarea></label>
+    <label>Expected effect on the index <select name="expected_effect" required>
+      <option value="">Choose</option><option value="increases">Increases</option>
+      <option value="decreases">Decreases</option><option value="none">None</option>
+      <option value="n/a">Not applicable</option>
+    </select></label>
+    <button type="button" class="remove">Remove row</button>
+  </fieldset>
+</template>
+<script>
+const fields = ["feature", "definition", "group", "visibility", "reference_relation", "expected_effect"];
+const holder = document.getElementById("features");
+const status = document.getElementById("status");
+const key = "xai-a22-catalogue-draft-v1";
+const exportCell = value => '"' + String(value).replaceAll('"', '""') + '"';
+const rows = () => Array.from(holder.children, row =>
+  Object.fromEntries(fields.map(field => [field, row.querySelector('[name="' + field + '"]').value.trim()]))
+);
+function save() {
+  try { localStorage.setItem(key, JSON.stringify(rows())); } catch {}
+}
+function addRow(values = {}) {
+  const fragment = document.getElementById("row").content.cloneNode(true);
+  const row = fragment.querySelector("fieldset");
+  for (const field of fields) if (values[field]) row.querySelector('[name="' + field + '"]').value = values[field];
+  row.querySelector(".remove").addEventListener("click", () => {
+    row.remove();
+    if (!holder.children.length) addRow();
+    save();
+  });
+  holder.append(fragment);
+  return row.querySelector("input");
+}
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}
+(Array.isArray(saved) && saved.length ? saved : [{}]).forEach(addRow);
+holder.addEventListener("input", save);
+document.getElementById("add").addEventListener("click", () => addRow().focus());
+document.getElementById("catalogue").addEventListener("submit", event => {
+  event.preventDefault();
+  const result = rows();
+  const names = result.map(row => row.feature.toLowerCase());
+  if (new Set(names).size !== names.length || result.some(row => fields.some(field => !row[field]))) {
+    status.textContent = "Give each feature a distinct name and fill every field.";
+    return;
+  }
+  const csv = [fields, ...result.map(row => fields.map(field => row[field]))]
+    .map(row => row.map(exportCell).join(",")).join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "catalogue_draft.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status.textContent = "Downloaded " + result.length + " features.";
+});
+</script>
+</html>
