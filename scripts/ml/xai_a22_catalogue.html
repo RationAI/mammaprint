@@ -8,6 +8,7 @@ body {font: 16px system-ui, sans-serif; color: #202630; margin: 2rem auto; paddi
 h1 {margin-bottom: .5rem}
 fieldset {border: 1px solid #c7ced7; padding: 1rem; margin: 1rem 0; border-radius: .4rem}
 label {display: block; margin: .55rem 0}
+.help {display: block; color: #48566a; max-width: 46rem; margin: .2rem 0 .35rem}
 input, textarea, select, button {font: inherit}
 textarea, input {box-sizing: border-box; display: block; width: 100%; max-width: 46rem}
 textarea {min-height: 3rem}
@@ -16,6 +17,7 @@ button {padding: .4rem .65rem; margin: .15rem .5rem .15rem 0}
 </style>
 <h1>Katalóg histologických znakov pre MammaPrint</h1>
 <p>Pri výbere znakov vychádzajte z vlastnej praxe a odbornej literatúry.
+Katalóg vyplňte pred prezeraním galérií modelov.
 Každý znak zapíšte do samostatného riadka. Zahrňte aj iné tkanivá a zložky
 preparátu, napríklad tuk a krv. Zaznamenajte technické artefakty, ako sú záhyby,
 trhliny, neostré alebo prázdne miesta a stopy po fixke. Pridajte aj relevantné znaky,
@@ -31,23 +33,43 @@ nižšie predikované riziko.</p>
 <template id="row">
   <fieldset>
     <legend>Histologický znak</legend>
-    <label>Názov <input name="feature" required maxlength="120"></label>
-    <label>Definícia <textarea name="definition" required maxlength="500"></textarea></label>
-    <label>Skupina <input name="group" required maxlength="120"
-      placeholder="Napríklad nádor, iné tkanivo alebo technické">
-      Pre artefakty použite skupinu „technické“, pre ostatné tkanivá „iné tkanivo“.
+    <label>Názov
+      <small class="help">Uveďte krátky a jednoznačný názov jedného znaku.</small>
+      <input name="feature" required maxlength="120">
     </label>
-    <label>Kde sa dá znak rozpoznať <select name="visibility" required>
-      <option value="">Vyberte možnosť</option><option value="tile">V samotnom výreze</option>
-      <option value="context">S okolitým tkanivom</option>
-      <option value="whole_slide">Iba na celom reze</option>
-    </select></label>
-    <label>Vzťah k referenčnému štandardu <textarea name="reference_relation" required maxlength="500"></textarea></label>
-    <label>Očakávaný vplyv na index <select name="expected_effect" required>
-      <option value="">Vyberte možnosť</option><option value="increases">Zvyšuje index</option>
-      <option value="decreases">Znižuje index</option><option value="none">Bez vplyvu</option>
-      <option value="n/a">Neuplatňuje sa</option>
-    </select></label>
+    <label>Definícia
+      <small class="help">Jednou až dvoma vetami opíšte, podľa čoho má iný patológ znak rozoznať.
+      Ak záleží na rozsahu alebo množstve, uveďte aj hranicu.</small>
+      <textarea name="definition" required maxlength="500"></textarea>
+    </label>
+    <label>Skupina
+      <small class="help">Zvoľte skupinu podľa povahy znaku, napríklad nádor alebo stróma.
+      Pre artefakty použite skupinu „technické“, pre ostatné tkanivá „iné tkanivo“.</small>
+      <input name="group" required maxlength="120">
+    </label>
+    <label>Kde sa dá znak rozpoznať
+      <small class="help">Vyberte najmenší rozsah, ktorý Vám stačí na spoľahlivé posúdenie znaku.</small>
+      <select name="visibility" required>
+        <option value="">Vyberte možnosť</option><option value="tile">V samotnom výreze</option>
+        <option value="context">S okolitým tkanivom</option>
+        <option value="whole_slide">Iba na celom reze</option>
+      </select>
+    </label>
+    <label>Vzťah k referenčnému štandardu
+      <small class="help">Opíšte známy alebo predpokladaný vzťah znaku k výsledku testu MammaPrint.
+      Ak ide o kandidátsky znak na overenie alebo je vzťah neznámy, uveďte to.</small>
+      <textarea name="reference_relation" required maxlength="500"></textarea>
+    </label>
+    <label>Očakávaný vplyv na index
+      <small class="help">Vyberte, či pri prítomnosti znaku očakávate vyšší alebo nižší index.
+      „Bez vplyvu“ vyberte, ak zmenu neočakávate. „Neuplatňuje sa“ vyberte, ak smer pre daný
+      znak nemá zmysel alebo ho neviete odborne odhadnúť.</small>
+      <select name="expected_effect" required>
+        <option value="">Vyberte možnosť</option><option value="increases">Zvyšuje index</option>
+        <option value="decreases">Znižuje index</option><option value="none">Bez vplyvu</option>
+        <option value="n/a">Neuplatňuje sa</option>
+      </select>
+    </label>
     <button type="button" class="remove">Odstrániť riadok</button>
   </fieldset>
 </template>
