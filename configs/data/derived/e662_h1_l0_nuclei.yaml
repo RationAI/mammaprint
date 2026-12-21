@@ -1,0 +1,43 @@
+# Single-nucleus H-optimus-1 embeddings and morphometry at level 0, about 0.24 um/px (E662).
+# Development slides only (1,428 train, 304 val). Test slides are never listed, opened or stored. No labels are read.
+# Fields: up to 64 seeded random residual90 tiles per slide from the frozen L1 CM5 selection (run
+#   6d2c5bc4b2de4f2b9ef5987a163f2518), each re-read at level 0 over the same 109 um footprint and stored geometry of
+#   448 x 448 px. Slides whose finest level is already 0.485 um/px are upsampled; the shard manifest counts them.
+# Nuclei: hematoxylin density (Ruifrok deconvolution, scikit-image 0.26.0), one Otsu threshold per slide, distance
+#   watershed, area 10-250 um2, objects cut by the field border dropped. No trained segmentation model.
+# Encoder: bioptimus/H-optimus-1 revision 73eae5560d9850d978f7289a1585a91a90dd7cf1, 224 x 224, FP32. A nucleus vector
+#   is the average of the 14 px (3.4 um) patch tokens it covers, weighted by covered pixels.
+# Licence: H-optimus-1 weights are CC BY-NC-ND 4.0; these vectors inherit that restriction.
+# Limits: crowded, darkly stained epithelium is sometimes merged or missed; check qc/*.png before reading the fit.
+# Worker: scripts/ml/run_e662_h1_nucleus_embed.py. Renderer: scripts/ml/render_e662_h1_nucleus_jobs.py.
+# Preregistration: outputs/experiment-overview/evidence/e662-h1-nucleus-preregistration.md
+# Status: planned. <run_id> marks the shard manifest digests until both shards have finished and been verified.
+#   The files are named by slide and stay on the protected project volume.
+schema_version: 1
+name: e662_h1_l0_nuclei
+level: 0
+feature_dim: 1536
+splits: [train, val]
+parent_card: ../embedded/cancer_mask_5_qc_residual90_h_optimus_1/l1.yaml
+source:
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
+  selection_digest: aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
+  roster_sha256: 04c81a814fb184efc20cfd995f8b88739e7d4bd14c09e9fb0f17e7bc14258a54
+  residual_rule: "residual_overlap > 0.90"
+  slides: {train: 1428, val: 304}
+producer:
+  experiment: E662
+  jobs: [mammaprint-e662-nuclei-s0-20261222, mammaprint-e662-nuclei-s1-20261222]
+artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e662-h1-l0-nuclei-20261222
+uris:
+  train: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e662-h1-l0-nuclei-20261222/train
+  val: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e662-h1-l0-nuclei-20261222/val
+shard_manifests:
+  shard0.private.json: "<run_id>"
+  shard1.private.json: "<run_id>"
+arrays:
+  means: "float32 [4, 1536]: CLS, all patches, patches on nuclei, patches off nuclei"
+  nuclei: "float16 [n, 1536]: up to 1,500 seeded random nuclei"
+  chosen: "int64 [n]: rows of morphometry held in nuclei"
+  morphometry: "float32 [N, 7]: area_um2, eccentricity, solidity, hematoxylin_mean, hematoxylin_sd, nearest_um, neighbours_25um"
+  fields: "int: fields read"
