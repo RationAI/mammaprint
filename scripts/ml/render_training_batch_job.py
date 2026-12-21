@@ -17,6 +17,7 @@ from kube_jobs.resolve_gpu import JobGPUType, resolve_gpu
 from kube_jobs.resolve_storage import resolve_storage
 from kubernetes import client
 from kubernetes.utils.quantity import parse_quantity
+from yaml import safe_load
 
 from scripts.ml.run_training_batch import BatchSpec, identifier, validate_spec
 
@@ -70,6 +71,10 @@ exec .venv/bin/python -m scripts.ml.run_training_batch --spec {SCRATCH}/spec.jso
     --output-root "$3" --scratch-root {SCRATCH}/fits --attempt-id "$5" \
     --execution-id "$TRAIN_POD_UID" --gpu-info {SCRATCH}/gpu.json
 """
+STAGE_EMBEDDINGS = rf"""mkdir -p {SCRATCH}/input-downloads
+TMPDIR={SCRATCH}/input-downloads .venv/bin/python -m scripts.ml.stage_training_batch_embeddings \
+    --train-uri "$6" --val-uri "$7" --output {SCRATCH}/shared-embeddings
+"""
 
 
 def git_sha(value: str) -> str:
@@ -118,7 +123,7 @@ def validate_override(value: str) -> None:
             )
 
 
-def seed_spec(args: argparse.Namespace) -> BatchSpec:
+def seed_spec(args: argparse.Namespace, staged_level: int | None = None) -> BatchSpec:
     if not re.fullmatch(r"[a-zA-Z0-9_/-]+", args.experiment):
         raise ValueError("Expected a Hydra experiment config path")
     for override in args.override:
@@ -135,6 +140,11 @@ def seed_spec(args: argparse.Namespace) -> BatchSpec:
         "ml.train",
         f"+experiment={args.experiment}",
         *args.override,
+        *(
+            f"dataset.levels.{staged_level}.uris.{split}={SCRATCH}/shared-embeddings/{split}"
+            for split in ("train", "val")
+            if staged_level is not None
+        ),
         "trainer.accelerator=gpu",
         "trainer.devices=1",
         "hydra.run.dir=${oc.env:TRAIN_RUN_DIR}",
@@ -200,7 +210,8 @@ def secret(name: str, key: str) -> dict[str, Any]:
 def render_job(args: argparse.Namespace) -> dict[str, Any]:
     if args.overlay_embedding_loader and not args.overlay_base:
         raise ValueError("--overlay-embedding-loader requires --overlay-base")
-    spec = seed_spec(args)
+    staged_level = getattr(args, "stage_embeddings", None)
+    spec = seed_spec(args, staged_level)
     gpu = resolve_gpu(args.gpu)
     mounts, volumes = resolve_storage([storage.secure.DATA, storage.secure.PROJECTS])
     annotations = {
@@ -219,14 +230,59 @@ def render_job(args: argparse.Namespace) -> dict[str, Any]:
         if args.overlay_embedding_loader:
             annotations[ANNOTATION + "overlay-embedding-loader"] = "true"
 
+    bootstrap = BOOTSTRAP
+    stage_uris = []
+    if staged_level is not None:
+        cards = [
+            v.removeprefix("data/embedded=")
+            for v in args.override
+            if v.startswith("data/embedded=")
+        ]
+        if (
+            len(cards) != 1
+            or not re.fullmatch(r"[a-zA-Z0-9_/-]+", cards[0])
+            or any(
+                v.startswith(f"dataset.levels.{staged_level}.uris.")
+                for v in args.override
+            )
+            or "test_after_fit=false" not in args.override
+        ):
+            raise ValueError(
+                "Shared embedding staging needs one pinned embedded card and validation-only training"
+            )
+        revision = args.overlay_base or args.source_commit
+        path = f"configs/data/embedded/{cards[0]}.yaml"
+        card = subprocess.check_output(
+            ["git", "show", f"{revision}:{path}"], cwd=ROOT, text=True
+        )
+        if not re.search(
+            rf"^# @package dataset\.levels\.{staged_level}$", card, re.MULTILINE
+        ):
+            raise ValueError(
+                "Embedded card level differs from the shared staging level"
+            )
+        uris = safe_load(card)["uris"]
+        for split in ("train", "val"):
+            uri = uris.get(split)
+            if not isinstance(uri, str) or not uri.startswith("mlflow-artifacts:/"):
+                raise ValueError(f"{path} lacks a published {split} embedding URI")
+            stage_uris.append(uri)
+        annotations[ANNOTATION + "staged-embeddings"] = (
+            f"level-{staged_level}:train,val"
+        )
+        bootstrap = BOOTSTRAP.replace(
+            "exec .venv/bin/python -m scripts.ml.run_training_batch",
+            STAGE_EMBEDDINGS + "exec .venv/bin/python -m scripts.ml.run_training_batch",
+        )
     worker_args = [
-        BOOTSTRAP,
+        bootstrap,
         "training-batch",
         args.overlay_base or args.source_commit,
         json.dumps(spec, separators=(",", ":"), ensure_ascii=True),
         str(args.output_root),
         overlay,
         args.job_name,
+        *stage_uris,
     ]
     # Kubelet expands $(NAME) before Bash processes arguments.
     worker_args = [value.replace("$", "$$") for value in worker_args]
@@ -374,6 +430,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--experiment", required=True)
     parser.add_argument("--seeds", nargs="+", type=int, required=True)
     parser.add_argument("--max-parallel", type=positive_int, default=1)
+    parser.add_argument("--stage-embeddings", type=positive_int, metavar="LEVEL")
     parser.add_argument("--threads-per-fit", type=positive_int)
     parser.add_argument("--active-deadline-seconds", type=positive_int)
     parser.add_argument("--override", action="append", default=[])

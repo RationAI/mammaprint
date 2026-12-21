@@ -110,6 +110,36 @@ def test_renders_full_gpu_resource(capsys):
     assert json.loads(unescape(container["args"][3]))["max_parallel"] == 1
 
 
+def test_stages_one_pinned_train_val_pair_for_concurrent_seeds(capsys):
+    argv = arguments(
+        "--max-parallel",
+        "2",
+        "--stage-embeddings",
+        "2",
+        "--override",
+        "data/embedded=cancer_mask_5/l2_stain",
+    )
+    argv[argv.index("--source-commit") + 1] = "212a1cf5ceb3f1e76d4f232103e6edbaf37172cc"
+    renderer.main(argv)
+    job = json.loads(capsys.readouterr().out)
+    (container,) = job["spec"]["template"]["spec"]["containers"]
+    bootstrap, _, _, spec_json, _, _, _, train_uri, val_uri = map(
+        unescape, container["args"]
+    )
+    assert bootstrap.count("-m scripts.ml.stage_training_batch_embeddings") == 1
+    assert "l2_cancer_mask_5_embed_train" in train_uri
+    assert "l2_cancer_mask_5_embed_val" in val_uri
+    assert "test" not in train_uri and "test" not in val_uri
+    spec = json.loads(spec_json)
+    assert spec["max_parallel"] == 2
+    for run in spec["runs"]:
+        assert {
+            "dataset.levels.2.uris.train=/training-scratch/shared-embeddings/train",
+            "dataset.levels.2.uris.val=/training-scratch/shared-embeddings/val",
+            "data/embedded=cancer_mask_5/l2_stain",
+        } <= set(run["argv"])
+
+
 def test_reserves_local_storage_independently_of_the_scratch_volume(capsys):
     renderer.main(arguments("--scratch-size", "320Gi", "--ephemeral-storage", "336Gi"))
     pod = json.loads(capsys.readouterr().out)["spec"]["template"]["spec"]
