@@ -21,7 +21,8 @@ ENTRY = "scripts.ml.run_e518_density_veto"
 OUTPUT = f"{JOB}.json"
 
 
-def render():
+def render_training_policy(job_name, entry, stage, *, extra_files=()):
+    output = f"{job_name}.json"
     e492.verify_pin(ROOT / LOCK, LOCK_SHA)
     config = {
         "binder": {
@@ -36,7 +37,8 @@ def render():
         "scripts/ml/run_e512_protected_density.py",
         "scripts/ml/run_e516_cross_scale_density.py",
         LOCK,
-        ENTRY.replace(".", "/") + ".py",
+        *extra_files,
+        entry.replace(".", "/") + ".py",
     )
     parts, digest = e492.package_payload(
         files, json.dumps(config, sort_keys=True), preserve_newlines=True
@@ -48,11 +50,11 @@ def render():
         (
             "python",
             "-m",
-            ENTRY,
+            entry,
             "--config",
             CONFIG_NAME,
             "--output",
-            f"/scratch/{OUTPUT}",
+            f"/scratch/{output}",
             "--scratch",
             "/scratch/e492",
         )
@@ -69,20 +71,20 @@ def render():
     prefix = "mammaprint.rationai.org/"
     limits = {"cpu": "4", "memory": "6Gi"}
     job = _cpu_manifest(
-        JOB,
+        job_name,
         {
             prefix + "target-context": CONTEXT,
             prefix + "scope": "original-training-grouped-oof-only",
             prefix + "source-payload-sha256": digest,
             prefix + "e492-training-source-lock-sha256": LOCK_SHA,
             prefix + "e492-fit-sha256": E492_FIT_SHA,
-            prefix + "output-file": f"/scratch/{OUTPUT}",
+            prefix + "output-file": f"/scratch/{output}",
         },
         limits | {"ephemeral-storage": "4Gi"},
         settings,
         e492.bootstrap(command, tuple(parts), digest),
         "4Gi",
-        "e518-density-veto",
+        stage,
         resource_limits=limits,
     )
     job["spec"]["activeDeadlineSeconds"] = 3600
@@ -104,6 +106,10 @@ def render():
         {"name": "scratch", "mountPath": "/scratch"},
     ]
     return job
+
+
+def render():
+    return render_training_policy(JOB, ENTRY, "e518-density-veto")
 
 
 if __name__ == "__main__":
