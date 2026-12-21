@@ -176,13 +176,18 @@ def verify_attestation(path, plan, fixed):
     }
 
 
-def get_cluster_gram(folder, manifest, name, data):
+def get_cluster_gram(folder, manifest, name, data, *, with_centers=False):
     entry = manifest["dictionaries"][name]
     with np.load(
         sealed(folder / entry["file"], entry["sha256"]), allow_pickle=False
     ) as f:
-        if set(f.files) != FEATURE_KEYS:
+        expected_keys = FEATURE_KEYS | ({"centers"} if with_centers else set())
+        if set(f.files) != expected_keys:
             raise ValueError("Unexpected cluster feature fields")
+        if with_centers:
+            centers = f["centers"]
+            if centers.shape != (K, data.mean.shape[1]) or not np.isfinite(centers).all():
+                raise ValueError("Invalid cluster center array")
         if not (
             np.array_equal(f["slide_ids"], data.slide_ids)
             and f["counts"].dtype == np.dtype("int64")
@@ -274,13 +279,15 @@ def fixed_baseline(base, partitions, target):
     return fixed
 
 
-def choose_alpha(errors):
-    return min(zip(errors, ALPHAS, strict=True), key=lambda x: (x[0], -x[1]))[1]
+def choose_alpha(errors, alphas=ALPHAS):
+    return min(zip(errors, alphas, strict=True), key=lambda x: (x[0], -x[1]))[1]
 
 
-def nested_fit(data, target, partitions, base, cluster_gram):
+def nested_fit(
+    data, target, partitions, base, cluster_gram, *, alphas=ALPHAS, predict=ridge_predictions
+):
     by_outer = {
-        f: {arm: np.zeros(len(ALPHAS)) for arm in (BASELINE, CLUSTERS)} for f in FOLDS
+        f: {arm: np.zeros(len(alphas)) for arm in (BASELINE, CLUSTERS)} for f in FOLDS
     }
     counts = dict.fromkeys(FOLDS, 0)
     for name, part in partitions.items():
@@ -289,7 +296,7 @@ def nested_fit(data, target, partitions, base, cluster_gram):
         new = cluster_gram(name)
         fit = part.fit
         arm_scores = {
-            arm: ridge_predictions(base, gram, fit, part.held, target, ALPHAS)[0]
+            arm: predict(base, gram, fit, part.held, target, alphas)[0]
             for arm, gram in ((BASELINE, None), (CLUSTERS, new))
         }
         for outer, inner in (part.held_folds, part.held_folds[::-1]):
@@ -324,8 +331,8 @@ def nested_fit(data, target, partitions, base, cluster_gram):
         }
         for arm, gram in ((BASELINE, None), (CLUSTERS, new)):
             mae = by_outer[fold][arm] / counts[fold]
-            alpha = choose_alpha(mae)
-            values, signature = ridge_predictions(
+            alpha = choose_alpha(mae, alphas)
+            values, signature = predict(
                 base, gram, part.fit, part.held, target, (alpha,)
             )
             scores[arm][part.held] = values[:, 0]
@@ -339,8 +346,8 @@ def nested_fit(data, target, partitions, base, cluster_gram):
     return scores, details
 
 
-def compare(target, families, scores):
-    old, new = scores[BASELINE], scores[CLUSTERS]
+def compare(target, families, scores, *, baseline=BASELINE):
+    old, new = scores[baseline], scores[CLUSTERS]
     draws = stratified_record_draws(target >= 0, families, 2000, 147)
     weights = np.array([np.bincount(draw, minlength=len(target)) for draw in draws])
     boot_old, boot_new = (
@@ -351,7 +358,7 @@ def compare(target, families, scores):
     for key in ("auroc", "index_mae", "balanced_accuracy"):
         paired[key] = {
             "candidate_minus_baseline": metric[CLUSTERS][f"val_{key}"]
-            - metric[BASELINE][f"val_{key}"],
+            - metric[baseline][f"val_{key}"],
             "paired_percentile_95": np.quantile(
                 boot_new[key] - boot_old[key], [0.025, 0.975]
             ).tolist(),
