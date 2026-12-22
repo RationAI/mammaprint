@@ -1,0 +1,678 @@
+{
+ "scope": "Synthetic bags on a CPU. No cohort data.",
+ "script": "scripts/ml/diagnose_l3_spatial_learning.py",
+ "notes": [
+  "Learning rates are stated for width 2560 and multiplied by (2560 / width) ** 1.5 at the tested width.",
+  "Each fit has 200 training and 100 validation bags of 16 to 64 tiles. The real fits have 1,429 steps per epoch for up to 30 epochs.",
+  "The width 1280 rows call train(1280, seed, epochs=4) from the same script and were printed with two or three decimals.",
+  "first_step applies one Adam step with the recorded learning rate 1e-3 and weight decay 1e-3, without rescaling, towards a target 0.3 away.",
+  "The recorded Jobs ran in FP32 with full softmax attention, so half-precision overflow and Nystrom attention do not apply and were not tested."
+ ],
+ "first_step": [
+  {
+   "width": 256,
+   "model": "spatial Transformer",
+   "lr_times_gradient_l1": 28.217,
+   "prediction_change": 21.1798
+  },
+  {
+   "width": 256,
+   "model": "gated attention",
+   "lr_times_gradient_l1": 0.2756,
+   "prediction_change": 0.2736
+  },
+  {
+   "width": 640,
+   "model": "spatial Transformer",
+   "lr_times_gradient_l1": 105.0753,
+   "prediction_change": 66.4801
+  },
+  {
+   "width": 640,
+   "model": "gated attention",
+   "lr_times_gradient_l1": 0.6231,
+   "prediction_change": 0.6164
+  },
+  {
+   "width": 2560,
+   "model": "spatial Transformer",
+   "lr_times_gradient_l1": 828.7277,
+   "prediction_change": 305.3023
+  },
+  {
+   "width": 2560,
+   "model": "gated attention",
+   "lr_times_gradient_l1": 2.469,
+   "prediction_change": 2.3722
+  }
+ ],
+ "fits": [
+  {
+   "change": "recorded recipe",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 2,
+   "validation_mae": 1306.3502,
+   "validation_spearman": -0.4763,
+   "passes_gate": false
+  },
+  {
+   "change": "recorded recipe",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 2,
+   "validation_mae": 2266.5006,
+   "validation_spearman": -0.0505,
+   "passes_gate": false
+  },
+  {
+   "change": "recorded recipe",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 692.9771,
+   "validation_spearman": -0.3944,
+   "passes_gate": false
+  },
+  {
+   "change": "positional scale 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 455.4088,
+   "validation_spearman": -0.2793,
+   "passes_gate": false
+  },
+  {
+   "change": "positional scale 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 1453.3631,
+   "validation_spearman": 0.325,
+   "passes_gate": false
+  },
+  {
+   "change": "positional scale 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 4,
+   "validation_mae": 358.1773,
+   "validation_spearman": 0.3007,
+   "passes_gate": false
+  },
+  {
+   "change": "features times 0.1",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 173.2665,
+   "validation_spearman": -0.1433,
+   "passes_gate": false
+  },
+  {
+   "change": "features times 0.1",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 2,
+   "validation_mae": 1017.6098,
+   "validation_spearman": -0.1659,
+   "passes_gate": false
+  },
+  {
+   "change": "features times 0.1",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 1,
+   "validation_mae": 1208.6781,
+   "validation_spearman": 0.0431,
+   "passes_gate": false
+  },
+  {
+   "change": "features standardized per tile",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 4,
+   "validation_mae": 69.0178,
+   "validation_spearman": -0.4503,
+   "passes_gate": false
+  },
+  {
+   "change": "features standardized per tile",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 5,
+   "validation_mae": 7036.1092,
+   "validation_spearman": -0.1986,
+   "passes_gate": false
+  },
+  {
+   "change": "features standardized per tile",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 7,
+   "validation_mae": 632.6336,
+   "validation_spearman": 0.1448,
+   "passes_gate": false
+  },
+  {
+   "change": "weight decay 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 3,
+   "validation_mae": 865.8233,
+   "validation_spearman": -0.1189,
+   "passes_gate": false
+  },
+  {
+   "change": "weight decay 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 6,
+   "validation_mae": 129.5695,
+   "validation_spearman": -0.0314,
+   "passes_gate": false
+  },
+  {
+   "change": "weight decay 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 105.0203,
+   "validation_spearman": -0.4321,
+   "passes_gate": false
+  },
+  {
+   "change": "AdamW",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 289.346,
+   "validation_spearman": -0.0131,
+   "passes_gate": false
+  },
+  {
+   "change": "AdamW",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 2,
+   "validation_mae": 1365.4254,
+   "validation_spearman": 0.3512,
+   "passes_gate": false
+  },
+  {
+   "change": "AdamW",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 451.9657,
+   "validation_spearman": 0.1778,
+   "passes_gate": false
+  },
+  {
+   "change": "gradient clipping at 1",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 7,
+   "validation_mae": 9.5114,
+   "validation_spearman": -0.2135,
+   "passes_gate": false
+  },
+  {
+   "change": "gradient clipping at 1",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 0.2749,
+   "validation_spearman": -0.1999,
+   "passes_gate": false
+  },
+  {
+   "change": "gradient clipping at 1",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 7,
+   "validation_mae": 0.7935,
+   "validation_spearman": -0.1487,
+   "passes_gate": false
+  },
+  {
+   "change": "warm-up over 1000 steps",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 1,
+   "validation_mae": 29.1368,
+   "validation_spearman": -0.0246,
+   "passes_gate": false
+  },
+  {
+   "change": "warm-up over 1000 steps",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 1,
+   "validation_mae": 71.2442,
+   "validation_spearman": 0.1181,
+   "passes_gate": false
+  },
+  {
+   "change": "warm-up over 1000 steps",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 1,
+   "validation_mae": 36.3237,
+   "validation_spearman": 0.2548,
+   "passes_gate": false
+  },
+  {
+   "change": "encoder dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 27.4924,
+   "validation_spearman": 0.2369,
+   "passes_gate": false
+  },
+  {
+   "change": "encoder dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 6,
+   "validation_mae": 16.7784,
+   "validation_spearman": -0.1756,
+   "passes_gate": false
+  },
+  {
+   "change": "encoder dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 16.2443,
+   "validation_spearman": -0.0362,
+   "passes_gate": false
+  },
+  {
+   "change": "head gain 0.01",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 290.0123,
+   "validation_spearman": -0.0522,
+   "passes_gate": false
+  },
+  {
+   "change": "head gain 0.01",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 5,
+   "validation_mae": 931.5399,
+   "validation_spearman": -0.1724,
+   "passes_gate": false
+  },
+  {
+   "change": "head gain 0.01",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 7,
+   "validation_mae": 112.5936,
+   "validation_spearman": -0.0582,
+   "passes_gate": false
+  },
+  {
+   "change": "all queries in the last layer",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 2,
+   "validation_mae": 1938.4183,
+   "validation_spearman": 0.1358,
+   "passes_gate": false
+  },
+  {
+   "change": "all queries in the last layer",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 3,
+   "validation_mae": 5333.4468,
+   "validation_spearman": 0.2847,
+   "passes_gate": false
+  },
+  {
+   "change": "all queries in the last layer",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 6,
+   "validation_mae": 113.2841,
+   "validation_spearman": 0.4921,
+   "passes_gate": false
+  },
+  {
+   "change": "head dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 15.9046,
+   "validation_spearman": -0.006,
+   "passes_gate": false
+  },
+  {
+   "change": "head dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 6,
+   "validation_mae": 30.6367,
+   "validation_spearman": 0.0668,
+   "passes_gate": false
+  },
+  {
+   "change": "head dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 7,
+   "validation_mae": 224.0465,
+   "validation_spearman": 0.0097,
+   "passes_gate": false
+  },
+  {
+   "change": "LayerNorm before the head",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 0.2069,
+   "validation_spearman": 0.868,
+   "passes_gate": true
+  },
+  {
+   "change": "LayerNorm before the head",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 6,
+   "validation_mae": 0.2077,
+   "validation_spearman": 0.7744,
+   "passes_gate": true
+  },
+  {
+   "change": "LayerNorm before the head",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 7,
+   "validation_mae": 0.225,
+   "validation_spearman": 0.7757,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 6,
+   "validation_mae": 0.3255,
+   "validation_spearman": 0.3138,
+   "passes_gate": false
+  },
+  {
+   "change": "lr 1e-5",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 0.1643,
+   "validation_spearman": 0.79,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 2,
+   "validation_mae": 0.199,
+   "validation_spearman": 0.5734,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 0,
+   "constant_mae": 0.2295,
+   "selected_epoch": 5,
+   "validation_mae": 0.1788,
+   "validation_spearman": 0.5829,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 1,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 0.125,
+   "validation_spearman": 0.8868,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 256,
+   "epochs": 8,
+   "seed": 2,
+   "constant_mae": 0.2295,
+   "selected_epoch": 8,
+   "validation_mae": 0.1544,
+   "validation_spearman": 0.7953,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5",
+   "width": 512,
+   "epochs": 5,
+   "seed": 0,
+   "constant_mae": 0.2389,
+   "selected_epoch": 1,
+   "validation_mae": 0.4445,
+   "validation_spearman": 0.2623,
+   "passes_gate": false
+  },
+  {
+   "change": "lr 1e-5",
+   "width": 512,
+   "epochs": 5,
+   "seed": 1,
+   "constant_mae": 0.2389,
+   "selected_epoch": 4,
+   "validation_mae": 0.3089,
+   "validation_spearman": 0.5158,
+   "passes_gate": false
+  },
+  {
+   "change": "lr 1e-5",
+   "width": 512,
+   "epochs": 5,
+   "seed": 2,
+   "constant_mae": 0.2389,
+   "selected_epoch": 5,
+   "validation_mae": 0.4187,
+   "validation_spearman": 0.6415,
+   "passes_gate": false
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 512,
+   "epochs": 5,
+   "seed": 0,
+   "constant_mae": 0.2389,
+   "selected_epoch": 5,
+   "validation_mae": 0.1787,
+   "validation_spearman": 0.6422,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 512,
+   "epochs": 5,
+   "seed": 1,
+   "constant_mae": 0.2389,
+   "selected_epoch": 5,
+   "validation_mae": 0.1895,
+   "validation_spearman": 0.7503,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 512,
+   "epochs": 5,
+   "seed": 2,
+   "constant_mae": 0.2389,
+   "selected_epoch": 5,
+   "validation_mae": 0.1436,
+   "validation_spearman": 0.8541,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 1280,
+   "epochs": 4,
+   "seed": 0,
+   "constant_mae": 0.241,
+   "selected_epoch": 4,
+   "validation_mae": 0.329,
+   "validation_spearman": 0.5,
+   "passes_gate": false
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 1280,
+   "epochs": 4,
+   "seed": 1,
+   "constant_mae": 0.241,
+   "selected_epoch": 4,
+   "validation_mae": 0.288,
+   "validation_spearman": 0.62,
+   "passes_gate": false
+  },
+  {
+   "change": "lr 1e-5 and head dropout 0",
+   "width": 1280,
+   "epochs": 4,
+   "seed": 2,
+   "constant_mae": 0.241,
+   "selected_epoch": 3,
+   "validation_mae": 0.193,
+   "validation_spearman": 0.6,
+   "passes_gate": true
+  },
+  {
+   "change": "lr 3e-6 and head dropout 0",
+   "width": 1280,
+   "epochs": 4,
+   "seed": 0,
+   "constant_mae": 0.241,
+   "selected_epoch": 2,
+   "validation_mae": 0.418,
+   "validation_spearman": 0.73,
+   "passes_gate": false
+  },
+  {
+   "change": "lr 3e-6 and head dropout 0",
+   "width": 1280,
+   "epochs": 4,
+   "seed": 1,
+   "constant_mae": 0.241,
+   "selected_epoch": 2,
+   "validation_mae": 0.348,
+   "validation_spearman": 0.7,
+   "passes_gate": false
+  },
+  {
+   "change": "lr 3e-6 and head dropout 0",
+   "width": 1280,
+   "epochs": 4,
+   "seed": 2,
+   "constant_mae": 0.241,
+   "selected_epoch": 3,
+   "validation_mae": 0.248,
+   "validation_spearman": 0.43,
+   "passes_gate": false
+  }
+ ]
+}
