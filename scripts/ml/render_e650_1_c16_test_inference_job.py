@@ -30,7 +30,6 @@ from scripts.ml.render_e649_1_c16_prototype_naming_job import (
     JOB_NAME as E649_1_JOB,
 )
 from scripts.ml.render_e649_1_c16_prototype_naming_job import (
-    REFIT_TOLERANCES,
     archived_config,
     container_of,
     fit_scores,
@@ -62,7 +61,6 @@ def render(*, open_test_split, card=None):
     original = render_e650("c16-test")
     config = archived_config(original) | {
         "epithelium_scores": scores | {"files": files},
-        "replay_tolerances": REFIT_TOLERANCES,
         "frozen_model_sha256": frozen["artifacts"][C16_FROZEN_MODEL],
         "baseline": {
             "auroc": archived["cohorts"]["test"]["metrics"]["auroc"],

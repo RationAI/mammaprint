@@ -18,6 +18,7 @@ from scripts.ml import render_e649_1_c16_prototype_naming_job as render
 from scripts.ml import run_e649_1_c16_prototype_naming as worker
 from scripts.ml.pool_magnification_masks import Archive
 from scripts.ml.render_e636_test_followup_jobs import (
+    C16_REPLAY_TOLERANCES,
     E636_REPLAY_NODE,
     E636_RESULTS,
     E649_BASE,
@@ -123,7 +124,6 @@ class WorkerTest(unittest.TestCase):
             patch.object(Archive, "table", lambda *_: archived),
             patch.object(worker.e649, "run", fit),
             patch.object(worker.e649, "EXPERIMENT", "E649"),
-            patch.object(worker.e649, "check_c16_replay", worker.archived_check),
             patch.object(worker.review, "naming_html", worker.archived_page),
         ):
             weights = weighted_inputs(Archive("uri", None, {}), "a", self.root)[1]
@@ -138,44 +138,37 @@ class WorkerTest(unittest.TestCase):
         receipt = json.loads((output / "aggregate.json").read_bytes())
         self.assertEqual(receipt["experiment"], "E649-1")
         self.assertEqual(receipt["epithelium_scores"], spec)
+        self.assertEqual(receipt["fit_attempts"], 1)
 
-    def test_accepts_another_refit_only_with_the_same_sign_metrics(self):
-        reference = {"auroc": 0.8643965, "index_mae": 0.1769271, "wrong_signs": 67}
-        witness = {"validation_metrics": reference, "validation_beta": [0.1]}
-        # The first E649-1 Job and E657-1 both differed from E636-1 by this much.
-        refit = reference | {"auroc": 0.8643096, "index_mae": 0.1769325}
+    def run_with_misses(self, misses):
+        stages = []
 
-        def check(metrics, beta=0.1001284):
-            return worker.check_refit(metrics, [beta], witness, render.REFIT_TOLERANCES)
-
-        replay = check(refit)
-        self.assertAlmostEqual(replay["validation"]["auroc"], 8.69e-5)
-        self.assertEqual(replay["absolute_tolerances"], render.REFIT_TOLERANCES)
-        for metrics, beta in (
-            (refit | {"auroc": 0.8633}, 0.1),
-            (refit | {"auroc": float("nan")}, 0.1),
-            (refit | {"index_mae": 0.1781}, 0.1),
-            (refit | {"wrong_signs": 68}, 0.1),
-            (refit, 0.1011),
-        ):
-            with self.assertRaises(ReplayMismatchError):
-                check(metrics, beta)
-
-    def test_freezes_nothing_when_the_refit_is_too_far_off(self):
         def fit(config, stage, scratch):
-            self.assertIs(worker.e649.check_c16_replay, worker.check_refit)
-            raise ReplayMismatchError("metrics", [1.0])
+            stages.append(stage)
+            if len(stages) <= misses:
+                raise ReplayMismatchError("metrics", [1.0])
+            stage.mkdir()
+            return {"artifacts": {}}
 
         with (
             patch.object(worker, "install"),
             patch.object(worker, "load_scores"),
             patch.object(worker.e649, "run", fit),
             patch.object(worker.e649, "EXPERIMENT", "E649"),
-            patch.object(worker.e649, "check_c16_replay", worker.archived_check),
             patch.object(worker.review, "naming_html", worker.archived_page),
-            self.assertRaises(ReplayMismatchError),
         ):
-            worker.run({"epithelium_scores": {}}, self.root / "output", self.root)
+            output = self.root / "output"
+            worker.run({"epithelium_scores": {}}, output, self.root)
+        return stages, json.loads((output / "aggregate.json").read_bytes())
+
+    def test_repeats_the_fit_until_one_matches_the_selected_model(self):
+        stages, receipt = self.run_with_misses(2)
+        self.assertEqual(len(set(stages)), 3)
+        self.assertEqual(receipt["fit_attempts"], 3)
+
+    def test_freezes_nothing_when_no_fit_matches(self):
+        with self.assertRaises(ReplayMismatchError):
+            self.run_with_misses(worker.MAX_FITS)
         self.assertEqual(list(self.root.iterdir()), [])
 
 
@@ -198,10 +191,10 @@ class JobTest(unittest.TestCase):
         old, new = render.archived_config(original), render.archived_config(job)
         self.assertEqual(
             {key for key in new if new[key] != old.get(key)},
-            {"witness", "epithelium_scores", "replay_tolerances"},
+            {"witness", "epithelium_scores"},
         )
         self.assertEqual(new.keys() - old.keys(), {"epithelium_scores"})
-        self.assertEqual(new["replay_tolerances"], render.REFIT_TOLERANCES)
+        self.assertEqual(new["replay_tolerances"], C16_REPLAY_TOLERANCES)
         self.assertEqual(new["witness"]["validation_beta"], [9.0])
         self.assertEqual(new["witness"]["validation_metrics"]["auroc"], 0.9)
         scores = new["epithelium_scores"]

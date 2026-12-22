@@ -39,14 +39,6 @@ from scripts.ml.run_e649_e636_c16_prototype_naming import ARM
 BASE = "e649-1-c16-prototype-naming-r2"
 JOB_NAME = f"mammaprint-{BASE}"
 ENTRY = "scripts.ml.run_e649_1_c16_prototype_naming"
-# E644 and E645 already allow 1e-3 between two fits of the same prototypes. The sign
-# metrics ("other_metrics") must still be identical.
-REFIT_TOLERANCES = {
-    "beta": 1e-3,
-    "index_mae": 1e-3,
-    "auroc": 1e-3,
-    "other_metrics": 1e-10,
-}
 
 
 def score_card():
@@ -129,7 +121,6 @@ def render(card=None):
     del original["metadata"]["annotations"][PREFIX + "e642-manifest-sha256"]
     config = archived_config(original) | {
         "epithelium_scores": scores,
-        "replay_tolerances": REFIT_TOLERANCES,
         "witness": {
             "validation_beta": result["fcos_betas"]["validation_304"][
                 "panther_c16_epi"
