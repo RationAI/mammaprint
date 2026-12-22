@@ -104,6 +104,41 @@ class FamilyDrawsTest(unittest.TestCase):
         with patch.object(e641, "stratified_record_draws", worker.family_draws):
             self.assertGreater(min(ci_widths(summarize(pinned))), 0.0)
 
+    def test_reports_refitted_arms_and_stops_on_persisted_ones(self):
+        metrics = {
+            arm: worker.e641.arm_metrics(self.target, self.scores[arm])
+            for arm in ("uniform", *worker.REFITTED)
+        }
+        witness = {
+            arm: {metric: row[metric] for metric in ("auroc", "index_mae")}
+            for arm, row in metrics.items()
+        }
+        witness["panther_c24_epi"]["auroc"] += 0.01
+
+        def summarize():
+            return worker.summarize_cohort(
+                "synthetic",
+                self.target,
+                self.families,
+                self.scores,
+                witness,
+                None,
+                draws_count=5,
+            )
+
+        difference = summarize()["refit_abs_diff_from_e636_1"]
+        self.assertAlmostEqual(difference["panther_c24_epi"]["auroc"], 0.01)
+        self.assertEqual(max(difference[worker.REFITTED[1]].values()), 0.0)
+
+        witness["uniform"]["auroc"] += 0.01
+        printed = io.StringIO()
+        with (
+            self.assertRaisesRegex(ValueError, "uniform replay exceeded"),
+            contextlib.redirect_stdout(printed),
+        ):
+            summarize()
+        self.assertIn("uniform", json.loads(printed.getvalue())["stopped_by"])
+
 
 class SyntheticRunTest(unittest.TestCase):
     """Run the entry point, E641-1 and E641 on a few small synthetic slides."""
@@ -232,6 +267,7 @@ class SyntheticRunTest(unittest.TestCase):
                 ),
                 # The entry point assigns these, so restore them afterwards.
                 patch.object(e641, "EXPERIMENT", e641.EXPERIMENT),
+                patch.object(e641, "summarize_cohort", e641.summarize_cohort),
                 patch.object(
                     e641, "stratified_record_draws", e641.stratified_record_draws
                 ),

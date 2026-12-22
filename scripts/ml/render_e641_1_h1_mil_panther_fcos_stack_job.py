@@ -1,9 +1,8 @@
 """Render the E641-1 stacking CPU Job locally. Never submits it.
 
 E641-1 is the archived E641 Job with corrected bootstrap draws, corrected
-epithelium scores and the E636-1 metrics to replay. The prototype fits replay
-within 1e-10 only on the node that produced them, so the Job is pinned to the
-node that completed E636-1.
+epithelium scores and the E636-1 metrics to compare with. The Job is pinned to the
+node that completed E636-1, which removes one source of refit differences.
 """
 
 import argparse
@@ -27,11 +26,11 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
     PAYLOAD_ENV,
     _package_payload,
 )
+from scripts.ml.run_e641_1_h1_mil_panther_fcos_stack import REFITTED as REPLAYED
 
 
-JOB = "mammaprint-e641-1-h1-mil-panther-fcos-stack"
+JOB = "mammaprint-e641-1-h1-mil-panther-fcos-stack-r2"
 WORKER = "scripts.ml.run_e641_1_h1_mil_panther_fcos_stack"
-REPLAYED = ("panther_c24_epi", "panther_c24_epi_plus_fcos_inter")
 
 
 def fixed_job():
