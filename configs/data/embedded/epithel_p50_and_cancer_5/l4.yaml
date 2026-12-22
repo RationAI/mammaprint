@@ -1,0 +1,20 @@
+# @package dataset.levels.4
+# Level-4 Virchow2 embeddings retained when more than 0.25 of the tile area is epithelium
+# AND the mean cancer probability is greater than 0.5.
+# Epithelial area = fraction of tile pixels with epithelium probability above 0.5 (heatmap value >= 128).
+# Replaces configs/data/embedded/epithel_and_cancer_5/l4.yaml, whose score counted every nonzero heatmap pixel as
+# epithelium. The new score is never larger, so this set is a subset of the old one.
+# The cutoff 0.25 was fixed before any result with the corrected score (MP-SWEEP-OCT17-SEEDS-1).
+# Scores: configs/data/tiled/threshold_scan_epithel_p50/l4.yaml
+# Vectors: copied unchanged from configs/data/embedded/tissue_only/l4.yaml
+# Status: PENDING. Replace <run_id> after the filter run is verified.
+defaults:
+  - /data/levels/l4@_here_
+  - _self_
+
+name: l4_epithel_p50_and_cancer_025_05_embed
+uris:
+  all: "mlflow-artifacts:/3/<run_id>/artifacts/embeddings"
+  train: "mlflow-artifacts:/3/<run_id>/artifacts/embeddings_train"
+  val: "mlflow-artifacts:/3/<run_id>/artifacts/embeddings_val"
+  test: "mlflow-artifacts:/3/<run_id>/artifacts/embeddings_test"

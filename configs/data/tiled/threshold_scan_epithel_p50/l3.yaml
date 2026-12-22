@@ -1,0 +1,16 @@
+# @package dataset.levels.3
+# Level-3 threshold scan with corrected epithelium scores. Same slides, tiles, tissue/QC gates and cancer
+# scores as the source scan. Only the epithelium columns differ:
+#   epithelium_overlap           fraction of tile pixels with probability above 0.5 (heatmap value >= 128)
+#   epithelium_mean_probability  mean probability, for sensitivity checks
+#   epithelium_area_nonzero      the old epithelium_overlap, which counted every nonzero pixel
+# Source scan: mlflow-artifacts:/3/c935b95981834081b7b9aeb2858e9b02/artifacts/mou_3_224_all_masks_threshold_scan
+# This is an intermediate dataset for deriving the epithel_p50* embedding cards, not a training dataset.
+# Status: PENDING. Replace <run_id> after the MP-SWEEP-OCT17-SEEDS-1 score run is verified.
+defaults:
+  - /data/levels/l3@_here_
+  - _self_
+
+name: mou_3_224_all_masks_threshold_scan_epithel_p50
+raw_uris:
+  all: "mlflow-artifacts:/3/<run_id>/artifacts/mou_3_224_all_masks_threshold_scan_epithel_p50"
