@@ -298,6 +298,10 @@ def _restore_scores(
                 values.append(0.0)
             elif score == "cancer_overlap":
                 values.append(float(np.mean(pixels) / 255.0))
+            elif score == "epithelium_overlap":
+                # The heatmap stores probability * 255, so this is the tile area with
+                # probability above 0.5. The cancer score above is a mean probability.
+                values.append(float(np.mean(pixels >= 128)))
             elif score in MASK_PREFIXES:
                 values.append(float(np.mean(pixels == 0)))
             else:

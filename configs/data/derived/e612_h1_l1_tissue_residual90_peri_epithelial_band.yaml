@@ -7,26 +7,28 @@
 #   cm5                     the tile's saved cancer_overlap > 0.5 (the CM5 gate) in the scored Virchow2 L1
 #                           tissue bag (configs/data/embedded/tissue_only/l1.yaml) on the same coordinate.
 #   stroma_centre           the tile centre (x + 112, y + 112 level-1 pixels) lies in tissue foreground
-#                           (nonzero tissue mask), outside the epithelium mask (nonzero = epithelium, the
-#                           epithelium_overlap convention of preprocessing/tiling.py) and outside CM5
-#                           support (cancer heatmap value / 255 > 0.5).
+#                           (nonzero tissue mask), outside the epithelium mask and outside CM5 support
+#                           (cancer heatmap value / 255 > 0.5).
+#   epithelium mask         heatmap value >= 128, i.e. probability above 0.5. The heatmap stores
+#                           probability * 255. Corrected on 2026-12-22: this card used to say nonzero =
+#                           epithelium, which counts any faint probability.
 #   epithelium_distance_um  Euclidean distance in um from the tile centre to the nearest pixel of an
-#                           8-connected epithelium component with area >= 797 um2, measured at the mask's
-#                           physical pixel size; +inf when the slide has no such component.
+#                           8-connected component of the epithelium mask with area >= 797 um2, measured
+#                           at the mask's physical pixel size; +inf when the slide has no such component.
 #   band(d)                 residual90 tile, not cm5, stroma_centre, epithelium_distance_um <= d, for
 #                           d in {50, 100, 200} um. One L1 tile spans about 109 um (224 px x 0.485 um/px).
 # Mask sources (read-only):
 #   epithelium   /mnt/projects/mammaprint/epithelium_onnx_masks/<slide>.tiff (projects-rw PVC; the
-#                dataset.paths.epithelium_masks of configs/data/default.yaml and the source of the saved
-#                epithelium_overlap scores)
+#                dataset.paths.epithelium_masks of configs/data/default.yaml). Do not use the saved
+#                epithelium_overlap scores: they follow the old nonzero rule.
 #   tissue       mlflow-artifacts:/3/1d67612f123e46f6a3c6183257106512/artifacts/tissue_masks
 #   cancer       mlflow-artifacts:/2/70b1c915966d43e3b5be46668075bd93/artifacts/heatmaps
 # Physical scale: the slide's recorded level-1 mpp_x and mpp_y from the tiling slide table.
 # Limitation: the 3,000-tile tissue cap subsamples the band on capped slides.
-# Status: PENDING. No producer Job is prepared yet. The mask rasters' pyramid level, pixel size and value
-#   encoding have not been audited in this repository, so the band-scoring Job must start with a read-only
-#   audit of a few development masks. <run_id> marks every value that stays pending until that Job has run
-#   and its manifest has been verified. The files hold slide identifiers and stay on the protected volume.
+# Status: PENDING. No producer Job is prepared yet. The band-scoring Job must start with a read-only audit
+#   of the mask rasters' pyramid level and pixel size on a few development masks. <run_id> marks every value
+#   that stays pending until that Job has run and its manifest has been verified. The files hold slide
+#   identifiers and stay on the protected volume.
 schema_version: 1
 name: e612_h1_l1_tissue_residual90_peri_epithelial_band
 parent_card: ../embedded/tissue_only_qc_residual90_h_optimus_1/l1.yaml
@@ -48,6 +50,7 @@ row_key: [slide_id, x, y]
 coordinate_units: level-1 pyramid pixels of the frozen L1 tissue selection (224 px tiles)
 rule:
   cm5: {score: cancer_overlap, operator: ">", threshold: 0.5}
+  epithelium_mask: {heatmap_value: probability * 255, operator: ">=", threshold: 128}
   epithelial_component_min_area_um2: 797
   connectivity: 8
   distances_um: [50, 100, 200]

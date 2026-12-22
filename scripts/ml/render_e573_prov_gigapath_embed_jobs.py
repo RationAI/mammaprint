@@ -24,6 +24,7 @@ import hashlib
 import json
 import re
 import shlex
+import subprocess
 from pathlib import Path
 
 from scripts.ml.render_e563_h1_residual90_ridge_job import card_uris
@@ -34,6 +35,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
     IMAGE,
     NAMESPACE,
     PAYLOAD_ENV,
+    ROOT,
     _package_payload,
 )
 from scripts.ml.run_e573_prov_gigapath_embed import MODEL_ID, READOUT, REVISION
@@ -59,10 +61,12 @@ REMOTE_BASE = "857b0cd8d730dfa280e94d88d813b0acb642ff19"
 CARD = "configs/data/embedded/cancer_mask_5_qc_residual90_prov_gigapath/l1.yaml"
 SCRATCH = "/scratch/e573"
 CHECKOUT = "/scratch/mammaprint"
+# The epithelium rule in this helper changed after the Jobs ran. Package the version they used.
+FROZEN_HELPER = "preprocessing/embedding_selection.py"
+FROZEN_COMMIT = "af4e1c69"
 SOURCES = (
     "preprocessing/__init__.py",
     "preprocessing/embedding_artifacts.py",
-    "preprocessing/embedding_selection.py",
     "preprocessing/resolution_embeddings.py",
     "preprocessing/slide_statistics.py",
     "preprocessing/tile_encoders.py",
@@ -71,6 +75,11 @@ SOURCES = (
     "scripts/ml/run_e584_h1_laplacian_scores.py",
     ENTRY.replace(".", "/") + ".py",
 )
+
+
+def frozen_helper() -> dict[str, str]:
+    command = ["git", "show", f"{FROZEN_COMMIT}:{FROZEN_HELPER}"]
+    return {FROZEN_HELPER: subprocess.check_output(command, cwd=ROOT, text=True)}
 
 
 def job_name(shard: int) -> str:
@@ -172,7 +181,9 @@ def render_shard(shard: int, shards: int = SHARDS) -> dict:
     if len(name) > 57 or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", name):
         raise ValueError("Invalid Kubernetes job name (the -hf Secret suffix must fit)")
     text = config_text()
-    payload, payload_sha = _package_payload(SOURCES, text)
+    payload, payload_sha = _package_payload(
+        SOURCES, text, extra_files=frozen_helper()
+    )
     filename, roster_source, _ = FILES["reference_roster"]
     state = f"/split-output/{name}"
     worker = [

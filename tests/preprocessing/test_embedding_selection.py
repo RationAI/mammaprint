@@ -153,7 +153,7 @@ def test_tissue_source_recovers_cancer_and_epithelium_scores(tmp_path, monkeypat
     )
     chosen = pq.read_table(tmp_path / "tissue" / "tiles" / "a.parquet")
     assert chosen["cancer_overlap"].to_pylist() == [0.3, 0.3]
-    assert chosen["epithelium_overlap"].to_pylist() == [0.75, 0.75]
+    assert chosen["epithelium_overlap"].to_pylist() == [0.25, 0.25]
     assert manifest["score_missing"]["cancer_overlap"] == 0
     assert manifest["score_missing"]["epithelium_overlap"] == 0
 
@@ -172,7 +172,7 @@ def test_scores_restored_only_for_selected_coordinates(tmp_path, monkeypatch):
         assert all(path.as_py() == str(masks / "a.tiff") for path in mask_paths)
         assert mpp_x.to_pylist() == mpp_y.to_pylist() == [0.485, 0.485]
         seen.extend(zip(x.to_pylist(), y.to_pylist(), strict=True))
-        return [np.ma.array([1, 0, 1, 1]), np.ma.array([0, 1, 0, 1])]
+        return [np.ma.array([128, 1, 255, 255]), np.ma.array([127, 255, 0, 128])]
 
     monkeypatch.setattr(overlays, "_tile_overlay", fake_overlay)
     manifest = _prepare(

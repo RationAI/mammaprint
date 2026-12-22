@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 from scripts.ml.render_l1_cm5_encoder_fusion_job import FILES
@@ -22,6 +23,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
     NAMESPACE,
     POOL_REQUIREMENTS,
     REQUIREMENTS,
+    ROOT,
     _cpu_manifest,
     _cpu_settings,
     _package_payload,
@@ -43,9 +45,11 @@ PREFIX = "mammaprint.rationai.org/"
 OUTPUT = "20261211-e584-h1-laplacian-scores"
 PROJECT_ROOT = "/mnt/projects/mammaprint/magnification-mask-screen"
 SCRATCH = "/scratch/e584"
+# The epithelium rule in this helper changed after the Jobs ran. Package the version they used.
+FROZEN_HELPER = "preprocessing/embedding_selection.py"
+FROZEN_COMMIT = "af4e1c69"
 SOURCES = (
     "preprocessing/__init__.py",
-    "preprocessing/embedding_selection.py",
     "preprocessing/slide_statistics.py",
     "scripts/ml/magnification_mask_policies.py",
     "scripts/ml/pool_magnification_masks.py",
@@ -56,6 +60,11 @@ SLIDE_REQUIREMENTS = (
     "openslide-bin==4.0.1.2",
     "pillow==12.1.1",
 )
+
+
+def frozen_helper() -> dict[str, str]:
+    command = ["git", "show", f"{FROZEN_COMMIT}:{FROZEN_HELPER}"]
+    return {FROZEN_HELPER: subprocess.check_output(command, cwd=ROOT, text=True)}
 
 
 def job_name(shard: int) -> str:
@@ -73,7 +82,9 @@ def render_shard(shard: int, shards: int = SHARDS) -> dict:
         },
     }
     config_text = json.dumps(config, sort_keys=True)
-    payload, payload_sha = _package_payload(SOURCES, config_text)
+    payload, payload_sha = _package_payload(
+        SOURCES, config_text, extra_files=frozen_helper()
+    )
     worker = ["uv", "run", "--no-project", "--python", "3.12"]
     for requirement in dict.fromkeys(
         (*REQUIREMENTS, *POOL_REQUIREMENTS, *SLIDE_REQUIREMENTS)

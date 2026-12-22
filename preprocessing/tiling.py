@@ -75,7 +75,7 @@ def add_tile_overlap(
     roi: Polygon,
     path_col: str,
     overlap_col: str,
-    keep: Literal["zero", "nonzero", "mean"],
+    keep: Literal["zero", "nonzero", "mean", "p50"],
     background: str = "0",
 ) -> Dataset:
     """Compute a per-tile coverage score against a mask overlay.
@@ -86,15 +86,19 @@ def add_tile_overlap(
 
     The masks are downsampled to a continuous ``[0, 255]`` range (they are NOT strictly binary):
     the background/clean pixel value is ``0`` and *any* non-zero value marks foreground (tissue) or
-    an artifact, depending on the mask. Three reductions are supported via ``keep``:
+    an artifact, depending on the mask. Four reductions are supported via ``keep``:
 
-    * ``keep="nonzero"`` (tissue/epithelium): score = fraction of non-zero pixels = foreground
-      coverage. Keep tiles with a lot of tissue/epithelium.
+    * ``keep="nonzero"`` (tissue): score = fraction of non-zero pixels = foreground coverage. Keep
+      tiles with a lot of tissue. Not valid for probability heatmaps, where any faint probability
+      is non-zero.
     * ``keep="zero"`` (QC artifact masks: blur/folding/residual): score = fraction of ``0`` pixels =
       clean fraction. Keep tiles that are mostly artifact-free.
     * ``keep="mean"`` (cancer probability heatmaps): score = mean pixel intensity divided by 255.
       OpenSlide exposes grayscale TIFFs as repeated RGB channels, so the RGB mean remains the
       original mean probability.
+    * ``keep="p50"`` (epithelium probability heatmaps): score = fraction of pixels with probability
+      above 0.5 (value >= 128) = epithelial area. The cancer score is a mean probability instead,
+      so equal epithelium and cancer cutoffs do not mean the same thing.
 
     In all cases a downstream ``overlap > threshold`` filter keeps the desirable tiles.
 
@@ -115,8 +119,8 @@ def add_tile_overlap(
         Name of the output column to store the computed score in [0, 1].
     keep:
         Which pixels count as desirable: ``"zero"`` scores the clean (background) fraction,
-        ``"nonzero"`` scores the foreground fraction, and ``"mean"`` scores normalized mean
-        intensity.
+        ``"nonzero"`` scores the foreground fraction, ``"mean"`` scores normalized mean
+        intensity, and ``"p50"`` scores the fraction of pixels with probability above 0.5.
     background:
         Pixel value (as string) of the clean/background class. Defaults to ``"0"``.
 
@@ -153,6 +157,8 @@ def add_tile_overlap(
                 if total_fraction == 0.0:
                     return 0.0
                 return weighted_sum / total_fraction / 255.0
+            if keep == "p50":
+                return float(sum(f or 0.0 for v, f in s.items() if float(v) >= 128))
             # Fraction of clean/background (== background value) pixels in the ROI.
             zero_fraction = s.get(background, 0.0) or 0.0
             # keep="zero": clean fraction; keep="nonzero": foreground (1 - clean) fraction.
@@ -415,8 +421,9 @@ def main(config: DictConfig, logger: MLFlowLogger) -> None:
 
     # Add coverage scores (all in [0, 1], higher = keep). The masks are downsampled continuous
     # [0, 255] where 0 = clean/background and any non-zero = foreground/artifact (per the QC docs).
-    # tissue/epithelium keep the non-zero (foreground) fraction; the QC artifact masks keep the
-    # zero (clean) fraction. See scripts/notebooks/mask_coverage_threshold.ipynb for the evidence.
+    # tissue keeps the non-zero (foreground) fraction; the QC artifact masks keep the zero (clean)
+    # fraction. See scripts/notebooks/mask_coverage_threshold.ipynb for the evidence. The epithelium
+    # and cancer heatmaps store probabilities and are reduced differently, as described below.
     #
     # We compute each overlap and immediately filter on it, rather than computing all overlaps up
     # front and filtering at the end. The final result is identical (the keep set is the AND of all
@@ -481,6 +488,8 @@ def main(config: DictConfig, logger: MLFlowLogger) -> None:
     # Epithelium is computed last so it only runs on tissue/QC survivors. Discovery runs leave the
     # threshold unset to preserve the complete score distribution; production runs can set a
     # tile-level coverage cutoff once the desired epithelial purity has been selected.
+    # The heatmaps store probability * 255. Scans made before 2026-12-22 counted every non-zero
+    # pixel as epithelium, so their scores and cutoffs are not comparable with this one.
     if epithelium_masks_path:
         print("[INFO] Computing overlap: epithelium_overlap from epithelium_mask_path")
         tiles = add_tile_overlap(
@@ -488,7 +497,7 @@ def main(config: DictConfig, logger: MLFlowLogger) -> None:
             full_roi,
             "epithelium_mask_path",
             "epithelium_overlap",
-            keep="nonzero",
+            keep="p50",
         )
         epithelium_threshold = config.get("epithelium_threshold")
         if epithelium_threshold is None:
