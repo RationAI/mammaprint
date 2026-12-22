@@ -318,6 +318,8 @@ class RendererTest(unittest.TestCase):
         self.assertNotIn(original["metadata"]["name"], command)
 
         self.assertEqual(new["resources"], old["resources"])
+        affinity = job["spec"]["template"]["spec"]["affinity"]
+        self.assertIn("kub-cs1.priv.cerit-sc.cz", json.dumps(affinity))
         self.assertEqual(new["image"], old["image"])
         self.assertEqual(new["volumeMounts"][2:], old["volumeMounts"])
         self.assertNotIn("activeDeadlineSeconds", json.dumps(job))

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import yaml
 
+from scripts.ml.render_e636_test_followup_jobs import E636_REPLAY_NODE
 from scripts.ml.render_magnification_mask_screen_jobs import (
     CONFIG_NAME,
     PAYLOAD_ENV,
@@ -33,6 +34,19 @@ EVIDENCE = ROOT / "outputs/experiment-overview/evidence"
 E565_1 = EVIDENCE / "e565-1-h1-epithelial-weighting-aggregate.json"
 E636_1 = EVIDENCE / "e636-1-h1-panther-multiscale-epi-fcos-results.json"
 COHORTS = ("grouped_oof_1428", "validation_304")
+
+
+def pin_to_replay_node(job):
+    """Run on the node of E636-1. A prototype refit elsewhere can miss its replay."""
+    node = {"key": "metadata.name", "operator": "In", "values": [E636_REPLAY_NODE]}
+    job["spec"]["template"]["spec"]["affinity"] = {
+        "nodeAffinity": {
+            "requiredDuringSchedulingIgnoredDuringExecution": {
+                "nodeSelectorTerms": [{"matchFields": [node]}]
+            }
+        }
+    }
+    return job
 
 
 def parent_result(path, experiment):

@@ -14,7 +14,6 @@ from pathlib import Path
 
 from scripts.ml import render_corrected_epithelium_job as corrected
 from scripts.ml import render_e636_h1_panther_multiscale_epi_fcos_job as r636
-from scripts.ml.render_e636_test_followup_jobs import E636_REPLAY_NODE
 from scripts.ml.render_magnification_mask_screen_jobs import (
     CONFIG_NAME,
     PAYLOAD_ENV,
@@ -69,15 +68,7 @@ def render(card=None):
         },
         card=card,
     )
-    node = {"key": "metadata.name", "operator": "In", "values": [E636_REPLAY_NODE]}
-    job["spec"]["template"]["spec"]["affinity"] = {
-        "nodeAffinity": {
-            "requiredDuringSchedulingIgnoredDuringExecution": {
-                "nodeSelectorTerms": [{"matchFields": [node]}]
-            }
-        }
-    }
-    return job
+    return corrected.pin_to_replay_node(job)
 
 
 def main():

@@ -369,7 +369,7 @@ class RendererTest(unittest.TestCase):
         self.assertNotIn("sizeLimit", json.dumps(pod["volumes"]))
         self.assertNotIn("activeDeadlineSeconds", job["spec"] | pod)
         self.assertTrue(pod["volumes"][0]["persistentVolumeClaim"]["readOnly"])
-        self.assertIn(render.E636_REPLAY_NODE, json.dumps(pod["affinity"]))
+        self.assertIn(render.corrected.E636_REPLAY_NODE, json.dumps(pod["affinity"]))
 
 
 if __name__ == "__main__":

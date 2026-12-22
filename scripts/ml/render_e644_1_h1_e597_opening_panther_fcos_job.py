@@ -19,6 +19,7 @@ from scripts.ml.render_corrected_epithelium_job import (
     corrected_job,
     e565_witness,
     parent_result,
+    pin_to_replay_node,
     replace_once,
 )
 
@@ -75,7 +76,7 @@ def render(card=None):
     container["args"] = [
         replace_once(container["args"][0], "E644 opening", "E644-1 opening")
     ]
-    return job
+    return pin_to_replay_node(job)
 
 
 def main():
