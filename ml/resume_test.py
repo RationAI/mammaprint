@@ -11,7 +11,8 @@ This entrypoint, given a run id (or run name), does exactly that:
 
   1. reads the run's own logged Hydra overrides (``configs/hydra.yaml`` artifact),
      so the data shape / model pieces match the original run exactly,
-  2. downloads the run's best checkpoint (``checkpoints/best/checkpoint.ckpt``),
+  2. downloads the run's best checkpoint (``checkpoints/best/checkpoint.ckpt``) and
+     stops unless its monitored score equals the best value the run logged,
   3. re-invokes ``ml.train`` in ``mode=test`` with ``checkpoint=<that ckpt>`` and
      ``+logger.run_id=<run id>`` — Lightning's MLFlowLogger resumes the existing run
      when ``run_id`` is set, so the new ``test/*`` metrics append to it.
@@ -32,11 +33,13 @@ Usage (inside such a pod):
 """
 
 import argparse
+import math
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import torch
 from mlflow import MlflowClient
 from omegaconf import OmegaConf
 
@@ -129,6 +132,51 @@ def download_checkpoint(mlflow_client: MlflowClient, run_id: str, dst: Path) -> 
             f"trained checkpoint — the fit likely did not complete."
         )
     return mlflow_client.download_artifacts(run_id, BEST_CKPT_ARTIFACT, str(dst))
+
+
+def verify_best_checkpoint(
+    mlflow_client: MlflowClient, run_id: str, checkpoint: str
+) -> None:
+    """Stop unless the checkpoint scored the best value of its monitored metric.
+
+    Before commit 106d302b the logger uploaded only the first saved ``best`` file and
+    skipped every later improvement, so the artifact can hold first-epoch weights.
+    """
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
+    # Lightning keys callback states as "ModelCheckpoint{'monitor': ..., 'mode': ...}".
+    saved = [
+        (key, value)
+        for key, value in state.get("callbacks", {}).items()
+        if key.startswith("ModelCheckpoint") and value["monitor"] is not None
+    ]
+    if len(saved) != 1:
+        raise SystemExit(
+            f"Run {run_id}: cannot verify {BEST_CKPT_ARTIFACT!r}; expected one monitored "
+            f"ModelCheckpoint state in it, found {len(saved)}. Nothing was tested."
+        )
+    key, callback = saved[0]
+    monitor = callback["monitor"]
+    # current_score belongs to the saved weights; best_model_score may not.
+    score = float(callback["current_score"])
+    logged = [
+        metric.value
+        for metric in mlflow_client.get_metric_history(run_id, monitor)
+        if math.isfinite(metric.value)
+    ]
+    if not logged:
+        raise SystemExit(
+            f"Run {run_id}: cannot verify {BEST_CKPT_ARTIFACT!r}; the run logged no "
+            f"finite {monitor!r}. Nothing was tested."
+        )
+    best = max(logged) if "'mode': 'max'" in key else min(logged)
+    if not math.isclose(score, best, rel_tol=1e-6):
+        raise SystemExit(
+            f"Run {run_id}: {BEST_CKPT_ARTIFACT!r} is stale. It holds epoch "
+            f"{state['epoch']} with {monitor}={score:.6g}, but the run's best logged "
+            f"value is {best:.6g}. Runs from before commit 106d302b kept only the first "
+            f"saved epoch. Nothing was tested; retrain the run to get its test scores."
+        )
+    print(f"Checkpoint verified: epoch {state['epoch']}, {monitor}={score:.6g}.")
 
 
 def backup_console_log(
@@ -227,6 +275,7 @@ def main() -> int:
         else:
             overrides = original_overrides(mlflow_client, run_id, tmp / "cfg")
         checkpoint = download_checkpoint(mlflow_client, run_id, tmp / "ckpt")
+        verify_best_checkpoint(mlflow_client, run_id, checkpoint)
         print(f"Replaying overrides: {overrides}")
         print(f"Checkpoint: {checkpoint}")
 
