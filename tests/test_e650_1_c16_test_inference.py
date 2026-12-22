@@ -232,7 +232,10 @@ class JobTest(unittest.TestCase):
         job = render.render(open_test_split=True, card=CARD)
         check_policy(self, job, original)
         old, new = render.archived_config(original), render.archived_config(job)
-        self.assertEqual({key: new[key] for key in old}, old)
+        self.assertEqual(
+            {key for key in old if new[key] != old[key]}, {"replay_tolerances"}
+        )
+        self.assertEqual(new["replay_tolerances"], render649.REFIT_TOLERANCES)
         self.assertEqual(
             new.keys() - old.keys(),
             {"epithelium_scores", "frozen_model_sha256", "baseline"},

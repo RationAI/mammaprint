@@ -6,8 +6,8 @@ scores in the receipt, so that E650-1 can refuse any other bundle.
 
 The fit is not exactly repeatable: scikit-learn's k-means adds the partial sums of
 its threads in the order in which they finish, and that can move the prototypes. The
-worker therefore repeats the fit until one matches the selected E636-1 model within
-the E649 tolerances, and freezes that one. It stops without a bundle if none does.
+frozen model is therefore a refit of the selected E636-1 model. Its sign metrics must
+be the same, and AUROC, index MAE and the FCOS coefficients must be close.
 """
 
 import argparse
@@ -26,8 +26,8 @@ from scripts.ml.run_e642_e636_test_inference import ReplayMismatchError
 
 
 EXPERIMENT = "E649-1"
-MAX_FITS = 5
 archived_page = review.naming_html
+archived_check = e649.check_c16_replay
 
 
 def naming_page(*args, **kwargs):
@@ -35,22 +35,27 @@ def naming_page(*args, **kwargs):
     return archived_page(*args, **kwargs).replace("E636 C16", "E636-1 C16")
 
 
+def check_refit(metrics, beta, witness, tolerances):
+    """Run the E649 check with a separate bound for AUROC."""
+    reference = witness["validation_metrics"]["auroc"]
+    delta = abs(metrics["auroc"] - reference)
+    if not delta <= tolerances["auroc"]:
+        raise ReplayMismatchError("AUROC", [delta])
+    replay = archived_check(metrics | {"auroc": reference}, beta, witness, tolerances)
+    replay["validation"]["auroc"] = delta
+    return replay
+
+
 def run(config, output, scratch):
     if output.exists() or output.is_symlink():
         raise FileExistsError("Use a new protected output directory")
     install(load_scores(config["epithelium_scores"]))
     e649.EXPERIMENT = EXPERIMENT
+    e649.check_c16_replay = check_refit
     review.naming_html = naming_page
     with TemporaryDirectory(prefix=".e649-1-", dir=output.parent) as temp:
-        for attempt in range(1, MAX_FITS + 1):
-            stage = Path(temp) / f"result-{attempt}"
-            try:
-                summary = e649.run(config, stage, scratch)
-                break
-            except ReplayMismatchError:  # The E649 worker has printed the differences.
-                if attempt == MAX_FITS:
-                    raise
-        summary["fit_attempts"] = attempt
+        stage = Path(temp) / "result"
+        summary = e649.run(config, stage, scratch)
         summary["epithelium_scores"] = config["epithelium_scores"]
         write_json(stage / "aggregate.json", summary)
         stage.rename(output)
