@@ -3,8 +3,9 @@
 Each item is one slide's ``MultiScaleBag`` — a list of aligned regions across
 pyramid levels, anchored on the coarsest level (largest ``mpp`` = largest level-0
 footprint); finer tiles are gathered by containment via
-:func:`~ml.data.datasets.alignment.align_regions`. A level's footprint in shared
-level-0 pixels is ``tile_extent * mpp``.
+:func:`~ml.data.datasets.alignment.align_regions`. The artifacts store ``x``/``y`` in
+pixels of their own level, so coordinates and ``tile_extent`` are both multiplied by
+``2**level`` to reach shared level-0 pixels (each level halves the resolution).
 
 Driven by a ``levels`` map — one entry per pyramid level, each a data card
 (:class:`~ml.typing.LevelSpec`). ``uris`` is a ``split -> URI`` map: the split is
@@ -79,11 +80,6 @@ class PyramidSlideDataset(Dataset[MultiScaleSample]):
         present = available_slides(self.level_dirs)
         self.slides = slides[slides["name"].isin(present)].reset_index(drop=True)
 
-    def _level_extent(self, level: int) -> int:
-        """Tile footprint in shared level-0 pixels = tile_extent * mpp."""
-        card = self.cards[level]
-        return round(card["tile_extent"] * card["mpp"])
-
     def _read_level(self, slide_name: str, level: int) -> pd.DataFrame:
         path = (self.level_dirs[level] / slide_name).with_suffix(".parquet")
         return pd.read_parquet(path)
@@ -100,9 +96,9 @@ class PyramidSlideDataset(Dataset[MultiScaleSample]):
         level_tiles = [
             LevelTiles(
                 level=level,
-                x=frame["x"].to_numpy(),
-                y=frame["y"].to_numpy(),
-                extent=self._level_extent(level),
+                x=frame["x"].to_numpy() * 2**level,
+                y=frame["y"].to_numpy() * 2**level,
+                extent=self.cards[level]["tile_extent"] * 2**level,
             )
             for level, frame in frames.items()
         ]
