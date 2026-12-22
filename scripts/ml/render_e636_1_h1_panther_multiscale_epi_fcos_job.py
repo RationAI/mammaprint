@@ -1,8 +1,8 @@
 """Render the corrected E636-1 CPU Job locally. Never submits it.
 
 It needs the published epithelium scores and the saved E565-1 aggregate. The Job
-is pinned to the node that E649-1 and E657-1 use, because prototype fits replay
-within 1e-10 only on the node that produced them.
+is pinned to the node that E649-1 and E657-1 use, which removes one source of
+refit differences.
 """
 
 import argparse

@@ -176,9 +176,9 @@ def replay_difference(
 def check_replay(result: dict) -> None:
     """Refuse a run whose uniform mean differs from E563.
 
-    The E621 and E637 differences are only reported. Rounding noise can move a
-    prototype fit to another solution on another node, and every contrast here
-    compares arms that were fitted in the same run.
+    The E621 and E637 differences are only reported. A prototype fit is not exactly
+    repeatable, because k-means adds the partial sums of its threads in the order in
+    which they finish. Every contrast here compares arms fitted in the same run.
     """
     for cohort, summary in result["cohorts"].items():
         if not summary["replay_abs_diff"]["E563"]["eucl_uniform"]["passed"]:

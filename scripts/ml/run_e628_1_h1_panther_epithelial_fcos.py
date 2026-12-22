@@ -55,9 +55,10 @@ COMPARED = (
     "panther_c16_epithelial_tuned",
     "panther_c16_epithelial_tuned_plus_fcos",
 )
-# A prototype fit can end in another solution on another node: rounding noise is
-# enough. The first E628-1 Job moved the OOF AUROC by 1.4e-3 with the validation fit
-# unchanged. The arm is refitted here, so the difference is reported and stops nothing.
+# A prototype fit is not exactly repeatable: k-means adds the partial sums of its
+# threads in the order in which they finish. The first E628-1 Job moved the OOF AUROC
+# by 1.4e-3 with the validation fit unchanged. The arm is refitted here, so the
+# difference is reported and stops nothing.
 E619_TOL = 1e-4
 
 

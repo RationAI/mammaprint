@@ -36,7 +36,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 from scripts.ml.run_e649_e636_c16_prototype_naming import ARM
 
 
-BASE = "e649-1-c16-prototype-naming"
+BASE = "e649-1-c16-prototype-naming-r2"
 JOB_NAME = f"mammaprint-{BASE}"
 ENTRY = "scripts.ml.run_e649_1_c16_prototype_naming"
 

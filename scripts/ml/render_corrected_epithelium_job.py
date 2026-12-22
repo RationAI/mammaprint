@@ -37,7 +37,7 @@ COHORTS = ("grouped_oof_1428", "validation_304")
 
 
 def pin_to_replay_node(job):
-    """Run on the node of E636-1. A prototype refit elsewhere can miss its replay."""
+    """Run on the node of E636-1, which removes one source of refit differences."""
     node = {"key": "metadata.name", "operator": "In", "values": [E636_REPLAY_NODE]}
     job["spec"]["template"]["spec"]["affinity"] = {
         "nodeAffinity": {

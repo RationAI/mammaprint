@@ -24,8 +24,9 @@ tiles would take the place of an absent prototype.
 
 ``run`` follows E633's ``run`` line by line except for the label, the comparison
 with the E633 dictionary and slides, and the summary fields. That comparison is
-only reported: rounding noise can move a prototype fit to another solution on
-another node, and the labels, maps and gallery all come from the fit made here.
+only reported: k-means adds the partial sums of its threads in the order in which
+they finish, so a prototype fit is not exactly repeatable. The labels, maps and
+gallery all come from the fit made here.
 """
 
 from __future__ import annotations

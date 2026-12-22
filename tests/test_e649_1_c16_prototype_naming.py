@@ -24,7 +24,10 @@ from scripts.ml.render_e636_test_followup_jobs import (
     E649_BASE,
 )
 from scripts.ml.run_e628_h1_panther_epithelial_fcos import WIDTH
-from scripts.ml.run_e642_e636_test_inference import weighted_inputs
+from scripts.ml.run_e642_e636_test_inference import (
+    ReplayMismatchError,
+    weighted_inputs,
+)
 
 
 CARD = {
@@ -135,6 +138,38 @@ class WorkerTest(unittest.TestCase):
         receipt = json.loads((output / "aggregate.json").read_bytes())
         self.assertEqual(receipt["experiment"], "E649-1")
         self.assertEqual(receipt["epithelium_scores"], spec)
+        self.assertEqual(receipt["fit_attempts"], 1)
+
+    def run_with_misses(self, misses):
+        stages = []
+
+        def fit(config, stage, scratch):
+            stages.append(stage)
+            if len(stages) <= misses:
+                raise ReplayMismatchError("metrics", [1.0])
+            stage.mkdir()
+            return {"artifacts": {}}
+
+        with (
+            patch.object(worker, "install"),
+            patch.object(worker, "load_scores"),
+            patch.object(worker.e649, "run", fit),
+            patch.object(worker.e649, "EXPERIMENT", "E649"),
+            patch.object(worker.review, "naming_html", worker.archived_page),
+        ):
+            output = self.root / "output"
+            worker.run({"epithelium_scores": {}}, output, self.root)
+        return stages, json.loads((output / "aggregate.json").read_bytes())
+
+    def test_repeats_the_fit_until_one_matches_the_selected_model(self):
+        stages, receipt = self.run_with_misses(2)
+        self.assertEqual(len(set(stages)), 3)
+        self.assertEqual(receipt["fit_attempts"], 3)
+
+    def test_freezes_nothing_when_no_fit_matches(self):
+        with self.assertRaises(ReplayMismatchError):
+            self.run_with_misses(worker.MAX_FITS)
+        self.assertEqual(list(self.root.iterdir()), [])
 
 
 class JobTest(unittest.TestCase):
