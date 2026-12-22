@@ -28,7 +28,7 @@ CARD = "configs/data/derived/e662_h1_l0_nuclei.yaml"
 
 def embed_job(shard: int) -> dict:
     return gpu_job(
-        f"mammaprint-e662-nuclei-s{shard}-20261222",
+        f"mammaprint-e662-nuclei-s{shard}-20261222-r2",
         (EMBED.replace(".", "/") + ".py",),
         [
             *(EMBED, "--shard", str(shard), "--output", f"{OUTPUT}/{DATASET}"),

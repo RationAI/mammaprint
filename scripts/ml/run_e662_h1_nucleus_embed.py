@@ -16,7 +16,8 @@ Per development slide it stores:
 
 Segmentation uses no trained model and no labels. A few overlay images per shard
 are saved for a visual check before the fit is read. Finished slides are skipped
-on restart. The test split is never listed or opened; labels are never read.
+on restart. Corrupt level-0 regions are skipped and counted. The test split is
+never listed or opened; labels are never read.
 """
 
 from __future__ import annotations
@@ -77,7 +78,8 @@ def slide_rng(slide: str, purpose: str) -> np.random.Generator:
 
 
 def read_fields(slide: dict) -> np.ndarray:
-    """Level-0 RGB fields over the footprints of seeded level-1 residual90 tiles."""
+    """Readable level-0 RGB fields over the footprints of seeded level-1 residual90 tiles."""
+    from openslide import OpenSlideError
     from PIL import Image
     from ratiopath.openslide import OpenSlide
 
@@ -94,7 +96,13 @@ def read_fields(slide: dict) -> np.ndarray:
         size = round(selection.EXTENT * scale)
         fields = []
         for x, y in slide["xy"][rows]:
-            field = reader.read_tile(int(x * scale), int(y * scale), size, size, 0)
+            try:
+                field = reader.read_tile(int(x * scale), int(y * scale), size, size, 0)
+            except OpenSlideError:
+                # A corrupt region poisons the handle; reopen for the next field.
+                reader.close()
+                reader = OpenSlide(slide["path"])
+                continue
             if size != FIELD_PX:
                 image = Image.fromarray(field)
                 image = image.resize((FIELD_PX, FIELD_PX), Image.Resampling.LANCZOS)
@@ -102,6 +110,8 @@ def read_fields(slide: dict) -> np.ndarray:
             fields.append(field)
     finally:
         reader.close()
+    if not fields:
+        raise ValueError("No readable field")
     return np.stack(fields)
 
 
@@ -389,7 +399,7 @@ def run(
 
 def summarize(slides: list[dict], target, shard: int) -> dict:
     """Shard manifest: file digests per slide, plus ID-free segmentation counts."""
-    files, nuclei, area, fields, upsampled = {}, [], [], 0, 0
+    files, nuclei, area, fields, upsampled, lost = {}, [], [], 0, 0, []
     for slide in slides:
         path = target(slide)
         with np.load(path, allow_pickle=False) as data:
@@ -398,6 +408,7 @@ def summarize(slides: list[dict], target, shard: int) -> dict:
                 area.append(float(np.median(data["morphometry"][:, 0])))
             fields += int(data["fields"])
             upsampled += int(data["level"]) == 0
+            lost.append(min(FIELDS, len(slide["xy"])) - int(data["fields"]))
         files[slide["slide_id"]] = {
             "file": f"{slide['split']}/{path.name}",
             "sha256": file_digest(path),
@@ -409,6 +420,8 @@ def summarize(slides: list[dict], target, shard: int) -> dict:
         "slides": files,
         "slide_count": len(files),
         "fields": fields,
+        "unreadable_fields": sum(lost),
+        "slides_with_unreadable_fields": sum(n > 0 for n in lost),
         "slides_scanned_at_level_1_resolution": upsampled,
         "nuclei_per_field_quantiles": np.quantile(nuclei, quantiles).tolist(),
         "median_area_um2_quantiles": np.quantile(area, quantiles).tolist(),

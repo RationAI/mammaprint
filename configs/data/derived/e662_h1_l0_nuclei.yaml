@@ -27,7 +27,7 @@ source:
   slides: {train: 1428, val: 304}
 producer:
   experiment: E662
-  jobs: [mammaprint-e662-nuclei-s0-20261222, mammaprint-e662-nuclei-s1-20261222]
+  jobs: [mammaprint-e662-nuclei-s0-20261222-r2, mammaprint-e662-nuclei-s1-20261222-r2]
 artifact_root: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e662-h1-l0-nuclei-20261222
 uris:
   train: /mnt/projects/mammaprint/magnification-mask-screen/mammaprint-e662-h1-l0-nuclei-20261222/train
@@ -40,4 +40,4 @@ arrays:
   nuclei: "float16 [n, 1536]: up to 1,500 seeded random nuclei"
   chosen: "int64 [n]: rows of morphometry held in nuclei"
   morphometry: "float32 [N, 7]: area_um2, eccentricity, solidity, hematoxylin_mean, hematoxylin_sd, nearest_um, neighbours_25um"
-  fields: "int: fields read"
+  fields: "int: fields read; corrupt level-0 regions are skipped"

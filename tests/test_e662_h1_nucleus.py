@@ -164,6 +164,46 @@ def test_fields_are_the_level_0_pixels_under_the_level_1_tile(slides):
         embed.read_fields(changed)
 
 
+def corrupt_level_0_tile(path, row, column):
+    """Damage one compressed level-0 tile in place, as in the cohort's bad slides."""
+    tifffile = pytest.importorskip("tifffile")
+    with tifffile.TiffFile(path) as tiff:
+        page = tiff.pages[0]
+        across = -(-page.imagewidth // page.tilewidth)
+        tile = row * across + column
+        offset, size = page.dataoffsets[tile], page.databytecounts[tile]
+        side = page.tilewidth
+    with path.open("r+b") as file:
+        file.seek(offset)
+        file.write(b"\xff" * size)
+    return side
+
+
+def test_unreadable_fields_are_skipped_and_the_reader_recovers(slides):
+    path, image = slides.paths[0]
+    side = corrupt_level_0_tile(path, 0, 0)
+    assert side <= 448
+    # The damaged field is read first, so a poisoned handle would lose the second.
+    xy = np.array([[0, 0], [224, 224]])
+    slide = {"slide_id": "a", "path": str(path), "level": 1, "source_stat": None}
+    fields = embed.read_fields({**slide, "xy": xy})
+    assert len(fields) == 1
+    assert np.array_equal(fields[0], image[448:896, 448:896])
+    with pytest.raises(ValueError, match="No readable field"):
+        embed.read_fields({**slide, "xy": xy[:1]})
+
+
+def test_a_corrupt_slide_does_not_stop_the_shard(slides):
+    corrupt_level_0_tile(slides.paths[0][0], 0, 2)
+    result = embed.run(
+        slides.config, 0, slides.root / "out", slides.root / "scratch",
+        workers=0, device="cpu", module_factory=lambda device: tiny_vit(),
+    )  # fmt: skip
+    assert result["slide_count"] == 12
+    assert result["unreadable_fields"] >= result["slides_with_unreadable_fields"] > 0
+    assert result["fields"] + result["unreadable_fields"] == 12 * embed.FIELDS
+
+
 def test_embedding_shards_cover_the_roster_and_resume(slides):
     out = slides.root / "out"
     calls = []
@@ -192,7 +232,7 @@ def test_embedding_shards_cover_the_roster_and_resume(slides):
     victim = out / files[slides.dev.ids[0]]["file"]
     victim.unlink()
     again = run(0)
-    assert again["embedded_this_run"] == 1
+    assert again["embedded_this_run"] == 1 and again["unreadable_fields"] == 0
     repeat = nucleus_fit.read_slide(out, nucleus_fit.load_files(out, slides.dev)[0][slides.dev.ids[0]])  # fmt: skip
     assert all(np.array_equal(data[key], repeat[key]) for key in data)
 
