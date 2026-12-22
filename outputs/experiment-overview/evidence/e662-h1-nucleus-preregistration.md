@@ -33,7 +33,7 @@ A pass would lead to a separate test on top of the E636 model, since nuclear fea
 
 ## Jobs
 
-Target `kubas-cluster`, namespace `rationai-jobs-ns`. Both embedding jobs were submitted on 2026-12-22 and failed on corrupt level-0 regions. The first manifest now holds the `-r2` retry, which skips and counts such fields and reuses finished slides. The retry and the fit have not been submitted.
+Target `kubas-cluster`, namespace `rationai-jobs-ns`. Both embedding jobs were submitted on 2026-12-22 and failed on corrupt level-0 regions. The first manifest now holds the `-r2` retry, which skips and counts such fields and reuses finished slides. The retry was submitted on 2026-12-22. The fit has not been submitted.
 
 | Manifest | Jobs | Resources per job | Estimated time |
 |---|---|---|---|
