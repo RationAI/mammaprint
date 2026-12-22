@@ -17,7 +17,7 @@ Also report the rank correlation between disagreement and absolute error after a
 
 ## Job
 
-Target `kubas-cluster`, namespace `rationai-jobs-ns`. Nothing has been submitted.
+Target `kubas-cluster`, namespace `rationai-jobs-ns`. Submitted and completed on 2026-12-22. The method and rules above were committed before the run. See the [aggregate](e663-spatial-disagreement-aggregate-20261222.json).
 
 [e663-spatial-disagreement.jobs.json](e663-spatial-disagreement.jobs.json) holds one job with 4 CPUs and 8 GiB. It streams roughly 30 GB of saved embeddings and needs no GPU or Hugging Face token. The run time has not been measured.
 
