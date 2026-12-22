@@ -17,10 +17,11 @@
 #   preprocessing/embedding_selection.py (_restore_scores).
 # Gate: a Job publishes nothing unless epithelium_area_nonzero equals the archived epithelium_overlap within 1e-12
 #   on every tile and every slide has its mask file.
-# Produced by two separate CPU Jobs: development (train and val), and test. The test Job is held until the user
-#   approves another use of the test split. Neither Job reads labels.
+# Produced by two separate CPU Jobs: development (train and val), and test. The user approved this
+#   use of the test split on 2026-12-22. Neither Job reads labels.
 # Worker: scripts/ml/run_e565_1_epithelium_scores.py. Renderer: scripts/ml/render_e565_1_epithelium_scores_job.py.
-# Status: PENDING. No Job has run. <run_id> marks values to fill from <scope>/manifest.json after each Job is verified.
+# Status: test PUBLISHED 2026-12-22, and all 897,840 archived test scores replayed exactly. Train and val PENDING:
+#   <run_id> marks values to fill from <scope>/manifest.json after the development Job is verified.
 #   The files hold slide identifiers and stay on the protected volume.
 name: epithelium_probability_cm5_h_optimus_1_l1
 level: 1
@@ -40,12 +41,12 @@ artifacts:
     sha256: "<run_id>"
   test:
     file: test/epithelium-scores-test.private.parquet
-    sha256: "<run_id>"
+    sha256: "febe99685e47e9c6aafb379019f3a13f285f6187deefa6dc7c47728aa2626e90"
 # Full paths, filled together with the checksums.
 uris:
   train: "<run_id>"
   val: "<run_id>"
-  test: "<run_id>"
+  test: "/mnt/projects/mammaprint/magnification-mask-screen/e565-1-epithelium-scores/test/epithelium-scores-test.private.parquet"
 source:
   selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
   selection_digest: aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
