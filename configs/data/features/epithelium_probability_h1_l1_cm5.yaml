@@ -1,0 +1,57 @@
+# @package dataset.features.epithelium_probability
+# Corrected per-tile epithelium scores for the H-optimus-1 L1 CM5 tiles (E565-1 stage 1).
+# One row per tile of the parent archive (configs/data/embedded/cancer_mask_5_h_optimus_1/l1.yaml), keyed by
+#   slide_id and the stored level-1 coordinates.
+#
+# Why: the archived epithelium_overlap is mean(pixel != 0) over the tile, but the epithelium heatmaps store
+#   probability * 255. That rule counts any faint probability as epithelium.
+# Scores, float64 in [0, 1], all from the same mask pixels:
+#   epithelium_area_p50          fraction of pixels with value >= 128 (probability > 0.5). Primary score.
+#   epithelium_mean_probability  mean value / 255. Sensitivity score.
+#   epithelium_area_nonzero      the old rule, kept only to prove the replay. Do not use it as epithelial area.
+#   A tile without mask pixels scores 0, as in the original.
+# Masks: /mnt/projects/mammaprint/epithelium_onnx_masks/<slide>.tiff (projects-rw PVC, mounted read-only).
+# Geometry: mpp_x, mpp_y and tile extent of each slide come from the manifest of the frozen L1 CM5 selection
+#   (run 6d2c5bc4b2de4f2b9ef5987a163f2518). The parent archive holds the tiles of that selection.
+# Overlay: ratiopath.tiling.overlays._tile_overlay at commit 8eb007e86388767193e73e89a0743f60254af9ec, called as in
+#   preprocessing/embedding_selection.py (_restore_scores).
+# Gate: a Job publishes nothing unless epithelium_area_nonzero equals the archived epithelium_overlap within 1e-12
+#   on every tile and every slide has its mask file.
+# Produced by two separate CPU Jobs: development (train and val), and test. The test Job is held until the user
+#   approves another use of the test split. Neither Job reads labels.
+# Worker: scripts/ml/run_e565_1_epithelium_scores.py. Renderer: scripts/ml/render_e565_1_epithelium_scores_job.py.
+# Status: PENDING. No Job has run. <run_id> marks values to fill from <scope>/manifest.json after each Job is verified.
+#   The files hold slide identifiers and stay on the protected volume.
+name: epithelium_probability_cm5_h_optimus_1_l1
+level: 1
+parent_card: ../embedded/cancer_mask_5_h_optimus_1/l1.yaml
+producer:
+  experiment: E565-1
+  jobs:
+    development: mammaprint-e565-1-epithelium-scores-development
+    test: mammaprint-e565-1-epithelium-scores-test
+artifact_root: "/mnt/projects/mammaprint/magnification-mask-screen/e565-1-epithelium-scores"
+artifacts:
+  train:
+    file: development/epithelium-scores-train.private.parquet
+    sha256: "<run_id>"
+  val:
+    file: development/epithelium-scores-val.private.parquet
+    sha256: "<run_id>"
+  test:
+    file: test/epithelium-scores-test.private.parquet
+    sha256: "<run_id>"
+# Full paths, filled together with the checksums.
+uris:
+  train: "<run_id>"
+  val: "<run_id>"
+  test: "<run_id>"
+source:
+  selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
+  selection_digest: aa2737f2baa1a0377d6fd77a8c368a94ade287b5bbe14ddf3e40663500c5224d
+  selection_manifest_sha256: 5c38b300b83646240d56c2de61ddc2d8971624566c65e6961af3fc505f955f5b
+  slides: {train: 1428, val: 304, test: 308}
+  tiles: {train: 4156719, val: 874536, test: 897840}
+columns: [slide_id, x, y, epithelium_area_p50, epithelium_mean_probability, epithelium_area_nonzero]
+row_key: [slide_id, x, y]
+primary_score: epithelium_area_p50
