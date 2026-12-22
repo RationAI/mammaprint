@@ -1,0 +1,167 @@
+{
+  "experiment": "E649-1",
+  "job": "mammaprint-e649-1-c16-prototype-naming-r2",
+  "attempts": [
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013833372955593393,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 4.793133653951953e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013373866109574195,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.218783617838563e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.0001283732069503607,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.354717180244828e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.0001283732069503607,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.354717180244828e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013373866109574195,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.218783617838563e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013406802696901143,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.3309968903736404e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.0001283732069503607,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.354717180244828e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013373866109574195,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.218783617838563e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013010233304638907,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.0720829079808905e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013406802696901143,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.3309968903736404e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.0001283732069503607,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.354717180244828e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013373866109574195,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.218783617838563e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00012459305133170895,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.27228692612236e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013373866109574195,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.218783617838563e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013010233304638907,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.0720829079808905e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013406802696901143,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.3309968903736404e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.0001283732069503607,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.354717180244828e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013373866109574195,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.218783617838563e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.00013373866109574195,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.218783617838563e-06
+    },
+    {
+      "experiment": "E649-1",
+      "stage": "validation-replay-check",
+      "failed_check": "FCOS interaction coefficients",
+      "max_abs_delta": 0.0001283732069503607,
+      "validation_auroc_delta": -8.686965208704045e-05,
+      "validation_mae_delta": 5.354717180244828e-06
+    }
+  ],
+  "bundle_written": false
+}
