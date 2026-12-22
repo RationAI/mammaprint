@@ -25,6 +25,7 @@ from mlflow import MlflowClient
 
 TRACKING_URI = "https://mlflow-s3.rationai.cloud.trusted.e-infra.cz"
 SEEDS = (0, 1, 2)
+METRICS = ("f1", "precision", "recall", "specificity", "accuracy", "auroc", "mse", "mae")
 NAME = re.compile(
     r"mammaprint-sweep-(?P<mask>tissue|cm5|cm9|e025|eor5|ean5)"
     r"-l(?P<level>[2345])-(?P<head>linear|mlp)"
@@ -51,7 +52,7 @@ def render_dashboard(output: Path, payload: dict) -> None:
     (output / "index.html").write_text(html)
 
 
-def grid() -> tuple[list[dict], dict]:
+def grid() -> tuple[list[dict], list[dict], dict]:
     """Read the declared sweep dimensions without importing its job submitter."""
     tree = ast.parse(Path(__file__).with_name("run_train_sweep.py").read_text())
     constants = {}
@@ -68,16 +69,28 @@ def grid() -> tuple[list[dict], dict]:
         "aggregation": list(constants["AGGREGATORS"]),
         "objective": list(constants["EXPERIMENTS"]),
     }
-    expected = [
+    combinations = [
         dict(zip(dimensions, values))
         for values in itertools.product(*dimensions.values())
-        if not (values[1] in (2, 3) and values[3] == "transformer")
     ]
-    return expected, dimensions
+    expected = [config for config in combinations if not is_excluded(config)]
+    excluded = [config for config in combinations if is_excluded(config)]
+    return expected, excluded, dimensions
+
+
+def is_excluded(config: dict) -> bool:
+    return config["level"] in (2, 3) and config["aggregation"] == "transformer"
 
 
 def finite(value):
     return float(value) if value is not None and math.isfinite(value) else None
+
+
+def run_name(config: dict, seed: int) -> str:
+    return (
+        f"mammaprint-sweep-{config['mask']}-l{config['level']}-{config['head']}"
+        f"-{config['aggregation']}-{config['objective']}-s{seed}"
+    )
 
 
 def metric_names(objective: str) -> dict[str, str]:
@@ -96,8 +109,9 @@ def metric_names(objective: str) -> dict[str, str]:
 
 
 def export(client: MlflowClient, experiment_id: str, output: Path) -> dict:
-    expected, dimensions = grid()
+    expected, excluded, dimensions = grid()
     by_name = {}
+    excluded_names = set()
     attempts = 0
     token = None
     while True:
@@ -113,12 +127,13 @@ def export(client: MlflowClient, experiment_id: str, output: Path) -> dict:
             config = match.groupdict()
             config["level"] = int(config["level"])
             config["seed"] = int(config["seed"])
-            if config["seed"] not in SEEDS or (
-                config["level"] in (2, 3) and config["aggregation"] == "transformer"
-            ):
+            if config["seed"] not in SEEDS:
                 continue
             names = metric_names(config["objective"])
             if run.info.status != "FINISHED" or finite(run.data.metrics.get(names["f1"])) is None:
+                continue
+            if is_excluded(config):
+                excluded_names.add(run.info.run_name)
                 continue
             previous = by_name.get(run.info.run_name)
             if previous is None or (run.info.end_time or run.info.start_time, run.info.run_id) > (
@@ -129,10 +144,7 @@ def export(client: MlflowClient, experiment_id: str, output: Path) -> dict:
         if not token:
             break
 
-    expected_names = {
-        f"mammaprint-sweep-{c['mask']}-l{c['level']}-{c['head']}-{c['aggregation']}-{c['objective']}-s{s}"
-        for c in expected for s in SEEDS
-    }
+    expected_names = {run_name(config, seed) for config in expected for seed in SEEDS}
     missing = expected_names - by_name.keys()
     unexpected = by_name.keys() - expected_names
     if missing or unexpected:
@@ -143,11 +155,13 @@ def export(client: MlflowClient, experiment_id: str, output: Path) -> dict:
 
     rows = []
     for name, (run, config, names) in sorted(by_name.items()):
+        scores = {metric: finite(run.data.metrics.get(names.get(metric, ""))) for metric in METRICS}
         rows.append({
             **config,
             "encoder": "virchow2",
-            **{metric: finite(run.data.metrics.get(names.get(metric, "")))
-               for metric in ("f1", "precision", "recall", "specificity", "accuracy", "auroc", "mse", "mae")},
+            # The dashboard and catalog read the unprefixed names; both hold test scores.
+            **scores,
+            **{f"test_{metric}": value for metric, value in scores.items()},
             "f1_metric": names["f1"],
             "run_name": name,
             "run_id": run.info.run_id,
@@ -165,6 +179,20 @@ def export(client: MlflowClient, experiment_id: str, output: Path) -> dict:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    not_exported = []
+    for config in excluded:
+        finished = [seed for seed in SEEDS if run_name(config, seed) in excluded_names]
+        not_exported.append({
+            **config,
+            "status": "missing from sweep-runs.csv",
+            "reason": "excluded by configuration",
+            "finished_seeds": " ".join(map(str, finished)),
+            "seeds_without_finished_run": " ".join(str(seed) for seed in SEEDS if seed not in finished),
+        })
+    with (output / "missing-configurations.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(not_exported[0]))
+        writer.writeheader()
+        writer.writerows(not_exported)
     metadata = {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -177,6 +205,9 @@ def export(client: MlflowClient, experiment_id: str, output: Path) -> dict:
         "source_attempts": attempts,
         "excluded_configurations": "aggregation=transformer AND level IN (2,3)",
         "exclusion_basis": "Configuration, not actual assigned GPU; all other configurations are retained.",
+        "missing_configuration_count": len(not_exported),
+        "missing_finished_run_count": len(excluded_names),
+        "metric_split": "test. The unprefixed metric columns, such as mae, equal the test_ columns. No validation metric is exported.",
         "canonical_rule": "Latest FINISHED attempt with a finite objective-specific test F1 per configuration and seed.",
         "averaging": "Mean selected seeds per configuration; equal configuration weighting within each matched context, then equal context weighting.",
         "f1_definition": "Positive class luminal A. BCE: test/f1; joint: test/joint_f1; regression: test/thresholded_f1 (index >= 0).",
@@ -203,6 +234,9 @@ def export(client: MlflowClient, experiment_id: str, output: Path) -> dict:
         "Repeatedly selecting configurations by test performance can overfit this test cohort.\n"
         "Secondary metrics may be unavailable for some objectives; the UI reports all exclusions.\n"
         "Level 2 and 3 transformers are excluded by configuration; other configurations remain regardless of GPU.\n"
+        f"missing-configurations.csv lists those {len(not_exported)} configurations and the seeds that did finish in MLflow "
+        f"({len(excluded_names)} finished runs not exported).\n"
+        "Every metric in sweep-runs.csv is a test metric. The unprefixed columns, such as mae, repeat the test_ columns.\n"
         "The CSV retains full-precision metrics, identifiers, metric names and source links.\n"
         "The dashboard is a dated snapshot. Regenerate and republish to incorporate new runs.\n"
     )
