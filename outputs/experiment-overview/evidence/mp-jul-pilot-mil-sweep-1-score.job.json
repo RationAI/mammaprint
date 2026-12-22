@@ -1,0 +1,145 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mammaprint-mp-jul-pilot-mil-sweep-1-score",
+    "namespace": "rationai-jobs-ns",
+    "labels": {
+      "created_by": "kissmi"
+    },
+    "annotations": {
+      "mammaprint/source-commit": "af4e1c6923ae1b028680527abbb63ceb4276b079",
+      "mammaprint/worker-sha256": "65fad201fc64f3c24e8852002fd58e97ccf5ae0ddb6d890b2a47bcb61e422dc8",
+      "mammaprint/output": "/mnt/projects/mammaprint/mp-jul-pilot-mil-sweep-1-scores"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "ttlSecondsAfterFinished": 604800,
+    "template": {
+      "spec": {
+        "restartPolicy": "Never",
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "runAsGroup": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "volumes": [
+          {
+            "name": "projects",
+            "persistentVolumeClaim": {
+              "claimName": "projects-rw"
+            }
+          },
+          {
+            "name": "scratch",
+            "emptyDir": {}
+          }
+        ],
+        "containers": [
+          {
+            "name": "mammaprint-mp-jul-pilot-mil-sweep-1-score",
+            "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+            "imagePullPolicy": "Always",
+            "command": [
+              "/bin/bash",
+              "-c",
+              "set +x\nset -euo pipefail\numask 077\ngit config --global --replace-all url.\"https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/\".insteadOf \"ssh://git@gitlab.ics.muni.cz/\"\ngit config --global --add url.\"https://${VCS_USER}:${VCS_PASSWORD}@gitlab.ics.muni.cz/\".insteadOf \"https://gitlab.ics.muni.cz/\"\ngit clone https://github.com/RationAI/mammaprint.git /scratch/mammaprint\ncd /scratch/mammaprint\ngit checkout --detach af4e1c6923ae1b028680527abbb63ceb4276b079\nprintf '%s' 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 | base64 --decode | gzip -dc > scripts/ml/run_mp_jul_pilot_mil_sweep_1_scores.py\necho 65fad201fc64f3c24e8852002fd58e97ccf5ae0ddb6d890b2a47bcb61e422dc8'  'scripts/ml/run_mp_jul_pilot_mil_sweep_1_scores.py | sha256sum --check --status\nuv sync --frozen\nuv run --frozen python -m scripts.ml.run_mp_jul_pilot_mil_sweep_1_scores --output /mnt/projects/mammaprint/mp-jul-pilot-mil-sweep-1-scores"
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "resources": {
+              "requests": {
+                "cpu": "8",
+                "memory": "32Gi"
+              },
+              "limits": {
+                "cpu": "8",
+                "memory": "32Gi"
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/mnt/projects",
+                "name": "projects"
+              },
+              {
+                "name": "scratch",
+                "mountPath": "/scratch"
+              }
+            ],
+            "env": [
+              {
+                "name": "MLFLOW_TRACKING_URI",
+                "value": "http://mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "MLFLOW_TRACKING_USERNAME",
+                "value": "kissmi"
+              },
+              {
+                "name": "MLFLOW_HTTP_REQUEST_TIMEOUT",
+                "value": "600"
+              },
+              {
+                "name": "HTTPS_PROXY",
+                "value": "http://proxy.ics.muni.cz:3128"
+              },
+              {
+                "name": "NO_PROXY",
+                "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "TMPDIR",
+                "value": "/scratch"
+              },
+              {
+                "name": "UV_CACHE_DIR",
+                "value": "/scratch/uv-cache"
+              },
+              {
+                "name": "GIT_CONFIG_GLOBAL",
+                "value": "/scratch/gitconfig"
+              },
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "8"
+              },
+              {
+                "name": "HYDRA_FULL_ERROR",
+                "value": "1"
+              },
+              {
+                "name": "VCS_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "VCS_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "password"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
