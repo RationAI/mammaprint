@@ -41,7 +41,7 @@ E563 is the comparator because its weights define the model. A pass would lead t
 
 ## Jobs
 
-Target `kubas-cluster`, namespace `rationai-jobs-ns`. Nothing has been submitted.
+Target `kubas-cluster`, namespace `rationai-jobs-ns`. The pilot was submitted on 2026-12-22. The later manifests have not been submitted.
 
 | Manifest | Jobs | Resources per job | Estimated time |
 |---|---|---|---|
