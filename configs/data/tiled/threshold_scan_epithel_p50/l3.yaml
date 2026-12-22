@@ -6,11 +6,14 @@
 #   epithelium_area_nonzero      the old epithelium_overlap, which counted every nonzero pixel
 # Source scan: mlflow-artifacts:/3/c935b95981834081b7b9aeb2858e9b02/artifacts/mou_3_224_all_masks_threshold_scan
 # This is an intermediate dataset for deriving the epithel_p50* embedding cards, not a training dataset.
-# Status: PENDING. Replace <run_id> after the MP-SWEEP-OCT17-SEEDS-1 score run is verified.
+# Status: PUBLISHED 2026-12-22 by Job mammaprint-mp-sweep-oct17-seeds-1-epi-score-l3. The old rule reproduced
+# the archived score of all 5,476,066 tiles before the new columns were written.
+# SHA-256 tiles.parquet 36e8b7850251f7c48c69b520511f0ab261d4d02883808fac2920daa19edcff7d
+# SHA-256 slides.parquet 256c8bb171614554d6caabcb134a4390e295b206cd2ad7b9e06827f78d2fe145
 defaults:
   - /data/levels/l3@_here_
   - _self_
 
 name: mou_3_224_all_masks_threshold_scan_epithel_p50
 raw_uris:
-  all: "mlflow-artifacts:/3/<run_id>/artifacts/mou_3_224_all_masks_threshold_scan_epithel_p50"
+  all: "mlflow-artifacts:/3/c2509f32c33e4601bd5332d7b19c2956/artifacts/mou_3_224_all_masks_threshold_scan_epithel_p50"
