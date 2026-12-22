@@ -1,0 +1,418 @@
+{
+  "alpha": 100,
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 20261205,
+    "unit": "family"
+  },
+  "cohorts": {
+    "grouped_oof": {
+      "arms": {
+        "cm5": {
+          "index_auroc": 0.8333028380305936,
+          "index_mae": 0.1672424782087316,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 20,
+          "tiles": 2927533,
+          "wrong_signs": 347
+        },
+        "e025_nonzero": {
+          "index_auroc": 0.8266528945944616,
+          "index_mae": 0.17015066745929028,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 21,
+          "tiles": 2851576,
+          "wrong_signs": 359
+        },
+        "e025_p50": {
+          "index_auroc": 0.8260980768284886,
+          "index_mae": 0.1722128971418201,
+          "slides_without_tiles": 16,
+          "strong_high_risk_misses": 27,
+          "tiles": 978832,
+          "wrong_signs": 360
+        },
+        "ean5_nonzero": {
+          "index_auroc": 0.8299581919236635,
+          "index_mae": 0.16822474982998978,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 19,
+          "tiles": 2511732,
+          "wrong_signs": 345
+        },
+        "ean5_p50": {
+          "index_auroc": 0.8295528995130588,
+          "index_mae": 0.17046368528379008,
+          "slides_without_tiles": 26,
+          "strong_high_risk_misses": 26,
+          "tiles": 949569,
+          "wrong_signs": 358
+        },
+        "eor5_nonzero": {
+          "index_auroc": 0.8300644336235306,
+          "index_mae": 0.16907602452423384,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 19,
+          "tiles": 3267377,
+          "wrong_signs": 350
+        },
+        "eor5_p50": {
+          "index_auroc": 0.833725837391176,
+          "index_mae": 0.16721101722147405,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 19,
+          "tiles": 2956796,
+          "wrong_signs": 340
+        },
+        "tissue": {
+          "index_auroc": 0.8263735182725885,
+          "index_mae": 0.1713269011647492,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 21,
+          "tiles": 3870308,
+          "wrong_signs": 350
+        }
+      },
+      "contrasts": [
+        {
+          "arm": "e025_p50",
+          "baseline": "e025_nonzero",
+          "delta_auroc": -0.0005548177659729925,
+          "delta_auroc_ci": [
+            -0.01203631868843101,
+            0.010476952383747785
+          ],
+          "delta_index_mae": 0.0020622296825297784,
+          "delta_index_mae_ci": [
+            -0.001767225214570539,
+            0.006173668628478072
+          ]
+        },
+        {
+          "arm": "e025_p50",
+          "baseline": "cm5",
+          "delta_auroc": -0.007204761202105003,
+          "delta_auroc_ci": [
+            -0.01922761078575872,
+            0.0045277711811139085
+          ],
+          "delta_index_mae": 0.004970418933088475,
+          "delta_index_mae_ci": [
+            0.0008960129508072199,
+            0.00918922710742074
+          ]
+        },
+        {
+          "arm": "e025_p50",
+          "baseline": "tissue",
+          "delta_auroc": -0.0002754414440999664,
+          "delta_auroc_ci": [
+            -0.013916085439897554,
+            0.013361641616926774
+          ],
+          "delta_index_mae": 0.0008859959770708658,
+          "delta_index_mae_ci": [
+            -0.003816205830285859,
+            0.005577016087250655
+          ]
+        },
+        {
+          "arm": "ean5_p50",
+          "baseline": "ean5_nonzero",
+          "delta_auroc": -0.00040529241060471843,
+          "delta_auroc_ci": [
+            -0.011457042287918828,
+            0.01029742950464587
+          ],
+          "delta_index_mae": 0.002238935453800294,
+          "delta_index_mae_ci": [
+            -0.001506587400234837,
+            0.006231358986753093
+          ]
+        },
+        {
+          "arm": "ean5_p50",
+          "baseline": "cm5",
+          "delta_auroc": -0.003749938517534801,
+          "delta_auroc_ci": [
+            -0.015402093680235377,
+            0.007873317626928134
+          ],
+          "delta_index_mae": 0.0032212070750584658,
+          "delta_index_mae_ci": [
+            -0.000898693281824306,
+            0.007516762965550278
+          ]
+        },
+        {
+          "arm": "ean5_p50",
+          "baseline": "tissue",
+          "delta_auroc": 0.003179381240470236,
+          "delta_auroc_ci": [
+            -0.009863337183159123,
+            0.016252948769407322
+          ],
+          "delta_index_mae": -0.0008632158809591446,
+          "delta_index_mae_ci": [
+            -0.005517501265648355,
+            0.003906559858382972
+          ]
+        },
+        {
+          "arm": "eor5_p50",
+          "baseline": "eor5_nonzero",
+          "delta_auroc": 0.0036614037676454547,
+          "delta_auroc_ci": [
+            -7.941098985368705e-05,
+            0.007585043106592816
+          ],
+          "delta_index_mae": -0.0018650073027597783,
+          "delta_index_mae_ci": [
+            -0.003345346323081866,
+            -0.0004515973150019343
+          ]
+        },
+        {
+          "arm": "eor5_p50",
+          "baseline": "cm5",
+          "delta_auroc": 0.00042299936058243226,
+          "delta_auroc_ci": [
+            -0.0008610576730761876,
+            0.0018416182623579211
+          ],
+          "delta_index_mae": -3.14609872575413e-05,
+          "delta_index_mae_ci": [
+            -0.000500784398882402,
+            0.0003887806432390863
+          ]
+        },
+        {
+          "arm": "eor5_p50",
+          "baseline": "tissue",
+          "delta_auroc": 0.007352319118587469,
+          "delta_auroc_ci": [
+            0.0009710728085250391,
+            0.01427262181703393
+          ],
+          "delta_index_mae": -0.0041158839432751506,
+          "delta_index_mae_ci": [
+            -0.006669942671410916,
+            -0.0016139270416070228
+          ]
+        }
+      ],
+      "slides": 1428
+    },
+    "validation": {
+      "arms": {
+        "cm5": {
+          "index_auroc": 0.8153585544889893,
+          "index_mae": 0.19316199035157375,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 6,
+          "tiles": 594501,
+          "wrong_signs": 78
+        },
+        "e025_nonzero": {
+          "index_auroc": 0.8151413803587717,
+          "index_mae": 0.19558668812074104,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 7,
+          "tiles": 572440,
+          "wrong_signs": 72
+        },
+        "e025_p50": {
+          "index_auroc": 0.8090170698866351,
+          "index_mae": 0.19699576750958722,
+          "slides_without_tiles": 5,
+          "strong_high_risk_misses": 6,
+          "tiles": 205350,
+          "wrong_signs": 81
+        },
+        "ean5_nonzero": {
+          "index_auroc": 0.8164878599661208,
+          "index_mae": 0.19415008002033946,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 6,
+          "tiles": 504584,
+          "wrong_signs": 77
+        },
+        "ean5_p50": {
+          "index_auroc": 0.81166659427529,
+          "index_mae": 0.19546578177948243,
+          "slides_without_tiles": 8,
+          "strong_high_risk_misses": 6,
+          "tiles": 199235,
+          "wrong_signs": 80
+        },
+        "eor5_nonzero": {
+          "index_auroc": 0.8124918559701169,
+          "index_mae": 0.19473003673671424,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 7,
+          "tiles": 662357,
+          "wrong_signs": 76
+        },
+        "eor5_p50": {
+          "index_auroc": 0.8166615992702949,
+          "index_mae": 0.1932906581551275,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 6,
+          "tiles": 600616,
+          "wrong_signs": 78
+        },
+        "tissue": {
+          "index_auroc": 0.7993311036789298,
+          "index_mae": 0.19921886686783685,
+          "slides_without_tiles": 0,
+          "strong_high_risk_misses": 8,
+          "tiles": 775555,
+          "wrong_signs": 81
+        }
+      },
+      "contrasts": [
+        {
+          "arm": "e025_p50",
+          "baseline": "e025_nonzero",
+          "delta_auroc": -0.006124310472136574,
+          "delta_auroc_ci": [
+            -0.03635603526907874,
+            0.02331662048643176
+          ],
+          "delta_index_mae": 0.0014090793888462266,
+          "delta_index_mae_ci": [
+            -0.008614609533092869,
+            0.011296678135225521
+          ]
+        },
+        {
+          "arm": "e025_p50",
+          "baseline": "cm5",
+          "delta_auroc": -0.006341484602354175,
+          "delta_auroc_ci": [
+            -0.036382553412844874,
+            0.023984803075712192
+          ],
+          "delta_index_mae": 0.003833777158013489,
+          "delta_index_mae_ci": [
+            -0.0065060099847920674,
+            0.01427338813492148
+          ]
+        },
+        {
+          "arm": "e025_p50",
+          "baseline": "tissue",
+          "delta_auroc": 0.009685966207705343,
+          "delta_auroc_ci": [
+            -0.024198627459496982,
+            0.04405192700071336
+          ],
+          "delta_index_mae": -0.0022230993582496093,
+          "delta_index_mae_ci": [
+            -0.013941488030353225,
+            0.009237096644726665
+          ]
+        },
+        {
+          "arm": "ean5_p50",
+          "baseline": "ean5_nonzero",
+          "delta_auroc": -0.004821265690830856,
+          "delta_auroc_ci": [
+            -0.03349909349909348,
+            0.022512847207140654
+          ],
+          "delta_index_mae": 0.001315701759142975,
+          "delta_index_mae_ci": [
+            -0.007744352029838752,
+            0.010450011054753294
+          ]
+        },
+        {
+          "arm": "ean5_p50",
+          "baseline": "cm5",
+          "delta_auroc": -0.00369196021369933,
+          "delta_auroc_ci": [
+            -0.033310968922382014,
+            0.02551961983873385
+          ],
+          "delta_index_mae": 0.0023037914279086654,
+          "delta_index_mae_ci": [
+            -0.007769330495569109,
+            0.012143020037706145
+          ]
+        },
+        {
+          "arm": "ean5_p50",
+          "baseline": "tissue",
+          "delta_auroc": 0.012335490596360188,
+          "delta_auroc_ci": [
+            -0.02072388943458126,
+            0.04701258886041498
+          ],
+          "delta_index_mae": -0.0037530850883544316,
+          "delta_index_mae_ci": [
+            -0.015521827959719804,
+            0.007240551312848486
+          ]
+        },
+        {
+          "arm": "eor5_p50",
+          "baseline": "eor5_nonzero",
+          "delta_auroc": 0.004169743300178053,
+          "delta_auroc_ci": [
+            -0.004387043232483281,
+            0.012734880859880877
+          ],
+          "delta_index_mae": -0.0014393785815867393,
+          "delta_index_mae_ci": [
+            -0.00533949802949137,
+            0.002419783220061741
+          ]
+        },
+        {
+          "arm": "eor5_p50",
+          "baseline": "cm5",
+          "delta_auroc": 0.0013030447813056067,
+          "delta_auroc_ci": [
+            -0.003235358391608431,
+            0.007562186454849515
+          ],
+          "delta_index_mae": 0.00012866780355373202,
+          "delta_index_mae_ci": [
+            -0.0009773140410050966,
+            0.0009868566645508607
+          ]
+        },
+        {
+          "arm": "eor5_p50",
+          "baseline": "tissue",
+          "delta_auroc": 0.017330495591365125,
+          "delta_auroc_ci": [
+            0.00021853146853145766,
+            0.03431851964460654
+          ],
+          "delta_index_mae": -0.005928208712709364,
+          "delta_index_mae_ci": [
+            -0.01175614011109296,
+            -0.0003248746917269927
+          ]
+        }
+      ],
+      "slides": 304
+    }
+  },
+  "embedding_inventories": {
+    "train": "b3690b37c66e2ef8107c7dd939f326810c154f7c0bbad336a52909f92bd75019",
+    "val": "91cb4455b6add1c6a11a66d8918325fd1e05e9764a9fa3c8b187618272b64231"
+  },
+  "epithelium_cutoff": 0.25,
+  "experiment": "MP-SWEEP-OCT17-SEEDS-1",
+  "level": 3,
+  "scan": {
+    "sha256": {
+      "slides.parquet": "256c8bb171614554d6caabcb134a4390e295b206cd2ad7b9e06827f78d2fe145",
+      "tiles.parquet": "36e8b7850251f7c48c69b520511f0ab261d4d02883808fac2920daa19edcff7d"
+    },
+    "uri": "mlflow-artifacts:/3/c2509f32c33e4601bd5332d7b19c2956/artifacts/mou_3_224_all_masks_threshold_scan_epithel_p50"
+  }
+}
