@@ -33,7 +33,7 @@ A pass would lead to a separate test on top of the E636 model, since nuclear fea
 
 ## Jobs
 
-Target `kubas-cluster`, namespace `rationai-jobs-ns`. Nothing has been submitted.
+Target `kubas-cluster`, namespace `rationai-jobs-ns`. Both embedding jobs were submitted on 2026-12-22. The fit has not been submitted.
 
 | Manifest | Jobs | Resources per job | Estimated time |
 |---|---|---|---|
