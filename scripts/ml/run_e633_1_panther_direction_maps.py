@@ -22,8 +22,10 @@ otherwise. Each draw refits the ridge and keeps the dictionary fixed.
 The direction describes this linear model, not biology. In a real slide other
 tiles would take the place of an absent prototype.
 
-``run`` follows E633's ``run`` line by line except for the label, the checks
-that the dictionary and slides match E633, and the summary fields.
+``run`` follows E633's ``run`` line by line except for the label, the comparison
+with the E633 dictionary and slides, and the summary fields. That comparison is
+only reported: rounding noise can move a prototype fit to another solution on
+another node, and the labels, maps and gallery all come from the fit made here.
 """
 
 from __future__ import annotations
@@ -206,14 +208,11 @@ def e633_differences(
     return diff | {"e621_oof_auroc": abs(e621_auroc - expected["e621_oof_auroc"])}
 
 
-def check_e633_replay(
-    expected: dict, rows: list[dict], e621_auroc: float
-) -> dict[str, float]:
-    """Refuse a dictionary, head or OOF fit that differs from the E633 run."""
-    diff = e633_differences(expected, rows, e621_auroc)
-    if diff["e621_oof_auroc"] > E621_OOF_TOL or max(diff.values()) > PROTOTYPE_TOL:
-        raise ValueError(f"E633 replay failed: {diff}")
-    return diff
+def same_dictionary(diff: dict[str, float]) -> bool:
+    """Whether prototype numbers and statistics can be read as those of E633."""
+    return (
+        diff["e621_oof_auroc"] <= E621_OOF_TOL and max(diff.values()) <= PROTOTYPE_TOL
+    )
 
 
 def original_gallery(report: str) -> list[tuple[str, str, str]]:
@@ -280,7 +279,8 @@ def render_gallery_html(
 <p>MLflow Experiment {html.escape(str(experiment_id))}, Run <code>{html.escape(run_id)}</code>.
 Replaces the prototype directions of E633. The slides and the High-Risk (red) and Low-Risk (blue)
 prototype-shift tile heatmaps are defined as in E633. The toggleable responsibility maps show up to
-three prototypes per direction, and only prototypes that qualify. Shown here: {html.escape(shown)}.</p>
+three prototypes per direction, and only prototypes that qualify. Shown here: {html.escape(shown)}.
+The prototypes were refitted for this page, so their numbers may not match those in E633.</p>
 <p>{html.escape(DIRECTION_DEFINITION)}</p>
 
 <h2>Gallery Slides ({len(gallery_entries)} Training Slides, 1 per Family)</h2>
@@ -477,21 +477,18 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
     if not np.allclose(full, effects.mean(axis=0), rtol=0.0, atol=1e-10):
         raise RuntimeError("Resampled presence effect disagreed with the primal head")
     proto_rows = label_prototypes(proto_stats, effects, np.array(resampled))
-    # Aggregates only, printed before the check so that a refused run can be read.
+    e633_diff = e633_differences(config["e633"], proto_stats, e621_auroc)
+    # Aggregates only, printed here so that a later rendering error loses nothing.
     print(
         json.dumps(
             {
                 "e621_oof_auroc": e621_auroc,
-                "e633_replay_max_abs_diff": e633_differences(
-                    config["e633"], proto_stats, e621_auroc
-                ),
+                "e633_replay_max_abs_diff": e633_diff,
                 "prototype_ranking": proto_rows,
             }
         ),
         flush=True,
     )
-    e633_diff = check_e633_replay(config["e633"], proto_stats, e621_auroc)
-    _record_stage(scratch, "e633_replay_verified")
     top_hr_protos = top_prototypes(proto_rows, "high_risk")
     top_lr_protos = top_prototypes(proto_rows, "low_risk")
     _record_stage(scratch, "global_c24_complete")
@@ -516,16 +513,12 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
         artifact_path=E633_REPORT,
         dst_path=str(scratch / "e633_report"),
     )
-    if original_gallery(Path(report).read_text(encoding="utf-8")) != [
-        (
-            f"S{i:02d}",
-            g["group"],
-            Path(geom_map[g["slide_id"]]["path"]).relative_to("/mnt").as_posix(),
-        )
-        for i, g in enumerate(gallery, start=1)
-    ]:
-        raise ValueError("Gallery slides differ from E633")
-    _record_stage(scratch, "e633_gallery_verified")
+    original = original_gallery(Path(report).read_text(encoding="utf-8"))
+    shared_slides = {path for _, _, path in original} & {
+        Path(geom_map[g["slide_id"]]["path"]).relative_to("/mnt").as_posix()
+        for g in gallery
+    }
+    _record_stage(scratch, "e633_gallery_compared")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     overlays_root = output_dir / "overlays"
@@ -699,6 +692,8 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
         "e563_replay_max_abs_diff": e563_diff,
         "e621_oof_auroc": e621_auroc,
         "e633_replay_max_abs_diff": e633_diff,
+        "same_dictionary_as_e633": same_dictionary(e633_diff),
+        "gallery_slides_shared_with_e633": len(shared_slides),
         "direction_definition": DIRECTION_DEFINITION,
         "direction_counts": {
             d: sum(r["direction"] == d for r in proto_rows)

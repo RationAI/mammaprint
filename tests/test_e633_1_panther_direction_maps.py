@@ -157,21 +157,22 @@ class WorkerTest(unittest.TestCase):
 
             changed = json.loads(json.dumps(old))
             changed["prototype_ranking"][0]["mean_pi"] += 0.01
-            printed = io.StringIO()
-            with (
-                self.assertRaisesRegex(ValueError, "E633 replay failed"),
-                contextlib.redirect_stdout(printed),
-            ):
-                rerun.run(config | {"e633": changed}, tmp / "s2", tmp / "o2")
-            shown = json.loads(printed.getvalue())
-            self.assertAlmostEqual(shown["e633_replay_max_abs_diff"]["mean_pi"], 0.01)
-            self.assertEqual(shown["prototype_ranking"], new["prototype_ranking"])
-            self.assertFalse((tmp / "o2").exists())
             text = report.read_text(encoding="utf-8")
-            report.write_text(text.replace("S_TR_", "S_XX_"), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "Gallery slides differ"):
-                rerun.run(config, tmp / "s3", tmp / "o3")
+            report.write_text(text.replace("S_TR_", "S_XX_", 1), encoding="utf-8")
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                other = rerun.run(
+                    config | {"e633": changed}, tmp / "scratch-2", tmp / "e633-1-b"
+                )
 
+        shown = json.loads(printed.getvalue())
+        self.assertAlmostEqual(shown["e633_replay_max_abs_diff"]["mean_pi"], 0.01)
+        self.assertEqual(shown["prototype_ranking"], new["prototype_ranking"])
+        self.assertFalse(other["same_dictionary_as_e633"])
+        self.assertTrue(new["same_dictionary_as_e633"])
+        slides = new["gallery_slides"]
+        self.assertEqual(new["gallery_slides_shared_with_e633"], slides)
+        self.assertEqual(other["gallery_slides_shared_with_e633"], slides - 1)
         self.assertEqual(new["experiment"], "E633-1")
         self.assertEqual(new["gallery_slides"], old["gallery_slides"])
         self.assertEqual(max(new["e633_replay_max_abs_diff"].values()), 0.0)

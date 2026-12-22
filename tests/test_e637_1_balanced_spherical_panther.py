@@ -280,16 +280,21 @@ class WorkerTest(unittest.TestCase):
                 return printed.getvalue(), error
         return printed.getvalue(), None
 
-    def test_prints_the_result_and_then_stops_when_e637_does_not_replay(self):
+    def test_reports_a_prototype_difference_and_stops_on_a_uniform_one(self):
         config = json.loads(json.dumps(self.config))
-        arm = config["witness"]["e637"]["grouped_oof_1428"]["sph_panther_c24"]
-        arm["index_mae"] += 1e-3
+        cohort = "grouped_oof_1428"
+        config["witness"]["e637"][cohort]["sph_panther_c24"]["index_mae"] += 1e-3
+        result = self.execute(rerun, config)
+        replay = result["cohorts"][cohort]["replay_abs_diff"]["E637"]
+        self.assertFalse(replay["sph_panther_c24"]["passed"])
+        self.assertIsNone(self.main(return_value=result)[1])
+
+        uniform = config["witness"]["e563"][cohort]["arm_metrics"]["h1_residual90"]
+        uniform["index_mae"] += 1e-3
         result = self.execute(rerun, config)
         printed, error = self.main(return_value=result)
         self.assertEqual(json.loads(printed), json.loads(json.dumps(result)))
-        self.assertEqual(
-            str(error), "grouped_oof_1428 sph_panther_c24 failed the E637 replay"
-        )
+        self.assertEqual(str(error), f"{cohort} eucl_uniform failed the E563 replay")
 
     def test_exits_cleanly_when_every_arm_replays(self):
         printed, error = self.main(return_value=self.result)

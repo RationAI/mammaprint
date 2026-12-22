@@ -28,7 +28,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 )
 
 
-JOB = "mammaprint-e628-1-h1-panther-epithelial-fcos"
+JOB = "mammaprint-e628-1-h1-panther-epithelial-fcos-r2"
 WORKER = "scripts.ml.run_e628_1_h1_panther_epithelial_fcos"
 E619 = EVIDENCE / "e619-h1-panther-pooling-aggregate-20261211.json"
 

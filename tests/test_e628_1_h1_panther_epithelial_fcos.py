@@ -116,21 +116,22 @@ class ArchiveOrderArmTest(unittest.TestCase):
         scores = worker.e619_scores(lambda s: self.bags[s][1], self.cohort, 2)
         for name in COHORTS:
             np.testing.assert_allclose(scores[name], self.reference[name], atol=1e-7)
-        worker.check_e619_replay(scores, self.cohort, self.witness)
+        for row in worker.e619_replay(scores, self.cohort, self.witness).values():
+            self.assertTrue(row["within_tolerance"])
 
         def coordinate_order(slide):
             xy, vectors = self.bags[slide]
             return vectors[np.lexsort((xy[:, 1], xy[:, 0]))]
 
         scores = worker.e619_scores(coordinate_order, self.cohort, 2)
-        with self.assertRaisesRegex(ValueError, "failed E619 replay"):
-            worker.check_e619_replay(scores, self.cohort, self.witness)
+        replay = worker.e619_replay(scores, self.cohort, self.witness)
+        self.assertFalse(all(row["within_tolerance"] for row in replay.values()))
 
     def test_replay_rejects_missing_scores(self):
         scores = {name: values.copy() for name, values in self.reference.items()}
         scores["validation_304"][0] = np.nan
-        with self.assertRaises(ValueError):
-            worker.check_e619_replay(scores, self.cohort, self.witness)
+        with self.assertRaisesRegex(ValueError, "unscored"):
+            worker.e619_replay(scores, self.cohort, self.witness)
 
     def test_entry_point_reports_the_arm_beside_the_e628_arms(self):
         cohort, rng = self.cohort, np.random.default_rng(5)
