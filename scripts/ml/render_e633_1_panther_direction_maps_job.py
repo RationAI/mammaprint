@@ -20,7 +20,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 )
 
 
-JOB = "mammaprint-e633-1-panther-direction-maps"
+JOB = "mammaprint-e633-1-panther-direction-maps-r2"
 ENTRY = "scripts.ml.run_e633_1_panther_direction_maps"
 E633_RESULTS = "outputs/experiment-overview/evidence/e633-h1-panther-xopat-maps-results-20261212.json"
 PREFIX = e633.PREFIX

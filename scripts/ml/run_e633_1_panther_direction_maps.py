@@ -33,6 +33,7 @@ import html
 import json
 import os
 import re
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from time import perf_counter
@@ -191,10 +192,10 @@ def top_prototypes(rows: list[dict], direction: str) -> list[int]:
     return [r["prototype"] for r in qualified[:TOP_PROTOS_PER_SIGN]]
 
 
-def check_e633_replay(
+def e633_differences(
     expected: dict, rows: list[dict], e621_auroc: float
 ) -> dict[str, float]:
-    """Refuse a dictionary, head or OOF fit that differs from the E633 run."""
+    """Largest difference from the E633 run for every replayed statistic."""
     recorded = {r["prototype"]: r for r in expected["prototype_ranking"]}
     if set(recorded) != {r["prototype"] for r in rows}:
         raise ValueError("Prototype indices differ from E633")
@@ -202,7 +203,14 @@ def check_e633_replay(
         key: max(abs(r[key] - recorded[r["prototype"]][key]) for r in rows)
         for key in ("mean_pi", "sd_contrib", "hr_minus_lr_contrib")
     }
-    diff["e621_oof_auroc"] = abs(e621_auroc - expected["e621_oof_auroc"])
+    return diff | {"e621_oof_auroc": abs(e621_auroc - expected["e621_oof_auroc"])}
+
+
+def check_e633_replay(
+    expected: dict, rows: list[dict], e621_auroc: float
+) -> dict[str, float]:
+    """Refuse a dictionary, head or OOF fit that differs from the E633 run."""
+    diff = e633_differences(expected, rows, e621_auroc)
     if diff["e621_oof_auroc"] > E621_OOF_TOL or max(diff.values()) > PROTOTYPE_TOL:
         raise ValueError(f"E633 replay failed: {diff}")
     return diff
@@ -461,9 +469,6 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
 
     proto_stats = describe_prototypes(proto_contribs, g_pis, train_target < 0.0)
     e621_auroc = float(arm_metrics(train_target, e621_oof)["auroc"])
-    e633_diff = check_e633_replay(config["e633"], proto_stats, e621_auroc)
-    _record_stage(scratch, "e633_replay_verified")
-
     effects = presence_effects(global_head, g_pis, g_shifts)
     draws = cohort_draws(train_target, train_families)
     full, *resampled = resampled_presence(
@@ -472,6 +477,21 @@ def run(config: dict, scratch: Path, output_dir: Path) -> dict:
     if not np.allclose(full, effects.mean(axis=0), rtol=0.0, atol=1e-10):
         raise RuntimeError("Resampled presence effect disagreed with the primal head")
     proto_rows = label_prototypes(proto_stats, effects, np.array(resampled))
+    # Aggregates only, printed before the check so that a refused run can be read.
+    print(
+        json.dumps(
+            {
+                "e621_oof_auroc": e621_auroc,
+                "e633_replay_max_abs_diff": e633_differences(
+                    config["e633"], proto_stats, e621_auroc
+                ),
+                "prototype_ranking": proto_rows,
+            }
+        ),
+        flush=True,
+    )
+    e633_diff = check_e633_replay(config["e633"], proto_stats, e621_auroc)
+    _record_stage(scratch, "e633_replay_verified")
     top_hr_protos = top_prototypes(proto_rows, "high_risk")
     top_lr_protos = top_prototypes(proto_rows, "low_risk")
     _record_stage(scratch, "global_c24_complete")
@@ -703,7 +723,14 @@ def main() -> None:
     args = parser.parse_args()
     with threadpool_limits(limits=int(os.environ.get("OMP_NUM_THREADS", "4"))):
         config = json.loads(Path(args.config).read_text(encoding="utf-8"))
-        summary = run(config, Path(args.scratch), Path(args.output))
+        try:
+            summary = run(config, Path(args.scratch), Path(args.output))
+        except Exception as error:
+            # The Job hides stderr because messages can hold slide identifiers.
+            frame = traceback.extract_tb(error.__traceback__)[-1]
+            place = f"{Path(frame.filename).name}:{frame.lineno}"
+            print(f"{type(error).__name__} at {place}", flush=True)
+            raise
     print(json.dumps(summary, indent=2, sort_keys=True))
 
 

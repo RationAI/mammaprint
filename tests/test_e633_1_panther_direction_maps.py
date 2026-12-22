@@ -1,7 +1,9 @@
 """E633-1: prototype directions that can point both ways, and the rerun Job."""
 
 import base64
+import contextlib
 import gzip
+import io
 import json
 import tempfile
 import types
@@ -24,7 +26,8 @@ from tests import test_e621_followups as followups
 
 
 MANIFEST = (
-    ROOT / "outputs/experiment-overview/evidence/e633-1-panther-direction-maps.job.json"
+    ROOT
+    / "outputs/experiment-overview/evidence/e633-1-panther-direction-maps-r2.job.json"
 )
 
 
@@ -154,8 +157,16 @@ class WorkerTest(unittest.TestCase):
 
             changed = json.loads(json.dumps(old))
             changed["prototype_ranking"][0]["mean_pi"] += 0.01
-            with self.assertRaisesRegex(ValueError, "E633 replay failed"):
+            printed = io.StringIO()
+            with (
+                self.assertRaisesRegex(ValueError, "E633 replay failed"),
+                contextlib.redirect_stdout(printed),
+            ):
                 rerun.run(config | {"e633": changed}, tmp / "s2", tmp / "o2")
+            shown = json.loads(printed.getvalue())
+            self.assertAlmostEqual(shown["e633_replay_max_abs_diff"]["mean_pi"], 0.01)
+            self.assertEqual(shown["prototype_ranking"], new["prototype_ranking"])
+            self.assertFalse((tmp / "o2").exists())
             text = report.read_text(encoding="utf-8")
             report.write_text(text.replace("S_TR_", "S_XX_"), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Gallery slides differ"):
@@ -185,6 +196,31 @@ class WorkerTest(unittest.TestCase):
         page = (tmp / "e633-1/panther_c24_xopat_report.html").read_text("utf-8")
         self.assertIn("not of biology", page)
         self.assertNotIn("top-3", page)
+
+
+class FailureTest(unittest.TestCase):
+    def test_failure_prints_type_and_place_without_the_message(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "config.json"
+            config.write_text("{}")
+            argv = [
+                "worker",
+                "--config",
+                str(config),
+                "--scratch",
+                "s",
+                "--output",
+                "o",
+            ]
+            printed = io.StringIO()
+            with (
+                mock.patch("sys.argv", argv),
+                mock.patch.object(rerun, "run", side_effect=KeyError("S_TR_private")),
+                self.assertRaises(KeyError),
+                contextlib.redirect_stdout(printed),
+            ):
+                rerun.main()
+        self.assertRegex(printed.getvalue(), r"^KeyError at \S+\.py:\d+\n$")
 
 
 class RendererTest(unittest.TestCase):
