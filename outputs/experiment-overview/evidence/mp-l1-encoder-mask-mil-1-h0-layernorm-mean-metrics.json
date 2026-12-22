@@ -1,0 +1,42 @@
+{
+  "selection": "first minimum logged validation loss, read from MLflow on 2026-12-22; checkpoint files not reverified",
+  "cohort": "304 reused validation slides",
+  "runs": [
+    {
+      "id": "d51c47fd2f9b4da9b4eee36d7a576c3e",
+      "name": "mp-l1-encoder-mask-mil-1-h0-layernorm-mean-seed-0",
+      "status": "FINISHED",
+      "step": 47123,
+      "loss": 0.05382916331291199,
+      "evaluations": 43,
+      "sign_auroc": 0.8310819864273071,
+      "mae": 0.18847624957561493,
+      "mse": 0.05382916331291199,
+      "spearman": 0.6588417291641235
+    },
+    {
+      "id": "cc3e59081c2c469ab0ccb3317d7b7cda",
+      "name": "mp-l1-encoder-mask-mil-1-h0-layernorm-mean-seed-1",
+      "status": "FINISHED",
+      "step": 29987,
+      "loss": 0.0547112338244915,
+      "evaluations": 31,
+      "sign_auroc": 0.8223949670791626,
+      "mae": 0.18851731717586517,
+      "mse": 0.0547112338244915,
+      "spearman": 0.645612895488739
+    },
+    {
+      "id": "993b98c091a744d3bf076c179e275279",
+      "name": "mp-l1-encoder-mask-mil-1-h0-layernorm-mean-seed-2",
+      "status": "FINISHED",
+      "step": 48551,
+      "loss": 0.05425124987959862,
+      "evaluations": 44,
+      "sign_auroc": 0.8331668376922607,
+      "mae": 0.18788199126720428,
+      "mse": 0.05425124987959862,
+      "spearman": 0.6554083824157715
+    }
+  ]
+}
