@@ -127,8 +127,11 @@ def check_e619_replay(scores, cohort, witness):
             metric: abs(metrics[metric] - expected)
             for metric, expected in witness[name].items()
         }
-        if not all(delta <= E619_TOL for delta in differences[name].values()):
-            raise ValueError(f"{name} failed E619 replay: {differences[name]}")
+    # Printed before the check, because the Job hides error messages.
+    print(json.dumps({"e619_replay_abs_diff": differences}), flush=True)
+    for name, difference in differences.items():
+        if not all(delta <= E619_TOL for delta in difference.values()):
+            raise ValueError(f"{name} failed E619 replay: {difference}")
     return differences
 
 

@@ -178,7 +178,9 @@ class ArchiveOrderArmTest(unittest.TestCase):
                 contextlib.redirect_stdout(output),
             ):
                 rerun.main()
-        result = json.loads(output.getvalue())
+        replay, result = map(json.loads, output.getvalue().splitlines())
+        self.assertEqual(replay.keys(), {"e619_replay_abs_diff"})
+        self.assertEqual(replay["e619_replay_abs_diff"], result["e619_replay_abs_diff"])
         self.assertEqual(result["experiment"], "E628-1")
         self.assertEqual(result["epithelium_score"], "epithelium_area_p50")
         for name in COHORTS:
