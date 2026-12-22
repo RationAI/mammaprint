@@ -1,0 +1,211 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "mammaprint-mp-l3-transformer-mil-sweep-1-cm5",
+    "namespace": "rationai-jobs-ns",
+    "labels": {
+      "created_by": "kissmi"
+    },
+    "annotations": {
+      "mammaprint.rationai.org/target-context": "kubas-cluster",
+      "mammaprint.rationai.org/source-commit": "af4e1c6923ae1b028680527abbb63ceb4276b079",
+      "mammaprint.rationai.org/batch-id": "mp-l3-transformer-mil-sweep-1-cm5",
+      "mammaprint.rationai.org/staged-embeddings": "level-3:train,val"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "ttlSecondsAfterFinished": 604800,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app": "mammaprint-mp-l3-transformer-mil-sweep-1-cm5"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "terminationGracePeriodSeconds": 20,
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "runAsGroup": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "data-ro"
+            }
+          },
+          {
+            "name": "public-data",
+            "persistentVolumeClaim": {
+              "claimName": "rationai-data-ro-pvc-jobs"
+            }
+          },
+          {
+            "name": "projects",
+            "persistentVolumeClaim": {
+              "claimName": "projects-rw"
+            }
+          },
+          {
+            "name": "scratch",
+            "emptyDir": {}
+          },
+          {
+            "name": "shm",
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "8Gi"
+            }
+          }
+        ],
+        "containers": [
+          {
+            "name": "training-batch",
+            "image": "cerit.io/rationai/base@sha256:5f4e26b1664ad124b32cdadae2cfb6bd46e966dabeed28ef80884108c3e144ef",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "/bin/bash",
+              "-c"
+            ],
+            "args": [
+              "set -euo pipefail\nWORK=/training-scratch/repo\nexport GIT_TERMINAL_PROMPT=0\nexport GIT_CONFIG_COUNT=1\nexport GIT_CONFIG_KEY_0=credential.https://gitlab.ics.muni.cz.helper\nexport GIT_CONFIG_VALUE_0='!f() { if [ \"$$1\" = get ]; then printf \"%s\\n\" \"username=$$VCS_USER\" \"password=$$VCS_PASSWORD\"; fi; }; f'\ngit clone --no-checkout https://github.com/RationAI/mammaprint.git \"$$WORK\"\ngit -C \"$$WORK\" checkout --detach \"$$1\"\ncd \"$$WORK\"\nif [ -n \"$$4\" ]; then\n    printf '%s' \"$$4\" | base64 --decode | gzip -dc | git apply\nfi\nprintf '%s\\n' \"$$2\" > /training-scratch/spec.json\nuv sync --frozen\nunset VCS_USER VCS_PASSWORD GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0\n.venv/bin/python -m scripts.ml.training_batch_resources --probe > /training-scratch/gpu.json\ncat /training-scratch/gpu.json\nmkdir -p /training-scratch/input-downloads\nTMPDIR=/training-scratch/input-downloads .venv/bin/python -m scripts.ml.stage_training_batch_embeddings \\\n    --train-uri \"$$6\" --val-uri \"$$7\" --output /training-scratch/shared-embeddings\nexec .venv/bin/python -m scripts.ml.run_training_batch --spec /training-scratch/spec.json \\\n    --output-root \"$$3\" --scratch-root /training-scratch/fits --attempt-id \"$$5\" \\\n    --execution-id \"$$TRAIN_POD_UID\" --gpu-info /training-scratch/gpu.json\n",
+              "training-batch",
+              "af4e1c6923ae1b028680527abbb63ceb4276b079",
+              "{\"version\":1,\"batch_id\":\"mp-l3-transformer-mil-sweep-1-cm5\",\"max_parallel\":3,\"runs\":[{\"id\":\"seed-0\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_transformer_regression\",\"data/embedded=cancer_mask_5/l3\",\"ml/metrics=[mae,mse,spearman,sign_auroc]\",\"test_after_fit=false\",\"~datamodule.test\",\"ml.optimizer.lr=1e-05\",\"ml.head.dropout=0.0\",\"ml.aggregator.final_cls_query_only=true\",\"+datamodule.train_seed=$${seed}\",\"+trainer.precision=32-true\",\"+trainer.num_sanity_val_steps=0\",\"trainer.max_epochs=30\",\"dataset.levels.3.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.3.uris.val=/training-scratch/shared-embeddings/val\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=af4e1c6923ae1b028680527abbb63ceb4276b079\",\"+logger.tags.training_recipe_commit=af4e1c6923ae1b028680527abbb63ceb4276b079\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=0\"]},{\"id\":\"seed-1\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_transformer_regression\",\"data/embedded=cancer_mask_5/l3\",\"ml/metrics=[mae,mse,spearman,sign_auroc]\",\"test_after_fit=false\",\"~datamodule.test\",\"ml.optimizer.lr=1e-05\",\"ml.head.dropout=0.0\",\"ml.aggregator.final_cls_query_only=true\",\"+datamodule.train_seed=$${seed}\",\"+trainer.precision=32-true\",\"+trainer.num_sanity_val_steps=0\",\"trainer.max_epochs=30\",\"dataset.levels.3.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.3.uris.val=/training-scratch/shared-embeddings/val\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=af4e1c6923ae1b028680527abbb63ceb4276b079\",\"+logger.tags.training_recipe_commit=af4e1c6923ae1b028680527abbb63ceb4276b079\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=1\"]},{\"id\":\"seed-2\",\"argv\":[\"uv\",\"run\",\"--no-sync\",\"python\",\"-m\",\"ml.train\",\"+experiment=ml/train_mil_embeddings_transformer_regression\",\"data/embedded=cancer_mask_5/l3\",\"ml/metrics=[mae,mse,spearman,sign_auroc]\",\"test_after_fit=false\",\"~datamodule.test\",\"ml.optimizer.lr=1e-05\",\"ml.head.dropout=0.0\",\"ml.aggregator.final_cls_query_only=true\",\"+datamodule.train_seed=$${seed}\",\"+trainer.precision=32-true\",\"+trainer.num_sanity_val_steps=0\",\"trainer.max_epochs=30\",\"dataset.levels.3.uris.train=/training-scratch/shared-embeddings/train\",\"dataset.levels.3.uris.val=/training-scratch/shared-embeddings/val\",\"trainer.accelerator=gpu\",\"trainer.devices=1\",\"hydra.run.dir=$${oc.env:TRAIN_RUN_DIR}\",\"hydra.job.chdir=true\",\"++trainer.default_root_dir=$${oc.env:TRAIN_RUN_DIR}\",\"metadata.run_name=$${oc.env:TRAIN_BATCH_ID}-$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_source_commit=af4e1c6923ae1b028680527abbb63ceb4276b079\",\"+logger.tags.training_recipe_commit=af4e1c6923ae1b028680527abbb63ceb4276b079\",\"+logger.tags.training_batch_id=$${oc.env:TRAIN_BATCH_ID}\",\"+logger.tags.training_run_id=$${oc.env:TRAIN_RUN_ID}\",\"+logger.tags.training_attempt_id=$${oc.env:TRAIN_ATTEMPT_ID}\",\"+logger.tags.training_execution_id=$${oc.env:TRAIN_EXECUTION_ID}\",\"seed=2\"]}]}",
+              "/mnt/projects/mammaprint/training-batches",
+              "",
+              "mammaprint-mp-l3-transformer-mil-sweep-1-cm5",
+              "mlflow-artifacts:/3/1cbd1a158b6f44c6924608c8b99b8c7b/artifacts/embeddings_train",
+              "mlflow-artifacts:/3/c6680ed10e66455fa06e61b367f44ae0/artifacts/embeddings_val"
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "8",
+                "memory": "48Gi",
+                "nvidia.com/gpu": 1
+              },
+              "limits": {
+                "cpu": "8",
+                "memory": "48Gi",
+                "nvidia.com/gpu": 1
+              }
+            },
+            "env": [
+              {
+                "name": "MLFLOW_TRACKING_URI",
+                "value": "http://mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "MLFLOW_TRACKING_USERNAME",
+                "value": "kissmi"
+              },
+              {
+                "name": "MLFLOW_HTTP_REQUEST_TIMEOUT",
+                "value": "600"
+              },
+              {
+                "name": "HYDRA_FULL_ERROR",
+                "value": "1"
+              },
+              {
+                "name": "HTTPS_PROXY",
+                "value": "http://proxy.ics.muni.cz:3128"
+              },
+              {
+                "name": "NO_PROXY",
+                "value": "mlflow.rationai-mlflow,svc.cluster.local,mlflow-s3.rationai-mlflow"
+              },
+              {
+                "name": "UV_CACHE_DIR",
+                "value": "/training-scratch/uv-cache"
+              },
+              {
+                "name": "MPLCONFIGDIR",
+                "value": "/training-scratch/matplotlib"
+              },
+              {
+                "name": "OMP_NUM_THREADS",
+                "value": "2"
+              },
+              {
+                "name": "MKL_NUM_THREADS",
+                "value": "2"
+              },
+              {
+                "name": "OPENBLAS_NUM_THREADS",
+                "value": "2"
+              },
+              {
+                "name": "VCS_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "VCS_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "gitlab-deploy-token",
+                    "key": "password"
+                  }
+                }
+              },
+              {
+                "name": "TRAIN_POD_UID",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.uid"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            },
+            "volumeMounts": [
+              {
+                "mountPath": "/mnt/data",
+                "name": "data"
+              },
+              {
+                "mountPath": "/mnt/data/Public",
+                "name": "public-data"
+              },
+              {
+                "mountPath": "/mnt/projects",
+                "name": "projects"
+              },
+              {
+                "name": "scratch",
+                "mountPath": "/training-scratch"
+              },
+              {
+                "name": "shm",
+                "mountPath": "/dev/shm"
+              }
+            ]
+          }
+        ],
+        "nodeSelector": {
+          "nvidia.com/gpu.product": "NVIDIA-A40"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "experiment": "MP-L3-TRANSFORMER-MIL-SWEEP-1",
+  "role": "Reference arms, read before any CM5 transformer fit",
+  "selection": "valid/mae at the first minimum of valid/loss",
+  "fits": [
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "attention",
+      "seed": 0,
+      "mlflow_run_id": "5c1f7c6308d745798c008ad70ad3014a",
+      "selected_step": 45695,
+      "validation_mae": 0.1918296366930008
+    },
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "attention",
+      "seed": 1,
+      "mlflow_run_id": "c878f49bbbf04b3fa69bbfdeb563f9c6",
+      "selected_step": 47123,
+      "validation_mae": 0.1932898759841919
+    },
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "attention",
+      "seed": 2,
+      "mlflow_run_id": "fe11e0ebb4c64494b89655b44b17fb0c",
+      "selected_step": 37127,
+      "validation_mae": 0.1910264492034912
+    },
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "max",
+      "seed": 0,
+      "mlflow_run_id": "3b9527640c58470e9e74e0419b64a5a3",
+      "selected_step": 41411,
+      "validation_mae": 0.20397356152534485
+    },
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "max",
+      "seed": 1,
+      "mlflow_run_id": "8c8e09d12d7e4569b7bb47c889180bb7",
+      "selected_step": 69971,
+      "validation_mae": 0.20412194728851318
+    },
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "max",
+      "seed": 2,
+      "mlflow_run_id": "a8e5cbcf943c413bbfdf254e5913385c",
+      "selected_step": 54263,
+      "validation_mae": 0.20631730556488037
+    },
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "mean",
+      "seed": 0,
+      "mlflow_run_id": "ac9d37cf8ef64e0fa3a67fbecb5d8fdc",
+      "selected_step": 59975,
+      "validation_mae": 0.1913629174232483
+    },
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "mean",
+      "seed": 1,
+      "mlflow_run_id": "f13319ad13a54941b6cf899379857265",
+      "selected_step": 69971,
+      "validation_mae": 0.1901887059211731
+    },
+    {
+      "mask": "cancer_mask_5",
+      "aggregator": "mean",
+      "seed": 2,
+      "mlflow_run_id": "0e7c25e11f554ed99ceb5255b2103b62",
+      "selected_step": 41411,
+      "validation_mae": 0.1913575530052185
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "attention",
+      "seed": 0,
+      "mlflow_run_id": "31809eff99684e84b7b0211e8ede8c9a",
+      "selected_step": 37153,
+      "validation_mae": 0.19052816927433014
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "attention",
+      "seed": 1,
+      "mlflow_run_id": "cb090df492b4486c872764b8527e065c",
+      "selected_step": 44298,
+      "validation_mae": 0.19482167065143585
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "attention",
+      "seed": 2,
+      "mlflow_run_id": "35844443f1164bae8ae2ad75d13bccbe",
+      "selected_step": 50014,
+      "validation_mae": 0.19496874511241913
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "max",
+      "seed": 0,
+      "mlflow_run_id": "58005ae6333f4a1a92e1126540356044",
+      "selected_step": 54301,
+      "validation_mae": 0.2170664370059967
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "max",
+      "seed": 1,
+      "mlflow_run_id": "f26a3f224bb64f2682e348a289e6a58b",
+      "selected_step": 74307,
+      "validation_mae": 0.2172510176897049
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "max",
+      "seed": 2,
+      "mlflow_run_id": "89617b8cfb3a4f248b00c0e7a27a1089",
+      "selected_step": 77165,
+      "validation_mae": 0.2163887917995453
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "mean",
+      "seed": 0,
+      "mlflow_run_id": "a88fb7765e0d4c1882c2d1577afe3ef2",
+      "selected_step": 55730,
+      "validation_mae": 0.19630108773708344
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "mean",
+      "seed": 1,
+      "mlflow_run_id": "5b9e3bf968e14e58a9cb37b053eb099b",
+      "selected_step": 50014,
+      "validation_mae": 0.19505344331264496
+    },
+    {
+      "mask": "tissue_only",
+      "aggregator": "mean",
+      "seed": 2,
+      "mlflow_run_id": "35494527ee384603b0096c7684c060d7",
+      "selected_step": 52872,
+      "validation_mae": 0.19405506551265717
+    }
+  ]
+}
