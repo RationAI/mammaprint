@@ -37,11 +37,13 @@ In a simulation with Gaussian errors, a new signal needed a correlation of about
 
 **Go** if the paired out-of-fold AUROC gain is at least 0.005 with its 95% interval above 0, and the upper bound of the index MAE change is at most 0. Report any rise in strong high-risk misses. The 304 validation slides have been reused, so they are descriptive. If the shuffled control reaches a correlation of 0.08, treat the result as a leak until explained.
 
+**Amendment, 2026-12-22, after the pilot and before any other fold finished.** The pilot's change correlated with the residual at 0.189 but had an SD of only 0.008 index units. In the simulation, adding such a change unscaled gives about 0.002 AUROC, and the best scale, about 5 times larger, gives about 0.005. The aggregate therefore multiplies the change of each fold by one nonnegative least-squares factor fitted on the other four folds, and the go rule applies to this scaled prediction. Validation uses one factor from all training slides. The unscaled result is still reported. The encoder training is unchanged. Fold 1 informed this amendment, so the aggregate also reports folds 2 to 5 alone.
+
 E563 is the comparator because its weights define the model. A pass would lead to a separate experiment that rebuilds the C16 PANTHER and mitotic-density model (E636) on the adapted encoder.
 
 ## Jobs
 
-Target `kubas-cluster`, namespace `rationai-jobs-ns`. The pilot completed on 2026-12-22 in 1 h 58 min at 67 tiles/s and passed its gate ([result](e661-lora-fold1-result-20261222.json)). The later manifests have not been submitted. The times below were estimated before the pilot.
+Target `kubas-cluster`, namespace `rationai-jobs-ns`. The pilot completed on 2026-12-22 in 1 h 58 min at 67 tiles/s and passed its gate ([result](e661-lora-fold1-result-20261222.json)). The second manifest was submitted on 2026-12-22. The aggregate has not been submitted. The times below were estimated before the pilot.
 
 | Manifest | Jobs | Resources per job | Estimated time |
 |---|---|---|---|

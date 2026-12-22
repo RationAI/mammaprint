@@ -15,7 +15,7 @@ from scripts.ml.e563_residual_core import (
     residual_correlation,
     ridge_head,
 )
-from scripts.ml.render_e661_encoder_delta_jobs import ENTRY, STAGES
+from scripts.ml.render_e661_encoder_delta_jobs import AGGREGATE, ENTRY, STAGES
 from scripts.ml.render_magnification_mask_screen_jobs import ROOT
 from tests.e563_fixtures import (
     SLIDE_PREFIX,
@@ -284,6 +284,6 @@ def test_committed_manifests_are_current_and_follow_the_rules(tmp_path):
         aggregate = "aggregate" in name
         files = check_job(job, gpu=not aggregate)
         if aggregate:
-            check_isolated_import(ENTRY, files, tmp_path)
+            check_isolated_import(AGGREGATE, files, tmp_path)
         else:
             check_remote_base(ENTRY, files)

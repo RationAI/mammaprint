@@ -19,6 +19,7 @@ from scripts.ml.run_e661_encoder_delta import FOLDS, MODEL_ID, REVISION
 
 
 ENTRY = "scripts.ml.run_e661_encoder_delta"
+AGGREGATE = "scripts.ml.run_e661_scaled_aggregate"
 STUDY = "mammaprint-e661-encoder-delta-20261222"
 SOURCES = ("scripts/ml/e563_residual_core.py", ENTRY.replace(".", "/") + ".py")
 
@@ -44,7 +45,7 @@ def fold_job(fold: int, arm: str) -> dict:
 def aggregate_job() -> dict:
     return cpu_job(
         "mammaprint-e661-aggregate-20261222",
-        [ENTRY, "aggregate", "--output", f"{OUTPUT}/{STUDY}"],
+        [AGGREGATE, "--output", f"{OUTPUT}/{STUDY}"],
         development_config(),
         {
             "stage": "e661-encoder-delta-aggregate",
