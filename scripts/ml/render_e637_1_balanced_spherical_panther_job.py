@@ -19,7 +19,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 )
 
 
-JOB = "mammaprint-e637-1-balanced-spherical-panther"
+JOB = "mammaprint-e637-1-balanced-spherical-panther-r2"
 ENTRY = "scripts.ml.run_e637_1_balanced_spherical_panther"
 E637_RESULTS = "outputs/experiment-overview/evidence/e637-h1-panther-geometry-kernels-results-20261212.json"
 PREFIX = e637.PREFIX

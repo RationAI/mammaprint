@@ -2,12 +2,13 @@
 
 import base64
 import gzip
+import io
 import json
 import shutil
 import tempfile
 import types
 import unittest
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -34,7 +35,7 @@ from scripts.ml.render_magnification_mask_screen_jobs import (
 
 
 EVIDENCE = ROOT / "outputs/experiment-overview/evidence"
-MANIFEST = EVIDENCE / "e637-1-balanced-spherical-panther.job.json"
+MANIFEST = EVIDENCE / "e637-1-balanced-spherical-panther-r2.job.json"
 WIDTH = 6
 NORM = 22.0
 
@@ -263,12 +264,42 @@ class WorkerTest(unittest.TestCase):
         )
         json.dumps(self.result)
 
-    def test_stops_when_e637_does_not_replay(self):
+    def main(self, **run):
+        config = self.root / "config.json"
+        config.write_text("{}")
+        argv = ["worker", "--config", str(config), "--scratch", str(self.root)]
+        printed = io.StringIO()
+        with ExitStack() as stack:
+            stack.enter_context(patch("sys.argv", argv))
+            stack.enter_context(patch.object(rerun, "run", **run))
+            stack.enter_context(patch.object(rerun.os, "umask"))
+            stack.enter_context(redirect_stdout(printed))
+            try:
+                rerun.main()
+            except (KeyError, ValueError) as error:
+                return printed.getvalue(), error
+        return printed.getvalue(), None
+
+    def test_prints_the_result_and_then_stops_when_e637_does_not_replay(self):
         config = json.loads(json.dumps(self.config))
         arm = config["witness"]["e637"]["grouped_oof_1428"]["sph_panther_c24"]
         arm["index_mae"] += 1e-3
-        with self.assertRaisesRegex(ValueError, "sph_panther_c24 failed the E637"):
-            self.execute(rerun, config)
+        result = self.execute(rerun, config)
+        printed, error = self.main(return_value=result)
+        self.assertEqual(json.loads(printed), json.loads(json.dumps(result)))
+        self.assertEqual(
+            str(error), "grouped_oof_1428 sph_panther_c24 failed the E637 replay"
+        )
+
+    def test_exits_cleanly_when_every_arm_replays(self):
+        printed, error = self.main(return_value=self.result)
+        self.assertIsNone(error)
+        self.assertEqual(json.loads(printed)["experiment"], "E637-1")
+
+    def test_failure_prints_type_and_place_without_the_message(self):
+        printed, error = self.main(side_effect=KeyError("s001"))
+        self.assertIsInstance(error, KeyError)
+        self.assertRegex(printed, r"^KeyError at \S+\.py:\d+\n$")
 
 
 class RenderTest(unittest.TestCase):

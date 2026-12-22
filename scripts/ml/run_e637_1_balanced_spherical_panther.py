@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import shutil
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from time import perf_counter
@@ -165,18 +166,24 @@ def partition_kernels(
     return kernels, {"centered_energy": energy, "sph_factors": factors}
 
 
-def check_replay(
-    cohort: str,
-    metrics: dict,
-    arm: str,
-    expected: dict[str, float],
-    tolerance: float,
-    parent: str,
-) -> dict[str, float]:
+def replay_difference(
+    metrics: dict, arm: str, expected: dict[str, float], tolerance: float
+) -> dict[str, float | bool]:
     difference = {m: abs(metrics[arm][m] - expected[m]) for m in ("auroc", "index_mae")}
-    if not all(d <= tolerance for d in difference.values()):
-        raise ValueError(f"{cohort} {arm} failed the {parent} replay: {difference}")
-    return difference
+    return difference | {"passed": all(d <= tolerance for d in difference.values())}
+
+
+def check_replay(result: dict) -> None:
+    """Refuse a run in which any arm differs from its parent experiment."""
+    failed = [
+        f"{cohort} {arm} failed the {parent} replay"
+        for cohort, summary in result["cohorts"].items()
+        for parent, arms in summary["replay_abs_diff"].items()
+        for arm, difference in arms.items()
+        if not difference["passed"]
+    ]
+    if failed:
+        raise ValueError("; ".join(failed))
 
 
 def summarize_cohort(
@@ -192,24 +199,21 @@ def summarize_cohort(
     e563 = witness["e563"][cohort]
     e637 = witness["e637"][cohort]
     replay = {
-        "e563": check_replay(
-            cohort,
-            metrics,
-            "eucl_uniform",
-            e563["arm_metrics"]["h1_residual90"],
-            TOL,
-            "E563",
-        ),
-        "e621_c24": check_replay(
-            cohort,
-            metrics,
-            REFERENCE,
-            witness["e621_c24"][cohort],
-            E621_OOF_TOL if cohort == "grouped_oof_1428" else E621_VAL_TOL,
-            "E621/E632",
-        ),
-        "e637": {
-            arm: check_replay(cohort, metrics, arm, e637[arm], E637_TOL, "E637")
+        "E563": {
+            "eucl_uniform": replay_difference(
+                metrics, "eucl_uniform", e563["arm_metrics"]["h1_residual90"], TOL
+            )
+        },
+        "E621/E632": {
+            REFERENCE: replay_difference(
+                metrics,
+                REFERENCE,
+                witness["e621_c24"][cohort],
+                E621_OOF_TOL if cohort == "grouped_oof_1428" else E621_VAL_TOL,
+            )
+        },
+        "E637": {
+            arm: replay_difference(metrics, arm, e637[arm], E637_TOL)
             for arm in metrics
             if "_balanced" not in arm
         },
@@ -483,8 +487,17 @@ def main() -> None:
     os.umask(0o077)
     with threadpool_limits(limits=args.threads):
         config = json.loads(Path(args.config).read_text(encoding="utf-8"))
-        result = run(config, Path(args.scratch), threads=args.threads)
-    print(json.dumps(result, indent=2, sort_keys=True))
+        try:
+            result = run(config, Path(args.scratch), threads=args.threads)
+        except Exception as error:
+            # The Job hides stderr because messages can hold slide identifiers.
+            frame = traceback.extract_tb(error.__traceback__)[-1]
+            place = f"{Path(frame.filename).name}:{frame.lineno}"
+            print(f"{type(error).__name__} at {place}", flush=True)
+            raise
+    # Aggregates only, printed before the check so that a refused run can be read.
+    print(json.dumps(result, indent=2, sort_keys=True), flush=True)
+    check_replay(result)
 
 
 if __name__ == "__main__":
