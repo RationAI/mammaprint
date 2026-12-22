@@ -20,8 +20,7 @@
 # Produced by two separate CPU Jobs: development (train and val), and test. The user approved this
 #   use of the test split on 2026-12-22. Neither Job reads labels.
 # Worker: scripts/ml/run_e565_1_epithelium_scores.py. Renderer: scripts/ml/render_e565_1_epithelium_scores_job.py.
-# Status: test PUBLISHED 2026-12-22, and all 897,840 archived test scores replayed exactly. Train and val PENDING:
-#   <run_id> marks values to fill from <scope>/manifest.json after the development Job is verified.
+# Status: PUBLISHED 2026-12-22. All archived scores of the 5,929,095 train, val and test tiles replayed exactly.
 #   The files hold slide identifiers and stay on the protected volume.
 name: epithelium_probability_cm5_h_optimus_1_l1
 level: 1
@@ -35,17 +34,17 @@ artifact_root: "/mnt/projects/mammaprint/magnification-mask-screen/e565-1-epithe
 artifacts:
   train:
     file: development/epithelium-scores-train.private.parquet
-    sha256: "<run_id>"
+    sha256: "88bf2fa647a712da4c58c78c5b3a75863d5430c4dd0c71e99840b45e3efc73a1"
   val:
     file: development/epithelium-scores-val.private.parquet
-    sha256: "<run_id>"
+    sha256: "b041866a27446d67441e9bf7ddef87596db672d616d58e5387f494b5d2b568aa"
   test:
     file: test/epithelium-scores-test.private.parquet
     sha256: "febe99685e47e9c6aafb379019f3a13f285f6187deefa6dc7c47728aa2626e90"
 # Full paths, filled together with the checksums.
 uris:
-  train: "<run_id>"
-  val: "<run_id>"
+  train: "/mnt/projects/mammaprint/magnification-mask-screen/e565-1-epithelium-scores/development/epithelium-scores-train.private.parquet"
+  val: "/mnt/projects/mammaprint/magnification-mask-screen/e565-1-epithelium-scores/development/epithelium-scores-val.private.parquet"
   test: "/mnt/projects/mammaprint/magnification-mask-screen/e565-1-epithelium-scores/test/epithelium-scores-test.private.parquet"
 source:
   selection_run_id: 6d2c5bc4b2de4f2b9ef5987a163f2518
