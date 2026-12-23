@@ -26,6 +26,7 @@ def test_job_trains_the_pilot_recipe_on_cm5():
 
     spec = json.loads(container["args"][3].replace("$$", "$"))
     assert [run["id"] for run in spec["runs"]] == ["seed-0", "seed-1", "seed-2"]
+    assert spec["max_parallel"] == 2
     overrides = [
         value for value in spec["runs"][1]["argv"][6:] if not value.startswith("hydra.")
     ]

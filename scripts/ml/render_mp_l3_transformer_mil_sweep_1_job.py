@@ -46,8 +46,8 @@ def render():
         *("--cpu", "8", "--memory", "48Gi", "--shm", "8Gi"),
         *("--output-root", "/mnt/projects/mammaprint/training-batches"),
         *("--experiment", "ml/train_mil_embeddings_transformer_regression"),
-        # One fit peaked at 10.3 GiB in the pilot, so three stay below 80% of 45 GiB.
-        *("--seeds", "0", "1", "2", "--max-parallel", "3"),
+        # One tissue-only fit peaked at 12.2 GiB, so two stay below 80% of 45 GiB.
+        *("--seeds", "0", "1", "2", "--max-parallel", "2"),
         *("--threads-per-fit", "2", "--stage-embeddings", "3"),
         *(part for value in OVERRIDES for part in ("--override", value)),
     ]
