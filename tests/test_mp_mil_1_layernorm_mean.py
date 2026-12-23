@@ -109,7 +109,7 @@ def training_overrides(job):
 @pytest.mark.parametrize(
     ("name", "commit", "gpu"),
     [
-        ("mp-h1-l1-mil-1-layernorm-mean", jobs.H1_SOURCE, "mig-2g.24gb"),
+        ("mp-h1-l1-mil-1-layernorm-mean-r2", jobs.H1_SOURCE, "mig-1g.10gb"),
         ("mp-l1-encoder-mask-mil-1-v2-layernorm-mean", jobs.SOURCE, "mig-2g.20gb"),
         ("mp-l1-encoder-mask-mil-1-h0-layernorm-mean", jobs.SOURCE, "mig-2g.20gb"),
     ],
@@ -173,11 +173,11 @@ def test_patched_source_changes_only_the_aggregator(name, tmp_path, monkeypatch)
 def test_renderer_refuses_a_missing_control(monkeypatch):
     monkeypatch.setattr(jobs, "CONTROL_FILES", ("ml/models/aggregators/absent.py",))
     with pytest.raises(FileNotFoundError):
-        jobs.render("mp-h1-l1-mil-1-layernorm-mean")
+        jobs.render("mp-h1-l1-mil-1-layernorm-mean-r2")
 
 
 def test_renderer_refuses_missing_or_pending_embeddings(monkeypatch):
-    name = "mp-h1-l1-mil-1-layernorm-mean"
+    name = "mp-h1-l1-mil-1-layernorm-mean-r2"
     spec = jobs.JOBS[name]
     pending = tuple(
         value.replace("859fac2062e84837b3c2cbe66d4c165a", "<run_id>")

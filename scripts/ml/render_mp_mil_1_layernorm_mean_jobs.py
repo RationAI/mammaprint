@@ -21,8 +21,8 @@ from scripts.ml import render_training_batch_job as renderer
 from scripts.ml.render_data_ready_mil_jobs import (
     CONTEXT,
     IMAGE,
+    MIG10,
     MIG20,
-    MIG24,
     NAMESPACE,
     SOURCE,
     VALIDATION_ONLY,
@@ -52,6 +52,7 @@ def encoder_job(card: str, width: int) -> dict[str, Any]:
     return {
         "source": SOURCE,
         "gpu": MIG20,
+        "cpu": "16",
         "memory": "96Gi",
         "stage": True,
         "overrides": (
@@ -66,9 +67,12 @@ def encoder_job(card: str, width: int) -> dict[str, Any]:
 
 # Overrides are those logged by the original mean-pooling runs in MLflow.
 JOBS: dict[str, dict[str, Any]] = {
-    "mp-h1-l1-mil-1-layernorm-mean": {
+    # The first version asked for a mig-2g.24gb slice and 16 CPU and was never scheduled.
+    # The two finished Jobs below peaked at 1.1 GB of GPU memory and 3.2 cores.
+    "mp-h1-l1-mil-1-layernorm-mean-r2": {
         "source": H1_SOURCE,
-        "gpu": MIG24,
+        "gpu": MIG10,
+        "cpu": "8",
         "memory": "64Gi",
         # This commit has no embedding stager. The original fits also downloaded
         # their own bags.
@@ -123,8 +127,8 @@ def render(name: str) -> dict[str, Any]:
         *("--context", CONTEXT, "--namespace", NAMESPACE),
         *("--job-name", f"mammaprint-{name}", "--batch-id", name),
         *("--source-commit", spec["source"], "--image", IMAGE),
-        # The installed kube_jobs has no 24 GB profile, so it is set below.
-        *("--gpu", MIG20, "--cpu", "16", "--memory", spec["memory"], "--shm", "8Gi"),
+        *("--gpu", spec["gpu"], "--cpu", spec["cpu"]),
+        *("--memory", spec["memory"], "--shm", "8Gi"),
         *("--output-root", "/mnt/projects/mammaprint/training-batches"),
         *("--experiment", "ml/train_mil_embeddings_regression"),
         *("--seeds", "0", "1", "2", "--max-parallel", "3", "--threads-per-fit", "2"),
@@ -148,8 +152,6 @@ def render(name: str) -> dict[str, Any]:
     container["args"][OVERLAY_ARGUMENT] = base64.b64encode(
         gzip.compress(patch, mtime=0)
     ).decode("ascii")
-    for resources in container["resources"].values():
-        resources[f"nvidia.com/{spec['gpu']}"] = resources.pop(f"nvidia.com/{MIG20}")
     for volume in pod["volumes"]:
         if volume["name"] == "scratch":
             volume["emptyDir"] = {}
