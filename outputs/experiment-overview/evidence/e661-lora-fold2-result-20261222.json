@@ -1,0 +1,98 @@
+{
+  "arm": "lora",
+  "baseline_replay": {
+    "grouped_oof_1428": {
+      "expected_auroc_index_mae": [
+        0.8579017264276227,
+        0.16005236776139636
+      ],
+      "metric_max_abs_difference": 2.7755575615628914e-17,
+      "score_max_abs_difference": 5.10702591327572e-14
+    },
+    "validation_304": {
+      "expected_auroc_index_mae": [
+        0.8506276332363288,
+        0.18579306730622977
+      ],
+      "metric_max_abs_difference": 4.996003610813204e-16,
+      "score_max_abs_difference": 3.6234903966203547e-14
+    }
+  },
+  "best_epoch": 4,
+  "continue": true,
+  "experiment": "E661",
+  "fold": 2,
+  "held_change_sd": 0.009654705240835093,
+  "held_residual_correlation": {
+    "ci": [
+      -0.010272850980456376,
+      0.22883990156307052
+    ],
+    "r": 0.1106780096380473,
+    "slides": 286
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "inner_mse": 0.044644513714031775,
+      "train_mse": null
+    },
+    {
+      "epoch": 1,
+      "inner_mse": 0.044603523541017875,
+      "seconds": 749.8305150761735,
+      "train_mse": 0.04634642501700259
+    },
+    {
+      "epoch": 2,
+      "inner_mse": 0.04424761924689998,
+      "seconds": 744.5085891138297,
+      "train_mse": 0.04611834944521703
+    },
+    {
+      "epoch": 3,
+      "inner_mse": 0.04397082398711571,
+      "seconds": 747.1225959239528,
+      "train_mse": 0.04587028966513811
+    },
+    {
+      "epoch": 4,
+      "inner_mse": 0.04384815079499844,
+      "seconds": 747.8928147091065,
+      "train_mse": 0.045339975596467685
+    },
+    {
+      "epoch": 5,
+      "inner_mse": 0.04441798486182131,
+      "seconds": 746.0476066549309,
+      "train_mse": 0.044700871450499384
+    },
+    {
+      "epoch": 6,
+      "inner_mse": 0.04395620011100405,
+      "seconds": 747.8543386398815,
+      "train_mse": 0.04440275354095156
+    },
+    {
+      "epoch": 7,
+      "inner_mse": 0.043908064405361505,
+      "seconds": 745.8921672971919,
+      "train_mse": 0.04396976655310141
+    },
+    {
+      "epoch": 8,
+      "inner_mse": 0.04391345204973465,
+      "seconds": 747.0820818380453,
+      "train_mse": 0.04380870431853261
+    }
+  ],
+  "peak_vram_bytes": 13396419584,
+  "seconds": 7860.007298483979,
+  "slides": {
+    "check": 114,
+    "held": 286,
+    "learn": 1027
+  },
+  "test_inputs": [],
+  "tiles_per_second": 60.50222566962765
+}

@@ -43,7 +43,7 @@ E563 is the comparator because its weights define the model. A pass would lead t
 
 ## Jobs
 
-Target `kubas-cluster`, namespace `rationai-jobs-ns`. The pilot completed on 2026-12-22 in 1 h 58 min at 67 tiles/s and passed its gate ([result](e661-lora-fold1-result-20261222.json)). The second manifest was submitted on 2026-12-22. The aggregate has not been submitted. The times below were estimated before the pilot.
+Target `kubas-cluster`, namespace `rationai-jobs-ns`. The pilot completed on 2026-12-22 in 1 h 58 min at 67 tiles/s and passed its gate ([result](e661-lora-fold1-result-20261222.json)). The second manifest was submitted on 2026-12-22, and fold 2 has completed ([result](e661-lora-fold2-result-20261222.json)). The aggregate has not been submitted. The times below were estimated before the pilot.
 
 | Manifest | Jobs | Resources per job | Estimated time |
 |---|---|---|---|
