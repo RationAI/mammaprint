@@ -17,19 +17,19 @@ class QueueSelectionTests(unittest.TestCase):
 
     def test_empty_queues_fill_to_each_target(self) -> None:
         selected, deferred = sweep._jobs_to_submit(self.jobs, {}, None)
-        self.assertEqual(deferred, 0)
+        self.assertEqual(deferred, 1440)
         self.assertEqual(
             Counter(resources["gpu"] for _, resources in selected),
-            {"A40": 2, "H100": 1, "mig-2g.20gb": 2, "mig-1g.10gb": 2},
+            {"mig-2g.20gb": 2, "mig-1g.10gb": 2},
         )
-        self.assertEqual(len({job_name(job) for job, _ in selected}), 7)
+        self.assertEqual(len({job_name(job) for job, _ in selected}), 4)
 
     def test_existing_queues_only_fill_deficits(self) -> None:
         waiting = {"A40": 1, "H100": 3, "mig-2g.20gb": 2, "mig-1g.10gb": 0}
         selected, _ = sweep._jobs_to_submit(self.jobs, waiting, None)
         self.assertEqual(
             Counter(resources["gpu"] for _, resources in selected),
-            {"A40": 1, "mig-1g.10gb": 2},
+            {"mig-1g.10gb": 2},
         )
         self.assertEqual(waiting["A40"], 1)
 
@@ -37,16 +37,16 @@ class QueueSelectionTests(unittest.TestCase):
         selected, _ = sweep._jobs_to_submit(self.jobs, sweep.WAITING_JOB_TARGETS, None)
         self.assertEqual(selected, [])
 
-    def test_restricted_jobs_wait_for_h100_capacity(self) -> None:
+    def test_restricted_jobs_are_deferred_while_h100_is_disabled(self) -> None:
         restricted = [
             job for job in self.jobs if job[3] in (2, 3) and job[6] == "transformer"
         ]
-        selected, _ = sweep._jobs_to_submit(restricted, {"H100": 1}, None)
+        selected, deferred = sweep._jobs_to_submit(restricted, {"H100": 1}, None)
         self.assertEqual(selected, [])
-        selected, _ = sweep._jobs_to_submit(restricted, {}, None)
-        self.assertEqual(len(selected), 1)
-        self.assertEqual(selected[0][1]["gpu"], "H100")
-        self.assertEqual(selected[0][1]["memory"], "56Gi")
+        self.assertEqual(deferred, len(restricted))
+        selected, deferred = sweep._jobs_to_submit(restricted, {}, None)
+        self.assertEqual(selected, [])
+        self.assertEqual(deferred, len(restricted))
 
     def test_level_four_transformers_do_not_use_mig10(self) -> None:
         restricted = [
@@ -74,15 +74,17 @@ class QueueSelectionTests(unittest.TestCase):
         self.assertEqual(len(self.jobs), 11_520)
         counts = dict.fromkeys(sweep.GPUS, 0)
         for job in self.jobs:
+            if job[3] in (2, 3) and job[6] == "transformer":
+                with self.assertRaisesRegex(ValueError, "No configured GPU"):
+                    sweep._resources_for_job(counts, *job[1:])
+                continue
             resources = sweep._resources_for_job(counts, *job[1:])
             self.assertIsNotNone(resources)
             assert resources is not None
+            self.assertIn(resources["gpu"], ("mig-2g.20gb", "mig-1g.10gb"))
             self.assertEqual(resources["cpu"], 8)
             if job[3] in (2, 3):
-                if job[6] == "transformer":
-                    self.assertEqual(resources["gpu"], "H100")
-                    self.assertEqual(resources["memory"], "56Gi")
-                elif job[6] == "attention":
+                if job[6] == "attention":
                     self.assertEqual(resources["memory"], "40Gi")
                 else:
                     self.assertEqual(resources["memory"], "20Gi")
@@ -116,8 +118,8 @@ class RefillLoopTests(unittest.TestCase):
 
     def test_refills_again_and_avoids_duplicates_before_mlflow_appears(self) -> None:
         self.waiting.side_effect = [
-            {"A40": 1, "H100": 1, "mig-2g.20gb": 2, "mig-1g.10gb": 2},
-            {"A40": 0, "H100": 1, "mig-2g.20gb": 2, "mig-1g.10gb": 2},
+            {"H100": 1, "mig-2g.20gb": 1, "mig-1g.10gb": 2},
+            {"H100": 1, "mig-2g.20gb": 0, "mig-1g.10gb": 2},
         ]
         self.run_main("--max-jobs", "3")
         submitted = [call.args[0] for call in self.submit.call_args_list]

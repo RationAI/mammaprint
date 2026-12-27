@@ -38,8 +38,8 @@ AGGREGATORS = ("mean", "max", "attention", "transformer")
 HEADS = ("mlp", "linear")
 SEEDS = tuple(range(20))
 GPUS = (
-    "A40",
-    "H100",
+    # "A40",  # Temporarily disabled.
+    # "H100",  # Temporarily disabled.
     "mig-2g.20gb",
     "mig-1g.10gb",
 )
