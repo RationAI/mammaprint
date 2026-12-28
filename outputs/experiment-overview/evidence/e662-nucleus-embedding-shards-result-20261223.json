@@ -1,0 +1,101 @@
+{
+  "experiment": "E662",
+  "summary": {
+    "slide_count": 1732,
+    "fields": 110822,
+    "unreadable_fields": 16,
+    "slides_with_unreadable_fields": 12,
+    "embedded_this_run": 273,
+    "slides_scanned_at_level_1_resolution": 0
+  },
+  "shards": [
+    {
+      "embedded_this_run": 135,
+      "experiment": "E662",
+      "fields": 55418,
+      "median_area_um2_quantiles": [
+        19.420764446258545,
+        27.491921424865723,
+        37.150848388671875
+      ],
+      "nuclei_per_field_quantiles": [
+        17.35546875,
+        31.5078125,
+        51.8515625
+      ],
+      "seconds": 1589.537398003973,
+      "shard": 0,
+      "slide_count": 866,
+      "slides_scanned_at_level_1_resolution": 0,
+      "slides_with_unreadable_fields": 5,
+      "test_inputs": [],
+      "unreadable_fields": 6,
+      "kubas_job": {
+        "name": "mammaprint-e662-nuclei-s0-20261222-r2",
+        "uid": "b197c971-5a3d-4ae9-aa39-40443d0bc0b2",
+        "created_at": "2026-12-22T18:30:21Z",
+        "started_at": "2026-12-22T18:30:21Z",
+        "completed_at": "2026-12-23T08:44:19Z",
+        "active": 0,
+        "failed": 0,
+        "succeeded": 1,
+        "conditions": [
+          {
+            "type": "SuccessCriteriaMet",
+            "reason": "CompletionsReached",
+            "lastTransitionTime": "2026-12-23T08:44:19Z"
+          },
+          {
+            "type": "Complete",
+            "reason": "CompletionsReached",
+            "lastTransitionTime": "2026-12-23T08:44:20Z"
+          }
+        ]
+      }
+    },
+    {
+      "embedded_this_run": 138,
+      "experiment": "E662",
+      "fields": 55404,
+      "median_area_um2_quantiles": [
+        19.678041458129883,
+        27.521324157714844,
+        36.56278610229492
+      ],
+      "nuclei_per_field_quantiles": [
+        16.75390625,
+        31.984375,
+        51.62109375
+      ],
+      "seconds": 1619.2499394137412,
+      "shard": 1,
+      "slide_count": 866,
+      "slides_scanned_at_level_1_resolution": 0,
+      "slides_with_unreadable_fields": 7,
+      "test_inputs": [],
+      "unreadable_fields": 10,
+      "kubas_job": {
+        "name": "mammaprint-e662-nuclei-s1-20261222-r2",
+        "uid": "4ed682d5-a656-4c75-b601-9a43776fcb73",
+        "created_at": "2026-12-22T18:30:21Z",
+        "started_at": "2026-12-22T18:30:21Z",
+        "completed_at": "2026-12-23T10:53:53Z",
+        "active": 0,
+        "failed": 0,
+        "succeeded": 1,
+        "conditions": [
+          {
+            "type": "SuccessCriteriaMet",
+            "reason": "CompletionsReached",
+            "lastTransitionTime": "2026-12-23T10:53:53Z"
+          },
+          {
+            "type": "Complete",
+            "reason": "CompletionsReached",
+            "lastTransitionTime": "2026-12-23T10:53:54Z"
+          }
+        ]
+      }
+    }
+  ]
+}

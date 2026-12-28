@@ -11,7 +11,10 @@
 # Limits: crowded, darkly stained epithelium is sometimes merged or missed; check qc/*.png before reading the fit.
 # Worker: scripts/ml/run_e662_h1_nucleus_embed.py. Renderer: scripts/ml/render_e662_h1_nucleus_jobs.py.
 # Preregistration: outputs/experiment-overview/evidence/e662-h1-nucleus-preregistration.md
-# Status: planned. <run_id> marks the shard manifest digests until both shards have finished and been verified.
+# Status: both embedding shards completed on 2026-12-23. Job summaries report 1,732 development slides,
+#   110,822 readable fields and 16 unreadable fields skipped across 12 slides.
+#   Evidence: outputs/experiment-overview/evidence/e662-nucleus-embedding-shards-result-20261223.json
+#   <run_id> marks the pending verification of each private shard manifest digest.
 #   The files are named by slide and stay on the protected project volume.
 schema_version: 1
 name: e662_h1_l0_nuclei
