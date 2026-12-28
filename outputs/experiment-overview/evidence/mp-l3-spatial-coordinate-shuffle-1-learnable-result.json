@@ -1,0 +1,150 @@
+{
+  "experiment": "MP-L3-SPATIAL-COORDINATE-SHUFFLE-1",
+  "learned": {
+    "seed-0-coords-shuffled": true,
+    "seed-0-coords-true": true,
+    "seed-1-coords-shuffled": true,
+    "seed-1-coords-true": true,
+    "seed-2-coords-shuffled": true,
+    "seed-2-coords-true": true
+  },
+  "paired_shuffled_minus_true": {
+    "validation_mae": {
+      "by_seed": [
+        -0.00010661780834197998,
+        0.0033987462520599365,
+        -0.0015178024768829346
+      ],
+      "mean": 0.0005914419889450073,
+      "range": [
+        -0.0015178024768829346,
+        0.0033987462520599365
+      ]
+    },
+    "validation_mse": {
+      "by_seed": [
+        0.002920009195804596,
+        0.0017414316534996033,
+        0.00025216490030288696
+      ],
+      "mean": 0.001637868583202362,
+      "range": [
+        0.00025216490030288696,
+        0.002920009195804596
+      ]
+    }
+  },
+  "selected": {
+    "seed-0-coords-shuffled": {
+      "epoch": 27,
+      "global_step": 38583,
+      "optimizer_updates": 1429,
+      "training_epoch_seconds": 408.4772137622349,
+      "validation_batches": 305,
+      "validation_epoch_seconds": 68.92377000907436,
+      "validation_loss": 0.06916400790214539,
+      "validation_mae": 0.20599687099456787,
+      "validation_mse": 0.06916400790214539,
+      "validation_spearman": 0.5864572525024414
+    },
+    "seed-0-coords-true": {
+      "epoch": 14,
+      "global_step": 20006,
+      "optimizer_updates": 1429,
+      "training_epoch_seconds": 380.6771330710035,
+      "validation_batches": 305,
+      "validation_epoch_seconds": 72.38744548195973,
+      "validation_loss": 0.06624399870634079,
+      "validation_mae": 0.20610348880290985,
+      "validation_mse": 0.06624399870634079,
+      "validation_spearman": 0.5798389315605164
+    },
+    "seed-1-coords-shuffled": {
+      "epoch": 8,
+      "global_step": 11432,
+      "optimizer_updates": 1429,
+      "training_epoch_seconds": 394.4047381109558,
+      "validation_batches": 305,
+      "validation_epoch_seconds": 69.36111018015072,
+      "validation_loss": 0.06773857772350311,
+      "validation_mae": 0.20854517817497253,
+      "validation_mse": 0.06773857772350311,
+      "validation_spearman": 0.5656623244285583
+    },
+    "seed-1-coords-true": {
+      "epoch": 21,
+      "global_step": 30009,
+      "optimizer_updates": 1429,
+      "training_epoch_seconds": 393.956980524119,
+      "validation_batches": 305,
+      "validation_epoch_seconds": 68.81084578903392,
+      "validation_loss": 0.06599714607000351,
+      "validation_mae": 0.2051464319229126,
+      "validation_mse": 0.06599714607000351,
+      "validation_spearman": 0.5863825678825378
+    },
+    "seed-2-coords-shuffled": {
+      "epoch": 29,
+      "global_step": 41441,
+      "optimizer_updates": 1429,
+      "training_epoch_seconds": 393.3645963249728,
+      "validation_batches": 305,
+      "validation_epoch_seconds": 68.54005060205236,
+      "validation_loss": 0.06655140221118927,
+      "validation_mae": 0.20415890216827393,
+      "validation_mse": 0.06655140221118927,
+      "validation_spearman": 0.5879559516906738
+    },
+    "seed-2-coords-true": {
+      "epoch": 17,
+      "global_step": 24293,
+      "optimizer_updates": 1429,
+      "training_epoch_seconds": 399.2051354101859,
+      "validation_batches": 305,
+      "validation_epoch_seconds": 72.82740611117333,
+      "validation_loss": 0.06629923731088638,
+      "validation_mae": 0.20567670464515686,
+      "validation_mse": 0.06629923731088638,
+      "validation_spearman": 0.6252743005752563
+    }
+  },
+  "stage": {
+    "checkout_install_seconds": 39,
+    "download_seconds": 180.53040406107903,
+    "init_cgroup_memory_peak_bytes": 34363318272,
+    "init_host_cpu_seconds": 239.886955,
+    "listing_seconds": 2.544118400895968,
+    "projection_footer_seconds": 0.7722710890229791,
+    "stage_worker_seconds": 183.84679385088384,
+    "staged_bytes": 48687409957,
+    "whole_file_fingerprints_sha256": "ed267dc7a8a060b47aab713a179bcecb5a898a778b47603860375b63c1d0b41d"
+  },
+  "training_change": {
+    "ml.head.dropout": 0.0,
+    "ml.optimizer.lr": 1e-05
+  },
+  "training_mean_validation_mae": 0.2605874168569101,
+  "verdict": "learned",
+  "kubas_job": {
+    "name": "mammaprint-mp-l3-spatial-coordinate-shuffle-1",
+    "uid": "b5607c45-d465-47fb-a911-c92ebaaaadc9",
+    "created_at": "2026-12-22T19:53:03Z",
+    "started_at": "2026-12-22T19:53:03Z",
+    "completed_at": "2026-12-23T17:45:42Z",
+    "active": 0,
+    "failed": 0,
+    "succeeded": 1,
+    "conditions": [
+      {
+        "type": "SuccessCriteriaMet",
+        "reason": "CompletionsReached",
+        "lastTransitionTime": "2026-12-23T17:45:42Z"
+      },
+      {
+        "type": "Complete",
+        "reason": "CompletionsReached",
+        "lastTransitionTime": "2026-12-23T17:45:42Z"
+      }
+    ]
+  }
+}
