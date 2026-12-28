@@ -1,0 +1,120 @@
+{
+  "arm": "lora",
+  "baseline_replay": {
+    "grouped_oof_1428": {
+      "expected_auroc_index_mae": [
+        0.8579017264276227,
+        0.16005236776139636
+      ],
+      "metric_max_abs_difference": 2.7755575615628914e-17,
+      "score_max_abs_difference": 5.10702591327572e-14
+    },
+    "validation_304": {
+      "expected_auroc_index_mae": [
+        0.8506276332363288,
+        0.18579306730622977
+      ],
+      "metric_max_abs_difference": 4.996003610813204e-16,
+      "score_max_abs_difference": 3.6234903966203547e-14
+    }
+  },
+  "best_epoch": 6,
+  "continue": true,
+  "experiment": "E661",
+  "fold": 5,
+  "held_change_sd": 0.014188570919807967,
+  "held_residual_correlation": {
+    "ci": [
+      -0.028762998018844948,
+      0.19176786485871014
+    ],
+    "r": 0.08033740728865947,
+    "slides": 286
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "inner_mse": 0.04547044985842383,
+      "train_mse": null
+    },
+    {
+      "epoch": 1,
+      "inner_mse": 0.04557449242709578,
+      "seconds": 750.2613332117908,
+      "train_mse": 0.04431020088038715
+    },
+    {
+      "epoch": 2,
+      "inner_mse": 0.04551363427979449,
+      "seconds": 748.3190398500301,
+      "train_mse": 0.04432484775020251
+    },
+    {
+      "epoch": 3,
+      "inner_mse": 0.04588861438436243,
+      "seconds": 746.8426975207403,
+      "train_mse": 0.04399432179629212
+    },
+    {
+      "epoch": 4,
+      "inner_mse": 0.045651192902456075,
+      "seconds": 748.7765548769385,
+      "train_mse": 0.043619460560081924
+    },
+    {
+      "epoch": 5,
+      "inner_mse": 0.045933214530247256,
+      "seconds": 747.3711863448843,
+      "train_mse": 0.04303136624572399
+    },
+    {
+      "epoch": 6,
+      "inner_mse": 0.04544706062602363,
+      "seconds": 748.28940177802,
+      "train_mse": 0.042538824850121705
+    },
+    {
+      "epoch": 7,
+      "inner_mse": 0.045465977368547676,
+      "seconds": 748.0711339190602,
+      "train_mse": 0.042152012210848994
+    },
+    {
+      "epoch": 8,
+      "inner_mse": 0.04547495745308471,
+      "seconds": 749.4438832039014,
+      "train_mse": 0.042098037886626645
+    }
+  ],
+  "peak_vram_bytes": 13396419584,
+  "seconds": 7878.795451645739,
+  "slides": {
+    "check": 115,
+    "held": 286,
+    "learn": 1026
+  },
+  "test_inputs": [],
+  "tiles_per_second": 60.40904637182474,
+  "kubas_job": {
+    "name": "mammaprint-e661-lora-fold5-20261222",
+    "uid": "ef72429b-db37-49f9-888f-20d632615295",
+    "created_at": "2026-12-22T18:30:23Z",
+    "started_at": "2026-12-22T18:30:23Z",
+    "completed_at": "2026-12-23T17:37:25Z",
+    "active": 0,
+    "failed": 0,
+    "succeeded": 1,
+    "conditions": [
+      {
+        "type": "SuccessCriteriaMet",
+        "reason": "CompletionsReached",
+        "lastTransitionTime": "2026-12-23T17:37:25Z"
+      },
+      {
+        "type": "Complete",
+        "reason": "CompletionsReached",
+        "lastTransitionTime": "2026-12-23T17:37:25Z"
+      }
+    ]
+  }
+}

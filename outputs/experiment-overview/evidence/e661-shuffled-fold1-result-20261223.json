@@ -1,0 +1,120 @@
+{
+  "arm": "shuffled",
+  "baseline_replay": {
+    "grouped_oof_1428": {
+      "expected_auroc_index_mae": [
+        0.8579017264276227,
+        0.16005236776139636
+      ],
+      "metric_max_abs_difference": 2.7755575615628914e-17,
+      "score_max_abs_difference": 5.10702591327572e-14
+    },
+    "validation_304": {
+      "expected_auroc_index_mae": [
+        0.8506276332363288,
+        0.18579306730622977
+      ],
+      "metric_max_abs_difference": 4.996003610813204e-16,
+      "score_max_abs_difference": 3.6234903966203547e-14
+    }
+  },
+  "best_epoch": 2,
+  "continue": false,
+  "experiment": "E661",
+  "fold": 1,
+  "held_change_sd": 0.005235005243575519,
+  "held_residual_correlation": {
+    "ci": [
+      -0.09812694502263114,
+      0.14160238328482888
+    ],
+    "r": 0.02294784334761572,
+    "slides": 286
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "inner_mse": 0.03661757638744495,
+      "train_mse": null
+    },
+    {
+      "epoch": 1,
+      "inner_mse": 0.03624508588749021,
+      "seconds": 738.1466108160093,
+      "train_mse": 0.04447348942815485
+    },
+    {
+      "epoch": 2,
+      "inner_mse": 0.035900216649753125,
+      "seconds": 738.4951284062117,
+      "train_mse": 0.04440649659570914
+    },
+    {
+      "epoch": 3,
+      "inner_mse": 0.03678111883625825,
+      "seconds": 738.8941014846787,
+      "train_mse": 0.04408391247293344
+    },
+    {
+      "epoch": 4,
+      "inner_mse": 0.03690027813550184,
+      "seconds": 740.5396111388691,
+      "train_mse": 0.04363501072376427
+    },
+    {
+      "epoch": 5,
+      "inner_mse": 0.038485647144553756,
+      "seconds": 737.9573002760299,
+      "train_mse": 0.043198203809166086
+    },
+    {
+      "epoch": 6,
+      "inner_mse": 0.03860098600787279,
+      "seconds": 738.1646003169008,
+      "train_mse": 0.04281642589835761
+    },
+    {
+      "epoch": 7,
+      "inner_mse": 0.038574426210772714,
+      "seconds": 738.6360986870714,
+      "train_mse": 0.042539305478993164
+    },
+    {
+      "epoch": 8,
+      "inner_mse": 0.03862566509251878,
+      "seconds": 737.7948591392487,
+      "train_mse": 0.042374027789507926
+    }
+  ],
+  "peak_vram_bytes": 13396419584,
+  "seconds": 7766.139452538919,
+  "slides": {
+    "check": 115,
+    "held": 286,
+    "learn": 1025
+  },
+  "test_inputs": [],
+  "tiles_per_second": 61.25348994880513,
+  "kubas_job": {
+    "name": "mammaprint-e661-shuffled-fold1-20261222",
+    "uid": "789fafb8-5e04-4ce2-94ff-6dd61b1410b6",
+    "created_at": "2026-12-22T18:30:23Z",
+    "started_at": "2026-12-22T18:30:23Z",
+    "completed_at": "2026-12-23T17:40:30Z",
+    "active": 0,
+    "failed": 0,
+    "succeeded": 1,
+    "conditions": [
+      {
+        "type": "SuccessCriteriaMet",
+        "reason": "CompletionsReached",
+        "lastTransitionTime": "2026-12-23T17:40:30Z"
+      },
+      {
+        "type": "Complete",
+        "reason": "CompletionsReached",
+        "lastTransitionTime": "2026-12-23T17:40:30Z"
+      }
+    ]
+  }
+}
