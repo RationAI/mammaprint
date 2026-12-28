@@ -1,0 +1,268 @@
+{
+  "experiment": "MP-H1-L1-MIL-1",
+  "selection": "First minimum logged validation loss (MSE) for each run, read from MLflow on 2026-12-28. Metrics joined at that step. Checkpoint listings were verified.",
+  "cohort": "304 reused validation slides",
+  "source_commit": "e7b1827ce5c8b2e52173baacdd161ba0c72ad6ba",
+  "control_job": "mammaprint-mp-h1-l1-mil-1-layernorm-mean",
+  "control_training_execution_id": "38f34743-969e-4563-9b27-d42674e40124",
+  "control_patch_sha256": "8fec34ef3d78bd226b3595c8e41cf48133310a76c33b1a33d6ec62c1dafc3712",
+  "arms": {
+    "layernorm_mean": [
+      {
+        "id": "b355d824fc4f406fb19a84318f38c208",
+        "name": "mp-h1-l1-mil-1-layernorm-mean-seed-0",
+        "status": "FINISHED",
+        "seed": 0,
+        "step": 39983,
+        "evaluations": 38,
+        "loss": 0.05253440514206886,
+        "sign_auroc": 0.8379446268081665,
+        "mae": 0.1872422844171524,
+        "mse": 0.05253440514206886,
+        "spearman": 0.6667969226837158,
+        "finished_utc": "2026-12-24T04:31:39+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      },
+      {
+        "id": "9af9e17495814572b1cbfda23faf36d2",
+        "name": "mp-h1-l1-mil-1-layernorm-mean-seed-1",
+        "status": "FINISHED",
+        "seed": 1,
+        "step": 29987,
+        "evaluations": 31,
+        "loss": 0.05181649699807167,
+        "sign_auroc": 0.8394215106964111,
+        "mae": 0.18497826159000397,
+        "mse": 0.05181649699807167,
+        "spearman": 0.6721982955932617,
+        "finished_utc": "2026-12-24T04:19:20+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      },
+      {
+        "id": "c6440fa54a3d4b918d43397e4bac45b3",
+        "name": "mp-h1-l1-mil-1-layernorm-mean-seed-2",
+        "status": "FINISHED",
+        "seed": 2,
+        "step": 35699,
+        "evaluations": 35,
+        "loss": 0.052750393748283386,
+        "sign_auroc": 0.8411588668823242,
+        "mae": 0.1872388869524002,
+        "mse": 0.052750393748283386,
+        "spearman": 0.673490583896637,
+        "finished_utc": "2026-12-24T04:25:56+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      }
+    ],
+    "attention": [
+      {
+        "id": "8ce5b5f3660244c58211bb2ef680f67a",
+        "name": "mp-h1-l1-mil-20261206-seed-0",
+        "status": "FINISHED",
+        "seed": 0,
+        "step": 21419,
+        "evaluations": 25,
+        "loss": 0.052154287695884705,
+        "sign_auroc": 0.8514094352722168,
+        "mae": 0.1879884898662567,
+        "mse": 0.052154287695884705,
+        "spearman": 0.690676212310791,
+        "finished_utc": "2026-12-06T16:22:34+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      },
+      {
+        "id": "6ecc691e0b284e668cc396002c224932",
+        "name": "mp-h1-l1-mil-20261206-seed-1",
+        "status": "FINISHED",
+        "seed": 1,
+        "step": 28559,
+        "evaluations": 30,
+        "loss": 0.0521484911441803,
+        "sign_auroc": 0.8451113700866699,
+        "mae": 0.18634754419326782,
+        "mse": 0.0521484911441803,
+        "spearman": 0.6739076375961304,
+        "finished_utc": "2026-12-06T16:32:09+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      },
+      {
+        "id": "fc3dc5782f2949c89210f8656dd93a0f",
+        "name": "mp-h1-l1-mil-20261206-seed-2",
+        "status": "FINISHED",
+        "seed": 2,
+        "step": 22847,
+        "evaluations": 26,
+        "loss": 0.05207681283354759,
+        "sign_auroc": 0.8416366577148438,
+        "mae": 0.18608079850673676,
+        "mse": 0.05207681283354759,
+        "spearman": 0.6758773922920227,
+        "finished_utc": "2026-12-06T16:25:00+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      }
+    ],
+    "raw_mean": [
+      {
+        "id": "7c670140f3b64d518302cbcae90984e6",
+        "name": "mp-h1-l1-mil-20261206-seed-0",
+        "status": "FINISHED",
+        "seed": 0,
+        "step": 64259,
+        "evaluations": 55,
+        "loss": 0.05080771446228027,
+        "sign_auroc": 0.8508013486862183,
+        "mae": 0.1847362220287323,
+        "mse": 0.05080771446228027,
+        "spearman": 0.6810601353645325,
+        "finished_utc": "2026-12-06T17:15:50+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      },
+      {
+        "id": "826b3c7887f74a468ae52cdd2082e03f",
+        "name": "mp-h1-l1-mil-20261206-seed-1",
+        "status": "FINISHED",
+        "seed": 1,
+        "step": 24275,
+        "evaluations": 27,
+        "loss": 0.05304969474673271,
+        "sign_auroc": 0.8409850597381592,
+        "mae": 0.18473872542381287,
+        "mse": 0.05304969474673271,
+        "spearman": 0.6680738925933838,
+        "finished_utc": "2026-12-06T16:23:37+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      },
+      {
+        "id": "83dd1f846c91406b9c24c15c2898db2e",
+        "name": "mp-h1-l1-mil-20261206-seed-2",
+        "status": "FINISHED",
+        "seed": 2,
+        "step": 59975,
+        "evaluations": 52,
+        "loss": 0.051564477384090424,
+        "sign_auroc": 0.8468488454818726,
+        "mae": 0.18679486215114594,
+        "mse": 0.051564477384090424,
+        "spearman": 0.6805445551872253,
+        "finished_utc": "2026-12-06T17:08:40+00:00",
+        "checkpoints": [
+          "checkpoints/best/checkpoint.ckpt"
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "layernorm_mean": {
+      "sign_auroc": {
+        "mean": 0.8395083347956339,
+        "sample_sd": 0.0016088780661488113
+      },
+      "mae": {
+        "mean": 0.18648647765318552,
+        "sample_sd": 0.0013061545297631694
+      }
+    },
+    "attention": {
+      "sign_auroc": {
+        "mean": 0.8460524876912435,
+        "sample_sd": 0.004953894635103001
+      },
+      "mae": {
+        "mean": 0.18680561085542044,
+        "sample_sd": 0.0010330490700003077
+      }
+    },
+    "raw_mean": {
+      "sign_auroc": {
+        "mean": 0.8462117513020834,
+        "sample_sd": 0.004939058505766833
+      },
+      "mae": {
+        "mean": 0.18542326986789703,
+        "sample_sd": 0.001187834420425542
+      }
+    }
+  },
+  "contrasts": {
+    "attention_minus_layernorm_mean": {
+      "sign_auroc": {
+        "by_seed": [
+          0.013464808464050293,
+          0.005689859390258789,
+          0.00047779083251953125
+        ],
+        "mean": 0.006544152895609538,
+        "sample_sd": 0.006535519855786995
+      },
+      "mae": {
+        "by_seed": [
+          0.0007462054491043091,
+          0.001369282603263855,
+          -0.0011580884456634521
+        ],
+        "mean": 0.000319133202234904,
+        "sample_sd": 0.0013166981935028015
+      }
+    },
+    "layernorm_mean_minus_raw_mean": {
+      "sign_auroc": {
+        "by_seed": [
+          -0.012856721878051758,
+          -0.0015635490417480469,
+          -0.00568997859954834
+        ],
+        "mean": -0.006703416506449382,
+        "sample_sd": 0.005714388022440809
+      },
+      "mae": {
+        "by_seed": [
+          0.002506062388420105,
+          0.00023953616619110107,
+          0.00044402480125427246
+        ],
+        "mean": 0.001063207785288493,
+        "sample_sd": 0.001253724832170545
+      }
+    }
+  },
+  "kubas_job": {
+    "name": "mammaprint-mp-h1-l1-mil-1-layernorm-mean",
+    "uid": "271d0277-b3b0-440c-81ca-dd735a636005",
+    "created_at": "2026-12-22T12:04:05Z",
+    "started_at": "2026-12-22T12:04:05Z",
+    "completed_at": "2026-12-24T04:31:47Z",
+    "active": 0,
+    "failed": 0,
+    "succeeded": 1,
+    "conditions": [
+      {
+        "type": "SuccessCriteriaMet",
+        "reason": "CompletionsReached",
+        "lastTransitionTime": "2026-12-24T04:31:47Z"
+      },
+      {
+        "type": "Complete",
+        "reason": "CompletionsReached",
+        "lastTransitionTime": "2026-12-24T04:31:47Z"
+      }
+    ]
+  },
+  "batch_started_at": "2026-12-24T03:16:46.549663+00:00",
+  "batch_ended_at": "2026-12-24T04:31:44.092877+00:00"
+}
